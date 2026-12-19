@@ -1,9 +1,8 @@
-import { saveTheme } from "../../core/storage/sync";
+import { saveTheme } from "../../core/storage/saveTheme";
 import { Card } from "../../ui/components/Card";
 import { Select } from "../../ui/components/Select";
 import { SettingRow } from "../../ui/components/SettingRow";
 import type { SettingsProps } from "../../ui/hooks/useSettings";
-
 import { SyncedSwitch } from "./SyncedSwitch";
 
 export function GeneralSettings({ data, run }: SettingsProps) {

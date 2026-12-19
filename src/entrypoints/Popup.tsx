@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { Feature } from "../core/feature/defineFeature";
-import { executeAction } from "../core/feature/lifecycle";
+import { executeAction } from "../core/feature/executeAction";
+import type { Feature } from "../core/feature/Feature";
 import { matchesSite } from "../core/feature/matches";
 import { Button } from "../ui/components/Button";
 import { activeFeatures, type SettingsProps } from "../ui/hooks/useSettings";

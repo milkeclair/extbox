@@ -1,6 +1,6 @@
 import { Fragment } from "react";
-import { requestPermissions } from "../../core/permissions";
-import { setLocallyDisabled } from "../../core/storage/local";
+import { requestPermissions } from "../../core/permissions/requestPermissions";
+import { setLocallyDisabled } from "../../core/storage/setLocallyDisabled";
 import { panels } from "../../settingsRegistry";
 import { Button } from "../../ui/components/Button";
 import { SettingRow } from "../../ui/components/SettingRow";

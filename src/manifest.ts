@@ -1,5 +1,5 @@
 import { version } from "../package.json";
-import type { Feature } from "./core/feature/defineFeature";
+import type { Feature } from "./core/feature/Feature";
 
 export function createManifest(features: Feature[]) {
 	const origins = [

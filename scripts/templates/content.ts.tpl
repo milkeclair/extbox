@@ -1,4 +1,4 @@
-import { mount } from "../../core/feature/content";
+import { mount } from "../../core/feature/mount";
 import styles from "./content.module.css";
 
 mount("{{id}}", (root) => {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Feature } from "../../core/feature/defineFeature";
+import type { Feature } from "../../core/feature/Feature";
 import { features } from "../../registry";
 import { SearchInput } from "../../ui/components/SearchInput";
 import { activeFeatures, type SettingsProps } from "../../ui/hooks/useSettings";

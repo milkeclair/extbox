@@ -1,5 +1,6 @@
 import type { ChangeEvent } from "react";
-import { backup, restore } from "../../core/storage/backup";
+import { backup } from "../../core/storage/backup";
+import { restore } from "../../core/storage/restore";
 import { Button } from "../../ui/components/Button";
 import type { RunTask } from "../../ui/hooks/useSettings";
 import styles from "../app.module.css";

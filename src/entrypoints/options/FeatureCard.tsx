@@ -1,4 +1,5 @@
-import { disableFeature, enableFeature } from "../../core/feature/lifecycle";
+import { disableFeature } from "../../core/feature/disableFeature";
+import { enableFeature } from "../../core/feature/enableFeature";
 import { Card } from "../../ui/components/Card";
 import { SettingRow } from "../../ui/components/SettingRow";
 import { Switch } from "../../ui/components/Switch";

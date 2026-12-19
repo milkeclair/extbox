@@ -1,4 +1,4 @@
-import { saveSetting } from "../../core/storage/sync";
+import { saveSetting } from "../../core/storage/saveSetting";
 import { SettingRow } from "../../ui/components/SettingRow";
 import { Switch } from "../../ui/components/Switch";
 import type { RunTask } from "../../ui/hooks/useSettings";

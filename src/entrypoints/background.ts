@@ -1,8 +1,9 @@
-import { listenCommands } from "../core/commands";
-import type { Feature } from "../core/feature/defineFeature";
-import { listenMenus, registerMenu } from "../core/menus";
-import { hasPermissions } from "../core/permissions";
-import { readEffectiveSettings } from "../core/storage/sync";
+import { listenCommands } from "../core/commands/listenCommands";
+import type { Feature } from "../core/feature/Feature";
+import { listenMenus } from "../core/menus/listenMenus";
+import { registerMenu } from "../core/menus/registerMenu";
+import { hasPermissions } from "../core/permissions/hasPermissions";
+import { readEffectiveSettings } from "../core/storage/readEffectiveSettings";
 import { features } from "../registry";
 
 const running = new Map<string, undefined | (() => void)>();

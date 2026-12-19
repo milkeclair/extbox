@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { hasPermissions } from "../../core/permissions";
-import { getLocallyDisabledIds } from "../../core/storage/local";
-import { currentTheme, readSyncedSettings } from "../../core/storage/sync";
+import { hasPermissions } from "../../core/permissions/hasPermissions";
+import { currentTheme } from "../../core/storage/currentTheme";
+import { getLocallyDisabledIds } from "../../core/storage/getLocallyDisabledIds";
+import { readSyncedSettings } from "../../core/storage/readSyncedSettings";
 import { features } from "../../registry";
 
 async function loadPermissions() {

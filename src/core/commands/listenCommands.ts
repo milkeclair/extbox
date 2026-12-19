@@ -1,5 +1,5 @@
 import { features } from "../../registry";
-import { executeAction } from "../feature/lifecycle";
+import { executeAction } from "../feature/executeAction";
 
 export function listenCommands() {
 	if (!features.some((feature) => feature.action?.command)) return;
