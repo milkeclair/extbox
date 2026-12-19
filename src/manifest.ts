@@ -24,6 +24,8 @@ export function createManifest(features: Feature[]) {
 		browser_specific_settings: {
 			gecko: {
 				id: "extbox@milkeclair.com",
+				update_url:
+					"https://github.com/milkeclair/extbox/releases/latest/download/updates.json",
 				strict_min_version: "140.0",
 				data_collection_permissions: { required: ["none"] },
 			},
