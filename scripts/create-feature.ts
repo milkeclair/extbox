@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { generate, validId } from "./registry";
+import { isValidFeatureId } from "./isValidFeatureId";
+import { generate } from "./registry";
 
 const { positionals, values } = parseArgs({
 	args: process.argv.slice(2),
@@ -19,7 +20,7 @@ const { positionals, values } = parseArgs({
 });
 
 const [id] = positionals;
-if (positionals.length !== 1 || !id || !validId(id))
+if (positionals.length !== 1 || !id || !isValidFeatureId(id))
 	throw Error(
 		"bun run create-feature <lowercase-id> [--content --matches https://example.com/*] [--settings]",
 	);

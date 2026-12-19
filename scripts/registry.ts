@@ -1,17 +1,12 @@
 import { existsSync, readdirSync, writeFileSync } from "node:fs";
-
-export function validId(id: string) {
-	return (
-		/^[a-z][a-z0-9-]*$/.test(id) &&
-		!["theme", "menus", "constructor"].includes(id)
-	);
-}
+import { isValidFeatureId } from "./isValidFeatureId";
 
 export function generate() {
 	const ids = readdirSync("src/features")
 		.filter((id) => existsSync(`src/features/${id}/feature.ts`))
 		.sort();
-	if (ids.some((id) => !validId(id))) throw Error("Invalid feature directory");
+	if (ids.some((id) => !isValidFeatureId(id)))
+		throw Error("Invalid feature directory");
 
 	// 設定画面の React と CSS がバックグラウンドにも入るのを避ける。
 	const custom = ids.filter((id) =>
