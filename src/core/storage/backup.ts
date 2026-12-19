@@ -16,12 +16,22 @@ export async function backup() {
 	setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-export async function restore(file: File) {
-	const data = JSON.parse(await file.text());
-	if (data?.version !== 1)
+export function parseBackup(data: unknown) {
+	if (
+		!data ||
+		typeof data !== "object" ||
+		!("version" in data) ||
+		data.version !== 1 ||
+		!("settings" in data) ||
+		!("theme" in data)
+	)
 		throw Error("Extbox の設定ファイルを選択してください");
-	const settings = parseSettings(data.settings);
-	const selected = theme(data.theme);
+	return { settings: parseSettings(data.settings), theme: theme(data.theme) };
+}
+
+export async function restore(file: File) {
+	const data: unknown = JSON.parse(await file.text());
+	const { settings, theme } = parseBackup(data);
 	if (confirm("同期設定をファイルの内容で置き換えますか？"))
-		await browser.storage.sync.set({ ...settings, theme: selected });
+		await browser.storage.sync.set({ ...settings, theme });
 }
