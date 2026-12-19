@@ -40,6 +40,7 @@ bun run create-feature link-tool --popup --menu --command --background
 ## コードの書き方
 
 - 関数やコンポーネントなど、実行時の値の export は原則 1 ファイル 1 つにします。
+- 特定の関数の内部でしか使わない補助関数は同じファイルに置き、export しません。
 - 型は主に使う関数やコンポーネントと同じファイルに定義します。例えば `FeatureCardProps` は `FeatureCard.tsx` に置き、他のファイルでも必要な場合だけ型として export します。
 - TypeScript と TSX は空行・コメントを含めて 1 ファイル 200 行以内に収めます。
 - 変数の宣言には `const` を使い、関数とオブジェクトで処理を組み立てます。外部から受け取った型が不明な値は `unknown` から絞り込みます。

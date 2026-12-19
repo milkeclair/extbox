@@ -1,5 +1,71 @@
-import { useEffect, useState } from "react";
-import { useSettingsSnapshot } from "./useSettingsSnapshot";
+import { useEffect, useRef, useState } from "react";
+import { hasPermissions } from "../../core/permissions/hasPermissions";
+import { currentTheme } from "../../core/storage/currentTheme";
+import { getLocallyDisabledIds } from "../../core/storage/getLocallyDisabledIds";
+import { readSyncedSettings } from "../../core/storage/readSyncedSettings";
+import { features } from "../../registry";
+
+async function loadPermissions() {
+	const entries = await Promise.all(
+		features.map(
+			async (feature): Promise<[string, boolean]> => [
+				feature.id,
+				await hasPermissions(feature),
+			],
+		),
+	);
+
+	return Object.fromEntries(entries);
+}
+
+async function loadSettings() {
+	const [settings, disabled, theme, grants] = await Promise.all([
+		readSyncedSettings(),
+		getLocallyDisabledIds(),
+		currentTheme(),
+		loadPermissions(),
+	]);
+
+	return { settings, disabled, theme, grants };
+}
+
+export type SettingsSnapshot = Awaited<ReturnType<typeof loadSettings>>;
+
+function useSettingsSnapshot(onError: (message: string) => void) {
+	const [data, setData] = useState<SettingsSnapshot>();
+	const latestRequest = useRef<Promise<SettingsSnapshot> | null>(null);
+
+	useEffect(() => {
+		// 権限と設定の通知が重なると、古い読み込みが後から完了して表示を巻き戻すことがある。
+		async function refresh() {
+			const request = loadSettings();
+			latestRequest.current = request;
+
+			try {
+				const result = await request;
+				if (latestRequest.current === request) setData(result);
+			} catch (error) {
+				if (latestRequest.current === request) onError(String(error));
+			}
+		}
+
+		const events = [
+			browser.storage.onChanged,
+			browser.permissions.onAdded,
+			browser.permissions.onRemoved,
+		];
+
+		for (const event of events) event.addListener(refresh);
+		void refresh();
+
+		return () => {
+			latestRequest.current = null;
+			for (const event of events) event.removeListener(refresh);
+		};
+	}, [onError]);
+
+	return data;
+}
 
 export function useSettings() {
 	const [message, setMessage] = useState("");
