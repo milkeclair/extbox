@@ -1,6 +1,6 @@
 import type { Feature } from "../../core/feature/Feature";
 import type { Preferences } from "../../core/storage/Preferences";
-import type { RunTask } from "../../ui/hooks/useSettings";
+import type { RunTask } from "../../ui/settings/RunTask";
 
 export interface FeatureCardProps {
 	feature: Feature;

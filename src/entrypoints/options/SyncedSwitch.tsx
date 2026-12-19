@@ -1,7 +1,7 @@
 import { saveSetting } from "../../core/storage/saveSetting";
 import { SettingRow } from "../../ui/components/SettingRow";
 import { Switch } from "../../ui/components/Switch";
-import type { RunTask } from "../../ui/hooks/useSettings";
+import type { RunTask } from "../../ui/settings/RunTask";
 
 interface Props {
 	name: string;

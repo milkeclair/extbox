@@ -2,7 +2,7 @@ import type { ChangeEvent } from "react";
 import { backup } from "../../core/storage/backup";
 import { restore } from "../../core/storage/restore";
 import { Button } from "../../ui/components/Button";
-import type { RunTask } from "../../ui/hooks/useSettings";
+import type { RunTask } from "../../ui/settings/RunTask";
 import styles from "../app.module.css";
 
 export function BackupSettings({ run }: { run: RunTask }) {

@@ -3,7 +3,8 @@ import { executeAction } from "../core/feature/executeAction";
 import type { Feature } from "../core/feature/Feature";
 import { matchesSite } from "../core/feature/matches";
 import { Button } from "../ui/components/Button";
-import { activeFeatures, type SettingsProps } from "../ui/hooks/useSettings";
+import { activeFeatures } from "../ui/settings/activeFeatures";
+import type { SettingsProps } from "../ui/settings/SettingsProps";
 
 async function getActiveTabUrl() {
 	const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
