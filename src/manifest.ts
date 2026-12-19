@@ -1,0 +1,44 @@
+import { version } from "../package.json";
+import type { Feature } from "./core/feature/defineFeature";
+
+export function createManifest(features: Feature[]) {
+	const origins = [
+		...new Set(features.flatMap((feature) => feature.matches ?? [])),
+	];
+	const resources = [];
+	const commands: Record<string, { description: string }> = {};
+	for (const { id, matches, action } of features) {
+		if (matches?.length)
+			resources.push({ resources: [`${id}.content.css`], matches });
+		if (action?.command) commands[id] = { description: action.title };
+	}
+
+	return {
+		manifest_version: 3,
+		web_accessible_resources: resources,
+		commands,
+		name: "Extbox",
+		version,
+		browser_specific_settings: {
+			gecko: {
+				id: "extbox@milkeclair.com",
+				strict_min_version: "140.0",
+				data_collection_permissions: { required: ["none"] },
+			},
+		},
+		icons: { 128: "icon.png" },
+		action: { default_icon: "icon.png", default_popup: "popup.html" },
+		options_ui: { page: "options.html", open_in_tab: true },
+		permissions: [
+			"storage",
+			"activeTab",
+			"menus",
+			...(origins.length ? ["scripting"] : []),
+		],
+		optional_permissions: [
+			...new Set(features.flatMap((feature) => feature.permissions ?? [])),
+		],
+		optional_host_permissions: origins,
+		background: { scripts: ["background.js"] },
+	};
+}

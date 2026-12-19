@@ -25,14 +25,16 @@ export function generate() {
 			"};",
 		].join("\n"),
 	);
+	const imports = ids.map(
+		(id, index) => `import feature${index} from "./features/${id}/feature";`,
+	);
+	const entries = ids.map((id, index) => `{id:"${id}", ...feature${index}}`);
 	writeFileSync(
 		"src/registry.ts",
-		ids
-			.map((id, i) => `import feature${i} from "./features/${id}/feature";`)
-			.join("\n") +
-			"\nexport const features = [" +
-			ids.map((id, i) => `{id:"${id}", ...feature${i}}`).join(",") +
-			"];\n",
+		[...imports, `export const features = [${entries.join(",")}];`, ""].join(
+			"\n",
+		),
 	);
 }
+
 if (import.meta.main) generate();
