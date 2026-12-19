@@ -36,3 +36,12 @@ bun run create-feature link-tool --popup --menu --command --background
 5. `bun run check` と `bun run build` を実行し、Firefox で拡張機能を再読み込みします。
 
 レジストリはビルドとチェック時に生成します。監視ビルドは `bun run dev`、署名前の ZIP は `bun run package` で作成します。
+
+## コードの書き方
+
+- TypeScript と TSX は空行・コメントを含めて 1 ファイル 200 行以内に収めます。
+- 変数の宣言には `const` を使い、関数とオブジェクトで処理を組み立てます。外部から受け取った型が不明な値は `unknown` から絞り込みます。
+- 関数内でも、入力検証、変換、保存など処理の目的が切り替わる箇所で空行を入れます。
+- 一見簡単な別案に落とし穴があるときは、なぜ採用しなかったかを該当箇所に日本語で残します。
+
+`bun run check` では Biome の標準ルールと `scripts/syntax.grit` で行数、`let`、`var`、明示的な `any`、クラス宣言・式を検査します。

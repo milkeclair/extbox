@@ -8,5 +8,17 @@
 			"*.json"
 		]
 	},
-	"css": { "parser": { "cssModules": true } }
+	"css": { "parser": { "cssModules": true } },
+	"plugins": ["./scripts/syntax.grit"],
+	"linter": {
+		"rules": {
+			"style": {
+				"noExcessiveLinesPerFile": {
+					"level": "error",
+					"options": { "maxLines": 200 }
+				}
+			},
+			"suspicious": { "noExplicitAny": "error", "noVar": "error" }
+		}
+	}
 }
