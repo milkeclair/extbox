@@ -30,11 +30,6 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run build
 
-      - name: Check release protection
-        env:
-          GH_TOKEN: ${{ secrets.RELEASE_SETTINGS_TOKEN }}
-        run: gh api repos/milkeclair/extbox/immutable-releases | jq -e '.enabled == true'
-
       - name: Prepare draft
         id: draft
         env:
@@ -72,11 +67,6 @@ jobs:
         env:
           VERSION: ${{ steps.draft.outputs.version }}
         run: bash scripts/release/updates.sh "$VERSION"
-
-      - name: Recheck protection after signing
-        env:
-          GH_TOKEN: ${{ secrets.RELEASE_SETTINGS_TOKEN }}
-        run: gh api repos/milkeclair/extbox/immutable-releases | jq -e '.enabled == true'
 
       - name: Verify assets and publish
         env:

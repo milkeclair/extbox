@@ -5,7 +5,9 @@ set -euo pipefail
 version=$1
 xpi="extbox-$version.xpi"
 downloads="https://github.com/milkeclair/extbox/releases/download/v$version"
-digest=$(sha256sum "$xpi" | cut -d' ' -f1)
+
+sha256sum "$xpi" "extbox-$version-source.zip" > SHA256SUMS
+read -r digest _ < SHA256SUMS
 
 jq -e --arg link "$downloads/$xpi" --arg hash "sha256:$digest" --arg version "$version" '
   select(.version == $version)
@@ -18,4 +20,4 @@ jq -e --arg link "$downloads/$xpi" --arg hash "sha256:$digest" --arg version "$v
   }]}}}
 ' dist/manifest.json > updates.json
 
-sha256sum "$xpi" "extbox-$version-source.zip" updates.json > SHA256SUMS
+sha256sum updates.json >> SHA256SUMS
