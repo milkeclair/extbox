@@ -1,0 +1,32 @@
+import type { Feature } from "../core/feature/defineFeature";
+import { execute } from "../core/feature/lifecycle";
+import { matchesSite } from "../core/feature/matches";
+import { Button } from "../ui/components";
+import type { SettingsProps } from "../ui/hooks/useSettings";
+
+async function invoke(feature: Feature) {
+	const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+	await execute(feature, tab?.url);
+}
+
+export function Popup({ data, run }: SettingsProps) {
+	const actions = data.activeFeatures.filter(
+		({ action, matches }) =>
+			action && action.popup !== false && matchesSite(matches, data.url),
+	);
+
+	return (
+		<>
+			<h2>アクション</h2>
+			{actions.map((feature) => (
+				<Button
+					key={feature.id}
+					onClick={() => run(invoke(feature), "実行しました")}
+				>
+					{feature.action?.title}
+				</Button>
+			))}
+			{!actions.length && <p>設定から使いたい機能を有効にしてください。</p>}
+		</>
+	);
+}

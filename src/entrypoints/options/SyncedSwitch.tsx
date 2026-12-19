@@ -1,0 +1,21 @@
+import { SettingRow, Switch } from "../../ui/components";
+import type { RunTask } from "../../ui/hooks/useSettings";
+
+interface Props {
+	name: string;
+	label: string;
+	checked: boolean;
+	run: RunTask;
+}
+
+export function SyncedSwitch({ name, label, checked, run }: Props) {
+	return (
+		<SettingRow label={label}>
+			<Switch
+				label={label}
+				checked={checked}
+				onChange={(value) => run(browser.storage.sync.set({ [name]: value }))}
+			/>
+		</SettingRow>
+	);
+}
