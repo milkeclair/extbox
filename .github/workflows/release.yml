@@ -67,3 +67,19 @@ jobs:
           VERSION: ${{ steps.draft.outputs.version }}
           SIGNED_NOW: ${{ steps.package.outputs.sign }}
         run: bash scripts/release/save.sh "$VERSION" "$SIGNED_NOW"
+
+      - name: Generate Firefox updates and checksums
+        env:
+          VERSION: ${{ steps.draft.outputs.version }}
+        run: bash scripts/release/updates.sh "$VERSION"
+
+      - name: Recheck protection after signing
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_SETTINGS_TOKEN }}
+        run: gh api repos/milkeclair/extbox/immutable-releases | jq -e '.enabled == true'
+
+      - name: Verify assets and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.draft.outputs.version }}
+        run: bash scripts/release/publish.sh "$VERSION"
