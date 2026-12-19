@@ -1,0 +1,66 @@
+.card,
+.button,
+.search {
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+}
+.card {
+	padding: 0 20px;
+}
+.button,
+.search {
+	padding: 9px 14px;
+	font-size: 14px;
+	border-radius: 9px;
+}
+.button {
+	color: var(--accent);
+	font-weight: 600;
+}
+.button:hover {
+	border-color: var(--accent);
+}
+.search {
+	width: 100%;
+	padding: 12px 16px;
+}
+.row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--gap);
+	padding: 16px 0;
+}
+.row + .row {
+	border-top: 1px solid var(--line);
+}
+.row strong {
+	font-size: 14px;
+	font-weight: 550;
+}
+.toggle {
+	appearance: none;
+	cursor: pointer;
+	flex: none;
+	background: #81899b;
+	width: 40px;
+	height: 24px;
+	border-radius: 12px;
+	margin: 0;
+	padding: 3px;
+}
+.toggle:checked {
+	background: var(--accent);
+}
+.toggle:before {
+	display: block;
+	content: "";
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: var(--surface);
+}
+.toggle:checked:before {
+	transform: translateX(16px);
+}

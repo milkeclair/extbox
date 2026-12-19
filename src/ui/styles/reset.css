@@ -1,0 +1,41 @@
+* {
+	box-sizing: border-box;
+}
+body {
+	margin: 0;
+	background: var(--background);
+	color: var(--text);
+	font:
+		15px / 1.6 system-ui,
+		sans-serif;
+}
+button,
+select,
+input {
+	font: inherit;
+	color: inherit;
+}
+button,
+select {
+	cursor: pointer;
+}
+p,
+h1,
+h2 {
+	margin: 0;
+}
+p {
+	font-size: var(--small);
+	color: var(--muted);
+}
+h1 {
+	font-size: 26px;
+	letter-spacing: -0.04em;
+}
+h2 {
+	font-size: 16px;
+}
+:focus-visible {
+	outline: 3px solid var(--accent);
+	outline-offset: 3px;
+}

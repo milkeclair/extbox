@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { clean } from "../features/clean-url/feature";
-import { defaults, parse } from "./state";
+import { defaults, parse } from "./storage/sync";
 
 test("同期設定を復元する", () => expect(parse(defaults())).toEqual(defaults()));
 test("不正なインポートを拒否する", () => {

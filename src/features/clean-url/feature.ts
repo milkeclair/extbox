@@ -1,4 +1,4 @@
-import { defineFeature } from "../../core/feature";
+import { defineFeature } from "../../core/feature/defineFeature";
 export function clean(input: string, stripHash = false) {
 	const url = new URL(input);
 	if (!["http:", "https:"].includes(url.protocol))
@@ -13,13 +13,14 @@ export function clean(input: string, stripHash = false) {
 }
 export default defineFeature({
 	name: "URL クリーナー",
-	description: "広告の計測パラメータを取り除いて新しいタブで開きます。",
+	description: "広告の計測パラメータを取り除いてクリップボードにコピーします。",
 	keywords: ["utm", "tracking"],
+	permissions: ["clipboardWrite"],
 	settings: { stripHash: "ページ内リンク（# 以降）も削除" },
 	action: {
-		title: "整形した URL を開く",
+		title: "整形した URL をコピー",
 		async run(url, options) {
-			await browser.tabs.create({ url: clean(url, options.stripHash) });
+			await navigator.clipboard.writeText(clean(url, options.stripHash));
 		},
 	},
 });

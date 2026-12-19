@@ -1,4 +1,6 @@
-import { allowed, execute, read } from "../core/state";
+import { execute } from "../core/feature/lifecycle";
+import { allowed } from "../core/permissions";
+import { read } from "../core/storage/sync";
 import { features } from "../registry";
 
 async function reconcile() {
@@ -35,6 +37,7 @@ browser.menus.onClicked.addListener((info) => {
 	if (f) execute(f, info.linkUrl ?? info.pageUrl).catch(console.error);
 });
 browser.storage.sync.onChanged.addListener(refresh);
+browser.storage.local.onChanged.addListener(refresh);
 browser.permissions.onAdded.addListener(refresh);
 browser.permissions.onRemoved.addListener(refresh);
 browser.runtime.onInstalled.addListener(refresh);

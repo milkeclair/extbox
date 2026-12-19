@@ -22,7 +22,7 @@ const dir = `src/features/${id}`;
 mkdirSync(dir);
 writeFileSync(
 	`${dir}/feature.ts`,
-	`import { defineFeature } from "../../core/feature";
+	`import { defineFeature } from "../../core/feature/defineFeature";
 export default defineFeature({
  name: "${id}",
  description: "",
