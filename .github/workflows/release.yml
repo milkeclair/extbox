@@ -40,3 +40,30 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/release/prepare.sh >> "$GITHUB_OUTPUT"
+
+      - name: Prepare source and recover signed package
+        id: package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.draft.outputs.version }}
+        run: bash scripts/release/source.sh "$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Sign for self-distribution
+        if: steps.package.outputs.sign == 'true'
+        timeout-minutes: 35
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          VERSION: ${{ steps.draft.outputs.version }}
+        run: |
+          bunx web-ext@10.10.0 sign --channel unlisted --source-dir dist \
+            --upload-source-code "extbox-$VERSION-source.zip" \
+            --artifacts-dir signed --approval-timeout 1800000
+          mv signed/*.xpi "extbox-$VERSION.xpi"
+
+      - name: Save signed package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.draft.outputs.version }}
+          SIGNED_NOW: ${{ steps.package.outputs.sign }}
+        run: bash scripts/release/save.sh "$VERSION" "$SIGNED_NOW"
