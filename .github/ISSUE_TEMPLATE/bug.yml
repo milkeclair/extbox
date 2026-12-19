@@ -1,0 +1,42 @@
+name: 不具合報告
+description: 意図した動作と異なる点を報告する
+labels: [bug]
+body:
+  - type: input
+    attributes:
+      label: 概要
+      placeholder: "URL をコピーすると検索条件が消える"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 再現手順
+      placeholder: "URL クリーナーを有効にし、https://example.com/?q=cat&utm_source=test を右クリックして整形した URL をコピーする"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 期待する動作
+      placeholder: "q=cat が残る"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 実際の動作
+      placeholder: "すべてのクエリが消える"
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: ブラウザーとバージョン
+      placeholder: "Firefox 140.0"
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Extbox のバージョン
+      placeholder: "0.1.0"
+  - type: textarea
+    attributes:
+      label: 補足・スクリーンショット
+      placeholder: "個人情報を伏せて、設定や発生時の画面を添付してください"

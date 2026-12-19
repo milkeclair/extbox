@@ -1,0 +1,30 @@
+name: 機能追加・改善
+description: 新しい機能や既存機能の改善を提案する
+labels: [enhancement]
+body:
+  - type: input
+    attributes:
+      label: 概要
+      placeholder: "URL の除去対象を設定したい"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 背景・解決したい課題
+      placeholder: "特定のサイトで共有前に不要なパラメーターを手で削除している"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 提案内容
+      placeholder: "設定画面からパラメーター名を追加できるようにする"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 検討した代替案
+      placeholder: "一律に削除すると検索条件も消えてしまう"
+  - type: textarea
+    attributes:
+      label: 補足
+      placeholder: "対象サイトでの利用例や画面イメージ"
