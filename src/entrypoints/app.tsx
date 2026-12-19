@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { Button } from "../ui/components";
+import { Button } from "../ui/components/Button";
 import { useSettings } from "../ui/hooks/useSettings";
 import "../ui/styles/reset.css";
 import "../ui/styles/tokens.css";

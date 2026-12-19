@@ -1,13 +1,12 @@
 import { useState } from "react";
 import type { Feature } from "../../core/feature/defineFeature";
-import { saveTheme } from "../../core/storage/sync";
 import { features } from "../../registry";
-import { Card, SearchInput, Select, SettingRow } from "../../ui/components";
+import { SearchInput } from "../../ui/components/SearchInput";
 import { activeFeatures, type SettingsProps } from "../../ui/hooks/useSettings";
 import styles from "../app.module.css";
 import { BackupSettings } from "./BackupSettings";
 import { FeatureCard } from "./FeatureCard";
-import { SyncedSwitch } from "./SyncedSwitch";
+import { GeneralSettings } from "./GeneralSettings";
 
 function matchesQuery(feature: Feature, query: string) {
 	const { name, category, description, id, keywords = [] } = feature;
@@ -51,34 +50,6 @@ export function Options({ data, run }: SettingsProps) {
 
 			<GeneralSettings data={data} run={run} />
 			<BackupSettings run={run} />
-		</>
-	);
-}
-
-function GeneralSettings({ data, run }: SettingsProps) {
-	return (
-		<>
-			<h2>共通設定</h2>
-			<Card>
-				<SettingRow label="テーマ">
-					<Select
-						aria-label="テーマ"
-						value={data.theme}
-						onChange={(event) => run(saveTheme(event.target.value))}
-					>
-						<option value="system">システム</option>
-						<option value="light">ライト</option>
-						<option value="dark">ダーク</option>
-					</Select>
-				</SettingRow>
-
-				<SyncedSwitch
-					name="menus"
-					label="右クリックメニューに表示"
-					checked={data.settings.menus}
-					run={run}
-				/>
-			</Card>
 		</>
 	);
 }
