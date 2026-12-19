@@ -1,6 +1,12 @@
 {
 	"files": {
-		"includes": ["src/**", "!src/registry.ts", "scripts/**", "*.json"]
+		"includes": [
+			"src/**",
+			"!src/registry.ts",
+			"!src/settingsRegistry.ts",
+			"scripts/**",
+			"*.json"
+		]
 	},
 	"css": { "parser": { "cssModules": true } }
 }

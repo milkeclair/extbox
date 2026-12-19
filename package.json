@@ -6,7 +6,7 @@
 	"scripts": {
 		"build": "bun scripts/build.ts",
 		"dev": "bun scripts/dev.ts",
-		"package": "bun run build && cd dist && zip -qr ../extbox.zip .",
+		"package": "bun run build && cd dist && zip -qFSr ../extbox.zip .",
 		"create-feature": "bun scripts/create-feature.ts",
 		"check": "bun scripts/registry.ts && tsc --noEmit && biome check . && bun test"
 	},

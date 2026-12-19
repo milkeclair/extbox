@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Feature } from "../core/feature/defineFeature";
 import { execute } from "../core/feature/lifecycle";
+import { matchesSite } from "../core/feature/matches";
 import { release, required } from "../core/permissions";
 import { backup, restore } from "../core/storage/backup";
 import { setDisabled } from "../core/storage/local";
 import { features } from "../registry";
+import { panels } from "../settingsRegistry";
 import {
 	Button,
 	Card,
@@ -40,14 +42,19 @@ function App() {
 		if (!value) await release(f, settings);
 	}
 	const visible = features.filter((f) =>
-		[f.name, f.description, f.id, ...(f.keywords ?? [])]
+		[f.name, f.category, f.description, f.id, ...(f.keywords ?? [])]
 			.join(" ")
 			.toLowerCase()
 			.includes(query.trim().toLowerCase()),
 	);
 	const actions = features.filter(
 		(f) =>
-			settings[f.id] && !disabled.includes(f.id) && grants[f.id] && f.action,
+			settings[f.id] &&
+			!disabled.includes(f.id) &&
+			grants[f.id] &&
+			f.action &&
+			f.action.popup !== false &&
+			matchesSite(f.matches, data.url),
 	);
 	function setting(key: string, label: string) {
 		return (
@@ -103,42 +110,47 @@ function App() {
 						onChange={(e) => setQuery(e.target.value)}
 					/>
 					{!visible.length && <p>一致する機能はありません。</p>}
-					{visible.map((f) => (
-						<Card key={f.id}>
-							<SettingRow label={f.name} detail={f.description}>
-								<Switch
-									label={f.name}
-									checked={settings[f.id]}
-									onChange={(v) => run(toggle(f, v))}
-								/>
-							</SettingRow>
-							{settings[f.id] && (
-								<>
-									{!grants[f.id] && (
-										<SettingRow
-											label="権限が必要です"
-											detail={[
-												...(f.permissions ?? []),
-												...(f.matches ?? []),
-											].join(", ")}
-										>
-											<Button onClick={() => run(grant(f))}>許可</Button>
+					{visible.map((f) => {
+						const Panel = panels[f.id] ?? Fragment;
+						return (
+							<Card key={f.id}>
+								<SettingRow label={f.name} detail={f.description}>
+									<Switch
+										label={f.name}
+										checked={settings[f.id]}
+										onChange={(v) => run(toggle(f, v))}
+									/>
+								</SettingRow>
+								{settings[f.id] && (
+									<>
+										{!grants[f.id] && (
+											<SettingRow
+												label="権限が必要です"
+												detail={[
+													...(f.permissions ?? []),
+													...(f.matches ?? []),
+												].join(", ")}
+											>
+												<Button onClick={() => run(grant(f))}>許可</Button>
+											</SettingRow>
+										)}
+										<Panel>
+											{Object.entries(f.settings ?? {}).map(([key, label]) =>
+												setting(`${f.id}.${key}`, label),
+											)}
+										</Panel>
+										<SettingRow label="この端末でのみ停止">
+											<Switch
+												label={`${f.name}をこの端末でのみ停止`}
+												checked={disabled.includes(f.id)}
+												onChange={(v) => run(setDisabled(f.id, v))}
+											/>
 										</SettingRow>
-									)}
-									{Object.entries(f.settings ?? {}).map(([key, label]) =>
-										setting(`${f.id}.${key}`, label),
-									)}
-									<SettingRow label="この端末でのみ停止">
-										<Switch
-											label={`${f.name}をこの端末でのみ停止`}
-											checked={disabled.includes(f.id)}
-											onChange={(v) => run(setDisabled(f.id, v))}
-										/>
-									</SettingRow>
-								</>
-							)}
-						</Card>
-					))}
+									</>
+								)}
+							</Card>
+						);
+					})}
 					<h2>共通設定</h2>
 					<Card>
 						<SettingRow label="テーマ">

@@ -10,6 +10,16 @@ copyFileSync("public/icon.png", "dist/icon.png");
 const origins = [...new Set(features.flatMap((f) => f.matches ?? []))];
 const manifest = {
 	manifest_version: 3,
+	web_accessible_resources: features.flatMap((f) =>
+		f.matches?.length
+			? [{ resources: [`${f.id}.content.css`], matches: f.matches }]
+			: [],
+	),
+	commands: Object.fromEntries(
+		features
+			.filter((f) => f.action?.command)
+			.map((f) => [f.id, { description: f.action?.title }]),
+	),
 	name: "Extbox",
 	version,
 	browser_specific_settings: {

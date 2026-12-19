@@ -10,7 +10,7 @@ function build() {
 build();
 for (const dir of ["src", "public", "scripts"])
 	watch(dir, { recursive: true }, (_, file) => {
-		if (file === "registry.ts") return;
+		if (file === "registry.ts" || file === "settingsRegistry.ts") return;
 		clearTimeout(timer);
 		timer = setTimeout(build, 150);
 	});

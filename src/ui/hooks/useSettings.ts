@@ -5,13 +5,22 @@ import { currentTheme, synced } from "../../core/storage/sync";
 import { features } from "../../registry";
 
 async function snapshot() {
-	const [settings, disabled, theme, grants] = await Promise.all([
+	const [settings, disabled, theme, grants, tabs] = await Promise.all([
 		synced(),
 		disabledHere(),
 		currentTheme(),
 		Promise.all(features.map(async (f) => [f.id, await allowed(f)])),
+		location.pathname === "/popup.html"
+			? browser.tabs.query({ active: true, currentWindow: true })
+			: [],
 	]);
-	return { settings, disabled, theme, grants: Object.fromEntries(grants) };
+	return {
+		settings,
+		disabled,
+		theme,
+		url: tabs[0]?.url,
+		grants: Object.fromEntries(grants),
+	};
 }
 export function useSettings() {
 	const [data, setData] = useState<Awaited<ReturnType<typeof snapshot>>>();
