@@ -32,13 +32,14 @@ bun run create-feature link-tool --popup --menu --command --background
 1. `src/features/<id>/feature.ts` に表示名、説明、検索キーワード、任意権限を記述します。定義はビルドでも読み込むため、ブラウザー API は関数内で呼び出してください。
 2. `action.run` に URL と設定を使う処理を書きます。ポップアップ、メニュー、ショートカットが共有します。キーは Firefox の拡張機能のショートカット管理で割り当てます。
 3. `settings` にキーとラベルを追加するとスイッチが生成されます。独自の表示には同じディレクトリの Settings.tsx と CSS Modules を使います。共通部品は src/ui/components、色と余白は src/ui/styles で管理します。アイコンは public/icon.png のみです。
-4. サイト別の UI は content.ts の mount 内で Shadow DOM に追加します。有効化後に対象ページを再読み込みしてください。イベントなどの後始末は mount のコールバックから関数で返します。
+4. サイト別の UI は content.ts から呼ぶ `src/core/feature/mount.ts` の `mount` 内で Shadow DOM に追加します。有効化後に対象ページを再読み込みしてください。イベントなどの後始末は mount のコールバックから関数で返します。
 5. `bun run check` と `bun run build` を実行し、Firefox で拡張機能を再読み込みします。
 
 レジストリはビルドとチェック時に生成します。監視ビルドは `bun run dev`、署名前の ZIP は `bun run package` で作成します。
 
 ## コードの書き方
 
+- 原則として型も含めて 1 ファイル 1 export にします。コンポーネントは `Button.tsx` のように名前ごとに分け、利用側から直接 import します。ファイル内でしか使わない補助関数や型はそのファイルに置けます。
 - TypeScript と TSX は空行・コメントを含めて 1 ファイル 200 行以内に収めます。
 - 変数の宣言には `const` を使い、関数とオブジェクトで処理を組み立てます。外部から受け取った型が不明な値は `unknown` から絞り込みます。
 - 関数内でも、入力検証、変換、保存など処理の目的が切り替わる箇所で空行を入れます。
