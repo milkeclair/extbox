@@ -1,25 +1,43 @@
 import { features } from "../../registry";
 import type { Feature } from "../feature/defineFeature";
 import type { Preferences } from "../storage/sync";
-export function required(f: Feature) {
-	return { origins: f.matches ?? [], permissions: f.permissions ?? [] };
+
+export function requiredPermissions(feature: Feature) {
+	return {
+		origins: feature.matches ?? [],
+		permissions: feature.permissions ?? [],
+	};
 }
-export async function allowed(f: Feature) {
+
+export async function hasPermissions(feature: Feature) {
 	return (
-		!(f.matches?.length || f.permissions?.length) ||
-		browser.permissions.contains(required(f))
+		!(feature.matches?.length || feature.permissions?.length) ||
+		browser.permissions.contains(requiredPermissions(feature))
 	);
 }
-export async function release(f: Feature, state: Preferences) {
-	const others = features.filter(
-		(other) => other.id !== f.id && state[other.id],
+
+export async function releaseUnusedPermissions(
+	feature: Feature,
+	state: Preferences,
+) {
+	const otherFeatures = features.filter(
+		({ id }) => id !== feature.id && state[id],
 	);
-	const origins =
-		f.matches?.filter((p) => !others.some((o) => o.matches?.includes(p))) ?? [];
-	const permissions =
-		f.permissions?.filter(
-			(p) => !others.some((o) => o.permissions?.includes(p)),
-		) ?? [];
+	const sharedOrigins = new Set(
+		otherFeatures.flatMap((other) => other.matches ?? []),
+	);
+	const sharedPermissions = new Set(
+		otherFeatures.flatMap((other) => other.permissions ?? []),
+	);
+
+	const requested = requiredPermissions(feature);
+	const origins = requested.origins.filter(
+		(origin) => !sharedOrigins.has(origin),
+	);
+	const permissions = requested.permissions.filter(
+		(permission) => !sharedPermissions.has(permission),
+	);
+
 	if (origins.length || permissions.length)
 		await browser.permissions.remove({ origins, permissions });
 }

@@ -1,3 +1,19 @@
+function matchesHost(pattern: string, hostname: string) {
+	if (pattern === "*" || pattern === hostname) return true;
+	if (!pattern.startsWith("*.")) return false;
+
+	const domain = pattern.slice(2);
+	return hostname === domain || hostname.endsWith(`.${domain}`);
+}
+
+function matchesPath(pattern: string, path: string) {
+	const expression = pattern
+		.split("*")
+		.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+		.join(".*");
+	return new RegExp(`^/${expression}$`).test(path);
+}
+
 export function matchesSite(patterns: string[] | undefined, url?: string) {
 	if (!patterns?.length) return true;
 	if (!url || !/^https?:/.test(url)) return false;
@@ -6,21 +22,8 @@ export function matchesSite(patterns: string[] | undefined, url?: string) {
 		const [scheme, host, ...parts] = pattern.split(/:\/\/|\//);
 		if (!host || (scheme !== "*" && `${scheme}:` !== page.protocol))
 			return false;
-		if (
-			host !== "*" &&
-			host !== page.hostname &&
-			!(
-				host.startsWith("*.") &&
-				(page.hostname === host.slice(2) ||
-					page.hostname.endsWith(host.slice(1)))
-			)
-		)
-			return false;
-		const path = parts
-			.join("/")
-			.split("*")
-			.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-			.join(".*");
-		return new RegExp(`^/${path}$`).test(page.pathname + page.search);
+
+		if (!matchesHost(host, page.hostname)) return false;
+		return matchesPath(parts.join("/"), page.pathname + page.search);
 	});
 }

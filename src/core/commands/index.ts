@@ -1,9 +1,12 @@
 import { features } from "../../registry";
-import { execute } from "../feature/lifecycle";
+import { executeAction } from "../feature/lifecycle";
+
 export function listenCommands() {
-	if (!features.some((f) => f.action?.command)) return;
+	if (!features.some((feature) => feature.action?.command)) return;
 	browser.commands.onCommand.addListener((name, tab) => {
-		const f = features.find((f) => f.id === name && f.action?.command);
-		if (f) execute(f, tab?.url).catch(console.error);
+		const feature = features.find(
+			(feature) => feature.id === name && feature.action?.command,
+		);
+		if (feature) executeAction(feature, tab?.url).catch(console.error);
 	});
 }

@@ -1,12 +1,12 @@
 import type { Feature } from "../core/feature/defineFeature";
-import { execute } from "../core/feature/lifecycle";
+import { executeAction } from "../core/feature/lifecycle";
 import { matchesSite } from "../core/feature/matches";
 import { Button } from "../ui/components";
 import type { SettingsProps } from "../ui/hooks/useSettings";
 
 async function invoke(feature: Feature) {
 	const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-	await execute(feature, tab?.url);
+	await executeAction(feature, tab?.url);
 }
 
 export function Popup({ data, run }: SettingsProps) {

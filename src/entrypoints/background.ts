@@ -1,43 +1,68 @@
 import { listenCommands } from "../core/commands";
+import type { Feature } from "../core/feature/defineFeature";
 import { listenMenus, registerMenu } from "../core/menus";
-import { allowed } from "../core/permissions";
-import { read } from "../core/storage/sync";
+import { hasPermissions } from "../core/permissions";
+import { readEffectiveSettings } from "../core/storage/sync";
 import { features } from "../registry";
 
 const running = new Map<string, undefined | (() => void)>();
+
+function updateBackground({ id, background }: Feature, active: boolean) {
+	if (active) {
+		if (background && !running.has(id)) running.set(id, background());
+		return;
+	}
+
+	const cleanup = running.get(id);
+	cleanup?.();
+	running.delete(id);
+}
+
+async function registeredScriptIds() {
+	if (!features.some((feature) => feature.matches?.length))
+		return new Set<string>();
+	const scripts = await browser.scripting.getRegisteredContentScripts();
+	return new Set(scripts.map((script) => script.id));
+}
+
+async function updateContentScript(
+	{ id, matches }: Feature,
+	active: boolean,
+	registered: boolean,
+) {
+	if (!matches?.length || active === registered) return;
+	if (active) {
+		await browser.scripting.registerContentScripts([
+			{ id, matches, js: [`${id}.content.js`] },
+		]);
+	} else {
+		await browser.scripting.unregisterContentScripts({ ids: [id] });
+	}
+}
+
 async function reconcile() {
-	const state = await read();
+	const settings = await readEffectiveSettings();
 	await browser.menus.removeAll();
-	const scripts = features.some((f) => f.matches?.length)
-		? await browser.scripting.getRegisteredContentScripts()
-		: [];
-	for (const f of features) {
+	const registered = await registeredScriptIds();
+
+	for (const feature of features) {
 		try {
-			const active = state[f.id] && (await allowed(f));
-			if (active && f.background && !running.has(f.id))
-				running.set(f.id, f.background());
-			if (!active && running.has(f.id)) {
-				running.get(f.id)?.();
-				running.delete(f.id);
-			}
-			if (active && state.menus) registerMenu(f);
-			if (!f.matches?.length) continue;
-			const registered = scripts.some((s) => s.id === f.id);
-			if (active && !registered)
-				await browser.scripting.registerContentScripts([
-					{ id: f.id, matches: f.matches, js: [`${f.id}.content.js`] },
-				]);
-			if (!active && registered)
-				await browser.scripting.unregisterContentScripts({ ids: [f.id] });
+			const active = settings[feature.id] && (await hasPermissions(feature));
+			updateBackground(feature, active);
+			if (active && settings.menus) registerMenu(feature);
+			await updateContentScript(feature, active, registered.has(feature.id));
 		} catch (error) {
-			console.error(f.id, error);
+			console.error(feature.id, error);
 		}
 	}
 }
+
+// 設定変更と権限変更が続いても、メニューの削除と再登録が重ならないようにする。
 let pending = Promise.resolve();
 function refresh() {
 	pending = pending.then(reconcile).catch(console.error);
 }
+
 listenMenus();
 listenCommands();
 browser.storage.sync.onChanged.addListener(refresh);

@@ -1,14 +1,16 @@
 import { features } from "../../registry";
-export async function disabledHere(): Promise<string[]> {
+
+export async function getLocallyDisabledIds(): Promise<string[]> {
 	const values = await browser.storage.local.get("disabled");
 	return features
-		.map((f) => f.id)
+		.map((feature) => feature.id)
 		.filter(
 			(id) => Array.isArray(values.disabled) && values.disabled.includes(id),
 		);
 }
-export async function setDisabled(id: string, disabled: boolean) {
-	const ids = new Set(await disabledHere());
+
+export async function setLocallyDisabled(id: string, disabled: boolean) {
+	const ids = new Set(await getLocallyDisabledIds());
 	if (disabled) ids.add(id);
 	else ids.delete(id);
 	await browser.storage.local.set({ disabled: [...ids] });

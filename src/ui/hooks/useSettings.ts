@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { allowed } from "../../core/permissions";
-import { disabledHere } from "../../core/storage/local";
-import { currentTheme, synced } from "../../core/storage/sync";
+import { hasPermissions } from "../../core/permissions";
+import { getLocallyDisabledIds } from "../../core/storage/local";
+import { currentTheme, readSyncedSettings } from "../../core/storage/sync";
 import { features } from "../../registry";
 
 async function loadPermissions() {
@@ -9,7 +9,7 @@ async function loadPermissions() {
 		features.map(
 			async (feature): Promise<[string, boolean]> => [
 				feature.id,
-				await allowed(feature),
+				await hasPermissions(feature),
 			],
 		),
 	);
@@ -18,8 +18,8 @@ async function loadPermissions() {
 
 async function snapshot(isPopup: boolean) {
 	const [settings, disabled, theme, grants, tabs] = await Promise.all([
-		synced(),
-		disabledHere(),
+		readSyncedSettings(),
+		getLocallyDisabledIds(),
 		currentTheme(),
 		loadPermissions(),
 		isPopup ? browser.tabs.query({ active: true, currentWindow: true }) : [],

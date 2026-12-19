@@ -1,41 +1,46 @@
 import { features } from "../../registry";
-import { disabledHere } from "./local";
+import { getLocallyDisabledIds } from "./local";
 export type Preferences = Record<string, boolean>;
-export function defaults() {
+
+export function defaultSettings() {
 	const state: Preferences = { menus: true };
-	for (const f of features) {
-		state[f.id] = false;
-		for (const key of Object.keys(f.settings ?? {}))
-			state[`${f.id}.${key}`] = false;
+	for (const feature of features) {
+		state[feature.id] = false;
+		for (const key of Object.keys(feature.settings ?? {}))
+			state[`${feature.id}.${key}`] = false;
 	}
 	return state;
-}
-export function parse(value: unknown) {
-	if (!value || typeof value !== "object" || Array.isArray(value))
-		throw Error("設定ファイルが不正です");
-	const state = defaults();
-	for (const [k, v] of Object.entries(value)) {
-		if (!Object.hasOwn(state, k) || typeof v !== "boolean")
-			throw Error("不明な設定です");
-		state[k] = v;
-	}
-	return state;
-}
-export async function synced() {
-	const state = defaults();
-	const saved = await browser.storage.sync.get(Object.keys(state));
-	return parse(saved);
 }
 
-export async function read() {
-	const state = await synced();
-	for (const id of await disabledHere()) state[id] = false;
+export function parseSettings(input: unknown) {
+	if (!input || typeof input !== "object" || Array.isArray(input))
+		throw Error("設定ファイルが不正です");
+	const state = defaultSettings();
+	for (const [key, value] of Object.entries(input)) {
+		if (!Object.hasOwn(state, key) || typeof value !== "boolean")
+			throw Error("不明な設定です");
+		state[key] = value;
+	}
 	return state;
 }
+
+export async function readSyncedSettings() {
+	const state = defaultSettings();
+	const saved = await browser.storage.sync.get(Object.keys(state));
+	return parseSettings(saved);
+}
+
+export async function readEffectiveSettings() {
+	const state = await readSyncedSettings();
+	for (const id of await getLocallyDisabledIds()) state[id] = false;
+	return state;
+}
+
 export function theme(value: unknown) {
 	if (value === "light" || value === "dark" || value === "system") return value;
 	throw Error("テーマが不正です");
 }
+
 export async function currentTheme() {
 	return theme((await browser.storage.sync.get("theme")).theme ?? "system");
 }

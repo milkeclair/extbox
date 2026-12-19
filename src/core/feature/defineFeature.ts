@@ -16,6 +16,7 @@ export interface Feature {
 		run: (url: string, options: Record<string, boolean>) => Promise<void>;
 	};
 }
+
 export function defineFeature(feature: Omit<Feature, "id">) {
 	return feature;
 }
