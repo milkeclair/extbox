@@ -31,6 +31,7 @@ async function updateContentScript(
 	registered: boolean,
 ) {
 	if (!matches?.length || active === registered) return;
+
 	if (active) {
 		await browser.scripting.registerContentScripts([
 			{ id, matches, js: [`${id}.content.js`] },
@@ -42,12 +43,14 @@ async function updateContentScript(
 
 async function reconcile() {
 	const settings = await readEffectiveSettings();
+
 	await browser.menus.removeAll();
 	const registered = await registeredScriptIds();
 
 	for (const feature of features) {
 		try {
 			const active = settings[feature.id] && (await hasPermissions(feature));
+
 			updateBackground(feature, active);
 			if (active && settings.menus) registerMenu(feature);
 			await updateContentScript(feature, active, registered.has(feature.id));
@@ -58,17 +61,18 @@ async function reconcile() {
 }
 
 // 設定変更と権限変更が続いても、メニューの削除と再登録が重ならないようにする。
-let pending = Promise.resolve();
 function refresh() {
-	pending = pending.then(reconcile).catch(console.error);
+	navigator.locks.request("extbox:refresh", reconcile).catch(console.error);
 }
 
 listenMenus();
 listenCommands();
+
 browser.storage.sync.onChanged.addListener(refresh);
 browser.storage.local.onChanged.addListener(refresh);
 browser.permissions.onAdded.addListener(refresh);
 browser.permissions.onRemoved.addListener(refresh);
 browser.runtime.onInstalled.addListener(refresh);
 browser.runtime.onStartup.addListener(refresh);
+
 refresh();

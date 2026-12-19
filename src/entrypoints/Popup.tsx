@@ -11,21 +11,24 @@ async function getActiveTabUrl() {
 }
 
 async function invoke(feature: Feature) {
-	await executeAction(feature, await getActiveTabUrl());
+	// 表示時の URL を使い回すと、ページ内遷移の前の URL をコピーしてしまう。
+	const url = await getActiveTabUrl();
+	await executeAction(feature, url);
 }
 
 export function Popup({ data, run }: SettingsProps) {
 	const [url, setUrl] = useState<string>();
+
 	useEffect(() => {
-		let cancelled = false;
+		const controller = new AbortController();
+
 		getActiveTabUrl()
 			.then((value) => {
-				if (!cancelled) setUrl(value);
+				if (!controller.signal.aborted) setUrl(value);
 			})
 			.catch(console.error);
-		return () => {
-			cancelled = true;
-		};
+
+		return () => controller.abort();
 	}, []);
 
 	const actions = activeFeatures(data).filter(

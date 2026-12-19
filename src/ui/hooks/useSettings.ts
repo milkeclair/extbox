@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { hasPermissions } from "../../core/permissions";
 import { getLocallyDisabledIds } from "../../core/storage/local";
 import { currentTheme, readSyncedSettings } from "../../core/storage/sync";
@@ -13,6 +13,7 @@ async function loadPermissions() {
 			],
 		),
 	);
+
 	return Object.fromEntries(entries);
 }
 
@@ -23,6 +24,7 @@ async function loadSettings() {
 		currentTheme(),
 		loadPermissions(),
 	]);
+
 	return { settings, disabled, theme, grants };
 }
 
@@ -44,21 +46,21 @@ export function activeFeatures({
 	);
 }
 
-export function useSettings() {
+function useSettingsSnapshot(onError: (message: string) => void) {
 	const [data, setData] = useState<SettingsSnapshot>();
-	const [message, setMessage] = useState("");
+	const latestRequest = useRef<Promise<SettingsSnapshot> | null>(null);
 
 	useEffect(() => {
-		let revision = 0;
-
-		// 連続した変更通知のうち、最後に開始した読み込みだけを反映する。
+		// 権限と設定の通知が重なると、古い読み込みが後から完了して表示を巻き戻すことがある。
 		async function refresh() {
-			const token = ++revision;
+			const request = loadSettings();
+			latestRequest.current = request;
+
 			try {
-				const result = await loadSettings();
-				if (token === revision) setData(result);
+				const result = await request;
+				if (latestRequest.current === request) setData(result);
 			} catch (error) {
-				if (token === revision) setMessage(String(error));
+				if (latestRequest.current === request) onError(String(error));
 			}
 		}
 
@@ -67,16 +69,24 @@ export function useSettings() {
 			browser.permissions.onAdded,
 			browser.permissions.onRemoved,
 		];
+
 		for (const event of events) event.addListener(refresh);
 		void refresh();
 
 		return () => {
-			revision++;
+			latestRequest.current = null;
 			for (const event of events) event.removeListener(refresh);
 		};
-	}, []);
+	}, [onError]);
 
+	return data;
+}
+
+export function useSettings() {
+	const [message, setMessage] = useState("");
+	const data = useSettingsSnapshot(setMessage);
 	const theme = data?.theme;
+
 	useEffect(() => {
 		if (theme) document.documentElement.dataset.theme = theme;
 	}, [theme]);
