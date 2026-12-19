@@ -1,0 +1,130 @@
+import { expect, test } from "bun:test";
+import {
+	chmodSync,
+	copyFileSync,
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+function createDraft() {
+	const cwd = mkdtempSync(join(tmpdir(), "extbox-signing-"));
+	const file = (name: string) => join(cwd, name);
+	const write = (name: string) => writeFileSync(file(name), "fixture");
+
+	for (const dir of ["draft", "dist", "bin"]) mkdirSync(file(dir));
+	write("dist/manifest.json");
+	write("dist/app.js");
+
+	for (const cli of ["gh", "bunx", "git", "find", "unzip"]) {
+		const target = file(`bin/${cli}`);
+		copyFileSync(join(import.meta.dir, "signing.test.sh"), target);
+		chmodSync(target, 0o700);
+	}
+
+	function run(step: "source" | "sign", scenario = "success") {
+		const result = Bun.spawnSync(
+			["/bin/bash", join(import.meta.dir, `${step}.sh`), "0.1.0"],
+			{
+				cwd,
+				env: {
+					PATH: `${file("bin")}:/usr/bin:/bin:/sbin`,
+					GH_TOKEN: "fixture-github",
+					...(step === "sign" && {
+						WEB_EXT_API_KEY: "fixture-issuer",
+						WEB_EXT_API_SECRET: scenario === "missing" ? "" : "fixture-secret",
+					}),
+					SCENARIO: scenario,
+				},
+			},
+		);
+
+		const output = result.stdout.toString();
+		const logs = output + result.stderr.toString();
+		expect(/private-output|fixture-(github|issuer|secret)/.test(logs)).toBe(
+			false,
+		);
+		expect(existsSync(file("exposure"))).toBe(false);
+
+		return result.exitCode;
+	}
+
+	return {
+		run,
+		write,
+		pending: () => existsSync(file("draft/signing-pending.txt")),
+		saved: () => existsSync(file("draft/extbox-0.1.0.xpi")),
+		attempts: () =>
+			existsSync(file("attempts"))
+				? readFileSync(file("attempts"), "utf8")
+				: "",
+		[Symbol.dispose]: () => rmSync(cwd, { recursive: true, force: true }),
+	};
+}
+
+for (const scenario of ["success", "cose"]) {
+	test(`既知の署名メタデータと一致する配布物を保存する (${scenario})`, () => {
+		using draft = createDraft();
+		expect(draft.run("source")).toBe(0);
+		expect(draft.run("sign", scenario)).toBe(0);
+		expect(draft.saved()).toBe(true);
+		expect(draft.pending()).toBe(false);
+		expect(draft.run("source")).not.toBe(0);
+	});
+}
+
+for (const scenario of ["missing", "unavailable", "reserve_failed"]) {
+	test(`申請前の失敗は再試行できる (${scenario})`, () => {
+		using draft = createDraft();
+		expect(draft.run("source")).toBe(0);
+		expect(draft.run("sign", scenario)).not.toBe(0);
+		expect(draft.attempts()).toBe("");
+		expect(draft.pending()).toBe(false);
+		expect(draft.run("source")).toBe(0);
+	});
+}
+
+test("手動で添付された XPI は自動公開しない", () => {
+	using draft = createDraft();
+	draft.write("draft/extbox-0.1.0.xpi");
+	expect(draft.run("source")).not.toBe(0);
+});
+
+for (const scenario of [
+	"timeout",
+	"source_failed",
+	"rejected",
+	"no_xpi",
+	"multiple",
+	"changed",
+	"extra",
+	"missing_file",
+	"unknown_meta",
+	"partial_cose",
+	"empty_signature",
+	"find_failed",
+	"unzip_failed",
+]) {
+	test(`申請後の失敗や照合不能時は保存と再申請を止める (${scenario})`, () => {
+		using draft = createDraft();
+		expect(draft.run("source")).toBe(0);
+		expect(draft.run("sign", scenario)).not.toBe(0);
+		expect(draft.saved()).toBe(false);
+		expect(draft.pending()).toBe(true);
+		expect(draft.run("source")).not.toBe(0);
+		expect(draft.attempts()).toBe("upload\n");
+	});
+}
+
+test("添付の途中で失敗した場合も再申請を止める", () => {
+	using draft = createDraft();
+	expect(draft.run("source")).toBe(0);
+	expect(draft.run("sign", "save_failed")).not.toBe(0);
+	expect(draft.pending()).toBe(true);
+	expect(draft.run("source")).not.toBe(0);
+});
