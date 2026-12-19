@@ -41,3 +41,10 @@ export async function releaseUnusedPermissions(
 	if (origins.length || permissions.length)
 		await browser.permissions.remove({ origins, permissions });
 }
+
+export async function requestPermissions(feature: Feature) {
+	const granted = await browser.permissions.request(
+		requiredPermissions(feature),
+	);
+	if (!granted) throw Error("権限が必要です");
+}

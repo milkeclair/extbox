@@ -5,7 +5,7 @@ import type { RunTask } from "../../ui/hooks/useSettings";
 import styles from "../app.module.css";
 
 export function BackupSettings({ run }: { run: RunTask }) {
-	function importFile(event: ChangeEvent<HTMLInputElement>) {
+	function handleImport(event: ChangeEvent<HTMLInputElement>) {
 		const input = event.currentTarget;
 		const file = input.files?.[0];
 		if (file) run(restore(file));
@@ -22,7 +22,7 @@ export function BackupSettings({ run }: { run: RunTask }) {
 				<Button onClick={() => run(backup())}>エクスポート</Button>
 				<label className={styles.file}>
 					インポート
-					<input type="file" accept=".json" onChange={importFile} />
+					<input type="file" accept=".json" onChange={handleImport} />
 				</label>
 			</div>
 		</>

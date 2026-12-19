@@ -11,7 +11,7 @@ import { Popup } from "./Popup";
 const isPopup = location.pathname === "/popup.html";
 
 function App() {
-	const { data, run, message } = useSettings(isPopup);
+	const { data, run, message } = useSettings();
 	if (!data) return <p>{message || "読み込み中…"}</p>;
 
 	return (

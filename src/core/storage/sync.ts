@@ -44,3 +44,11 @@ export function theme(value: unknown) {
 export async function currentTheme() {
 	return theme((await browser.storage.sync.get("theme")).theme ?? "system");
 }
+
+export function saveSetting(key: string, value: boolean) {
+	return browser.storage.sync.set({ [key]: value });
+}
+
+export function saveTheme(value: string) {
+	return browser.storage.sync.set({ theme: theme(value) });
+}

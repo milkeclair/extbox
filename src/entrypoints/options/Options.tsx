@@ -1,8 +1,9 @@
 import { useState } from "react";
 import type { Feature } from "../../core/feature/defineFeature";
+import { saveTheme } from "../../core/storage/sync";
 import { features } from "../../registry";
 import { Card, SearchInput, Select, SettingRow } from "../../ui/components";
-import type { SettingsProps } from "../../ui/hooks/useSettings";
+import { activeFeatures, type SettingsProps } from "../../ui/hooks/useSettings";
 import styles from "../app.module.css";
 import { BackupSettings } from "./BackupSettings";
 import { FeatureCard } from "./FeatureCard";
@@ -26,7 +27,7 @@ export function Options({ data, run }: SettingsProps) {
 			<div className={styles.heading}>
 				<h2>機能</h2>
 				<p>
-					{data.activeFeatures.length} / {features.length} 有効
+					{activeFeatures(data).length} / {features.length} 有効
 				</p>
 			</div>
 			<SearchInput
@@ -35,7 +36,14 @@ export function Options({ data, run }: SettingsProps) {
 			/>
 			{!visible.length && <p>一致する機能はありません。</p>}
 			{visible.map((feature) => (
-				<FeatureCard key={feature.id} feature={feature} data={data} run={run} />
+				<FeatureCard
+					key={feature.id}
+					feature={feature}
+					settings={data.settings}
+					disabledHere={data.disabled.includes(feature.id)}
+					granted={data.grants[feature.id]}
+					run={run}
+				/>
 			))}
 
 			<h2>共通設定</h2>
@@ -44,9 +52,7 @@ export function Options({ data, run }: SettingsProps) {
 					<Select
 						aria-label="テーマ"
 						value={data.theme}
-						onChange={(event) =>
-							run(browser.storage.sync.set({ theme: event.target.value }))
-						}
+						onChange={(event) => run(saveTheme(event.target.value))}
 					>
 						<option value="system">システム</option>
 						<option value="light">ライト</option>

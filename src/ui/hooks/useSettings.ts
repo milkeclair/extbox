@@ -16,70 +16,77 @@ async function loadPermissions() {
 	return Object.fromEntries(entries);
 }
 
-async function snapshot(isPopup: boolean) {
-	const [settings, disabled, theme, grants, tabs] = await Promise.all([
+async function loadSettings() {
+	const [settings, disabled, theme, grants] = await Promise.all([
 		readSyncedSettings(),
 		getLocallyDisabledIds(),
 		currentTheme(),
 		loadPermissions(),
-		isPopup ? browser.tabs.query({ active: true, currentWindow: true }) : [],
 	]);
-
-	const activeFeatures = features.filter(
-		({ id }) => settings[id] && grants[id] && !disabled.includes(id),
-	);
-
-	return {
-		activeFeatures,
-		settings,
-		disabled,
-		theme,
-		url: tabs[0]?.url,
-		grants,
-	};
+	return { settings, disabled, theme, grants };
 }
 
+type SettingsSnapshot = Awaited<ReturnType<typeof loadSettings>>;
 export type RunTask = (task: Promise<unknown>, success?: string) => void;
-type SettingsSnapshot = Awaited<ReturnType<typeof snapshot>>;
 
 export interface SettingsProps {
 	data: SettingsSnapshot;
 	run: RunTask;
 }
 
-export function useSettings(isPopup: boolean) {
+export function activeFeatures({
+	settings,
+	grants,
+	disabled,
+}: SettingsSnapshot) {
+	return features.filter(
+		({ id }) => settings[id] && grants[id] && !disabled.includes(id),
+	);
+}
+
+export function useSettings() {
 	const [data, setData] = useState<SettingsSnapshot>();
 	const [message, setMessage] = useState("");
 
 	useEffect(() => {
 		let revision = 0;
-		function refresh() {
+
+		// 連続した変更通知のうち、最後に開始した読み込みだけを反映する。
+		async function refresh() {
 			const token = ++revision;
-			snapshot(isPopup)
-				.then((result) => {
-					if (token === revision) setData(result);
-				})
-				.catch((e) => setMessage(String(e)));
+			try {
+				const result = await loadSettings();
+				if (token === revision) setData(result);
+			} catch (error) {
+				if (token === revision) setMessage(String(error));
+			}
 		}
+
 		const events = [
 			browser.storage.onChanged,
 			browser.permissions.onAdded,
 			browser.permissions.onRemoved,
 		];
 		for (const event of events) event.addListener(refresh);
-		refresh();
+		void refresh();
+
 		return () => {
+			revision++;
 			for (const event of events) event.removeListener(refresh);
 		};
-	}, [isPopup]);
+	}, []);
 
+	const theme = data?.theme;
 	useEffect(() => {
-		if (data) document.documentElement.dataset.theme = data.theme;
-	}, [data]);
+		if (theme) document.documentElement.dataset.theme = theme;
+	}, [theme]);
 
 	function run(task: Promise<unknown>, success = "") {
 		setMessage("");
-		task.then(() => setMessage(success)).catch((e) => setMessage(String(e)));
+		task
+			.then(() => setMessage(success))
+			.catch((error) => setMessage(String(error)));
 	}
+
 	return { data, message, run };
 }

@@ -1,6 +1,14 @@
 import type { Feature } from "../feature/defineFeature";
-import { hasPermissions } from "../permissions";
-import { readEffectiveSettings } from "../storage/sync";
+import {
+	hasPermissions,
+	releaseUnusedPermissions,
+	requestPermissions,
+} from "../permissions";
+import {
+	type Preferences,
+	readEffectiveSettings,
+	saveSetting,
+} from "../storage/sync";
 import { matchesSite } from "./matches";
 
 export async function executeAction(feature: Feature, url?: string) {
@@ -18,4 +26,14 @@ export async function executeAction(feature: Feature, url?: string) {
 		]),
 	);
 	await feature.action.run(url, options);
+}
+
+export async function enableFeature(feature: Feature, granted: boolean) {
+	if (!granted) await requestPermissions(feature);
+	await saveSetting(feature.id, true);
+}
+
+export async function disableFeature(feature: Feature, settings: Preferences) {
+	await saveSetting(feature.id, false);
+	await releaseUnusedPermissions(feature, settings);
 }

@@ -1,18 +1,36 @@
+import { useEffect, useState } from "react";
 import type { Feature } from "../core/feature/defineFeature";
 import { executeAction } from "../core/feature/lifecycle";
 import { matchesSite } from "../core/feature/matches";
 import { Button } from "../ui/components";
-import type { SettingsProps } from "../ui/hooks/useSettings";
+import { activeFeatures, type SettingsProps } from "../ui/hooks/useSettings";
+
+async function getActiveTabUrl() {
+	const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+	return tab?.url;
+}
 
 async function invoke(feature: Feature) {
-	const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-	await executeAction(feature, tab?.url);
+	await executeAction(feature, await getActiveTabUrl());
 }
 
 export function Popup({ data, run }: SettingsProps) {
-	const actions = data.activeFeatures.filter(
+	const [url, setUrl] = useState<string>();
+	useEffect(() => {
+		let cancelled = false;
+		getActiveTabUrl()
+			.then((value) => {
+				if (!cancelled) setUrl(value);
+			})
+			.catch(console.error);
+		return () => {
+			cancelled = true;
+		};
+	}, []);
+
+	const actions = activeFeatures(data).filter(
 		({ action, matches }) =>
-			action && action.popup !== false && matchesSite(matches, data.url),
+			action && action.popup !== false && matchesSite(matches, url),
 	);
 
 	return (
