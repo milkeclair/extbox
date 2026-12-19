@@ -78,6 +78,7 @@ function featureSource() {
 	if (values.settings) lines.push('settings: { example: "サンプル設定" },');
 	if (values.background) lines.push("background,");
 	lines.push(actionSource(), "});");
+
 	return lines.join("\n");
 }
 
@@ -86,12 +87,14 @@ function writeTemplate(file: string) {
 		`${import.meta.dir}/templates/${file}.tpl`,
 		"utf8",
 	);
+
 	writeFileSync(`${dir}/${file}`, source.replaceAll("{{id}}", id));
 }
 
 const dir = `src/features/${id}`;
 mkdirSync(dir);
 writeFileSync(`${dir}/feature.ts`, featureSource());
+
 if (values.background) writeTemplate("background.ts");
 if (values.content) {
 	writeTemplate("content.ts");
@@ -103,8 +106,10 @@ if (values.settings) {
 }
 
 generate();
+
 const result = Bun.spawnSync(["bun", "run", "biome", "check", "--write", dir], {
 	stderr: "inherit",
 });
 if (result.exitCode) process.exit(result.exitCode);
+
 console.log(dir);

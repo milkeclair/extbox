@@ -11,6 +11,7 @@ import { SyncedSwitch } from "./SyncedSwitch";
 
 function matchesQuery(feature: Feature, query: string) {
 	const { name, category, description, id, keywords = [] } = feature;
+
 	return [name, category, description, id, ...keywords]
 		.join(" ")
 		.toLowerCase()
@@ -30,10 +31,12 @@ export function Options({ data, run }: SettingsProps) {
 					{activeFeatures(data).length} / {features.length} 有効
 				</p>
 			</div>
+
 			<SearchInput
 				value={query}
 				onChange={(event) => setQuery(event.target.value)}
 			/>
+
 			{!visible.length && <p>一致する機能はありません。</p>}
 			{visible.map((feature) => (
 				<FeatureCard
@@ -46,6 +49,15 @@ export function Options({ data, run }: SettingsProps) {
 				/>
 			))}
 
+			<GeneralSettings data={data} run={run} />
+			<BackupSettings run={run} />
+		</>
+	);
+}
+
+function GeneralSettings({ data, run }: SettingsProps) {
+	return (
+		<>
 			<h2>共通設定</h2>
 			<Card>
 				<SettingRow label="テーマ">
@@ -59,6 +71,7 @@ export function Options({ data, run }: SettingsProps) {
 						<option value="dark">ダーク</option>
 					</Select>
 				</SettingRow>
+
 				<SyncedSwitch
 					name="menus"
 					label="右クリックメニューに表示"
@@ -66,8 +79,6 @@ export function Options({ data, run }: SettingsProps) {
 					run={run}
 				/>
 			</Card>
-
-			<BackupSettings run={run} />
 		</>
 	);
 }

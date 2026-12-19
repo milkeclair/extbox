@@ -9,8 +9,11 @@ export function BackupSettings({ run }: { run: RunTask }) {
 		const input = event.currentTarget;
 		const file = input.files?.[0];
 		if (file) run(restore(file));
+
+		// 同じファイルを再選択しても change が発火するように選択を解除する。
 		input.value = "";
 	}
+
 	return (
 		<>
 			<h2>同期とバックアップ</h2>

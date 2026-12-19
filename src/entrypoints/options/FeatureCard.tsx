@@ -52,8 +52,10 @@ function FeatureSettings({
 }: Props) {
 	const { id, name, permissions = [], matches = [] } = feature;
 	const Panel = panels[id] ?? Fragment;
+
 	const rows = Object.entries(feature.settings ?? {}).map(([key, label]) => {
 		const settingName = `${id}.${key}`;
+
 		return (
 			<SyncedSwitch
 				key={settingName}
@@ -75,7 +77,9 @@ function FeatureSettings({
 					<Button onClick={() => run(requestPermissions(feature))}>許可</Button>
 				</SettingRow>
 			)}
+
 			<Panel>{rows}</Panel>
+
 			<SettingRow label="この端末でのみ停止">
 				<Switch
 					label={`${name}をこの端末でのみ停止`}

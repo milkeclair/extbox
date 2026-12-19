@@ -1,11 +1,14 @@
 import type { ComponentProps, ReactNode } from "react";
 import s from "./controls.module.css";
+
 export function Button(props: ComponentProps<"button">) {
 	return <button type="button" className={s.button} {...props} />;
 }
+
 export function Card({ children }: { children: ReactNode }) {
 	return <section className={s.card}>{children}</section>;
 }
+
 export function SettingRow({
 	label,
 	detail,
@@ -25,6 +28,7 @@ export function SettingRow({
 		</div>
 	);
 }
+
 export function Switch({
 	label,
 	checked,
@@ -46,6 +50,7 @@ export function Switch({
 		/>
 	);
 }
+
 export function SearchInput(props: ComponentProps<"input">) {
 	return (
 		<input
@@ -57,6 +62,7 @@ export function SearchInput(props: ComponentProps<"input">) {
 		/>
 	);
 }
+
 export function Select(props: ComponentProps<"select">) {
 	return <select className={s.button} {...props} />;
 }

@@ -7,9 +7,11 @@ export function createManifest(features: Feature[]) {
 	];
 	const resources = [];
 	const commands: Record<string, { description: string }> = {};
+
 	for (const { id, matches, action } of features) {
 		if (matches?.length)
 			resources.push({ resources: [`${id}.content.css`], matches });
+
 		if (action?.command) commands[id] = { description: action.title };
 	}
 

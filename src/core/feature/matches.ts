@@ -11,13 +11,16 @@ function matchesPath(pattern: string, path: string) {
 		.split("*")
 		.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
 		.join(".*");
+
 	return new RegExp(`^/${expression}$`).test(path);
 }
 
 export function matchesSite(patterns: string[] | undefined, url?: string) {
 	if (!patterns?.length) return true;
 	if (!url || !/^https?:/.test(url)) return false;
+
 	const page = new URL(url);
+
 	return patterns.some((pattern) => {
 		const [scheme, host, ...parts] = pattern.split(/:\/\/|\//);
 		if (!host || (scheme !== "*" && `${scheme}:` !== page.protocol))

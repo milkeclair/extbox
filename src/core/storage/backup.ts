@@ -6,6 +6,7 @@ export async function backup() {
 		theme: await currentTheme(),
 		settings: await readSyncedSettings(),
 	};
+
 	const json = JSON.stringify(data, null, 2);
 	const file = new Blob([json], { type: "application/json" });
 
@@ -26,12 +27,14 @@ export function parseBackup(data: unknown) {
 		!("theme" in data)
 	)
 		throw Error("Extbox の設定ファイルを選択してください");
+
 	return { settings: parseSettings(data.settings), theme: theme(data.theme) };
 }
 
 export async function restore(file: File) {
 	const data: unknown = JSON.parse(await file.text());
 	const { settings, theme } = parseBackup(data);
+
 	if (confirm("同期設定をファイルの内容で置き換えますか？"))
 		await browser.storage.sync.set({ ...settings, theme });
 }

@@ -20,6 +20,7 @@ export async function releaseUnusedPermissions(
 	feature: Feature,
 	state: Preferences,
 ) {
+	// Firefox の権限は拡張全体で共有されるため、一括解除すると他の機能も止まる。
 	const otherFeatures = features.filter(
 		({ id }) => id !== feature.id && state[id],
 	);
@@ -46,5 +47,6 @@ export async function requestPermissions(feature: Feature) {
 	const granted = await browser.permissions.request(
 		requiredPermissions(feature),
 	);
+
 	if (!granted) throw Error("権限が必要です");
 }
