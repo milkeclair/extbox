@@ -1,5 +1,6 @@
 import { features } from "../../registry";
-import type { Preferences } from "./Preferences";
+
+export type Preferences = Record<string, boolean>;
 
 export function defaultSettings() {
 	const settings: Preferences = { menus: true };

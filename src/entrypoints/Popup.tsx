@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
+import type { Feature } from "../core/feature/defineFeature";
 import { executeAction } from "../core/feature/executeAction";
-import type { Feature } from "../core/feature/Feature";
 import { matchesSite } from "../core/feature/matches";
 import { Button } from "../ui/components/Button";
 import { activeFeatures } from "../ui/settings/activeFeatures";
-import type { SettingsProps } from "../ui/settings/SettingsProps";
+import type { SettingsProps } from "./options/Options";
 
 async function getActiveTabUrl() {
 	const [tab] = await browser.tabs.query({ active: true, currentWindow: true });

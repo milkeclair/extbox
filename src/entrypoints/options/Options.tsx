@@ -1,9 +1,10 @@
 import { useState } from "react";
-import type { Feature } from "../../core/feature/Feature";
+import type { Feature } from "../../core/feature/defineFeature";
 import { features } from "../../registry";
 import { SearchInput } from "../../ui/components/SearchInput";
+import type { RunTask } from "../../ui/hooks/useSettings";
 import { activeFeatures } from "../../ui/settings/activeFeatures";
-import type { SettingsProps } from "../../ui/settings/SettingsProps";
+import type { SettingsSnapshot } from "../../ui/settings/loadSettings";
 import styles from "../app.module.css";
 import { BackupSettings } from "./BackupSettings";
 import { FeatureCard } from "./FeatureCard";
@@ -16,6 +17,11 @@ function matchesQuery(feature: Feature, query: string) {
 		.join(" ")
 		.toLowerCase()
 		.includes(query);
+}
+
+export interface SettingsProps {
+	data: SettingsSnapshot;
+	run: RunTask;
 }
 
 export function Options({ data, run }: SettingsProps) {

@@ -1,5 +1,5 @@
 import { features } from "../../registry";
-import type { SettingsSnapshot } from "./SettingsSnapshot";
+import type { SettingsSnapshot } from "./loadSettings";
 
 export function activeFeatures({
 	settings,

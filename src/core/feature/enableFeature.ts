@@ -1,6 +1,6 @@
 import { requestPermissions } from "../permissions/requestPermissions";
 import { saveSetting } from "../storage/saveSetting";
-import type { Feature } from "./Feature";
+import type { Feature } from "./defineFeature";
 
 export async function enableFeature(feature: Feature, granted: boolean) {
 	// 権限要求にはユーザー操作が必要。ストレージの変更通知まで遅らせると要求できない。

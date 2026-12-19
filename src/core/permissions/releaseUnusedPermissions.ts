@@ -1,6 +1,6 @@
 import { features } from "../../registry";
-import type { Feature } from "../feature/Feature";
-import type { Preferences } from "../storage/Preferences";
+import type { Feature } from "../feature/defineFeature";
+import type { Preferences } from "../storage/defaultSettings";
 import { requiredPermissions } from "./requiredPermissions";
 
 export async function releaseUnusedPermissions(

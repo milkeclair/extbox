@@ -1,10 +1,20 @@
+import type { Feature } from "../../core/feature/defineFeature";
 import { disableFeature } from "../../core/feature/disableFeature";
 import { enableFeature } from "../../core/feature/enableFeature";
+import type { Preferences } from "../../core/storage/defaultSettings";
 import { Card } from "../../ui/components/Card";
 import { SettingRow } from "../../ui/components/SettingRow";
 import { Switch } from "../../ui/components/Switch";
-import type { FeatureCardProps } from "./FeatureCardProps";
+import type { RunTask } from "../../ui/hooks/useSettings";
 import { FeatureSettings } from "./FeatureSettings";
+
+export interface FeatureCardProps {
+	feature: Feature;
+	settings: Preferences;
+	granted: boolean;
+	disabledHere: boolean;
+	run: RunTask;
+}
 
 export function FeatureCard(props: FeatureCardProps) {
 	const { feature, settings, granted, run } = props;

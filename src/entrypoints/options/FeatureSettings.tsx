@@ -5,7 +5,7 @@ import { panels } from "../../settingsRegistry";
 import { Button } from "../../ui/components/Button";
 import { SettingRow } from "../../ui/components/SettingRow";
 import { Switch } from "../../ui/components/Switch";
-import type { FeatureCardProps } from "./FeatureCardProps";
+import type { FeatureCardProps } from "./FeatureCard";
 import { SyncedSwitch } from "./SyncedSwitch";
 
 export function FeatureSettings({

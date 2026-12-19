@@ -1,4 +1,4 @@
-import type { Feature } from "../feature/Feature";
+import type { Feature } from "../feature/defineFeature";
 import { requiredPermissions } from "./requiredPermissions";
 
 export async function requestPermissions(feature: Feature) {

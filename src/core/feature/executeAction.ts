@@ -1,6 +1,6 @@
 import { hasPermissions } from "../permissions/hasPermissions";
 import { readEffectiveSettings } from "../storage/readEffectiveSettings";
-import type { Feature } from "./Feature";
+import type { Feature } from "./defineFeature";
 import { matchesSite } from "./matches";
 
 export async function executeAction(feature: Feature, url?: string) {

@@ -27,3 +27,5 @@ export async function loadSettings() {
 
 	return { settings, disabled, theme, grants };
 }
+
+export type SettingsSnapshot = Awaited<ReturnType<typeof loadSettings>>;

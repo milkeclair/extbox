@@ -1,4 +1,4 @@
-import type { Feature } from "../feature/Feature";
+import type { Feature } from "../feature/defineFeature";
 
 export function registerMenu(feature: Feature) {
 	if (!feature.action || feature.action.menu === false) return;

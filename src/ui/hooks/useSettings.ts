@@ -19,3 +19,5 @@ export function useSettings() {
 
 	return { data, message, run };
 }
+
+export type RunTask = ReturnType<typeof useSettings>["run"];

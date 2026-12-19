@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { loadSettings } from "../settings/loadSettings";
-import type { SettingsSnapshot } from "../settings/SettingsSnapshot";
+import { loadSettings, type SettingsSnapshot } from "../settings/loadSettings";
 
 export function useSettingsSnapshot(onError: (message: string) => void) {
 	const [data, setData] = useState<SettingsSnapshot>();
