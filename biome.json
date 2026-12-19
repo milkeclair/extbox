@@ -1,0 +1,6 @@
+{
+	"files": {
+		"includes": ["src/**", "!src/registry.ts", "scripts/**", "*.json"]
+	},
+	"css": { "parser": { "cssModules": true } }
+}
