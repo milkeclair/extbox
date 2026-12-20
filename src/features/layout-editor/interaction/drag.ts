@@ -1,8 +1,8 @@
 import { align } from "../layout/align";
 import type { canvas, Layout } from "../layout/canvas";
-import { type Box, type Drop, geometry } from "../layout/geometry";
+import { type Box, geometry } from "../layout/geometry";
 import { place } from "../layout/place";
-import { detect } from "../selection/detect";
+import { drop } from "./drop";
 import { snap } from "./snap";
 
 interface DragOptions {
@@ -22,7 +22,102 @@ const labels = {
 	swap: "入れ替え",
 };
 
-export function drag({ items, start, edge, view, host, motion }: DragOptions) {
+type Session = DragOptions & {
+	initial: Layout;
+	boxes: Box[];
+	area: Box;
+	siblings: DOMRect[];
+};
+
+function resize(session: Session, edge: string, event: PointerEvent) {
+	const { area, items, boxes, view, initial, start } = session;
+	const next = new Map(initial);
+	const delta = {
+		dx: event.clientX - start.clientX,
+		dy: event.clientY - start.clientY,
+	};
+	const targets = new Map<HTMLElement, Box>();
+	const resized = geometry.resize(area, edge, delta, event.shiftKey);
+	items.forEach((node, index) => {
+		const box = boxes[index];
+		const sx = resized.width / area.width;
+		const sy = resized.height / area.height;
+		const to = {
+			x: resized.x + (box.x - area.x) * sx,
+			y: resized.y + (box.y - area.y) * sy,
+			width: box.width * sx,
+			height: box.height * sy,
+		};
+		targets.set(node, to);
+		next.set(node, place(initial, node, box, to));
+	});
+	const result = align(view, next, targets, true);
+	view.apply(result);
+
+	return { result, label: "サイズ変更　Shift で比率を固定" };
+}
+
+function movement(session: Session, event: PointerEvent, free: boolean) {
+	const { start, area, siblings } = session;
+	const dx = event.clientX - start.clientX;
+	const dy = event.clientY - start.clientY;
+	const horizontal = event.shiftKey && Math.abs(dx) > Math.abs(dy);
+	const x = event.shiftKey && !horizontal ? 0 : dx;
+	const y = horizontal ? 0 : dy;
+	if (free) {
+		return { x, y };
+	}
+	const snapped = snap({ ...area, x: area.x + x, y: area.y + y }, siblings);
+
+	return { x: x + snapped.x, y: y + snapped.y };
+}
+
+function translate(
+	session: Session,
+	event: PointerEvent,
+	hit: ReturnType<ReturnType<typeof drop>>,
+	final: boolean,
+) {
+	const { initial, items, view, boxes, motion } = session;
+	const { changed, proposal } = hit;
+	const offset = movement(session, event, event.altKey || Boolean(proposal));
+	const preview = new Map(initial);
+	const result = new Map(initial);
+	items.forEach((item, index) => {
+		const box = boxes[index];
+		const position = { ...box, x: box.x + offset.x, y: box.y + offset.y };
+		preview.set(item, {
+			...place(initial, item, box, position),
+			z: 2147483600,
+		});
+		result.set(item, place(initial, item, box, proposal?.target ?? position));
+	});
+
+	// 分割中に相手の幅を変えると、判定に使う領域も動いてしまう。
+	if (proposal?.zone === "swap") {
+		preview.set(proposal.node, proposal.patch);
+	}
+	view.apply(preview, changed && motion, items);
+	if (!proposal) {
+		return { result, label: "自由移動　Alt で吸着を解除" };
+	}
+	const { target, node, neighbor, patch, zone } = proposal;
+	result.set(node, patch);
+	const destinations = new Map([
+		[items[0], target],
+		[node, neighbor],
+	]);
+
+	return {
+		result:
+			final && zone !== "swap" ? align(view, result, destinations) : result,
+		target,
+		label: labels[zone],
+	};
+}
+
+export function drag(options: DragOptions) {
+	const { items, view, host, edge } = options;
 	view.stop();
 	const initial = view.layout;
 	const boxes = items.map((node) =>
@@ -32,140 +127,21 @@ export function drag({ items, start, edge, view, host, motion }: DragOptions) {
 	const siblings = Array.from(items[0].parentElement?.children ?? [])
 		.filter((node) => node instanceof HTMLElement && !items.includes(node))
 		.slice(0, 80)
-		.map((n) => n.getBoundingClientRect());
-	const hover: {
-		node?: HTMLElement;
-		rect?: Box;
-		zone?: Drop;
-		preview?: Layout;
-	} = {};
+		.map((node) => node.getBoundingClientRect());
 
-	function move(event: PointerEvent, final = false) {
-		const { clientX: x, clientY: y, shiftKey, altKey } = event;
-		const dx = x - start.clientX;
-		const dy = y - start.clientY;
-		const next = new Map(initial);
+	const session = { ...options, initial, boxes, area, siblings };
+	const locate = drop(host, items, initial, boxes[0]);
+
+	function move(
+		event: PointerEvent,
+		final = false,
+	): { result: Layout; label: string; target?: Box } {
 		if (edge) {
-			const targets = new Map<HTMLElement, Box>();
-			const resized = geometry.resize(area, edge, dx, dy, shiftKey);
-			items.forEach((node, i) => {
-				const box = boxes[i];
-				const sx = resized.width / area.width;
-				const sy = resized.height / area.height;
-				const to = {
-					x: resized.x + (box.x - area.x) * sx,
-					y: resized.y + (box.y - area.y) * sy,
-					width: box.width * sx,
-					height: box.height * sy,
-				};
-				targets.set(node, to);
-				next.set(node, place(initial, node, box, to));
-			});
-			const result = align(view, next, targets, true);
-			view.apply(result);
-			return { result, label: "サイズ変更　Shift で比率を固定" };
+			return resize(session, edge, event);
 		}
 
-		const inside =
-			hover.rect &&
-			x >= hover.rect.x &&
-			y >= hover.rect.y &&
-			x <= hover.rect.x + hover.rect.width &&
-			y <= hover.rect.y + hover.rect.height;
-		if (!inside || altKey) {
-			const hit = detect(x, y, host, items);
-			const candidate = hit.path[hit.index];
-			const target =
-				!altKey &&
-				candidate &&
-				!initial.get(candidate)?.locked &&
-				items.length === 1
-					? candidate
-					: undefined;
-			if (target !== hover.node) {
-				hover.node = target;
-				hover.rect = target
-					? geometry.snapshot(target.getBoundingClientRect())
-					: undefined;
-				hover.zone = undefined;
-			}
-		}
-		const rect = hover.rect;
-		const node = hover.node;
-		const edgeZone = rect && geometry.zone(rect, x, y, innerHeight);
-		const proposal =
-			rect && node && edgeZone
-				? edgeZone === "swap"
-					? geometry.swap(boxes[0], rect)
-					: geometry.split(boxes[0], rect, edgeZone)
-				: undefined;
-		const change =
-			hover.zone !== edgeZone || hover.preview?.keys().next().value !== node;
-		if (proposal && node && rect && edgeZone === "swap") {
-			if (change || !hover.preview) {
-				hover.preview = new Map([
-					[node, place(initial, node, rect, proposal[1])],
-				]);
-			}
-			next.set(node, hover.preview.get(node) ?? {});
-		} else {
-			hover.preview = undefined;
-		}
-		hover.zone = edgeZone;
-
-		const horizontal = shiftKey && Math.abs(dx) > Math.abs(dy);
-		const offset = {
-			x: shiftKey && !horizontal ? 0 : dx,
-			y: horizontal ? 0 : dy,
-		};
-		const snapped =
-			altKey || proposal
-				? { x: 0, y: 0 }
-				: snap(
-						{ ...area, x: area.x + offset.x, y: area.y + offset.y },
-						siblings,
-					);
-		items.forEach((item, i) => {
-			const box = boxes[i];
-			next.set(item, {
-				...place(initial, item, box, {
-					...box,
-					x: box.x + offset.x + snapped.x,
-					y: box.y + offset.y + snapped.y,
-				}),
-				z: 2147483600,
-			});
-		});
-		view.apply(next, Boolean(change && motion), items);
-		const result = new Map(next);
-		// ドラッグ中に兄弟の幅を変えると、判定に使う領域まで動いてしまう。
-		if (proposal && node && rect && edgeZone !== "swap") {
-			result.set(node, place(initial, node, rect, proposal[1]));
-		}
-		items.forEach((item, i) => {
-			const { z, ...patch } = next.get(item) ?? {};
-			result.set(
-				item,
-				proposal
-					? place(initial, item, boxes[i], proposal[0])
-					: { ...patch, z: initial.get(item)?.z },
-			);
-		});
-		const split = final && proposal && node && edgeZone !== "swap";
-		return {
-			result: split
-				? align(
-						view,
-						result,
-						new Map([
-							[items[0], proposal[0]],
-							[node, proposal[1]],
-						]),
-					)
-				: result,
-			target: proposal?.[0],
-			label: edgeZone ? labels[edgeZone] : "自由移動　Alt で吸着を解除",
-		};
+		return translate(session, event, locate(event), final);
 	}
+
 	return { move };
 }

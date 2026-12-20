@@ -17,9 +17,9 @@ export interface Patch {
 	locked?: boolean;
 	relative?: boolean;
 }
-export type Layout = Map<HTMLElement, Patch>;
+export type Layout<ElementType = HTMLElement> = Map<ElementType, Patch>;
 
-function paint(node: HTMLElement, p: Patch) {
+function paint(node: HTMLElement, patch: Patch) {
 	const saved = new Map<string, [string, string]>();
 	const set = (name: string, value: string) => {
 		saved.set(name, [
@@ -28,63 +28,10 @@ function paint(node: HTMLElement, p: Patch) {
 		]);
 		node.style.setProperty(name, value, "important");
 	};
-	const detached = p.fixed || p.collapse;
-	set("transition-property", "none");
-	if (detached) {
-		set("position", p.fixed ? "fixed" : "absolute");
-		set("right", "auto");
-		set("bottom", "auto");
-		set("top", "0");
-		set("left", "0");
-		for (const side of ["top", "right", "bottom", "left"]) {
-			set(`margin-${side}`, "0");
-		}
-	} else if (
-		p.z !== undefined &&
-		getComputedStyle(node).position === "static"
-	) {
-		set("position", "relative");
-	}
-	if (p.x || p.y || detached) {
-		set("translate", `${p.x ?? 0}px ${p.y ?? 0}px`);
-	}
-	if (p.width || p.height) {
-		set("box-sizing", "border-box");
-	}
-	for (const dim of ["width", "height"] as const) {
-		const value = p[dim];
-		if (value) {
-			set(dim, `${value}px`);
-			set(`min-${dim}`, "0");
-			set(`max-${dim}`, "none");
-		}
-	}
-	if (p.width) {
-		set("flex-grow", "0");
-		set("flex-shrink", "0");
-		set("flex-basis", "auto");
-	}
-	if (p.scale) {
-		set("transform-origin", "top left");
-		set("scale", String(p.scale));
-	}
-	if (p.z !== undefined) {
-		set("z-index", String(p.z));
-	}
-	if (p.opacity !== undefined) {
-		set("opacity", String(p.opacity));
-	}
-	if (p.scroll) {
-		set("overflow-x", "auto");
-		set("overflow-y", "auto");
-	}
-	if (p.reserved) {
-		set("visibility", "hidden");
-		set("overflow", "hidden");
-	}
-	if (p.hidden) {
-		set("display", "none");
-	}
+	position(node, patch, set);
+	dimensions(patch, set);
+	appearance(patch, set);
+
 	return () => {
 		for (const [key, [value, priority]] of [...saved].reverse()) {
 			if (value) {
@@ -123,17 +70,18 @@ export function canvas() {
 			return;
 		}
 		const after = changed.map((node) => node.getBoundingClientRect());
-		changed.forEach((node, i) => {
-			if (!before[i].width || dragging.includes(node)) {
+		changed.forEach((node, index) => {
+			if (!before[index].width || dragging.includes(node)) {
 				return;
 			}
-			const animation = settle(node, before[i], after[i]);
+			const animation = settle(node, before[index], after[index]);
 			if (animation) {
 				animations.set(node, animation);
 				animation.onfinish = () => animations.delete(node);
 			}
 		});
 	}
+
 	return {
 		apply,
 		get moving() {
@@ -149,4 +97,72 @@ export function canvas() {
 			animations.clear();
 		},
 	};
+}
+
+type SetStyle = (name: string, value: string) => void;
+
+function position(node: HTMLElement, patch: Patch, set: SetStyle) {
+	const detached = patch.fixed || patch.collapse;
+	set("transition-property", "none");
+	if (detached) {
+		set("position", patch.fixed ? "fixed" : "absolute");
+		set("right", "auto");
+		set("bottom", "auto");
+		set("top", "0");
+		set("left", "0");
+		for (const side of ["top", "right", "bottom", "left"]) {
+			set(`margin-${side}`, "0");
+		}
+	} else if (
+		patch.z !== undefined &&
+		getComputedStyle(node).position === "static"
+	) {
+		set("position", "relative");
+	}
+	if (patch.x || patch.y || detached) {
+		set("translate", `${patch.x ?? 0}px ${patch.y ?? 0}px`);
+	}
+}
+
+function dimensions(patch: Patch, set: SetStyle) {
+	if (patch.width || patch.height) {
+		set("box-sizing", "border-box");
+	}
+	for (const dim of ["width", "height"] as const) {
+		const value = patch[dim];
+		if (value) {
+			set(dim, `${value}px`);
+			set(`min-${dim}`, "0");
+			set(`max-${dim}`, "none");
+		}
+	}
+	if (patch.width) {
+		set("flex-grow", "0");
+		set("flex-shrink", "0");
+		set("flex-basis", "auto");
+	}
+	if (patch.scale) {
+		set("transform-origin", "top left");
+		set("scale", String(patch.scale));
+	}
+}
+
+function appearance(patch: Patch, set: SetStyle) {
+	if (patch.z !== undefined) {
+		set("z-index", String(patch.z));
+	}
+	if (patch.opacity !== undefined) {
+		set("opacity", String(patch.opacity));
+	}
+	if (patch.scroll) {
+		set("overflow-x", "auto");
+		set("overflow-y", "auto");
+	}
+	if (patch.reserved) {
+		set("visibility", "hidden");
+		set("overflow", "hidden");
+	}
+	if (patch.hidden) {
+		set("display", "none");
+	}
 }

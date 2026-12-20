@@ -1,0 +1,46 @@
+import type { Layout } from "../layout/canvas";
+
+interface Choice {
+	event: PointerEvent;
+	selection: HTMLElement[];
+	layout: Layout;
+	node?: HTMLElement;
+}
+
+export function choose({ event, selection, layout, node }: Choice) {
+	const under = selection.find((item) => {
+		const box = item.getBoundingClientRect();
+
+		return (
+			event.clientX >= box.left &&
+			event.clientX < box.right &&
+			event.clientY >= box.top &&
+			event.clientY < box.bottom
+		);
+	});
+
+	const item = node ?? under;
+	if (event.ctrlKey || event.metaKey || !item) {
+		return { range: true };
+	}
+	const group = layout.get(item)?.group;
+	const members = group
+		? [...layout.keys()].filter((member) => layout.get(member)?.group === group)
+		: [item];
+
+	if (event.shiftKey) {
+		const others = selection.filter(
+			(selected) =>
+				!members.some(
+					(member) => member.contains(selected) || selected.contains(member),
+				),
+		);
+
+		return {
+			items: selection.includes(item) ? others : [...others, ...members],
+			toggle: true,
+		};
+	}
+
+	return { items: under && selection.includes(item) ? undefined : members };
+}

@@ -11,58 +11,65 @@ function snapshot({ x, y, width, height }: Box): Box {
 	return { x, y, width, height };
 }
 
-function split(a: Box, b: Box, edge: Exclude<Drop, "swap">): [Box, Box] {
+function split(
+	source: Box,
+	target: Box,
+	edge: Exclude<Drop, "swap">,
+): [Box, Box] {
 	const horizontal = edge === "left" || edge === "right";
 	const size = horizontal ? "width" : "height";
 	const start = horizontal ? "x" : "y";
 	const adjacent =
-		Math.abs(a[start] + a[size] - b[start]) < 64 ||
-		Math.abs(b[start] + b[size] - a[start]) < 64;
-	const area = adjacent ? bounds([a, b]) : b;
+		Math.abs(source[start] + source[size] - target[start]) < 64 ||
+		Math.abs(target[start] + target[size] - source[start]) < 64;
+	const area = adjacent ? bounds([source, target]) : target;
 	const half = Math.floor((area[size] - 8) / 2);
 	const first = { ...area, [size]: half };
 	const last = { ...first, [start]: area[start] + half + 8 };
+
 	return edge === "left" || edge === "top" ? [first, last] : [last, first];
 }
 
 function bounds(boxes: Box[]): Box {
-	const x = Math.min(...boxes.map((b) => b.x));
-	const y = Math.min(...boxes.map((b) => b.y));
+	const x = Math.min(...boxes.map((target) => target.x));
+	const y = Math.min(...boxes.map((target) => target.y));
+
 	return {
 		x,
 		y,
-		width: Math.max(...boxes.map((b) => b.x + b.width)) - x,
-		height: Math.max(...boxes.map((b) => b.y + b.height)) - y,
+		width: Math.max(...boxes.map((target) => target.x + target.width)) - x,
+		height: Math.max(...boxes.map((target) => target.y + target.height)) - y,
 	};
 }
 
-function swap(a: Box, b: Box): [Box, Box] {
+function swap(source: Box, target: Box): [Box, Box] {
 	// 幅が異なる左右のパネルでも、外側の端と間隔は維持する。
-	if (a.x + a.width <= b.x + 1) {
+	if (source.x + source.width <= target.x + 1) {
 		return [
-			{ ...a, x: b.x + b.width - a.width },
-			{ ...b, x: a.x },
+			{ ...source, x: target.x + target.width - source.width },
+			{ ...target, x: source.x },
 		];
 	}
-	if (b.x + b.width <= a.x + 1) {
+	if (target.x + target.width <= source.x + 1) {
 		return [
-			{ ...a, x: b.x },
-			{ ...b, x: a.x + a.width - b.width },
+			{ ...source, x: target.x },
+			{ ...target, x: source.x + source.width - target.width },
 		];
 	}
-	if (a.y + a.height <= b.y + 1) {
+	if (source.y + source.height <= target.y + 1) {
 		return [
-			{ ...a, y: b.y + b.height - a.height },
-			{ ...b, y: a.y },
+			{ ...source, y: target.y + target.height - source.height },
+			{ ...target, y: source.y },
 		];
 	}
-	if (b.y + b.height <= a.y + 1) {
+	if (target.y + target.height <= source.y + 1) {
 		return [
-			{ ...a, y: b.y },
-			{ ...b, y: a.y + a.height - b.height },
+			{ ...source, y: target.y },
+			{ ...target, y: source.y + source.height - target.height },
 		];
 	}
-	return [b, a];
+
+	return [target, source];
 }
 
 function docked(parent: Box, side: Box, left: boolean, height: number) {
@@ -74,45 +81,55 @@ function docked(parent: Box, side: Box, left: boolean, height: number) {
 		width: slot.width - 16,
 		height,
 	};
+
 	return { column, target };
 }
 
 function zone(box: Box, x: number, y: number, viewportHeight = Infinity): Drop {
-	const u = (x - box.x) / box.width;
+	const horizontal = (x - box.x) / box.width;
 	// 長いコメント欄でも、見えている範囲の中央へ落とせば交換できる。
 	const top = Math.max(0, box.y);
 	const height = Math.min(viewportHeight, box.y + box.height) - top;
-	const v = (y - top) / height;
-	const margin = Math.min(u, 1 - u, v, 1 - v);
+	const vertical = (y - top) / height;
+	const margin = Math.min(horizontal, 1 - horizontal, vertical, 1 - vertical);
 	if (margin > 0.18) {
 		return "swap";
 	}
-	if ((margin === u || margin === 1 - u) && box.width >= 200) {
-		return u < 0.5 ? "left" : "right";
+	if (
+		(margin === horizontal || margin === 1 - horizontal) &&
+		box.width >= 200
+	) {
+		return horizontal < 0.5 ? "left" : "right";
 	}
 	if (box.height >= 150) {
-		return v < 0.5 ? "top" : "bottom";
+		return vertical < 0.5 ? "top" : "bottom";
 	}
+
 	return "swap";
+}
+
+function adjustment(edge: string, start: string, end: string, delta: number) {
+	if (edge.includes(start)) {
+		return -delta;
+	}
+
+	return edge.includes(end) ? delta : 0;
 }
 
 function resize(
 	box: Box,
 	edge: string,
-	dx: number,
-	dy: number,
+	{ dx, dy }: { dx: number; dy: number },
 	ratio: boolean,
 ) {
-	const w = Math.max(
-		88,
-		box.width + (edge.includes("w") ? -dx : edge.includes("e") ? dx : 0),
-	);
-	const h = Math.max(
-		60,
-		box.height + (edge.includes("n") ? -dy : edge.includes("s") ? dy : 0),
-	);
-	const width = ratio && !/[we]/.test(edge) ? (h * box.width) / box.height : w;
-	const height = ratio ? (width * box.height) / box.width : h;
+	const newWidth = Math.max(88, box.width + adjustment(edge, "w", "e", dx));
+	const newHeight = Math.max(60, box.height + adjustment(edge, "n", "s", dy));
+	const width =
+		ratio && !/[we]/.test(edge)
+			? (newHeight * box.width) / box.height
+			: newWidth;
+	const height = ratio ? (width * box.height) / box.width : newHeight;
+
 	return {
 		width,
 		height,

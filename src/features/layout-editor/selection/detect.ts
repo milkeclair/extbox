@@ -1,14 +1,18 @@
+import { ancestors } from "./ancestors";
+
 // 大きなラッパーより、隣に独立したカラムがあるブロックを優先する。
 function column(node: HTMLElement, box: DOMRect) {
 	if (box.width < 120 || box.height < innerHeight * 0.24) {
 		return false;
 	}
+
 	return [node.previousElementSibling, node.nextElementSibling].some(
 		(sibling) => {
 			if (!sibling) {
 				return false;
 			}
 			const other = sibling.getBoundingClientRect();
+
 			return (
 				other.width >= 120 &&
 				(other.right <= box.left + 1 || other.left >= box.right - 1) &&
@@ -38,6 +42,7 @@ function score(node: HTMLElement) {
 	const scroll =
 		/auto|scroll/.test(style.overflowY) &&
 		node.scrollHeight > node.clientHeight;
+
 	return (
 		(discussion ? 20 : 0) +
 		Math.min(area, 0.3) * 10 +
@@ -57,20 +62,12 @@ export function detect(
 ) {
 	const first = document
 		.elementsFromPoint(x, y)
-		.find((el) => el !== host && !ignore.some((n) => n.contains(el)));
+		.find(
+			(el) => el !== host && !ignore.some((ignored) => ignored.contains(el)),
+		);
 	const path: HTMLElement[] = [];
-	for (
-		const cursor = { node: first };
-		cursor.node &&
-		cursor.node !== document.body &&
-		cursor.node !== document.documentElement;
-		cursor.node = cursor.node.parentElement ?? undefined
-	) {
-		const node = cursor.node;
-		if (
-			!(node instanceof HTMLElement) ||
-			ignore.some((n) => node.contains(n))
-		) {
+	for (const node of ancestors(first)) {
+		if (ignore.some((ignored) => node.contains(ignored))) {
 			continue;
 		}
 		const rect = node.getBoundingClientRect();
@@ -80,5 +77,6 @@ export function detect(
 		path.push(node);
 	}
 	const scores = path.map(score);
+
 	return { path, index: scores.indexOf(Math.max(...scores)) };
 }

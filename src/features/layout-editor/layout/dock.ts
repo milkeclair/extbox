@@ -1,15 +1,11 @@
+import { ancestors } from "../selection/ancestors";
 import type { Layout } from "./canvas";
-import { geometry } from "./geometry";
+import { type Box, geometry } from "./geometry";
 import { place } from "./place";
 
 // 子要素を移し替えると iframe や入力状態がリセットされるため、元の親を保つ。
 export function dock(item: HTMLElement, layout: Layout) {
-	for (
-		const cursor = { node: item.parentElement };
-		cursor.node && cursor.node !== document.body;
-		cursor.node = cursor.node.parentElement
-	) {
-		const main = cursor.node;
+	for (const main of ancestors(item.parentElement ?? undefined)) {
 		const box = geometry.snapshot(main.getBoundingClientRect());
 		if (box.width < 320 || box.height < innerHeight * 0.4) {
 			continue;
@@ -22,20 +18,11 @@ export function dock(item: HTMLElement, layout: Layout) {
 			) {
 				continue;
 			}
-			const other = geometry.snapshot(side.getBoundingClientRect());
-			if (
-				other.width < 180 ||
-				other.height < innerHeight * 0.3 ||
-				Math.abs(other.y - box.y) > 100
-			) {
+			const other = neighbor(box, side);
+			if (!other) {
 				continue;
 			}
-			if (
-				other.x + other.width > box.x + 1 &&
-				box.x + box.width > other.x + 1
-			) {
-				continue;
-			}
+
 			return (left: boolean) => {
 				const from = geometry.snapshot(item.getBoundingClientRect());
 				const top = Math.max(box.y, other.y);
@@ -52,8 +39,25 @@ export function dock(item: HTMLElement, layout: Layout) {
 					scroll: true,
 					z: 1,
 				});
+
 				return next;
 			};
 		}
 	}
+}
+
+function neighbor(box: Box, side: HTMLElement) {
+	const other = geometry.snapshot(side.getBoundingClientRect());
+	if (
+		other.width < 180 ||
+		other.height < innerHeight * 0.3 ||
+		Math.abs(other.y - box.y) > 100
+	) {
+		return;
+	}
+	if (other.x + other.width > box.x + 1 && box.x + box.width > other.x + 1) {
+		return;
+	}
+
+	return other;
 }

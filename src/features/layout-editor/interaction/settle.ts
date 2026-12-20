@@ -33,6 +33,7 @@ export function settle(element: HTMLElement, from: Box, to: Box) {
 			(alongX ? 1 / factor : factor);
 		const x = dx + (from.width - to.width) / 2;
 		const y = dy + (from.height - to.height) / 2;
+
 		return {
 			offset,
 			transform: `translate(${x * remaining}px,${y * remaining}px) scale(${sx},${sy})`,

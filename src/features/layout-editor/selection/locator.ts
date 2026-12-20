@@ -1,3 +1,5 @@
+import { ancestors } from "./ancestors";
+
 const stable = /^[a-zA-Z][a-zA-Z0-9_-]{0,55}$/;
 function segment(node: HTMLElement) {
 	const tag = node.localName;
@@ -13,17 +15,17 @@ function segment(node: HTMLElement) {
 	const token = [...node.classList].find(
 		(name) => stable.test(name) && !/[0-9]{3}/.test(name),
 	);
+
 	return token ? `${tag}.${token}` : tag;
 }
 
 function create(node: HTMLElement) {
 	const parts: string[] = [];
-	for (
-		const p: { el: HTMLElement | null } = { el: node };
-		p.el && p.el !== document.body && parts.length < 9;
-		p.el = p.el.parentElement
-	) {
-		parts.unshift(segment(p.el));
+	for (const ancestor of ancestors(node)) {
+		if (parts.length === 9) {
+			break;
+		}
+		parts.unshift(segment(ancestor));
 		const selector = parts.join(" > ");
 		if (document.querySelectorAll(selector).length === 1) {
 			return selector;

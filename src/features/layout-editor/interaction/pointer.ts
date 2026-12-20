@@ -1,7 +1,8 @@
 import { outline } from "../editor/outline";
 import type { Surface } from "../editor/surface";
 import type { canvas, Layout } from "../layout/canvas";
-import { detect } from "../selection/detect";
+import { choose } from "../selection/choose";
+import { hoverSelection } from "../selection/hover";
 import { range } from "../selection/range";
 import { drag } from "./drag";
 
@@ -13,214 +14,175 @@ interface Controls {
 	select: (items: HTMLElement[]) => void;
 	commit: (layout: Layout) => void;
 }
-export function pointer({
-	ui,
-	view,
-	motion,
-	selection,
-	select,
-	commit,
-}: Controls) {
-	const { layer, host } = ui;
-	const hover = { path: [] as HTMLElement[], index: 0, x: -1, y: -1 };
-	const gesture: {
-		start?: PointerEvent;
-		move?: ReturnType<typeof drag>["move"];
-		result?: Layout;
-		edge?: string;
-		frame?: number;
-	} = {};
 
-	function pick(x: number, y: number) {
-		if (Math.abs(hover.x - x) + Math.abs(hover.y - y) > 3) {
-			Object.assign(hover, detect(x, y, host), { x, y });
-		}
-		return hover.path[hover.index];
+interface Gesture {
+	start?: PointerEvent;
+	move?: ReturnType<typeof drag>["move"];
+	result?: Layout;
+	edge?: string;
+	frame?: number;
+}
+
+type Session = Controls & {
+	gesture: Gesture;
+	hover: ReturnType<typeof hoverSelection>;
+};
+
+function begin(session: Session, event: PointerEvent) {
+	const { ui, gesture, selection, view, select, hover } = session;
+	const { layer } = ui;
+	if (event.button !== 0 || gesture.start) {
+		return;
 	}
+	event.preventDefault();
+	layer.focus({ preventScroll: true });
+	const edge =
+		event.target instanceof HTMLElement ? event.target.dataset.edge : undefined;
 
-	layer.onwheel = (event) => {
-		if (gesture.start) {
-			return;
-		}
-		if (event.altKey) {
-			event.preventDefault();
-			window.scrollBy(0, event.deltaY);
-			return;
-		}
-		event.preventDefault();
-		pick(event.clientX, event.clientY);
-		hover.index = Math.max(
-			0,
-			Math.min(hover.path.length - 1, hover.index - Math.sign(event.deltaY)),
-		);
-		const node = hover.path[hover.index];
-		if (!node) {
-			return;
-		}
-		outline(ui, [node], true);
-		ui.say(
-			hover.path
-				.slice(hover.index, hover.index + 4)
-				.reverse()
-				.map((el) => el.localName + (el.id ? `#${el.id}` : ""))
-				.join(" › "),
-		);
-	};
-
-	layer.onpointerdown = (event) => {
-		if (event.button !== 0 || gesture.start) {
-			return;
-		}
-		event.preventDefault();
-		layer.focus({ preventScroll: true });
-		const edge =
-			event.target instanceof HTMLElement
-				? event.target.dataset.edge
-				: undefined;
-		const under = selection.find((item) => {
-			const b = item.getBoundingClientRect();
-			return (
-				event.clientX >= b.left &&
-				event.clientX < b.right &&
-				event.clientY >= b.top &&
-				event.clientY < b.bottom
-			);
+	gesture.edge = edge;
+	if (!edge) {
+		const choice = choose({
+			event,
+			selection,
+			layout: view.layout,
+			node: hover.pick(event.clientX, event.clientY),
 		});
-		const node = edge ? selection[0] : pick(event.clientX, event.clientY);
-		if ((event.ctrlKey || event.metaKey || (!node && !under)) && !edge) {
+		if (choice.items) {
+			select(choice.items);
+		}
+		if (choice.toggle) {
+			return;
+		}
+		if (choice.range) {
 			gesture.edge = "range";
-		} else if (!edge) {
-			const item = node ?? under;
-			if (!item) {
-				return;
-			}
-			const group = view.layout.get(item)?.group;
-			const members = group
-				? [...view.layout.keys()].filter(
-						(n) => view.layout.get(n)?.group === group,
-					)
-				: [item];
-			if (event.shiftKey) {
-				const others = selection.filter(
-					(n) => !members.some((m) => m.contains(n) || n.contains(m)),
-				);
-				select(selection.includes(item) ? others : [...others, ...members]);
-				return;
-			}
-			if (!under || !selection.includes(item)) {
-				select(members);
-			}
 		}
-		if (edge) {
-			gesture.edge = edge;
-		}
-		if (
-			gesture.edge !== "range" &&
-			selection.some((n) => view.layout.get(n)?.locked)
-		) {
-			gesture.edge = undefined;
-			ui.say("位置を固定中です。調整から解除できます");
-			return;
-		}
-		gesture.start = event;
-		layer.setPointerCapture(event.pointerId);
-	};
-
-	function update(event: PointerEvent) {
-		const { start, edge } = gesture;
-		if (!start) {
-			if (event.target !== layer) {
-				return;
-			}
-			const node = pick(event.clientX, event.clientY);
-			if (!selection.length) {
-				outline(ui, node ? [node] : [], true);
-			} else if (node && !selection.includes(node)) {
-				outline(ui, selection, false, node.getBoundingClientRect());
-			} else {
-				outline(ui, selection);
-			}
-			return;
-		}
-		if (
-			!gesture.move &&
-			Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) <
-				5
-		) {
-			return;
-		}
-		if (edge === "range") {
-			const x = Math.min(start.clientX, event.clientX),
-				y = Math.min(start.clientY, event.clientY);
-			const right = Math.max(start.clientX, event.clientX),
-				bottom = Math.max(start.clientY, event.clientY);
-			select(range(host, x, y, right, bottom));
-			outline(ui, selection, false, {
-				x,
-				y,
-				width: right - x,
-				height: bottom - y,
-			});
-			return;
-		}
-		if (!selection.length) {
-			return;
-		}
-		layer.classList.add("drag");
-		gesture.move ??= drag({
-			items: [...selection],
-			start,
-			edge,
-			view,
-			host,
-			motion,
-		}).move;
-		const preview = gesture.move(event, event.type === "pointerup");
-		gesture.result = preview.result;
-		outline(ui, selection, false, preview.target);
-		ui.say(preview.label);
 	}
+	if (
+		gesture.edge !== "range" &&
+		selection.some((node) => view.layout.get(node)?.locked)
+	) {
+		gesture.edge = undefined;
+		ui.say("位置を固定中です。調整から解除できます");
 
+		return;
+	}
+	gesture.start = event;
+	layer.setPointerCapture(event.pointerId);
+}
+
+function highlight({ ui, selection, hover }: Session, event: PointerEvent) {
+	const { layer } = ui;
+	if (event.target !== layer) {
+		return;
+	}
+	const node = hover.pick(event.clientX, event.clientY);
+	if (!selection.length) {
+		outline(ui, node ? [node] : [], true);
+	} else if (node && !selection.includes(node)) {
+		outline(ui, selection, false, node.getBoundingClientRect());
+	} else {
+		outline(ui, selection);
+	}
+}
+
+function update(session: Session, event: PointerEvent) {
+	const { ui, gesture, selection, view, select, motion } = session;
+	const { layer, host } = ui;
+	const { start, edge } = gesture;
+	if (!start) {
+		return highlight(session, event);
+	}
+	if (
+		!gesture.move &&
+		Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) < 5
+	) {
+		return;
+	}
+	if (edge === "range") {
+		const x = Math.min(start.clientX, event.clientX),
+			y = Math.min(start.clientY, event.clientY);
+		const right = Math.max(start.clientX, event.clientX),
+			bottom = Math.max(start.clientY, event.clientY);
+		select(range(host, { x, y, right, bottom }));
+		outline(ui, selection, false, {
+			x,
+			y,
+			width: right - x,
+			height: bottom - y,
+		});
+
+		return;
+	}
+	if (!selection.length) {
+		return;
+	}
+	layer.classList.add("drag");
+	gesture.move ??= drag({
+		items: [...selection],
+		start,
+		edge,
+		view,
+		host,
+		motion,
+	}).move;
+	const preview = gesture.move(event, event.type === "pointerup");
+	gesture.result = preview.result;
+	outline(ui, selection, false, preview.target);
+	ui.say(preview.label);
+}
+
+function finish(session: Session, cancel: boolean) {
+	const { gesture, ui, selection, hover, commit } = session;
+	const { layer } = ui;
+
+	if (gesture.frame) {
+		cancelAnimationFrame(gesture.frame);
+	}
+	const { start, result } = gesture;
+	if (!start) {
+		return false;
+	}
+	Object.assign(gesture, {
+		start: undefined,
+		move: undefined,
+		result: undefined,
+		edge: undefined,
+	});
+	if (layer.hasPointerCapture(start.pointerId)) {
+		layer.releasePointerCapture(start.pointerId);
+	}
+	layer.classList.remove("drag");
+	hover.clear();
+	if (!cancel && result) {
+		commit(result);
+	}
+	outline(ui, selection);
+
+	return true;
+}
+
+export function pointer(controls: Controls) {
+	const gesture: Gesture = {};
+	const { layer } = controls.ui;
+	const hover = hoverSelection(controls.ui, () => Boolean(gesture.start));
+	const session = { ...controls, gesture, hover };
+	layer.onpointerdown = (event) => begin(session, event);
 	layer.onpointermove = (event) => {
 		if (gesture.frame) {
 			cancelAnimationFrame(gesture.frame);
 		}
-		gesture.frame = requestAnimationFrame(() => update(event));
+		gesture.frame = requestAnimationFrame(() => update(session, event));
 	};
-	function end(cancel: boolean) {
-		if (gesture.frame) {
-			cancelAnimationFrame(gesture.frame);
-		}
-		const { start, result } = gesture;
-		if (!start) {
-			return false;
-		}
-		Object.assign(gesture, {
-			start: undefined,
-			move: undefined,
-			result: undefined,
-			edge: undefined,
-		});
-		if (layer.hasPointerCapture(start.pointerId)) {
-			layer.releasePointerCapture(start.pointerId);
-		}
-		layer.classList.remove("drag");
-		hover.x = -100;
-		if (!cancel && result) {
-			commit(result);
-		}
-		outline(ui, selection);
-		return true;
-	}
 	layer.onpointerup = (event) => {
 		if (event.pointerId !== gesture.start?.pointerId) {
 			return;
 		}
-		update(event);
-		end(false);
+		update(session, event);
+		finish(session, false);
 	};
+
 	return {
-		end,
+		end: (cancel: boolean) => finish(session, cancel),
 		get busy() {
 			return Boolean(gesture.start);
 		},
