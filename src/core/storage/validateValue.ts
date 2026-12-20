@@ -1,0 +1,19 @@
+import type { Preferences } from "./featureValues";
+
+export function validateValue(
+	defaults: Preferences,
+	key: string,
+	value: unknown,
+) {
+	if (!Object.hasOwn(defaults, key)) throw Error("不明な設定です");
+
+	if (
+		typeof value === typeof defaults[key] &&
+		(typeof value === "string" ||
+			typeof value === "boolean" ||
+			(typeof value === "number" && Number.isFinite(value)))
+	)
+		return value;
+
+	throw Error("設定値の形式が不正です");
+}

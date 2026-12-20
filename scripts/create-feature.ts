@@ -76,7 +76,7 @@ function featureSource() {
 	);
 	if (values.content)
 		lines.push(`matches: [${JSON.stringify(values.matches)}],`);
-	if (values.settings) lines.push('settings: { example: "サンプル設定" },');
+	if (values.settings) lines.push("settings: { example: false },");
 	if (values.background) lines.push("background,");
 	lines.push(actionSource(), "});");
 

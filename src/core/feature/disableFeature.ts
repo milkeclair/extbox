@@ -1,6 +1,6 @@
 import { features } from "../../registry";
 import { requiredPermissions } from "../permissions/requiredPermissions";
-import type { Preferences } from "../storage/defaultSettings";
+import type { Preferences } from "../storage/featureValues";
 import { saveSetting } from "../storage/saveSetting";
 import type { Feature } from "./defineFeature";
 
