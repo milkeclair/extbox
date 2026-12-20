@@ -1,3 +1,4 @@
+import { align } from "../layout/align";
 import type { canvas, Layout } from "../layout/canvas";
 import { type Box, type Drop, geometry } from "../layout/geometry";
 import { place } from "../layout/place";
@@ -39,12 +40,13 @@ export function drag({ items, start, edge, view, host, motion }: DragOptions) {
 		preview?: Layout;
 	} = {};
 
-	function move(event: PointerEvent) {
+	function move(event: PointerEvent, final = false) {
 		const { clientX: x, clientY: y, shiftKey, altKey } = event;
 		const dx = x - start.clientX;
 		const dy = y - start.clientY;
 		const next = new Map(initial);
 		if (edge) {
+			const targets = new Map<HTMLElement, Box>();
 			const resized = geometry.resize(area, edge, dx, dy, shiftKey);
 			items.forEach((node, i) => {
 				const box = boxes[i];
@@ -56,10 +58,12 @@ export function drag({ items, start, edge, view, host, motion }: DragOptions) {
 					width: box.width * sx,
 					height: box.height * sy,
 				};
+				targets.set(node, to);
 				next.set(node, place(initial, node, box, to));
 			});
-			view.apply(next);
-			return { result: next, label: "サイズ変更　Shift で比率を固定" };
+			const result = align(view, next, targets, true);
+			view.apply(result);
+			return { result, label: "サイズ変更　Shift で比率を固定" };
 		}
 
 		const inside =
@@ -111,7 +115,7 @@ export function drag({ items, start, edge, view, host, motion }: DragOptions) {
 			x: shiftKey && !horizontal ? 0 : dx,
 			y: horizontal ? 0 : dy,
 		};
-		const align =
+		const snapped =
 			altKey || proposal
 				? { x: 0, y: 0 }
 				: snap(
@@ -123,8 +127,8 @@ export function drag({ items, start, edge, view, host, motion }: DragOptions) {
 			next.set(item, {
 				...place(initial, item, box, {
 					...box,
-					x: box.x + offset.x + align.x,
-					y: box.y + offset.y + align.y,
+					x: box.x + offset.x + snapped.x,
+					y: box.y + offset.y + snapped.y,
 				}),
 				z: 2147483600,
 			});
@@ -143,8 +147,18 @@ export function drag({ items, start, edge, view, host, motion }: DragOptions) {
 					: { ...patch, z: initial.get(item)?.z },
 			);
 		});
+		const split = final && proposal && node && edgeZone !== "swap";
 		return {
-			result,
+			result: split
+				? align(
+						view,
+						result,
+						new Map([
+							[items[0], proposal[0]],
+							[node, proposal[1]],
+						]),
+					)
+				: result,
 			target: proposal?.[0],
 			label: edgeZone ? labels[edgeZone] : "自由移動　Alt で吸着を解除",
 		};

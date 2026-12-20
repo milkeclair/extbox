@@ -155,7 +155,7 @@ export function pointer({
 			host,
 			motion,
 		}).move;
-		const preview = gesture.move(event);
+		const preview = gesture.move(event, event.type === "pointerup");
 		gesture.result = preview.result;
 		outline(ui, selection, false, preview.target);
 		ui.say(preview.label);

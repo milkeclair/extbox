@@ -51,7 +51,7 @@ export async function presets(
 	async function update(next: Preset[]) {
 		try {
 			await store.write(next, sync);
-			say("保存しました。該当する先頭の配置を自動復元します");
+			say("保存しました。自動復元はポップアップで有効にできます");
 			if (panel.contains(heading)) await presets(ui, layout, apply, sync);
 		} catch {
 			say("保存に失敗しました。同期容量を確認してください");

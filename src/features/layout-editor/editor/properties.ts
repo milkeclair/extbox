@@ -1,4 +1,5 @@
 import type { Layout, Patch } from "../layout/canvas";
+import { place } from "../layout/place";
 import type { Surface } from "./surface";
 
 interface Properties {
@@ -122,6 +123,30 @@ export function properties({ ui, items, layout, commit }: Properties) {
 				panel,
 			);
 		}
+	}
+	if (
+		items.length === 2 &&
+		(current.x || current.y) &&
+		!current.fixed &&
+		!current.collapse
+	) {
+		button(
+			"元の空白を埋める",
+			() => {
+				const second = items[1];
+				const from = second.getBoundingClientRect();
+				const target = {
+					x: box.x - (current.x ?? 0),
+					y: box.y - (current.y ?? 0),
+					width: box.width,
+					height: box.height,
+				};
+				commit(
+					new Map(layout).set(second, place(layout, second, from, target)),
+				);
+			},
+			panel,
+		).title = "最初に選んだブロックの元の位置に、次のブロックを配置";
 	}
 	button("非表示", () => change({ hidden: true }), panel);
 	button(
