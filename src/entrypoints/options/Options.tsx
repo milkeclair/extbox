@@ -37,12 +37,20 @@ export function Options({ data, run }: SettingsProps) {
 				</p>
 			</div>
 
-			<SearchInput
-				value={query}
-				onChange={(event) => setQuery(event.target.value)}
-			/>
+			{features.length > 0 && (
+				<SearchInput
+					value={query}
+					onChange={(event) => setQuery(event.target.value)}
+				/>
+			)}
 
-			{!visible.length && <p>一致する機能はありません。</p>}
+			{!visible.length && (
+				<p>
+					{features.length
+						? "一致する機能はありません。"
+						: "登録された機能はありません。"}
+				</p>
+			)}
 			{visible.map((feature) => (
 				<FeatureCard
 					key={feature.id}

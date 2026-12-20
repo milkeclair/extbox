@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Feature } from "../core/feature/defineFeature";
 import { executeAction } from "../core/feature/executeAction";
 import { matchesSite } from "../core/feature/matches";
+import { features } from "../registry";
 import { Button } from "../ui/components/Button";
 import { activeFeatures } from "../ui/settings/activeFeatures";
 import type { SettingsProps } from "./options/Options";
@@ -48,7 +49,13 @@ export function Popup({ data, run }: SettingsProps) {
 					{feature.action?.title}
 				</Button>
 			))}
-			{!actions.length && <p>設定から使いたい機能を有効にしてください。</p>}
+			{!actions.length && (
+				<p>
+					{features.length
+						? "設定から使いたい機能を有効にしてください。"
+						: "登録された機能はありません。"}
+				</p>
+			)}
 		</>
 	);
 }

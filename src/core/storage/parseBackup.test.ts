@@ -2,10 +2,10 @@ import { expect, test } from "bun:test";
 import { defaultSettings } from "./defaultSettings";
 import { parseBackup } from "./parseBackup";
 
-test("バックアップからテーマと設定値を読み取る", () => {
+test("旧版のバックアップから廃止済みの項目を除いてテーマと設定を復元する", () => {
 	const restored = parseBackup({
 		version: 1,
-		settings: { menus: false },
+		settings: { menus: false, "clean-url": true, "clean-url.stripHash": true },
 		theme: "dark",
 	});
 	expect(restored).toEqual({
