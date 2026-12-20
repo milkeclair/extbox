@@ -92,7 +92,7 @@ export function drag({ items, start, edge, view, host, motion }: DragOptions) {
 		}
 		const rect = hover.rect;
 		const node = hover.node;
-		const edgeZone = rect && geometry.zone(rect, x, y);
+		const edgeZone = rect && geometry.zone(rect, x, y, innerHeight);
 		const proposal =
 			rect && node && edgeZone
 				? edgeZone === "swap"

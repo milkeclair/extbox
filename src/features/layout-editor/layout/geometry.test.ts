@@ -38,3 +38,9 @@ test("DOMRect の継承プロパティも交換時に残す", () => {
 	const box = geometry.snapshot(Object.create(left));
 	expect(geometry.swap(box, right)[0]).toEqual({ ...left, x: 924 });
 });
+
+test("画面より縦に長いカラムでも見えている中央で交換できる", () => {
+	const tall = { ...right, height: 9000 };
+	expect(geometry.zone(tall, 700, 340, 700)).toBe("swap");
+	expect(geometry.zone({ ...tall, y: -3000 }, 700, 680, 700)).toBe("bottom");
+});

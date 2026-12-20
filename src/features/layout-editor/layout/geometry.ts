@@ -61,9 +61,12 @@ function swap(a: Box, b: Box): [Box, Box] {
 	return [b, a];
 }
 
-function zone(box: Box, x: number, y: number): Drop {
+function zone(box: Box, x: number, y: number, viewportHeight = Infinity): Drop {
 	const u = (x - box.x) / box.width;
-	const v = (y - box.y) / box.height;
+	// 長いコメント欄でも、見えている範囲の中央へ落とせば交換できる。
+	const top = Math.max(0, box.y);
+	const height = Math.min(viewportHeight, box.y + box.height) - top;
+	const v = (y - top) / height;
 	const margin = Math.min(u, 1 - u, v, 1 - v);
 	if (margin > 0.18) return "swap";
 	if ((margin === u || margin === 1 - u) && box.width >= 200)

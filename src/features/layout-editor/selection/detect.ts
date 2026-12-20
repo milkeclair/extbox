@@ -17,9 +17,12 @@ function column(node: HTMLElement, box: DOMRect) {
 
 function score(node: HTMLElement) {
 	const box = node.getBoundingClientRect();
-	const area = (box.width * box.height) / (innerWidth * innerHeight);
+	const area =
+		(box.width * Math.min(box.height, innerHeight)) /
+		(innerWidth * innerHeight);
 	const style = getComputedStyle(node);
 	const parent = node.parentElement;
+	const sideBySide = column(node, box);
 	const semantic = node.matches(
 		"main,aside,nav,section,article,header,footer,video,iframe,[role=main],[role=complementary],[role=navigation],[role=region]",
 	);
@@ -29,11 +32,11 @@ function score(node: HTMLElement) {
 		node.scrollHeight > node.clientHeight;
 	return (
 		Math.min(area, 0.3) * 10 +
-		(column(node, box) ? 7 : 0) +
+		(sideBySide ? 9 : 0) +
 		(semantic ? 2 : 0) +
 		(panel ? 1.7 : 0) +
 		(scroll ? 1 : 0) -
-		(area > 0.82 ? 6 : 0)
+		(!sideBySide && (area > 0.82 || box.height > innerHeight * 2) ? 6 : 0)
 	);
 }
 
@@ -58,11 +61,7 @@ export function detect(
 		if (!(node instanceof HTMLElement) || ignore.some((n) => node.contains(n)))
 			continue;
 		const rect = node.getBoundingClientRect();
-		if (
-			rect.width < 32 ||
-			rect.height < 20 ||
-			rect.width * rect.height > innerWidth * innerHeight * 2.5
-		)
+		if (rect.width < 32 || rect.height < 20 || rect.width > innerWidth * 2.5)
 			continue;
 		path.push(node);
 	}
