@@ -3,6 +3,19 @@ import { type Box, type Drop, geometry } from "../layout/geometry";
 import { place } from "../layout/place";
 import { detect } from "../selection/detect";
 
+interface Proposal {
+	node: HTMLElement;
+	zone: Drop;
+	target: Box;
+	neighbor: Box;
+	patch: Patch;
+}
+
+export interface DropResult {
+	changed: boolean;
+	proposal?: Proposal;
+}
+
 interface Candidate {
 	node: HTMLElement;
 	rect: Box;
@@ -37,11 +50,14 @@ export function drop({ host, items, initial, source }: DropOptions) {
 	const hover: { candidate?: Candidate } = {};
 	function find(x: number, y: number) {
 		const previous = hover.candidate;
+
 		if (previous && contains({ rect: previous.rect, x, y })) {
 			return previous;
 		}
+
 		const hit = detect({ x, y, host, ignore: items });
 		const node = hit.path[hit.index];
+
 		if (!node || initial.get(node)?.locked) {
 			return;
 		}
@@ -49,13 +65,15 @@ export function drop({ host, items, initial, source }: DropOptions) {
 		return { node, rect: geometry.snapshot(node.getBoundingClientRect()) };
 	}
 
-	return ({ clientX: x, clientY: y, altKey }: PointerEvent) => {
+	return ({ clientX: x, clientY: y, altKey }: PointerEvent): DropResult => {
 		const previous = hover.candidate;
 		hover.candidate = altKey || items.length !== 1 ? undefined : find(x, y);
 		const candidate: Candidate | undefined = hover.candidate;
+
 		if (!candidate) {
 			return { changed: Boolean(previous) };
 		}
+
 		const { node, rect } = candidate;
 		const zone = geometry.zone({
 			box: rect,
@@ -69,6 +87,7 @@ export function drop({ host, items, initial, source }: DropOptions) {
 				? geometry.swap(source, rect)
 				: geometry.split({ source, target: rect, edge: zone });
 		candidate.zone = zone;
+
 		if (changed || !candidate.preview) {
 			candidate.preview = place({
 				layout: initial,

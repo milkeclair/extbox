@@ -1,17 +1,25 @@
 import { detect } from "./detect";
+
+const inset = 0.15;
+const center = 0.5;
+const farEdge = 0.85;
+const samples = [inset, center, farEdge];
+
 export function range(
 	host: HTMLElement,
 	{ x, y, right, bottom }: Pick<DOMRect, "x" | "y" | "right" | "bottom">,
 ) {
 	const candidates = new Set<HTMLElement>();
-	for (const dx of [0.15, 0.5, 0.85]) {
-		for (const dy of [0.15, 0.5, 0.85]) {
+
+	for (const dx of samples) {
+		for (const dy of samples) {
 			const hit = detect({
 				x: x + (right - x) * dx,
 				y: y + (bottom - y) * dy,
 				host,
 			});
 			const node = hit.path[hit.index];
+
 			if (
 				node &&
 				![...candidates].some((el) => el.contains(node) || node.contains(el))

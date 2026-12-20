@@ -2,6 +2,10 @@ import { outline } from "../editor/outline";
 import type { Surface } from "../editor/surface";
 import { detect } from "./detect";
 
+const hoverSlop = 3;
+const visibleLevels = 4;
+const resetPosition = -100;
+
 export function hoverSelection(ui: Surface, busy: () => boolean) {
 	const { layer, host } = ui;
 	const hover: ReturnType<typeof detect> & { x: number; y: number } = {
@@ -11,7 +15,7 @@ export function hoverSelection(ui: Surface, busy: () => boolean) {
 		y: -1,
 	};
 	function pick(x: number, y: number) {
-		if (Math.abs(hover.x - x) + Math.abs(hover.y - y) > 3) {
+		if (Math.abs(hover.x - x) + Math.abs(hover.y - y) > hoverSlop) {
 			Object.assign(hover, detect({ x, y, host }), { x, y });
 		}
 
@@ -22,12 +26,14 @@ export function hoverSelection(ui: Surface, busy: () => boolean) {
 		if (busy()) {
 			return;
 		}
+
 		if (event.altKey) {
 			event.preventDefault();
 			window.scrollBy(0, event.deltaY);
 
 			return;
 		}
+
 		event.preventDefault();
 		pick(event.clientX, event.clientY);
 		hover.index = Math.max(
@@ -35,13 +41,15 @@ export function hoverSelection(ui: Surface, busy: () => boolean) {
 			Math.min(hover.path.length - 1, hover.index - Math.sign(event.deltaY)),
 		);
 		const node = hover.path[hover.index];
+
 		if (!node) {
 			return;
 		}
+
 		outline({ ui, items: [node], isHovered: true });
 		ui.say(
 			hover.path
-				.slice(hover.index, hover.index + 4)
+				.slice(hover.index, hover.index + visibleLevels)
 				.reverse()
 				.map((el) => el.localName + (el.id ? `#${el.id}` : ""))
 				.join(" › "),
@@ -51,7 +59,7 @@ export function hoverSelection(ui: Surface, busy: () => boolean) {
 	return {
 		pick,
 		clear() {
-			hover.x = -100;
+			hover.x = resetPosition;
 		},
 	};
 }

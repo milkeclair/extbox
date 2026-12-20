@@ -20,9 +20,11 @@ export function choose({ event, selection, layout, node }: Choice) {
 	});
 
 	const item = node ?? under;
+
 	if (event.ctrlKey || event.metaKey || !item) {
 		return { range: true };
 	}
+
 	const group = layout.get(item)?.group;
 	const members = group
 		? [...layout.keys()].filter((member) => layout.get(member)?.group === group)

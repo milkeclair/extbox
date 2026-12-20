@@ -2,8 +2,11 @@ import { align } from "../layout/align";
 import type { canvas, Layout } from "../layout/canvas";
 import { type Box, geometry } from "../layout/geometry";
 import { place } from "../layout/place";
-import { drop } from "./drop";
+import { type DropResult, drop } from "./drop";
 import { snap } from "./snap";
+
+const snapLimit = 80;
+const dragLayer = 2147483600;
 
 interface DragOptions {
 	items: HTMLElement[];
@@ -22,12 +25,18 @@ const labels = {
 	swap: "入れ替え",
 };
 
-type Session = DragOptions & {
+interface Session extends DragOptions {
 	initial: Layout;
 	boxes: Box[];
 	area: Box;
 	siblings: DOMRect[];
-};
+}
+
+interface Preview {
+	result: Layout;
+	label: string;
+	target?: Box;
+}
 
 interface ResizeOptions {
 	session: Session;
@@ -42,6 +51,7 @@ function resize({ session, edge, event }: ResizeOptions) {
 		dx: event.clientX - start.clientX,
 		dy: event.clientY - start.clientY,
 	};
+
 	const targets = new Map<HTMLElement, Box>();
 	const resized = geometry.resize({
 		box: area,
@@ -49,19 +59,21 @@ function resize({ session, edge, event }: ResizeOptions) {
 		delta,
 		keepRatio: event.shiftKey,
 	});
+	const scaleX = resized.width / area.width;
+	const scaleY = resized.height / area.height;
+
 	items.forEach((node, index) => {
 		const box = boxes[index];
-		const sx = resized.width / area.width;
-		const sy = resized.height / area.height;
 		const to = {
-			x: resized.x + (box.x - area.x) * sx,
-			y: resized.y + (box.y - area.y) * sy,
-			width: box.width * sx,
-			height: box.height * sy,
+			x: resized.x + (box.x - area.x) * scaleX,
+			y: resized.y + (box.y - area.y) * scaleY,
+			width: box.width * scaleX,
+			height: box.height * scaleY,
 		};
 		targets.set(node, to);
 		next.set(node, place({ layout: initial, node, from: box, to }));
 	});
+
 	const result = align({ view, layout: next, targets, isPreview: true });
 	view.apply(result);
 
@@ -78,12 +90,15 @@ function movement({ session, event, isFree }: MovementOptions) {
 	const { start, area, siblings } = session;
 	const dx = event.clientX - start.clientX;
 	const dy = event.clientY - start.clientY;
+
 	const horizontal = event.shiftKey && Math.abs(dx) > Math.abs(dy);
 	const x = event.shiftKey && !horizontal ? 0 : dx;
 	const y = horizontal ? 0 : dy;
+
 	if (isFree) {
 		return { x, y };
 	}
+
 	const snapped = snap({ ...area, x: area.x + x, y: area.y + y }, siblings);
 
 	return { x: x + snapped.x, y: y + snapped.y };
@@ -92,7 +107,7 @@ function movement({ session, event, isFree }: MovementOptions) {
 interface Translation {
 	session: Session;
 	event: PointerEvent;
-	hit: ReturnType<ReturnType<typeof drop>>;
+	hit: DropResult;
 	isFinal: boolean;
 }
 
@@ -111,7 +126,7 @@ function translate({ session, event, hit, isFinal }: Translation) {
 		const position = { ...box, x: box.x + offset.x, y: box.y + offset.y };
 		preview.set(item, {
 			...place({ layout: initial, node: item, from: box, to: position }),
-			z: 2147483600,
+			z: dragLayer,
 		});
 		result.set(
 			item,
@@ -128,10 +143,13 @@ function translate({ session, event, hit, isFinal }: Translation) {
 	if (proposal?.zone === "swap") {
 		preview.set(proposal.node, proposal.patch);
 	}
+
 	view.apply(preview, { shouldAnimate: changed && motion, dragging: items });
+
 	if (!proposal) {
 		return { result, label: "自由移動　Alt で吸着を解除" };
 	}
+
 	const { target, node, neighbor, patch, zone } = proposal;
 	result.set(node, patch);
 	const destinations = new Map([
@@ -159,16 +177,13 @@ export function drag(options: DragOptions) {
 	const area = geometry.bounds(boxes);
 	const siblings = Array.from(items[0].parentElement?.children ?? [])
 		.filter((node) => node instanceof HTMLElement && !items.includes(node))
-		.slice(0, 80)
+		.slice(0, snapLimit)
 		.map((node) => node.getBoundingClientRect());
 
 	const session = { ...options, initial, boxes, area, siblings };
 	const locate = drop({ host, items, initial, source: boxes[0] });
 
-	function move(
-		event: PointerEvent,
-		isFinal = false,
-	): { result: Layout; label: string; target?: Box } {
+	function move(event: PointerEvent, isFinal = false): Preview {
 		if (edge) {
 			return resize({ session, edge, event });
 		}
