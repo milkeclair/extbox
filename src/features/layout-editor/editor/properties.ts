@@ -82,12 +82,6 @@ interface AppearanceOptions {
 function appearance({ ui, current, change }: AppearanceOptions) {
 	const { button, panel } = ui;
 	button({
-		label: "前面へ",
-		action: () => change({ z: 2147483000 }),
-		parent: panel,
-	});
-	button({ label: "背面へ", action: () => change({ z: 0 }), parent: panel });
-	button({
 		label: current.scroll ? "スクロール解除" : "内部スクロール",
 		action: () => change({ scroll: !current.scroll }),
 		parent: panel,

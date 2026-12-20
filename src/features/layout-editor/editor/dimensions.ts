@@ -1,7 +1,6 @@
 import type { Patch } from "../layout/canvas";
 
 const offsetRange = { min: -50000, max: 50000 };
-const opacityRange = { min: 5, max: 100 };
 const sizeRange = { min: 1, max: 20000 };
 const scaleRange = { min: 10, max: 400 };
 const percent = 100;
@@ -99,11 +98,5 @@ export function dimensions({ panel, current, box, change }: DimensionsOptions) {
 		value: (current.scale ?? 1) * percent,
 		range: scaleRange,
 		save: (value) => change({ scale: value / percent }),
-	});
-	number({
-		label: "不透明度 %",
-		value: (current.opacity ?? 1) * percent,
-		range: opacityRange,
-		save: (value) => change({ opacity: value / percent }),
 	});
 }

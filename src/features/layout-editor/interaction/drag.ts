@@ -6,7 +6,6 @@ import { type DropResult, drop } from "./drop";
 import { snap } from "./snap";
 
 const snapLimit = 80;
-const dragLayer = 2147483600;
 
 interface DragOptions {
 	items: HTMLElement[];
@@ -124,10 +123,10 @@ function translate({ session, event, hit, isFinal }: Translation) {
 	items.forEach((item, index) => {
 		const box = boxes[index];
 		const position = { ...box, x: box.x + offset.x, y: box.y + offset.y };
-		preview.set(item, {
-			...place({ layout: initial, node: item, from: box, to: position }),
-			z: dragLayer,
-		});
+		preview.set(
+			item,
+			place({ layout: initial, node: item, from: box, to: position }),
+		);
 		result.set(
 			item,
 			place({

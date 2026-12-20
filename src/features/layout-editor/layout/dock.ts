@@ -55,7 +55,6 @@ export function dock(item: HTMLElement, layout: Layout) {
 				next.set(item, {
 					...place({ layout, node: item, from, to: target }),
 					scroll: true,
-					z: 1,
 				});
 
 				return next;

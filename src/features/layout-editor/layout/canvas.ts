@@ -7,8 +7,6 @@ export interface Patch {
 	width?: number;
 	height?: number;
 	scale?: number;
-	opacity?: number;
-	z?: number;
 	hidden?: boolean;
 	reserved?: boolean;
 	fixed?: boolean;

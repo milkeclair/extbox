@@ -9,7 +9,7 @@ export function paint(node: HTMLElement, patch: Patch) {
 		]);
 		node.style.setProperty(name, value, "important");
 	};
-	position({ node, patch, set });
+	position(patch, set);
 	dimensions(patch, set);
 	appearance(patch, set);
 
@@ -26,13 +26,7 @@ export function paint(node: HTMLElement, patch: Patch) {
 
 type SetStyle = (name: string, value: string) => void;
 
-interface PositionOptions {
-	node: HTMLElement;
-	patch: Patch;
-	set: SetStyle;
-}
-
-function position({ node, patch, set }: PositionOptions) {
+function position(patch: Patch, set: SetStyle) {
 	const detached = patch.fixed || patch.collapse;
 	set("transition-property", "none");
 
@@ -46,11 +40,6 @@ function position({ node, patch, set }: PositionOptions) {
 		for (const side of ["top", "right", "bottom", "left"]) {
 			set(`margin-${side}`, "0");
 		}
-	} else if (
-		patch.z !== undefined &&
-		getComputedStyle(node).position === "static"
-	) {
-		set("position", "relative");
 	}
 
 	if (patch.x || patch.y || detached) {
@@ -86,14 +75,6 @@ function dimensions(patch: Patch, set: SetStyle) {
 }
 
 function appearance(patch: Patch, set: SetStyle) {
-	if (patch.z !== undefined) {
-		set("z-index", String(patch.z));
-	}
-
-	if (patch.opacity !== undefined) {
-		set("opacity", String(patch.opacity));
-	}
-
 	if (patch.scroll) {
 		set("overflow-x", "auto");
 		set("overflow-y", "auto");
