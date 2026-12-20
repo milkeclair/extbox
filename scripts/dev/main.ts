@@ -15,8 +15,9 @@ for (const dir of ["src", "public", "scripts"]) {
 		if (
 			dir === "src" &&
 			(file === "generated" || file?.startsWith("generated/"))
-		)
+		) {
 			return;
+		}
 
 		scheduledBuild.refresh();
 	});

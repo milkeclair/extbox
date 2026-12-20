@@ -15,8 +15,9 @@ export function lifetime(
 			message.id !== id ||
 			!("action" in message) ||
 			typeof message.action !== "string"
-		)
+		) {
 			return;
+		}
 		return action(message.action).then(() => true);
 	}
 	function changed(
@@ -36,8 +37,9 @@ export function lifetime(
 			if (
 				!Array.isArray(sites) ||
 				!sites.includes(`${location.protocol}//${location.hostname}/*`)
-			)
+			) {
 				reset();
+			}
 		}
 	}
 	browser.runtime.onMessage.addListener(receive);

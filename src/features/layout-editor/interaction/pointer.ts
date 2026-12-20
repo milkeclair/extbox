@@ -39,7 +39,9 @@ export function pointer({
 	}
 
 	layer.onwheel = (event) => {
-		if (gesture.start) return;
+		if (gesture.start) {
+			return;
+		}
 		if (event.altKey) {
 			event.preventDefault();
 			window.scrollBy(0, event.deltaY);
@@ -52,7 +54,9 @@ export function pointer({
 			Math.min(hover.path.length - 1, hover.index - Math.sign(event.deltaY)),
 		);
 		const node = hover.path[hover.index];
-		if (!node) return;
+		if (!node) {
+			return;
+		}
 		outline(ui, [node], true);
 		ui.say(
 			hover.path
@@ -64,7 +68,9 @@ export function pointer({
 	};
 
 	layer.onpointerdown = (event) => {
-		if (event.button !== 0 || gesture.start) return;
+		if (event.button !== 0 || gesture.start) {
+			return;
+		}
 		event.preventDefault();
 		layer.focus({ preventScroll: true });
 		const edge =
@@ -85,7 +91,9 @@ export function pointer({
 			gesture.edge = "range";
 		} else if (!edge) {
 			const item = node ?? under;
-			if (!item) return;
+			if (!item) {
+				return;
+			}
 			const group = view.layout.get(item)?.group;
 			const members = group
 				? [...view.layout.keys()].filter(
@@ -99,9 +107,13 @@ export function pointer({
 				select(selection.includes(item) ? others : [...others, ...members]);
 				return;
 			}
-			if (!under || !selection.includes(item)) select(members);
+			if (!under || !selection.includes(item)) {
+				select(members);
+			}
 		}
-		if (edge) gesture.edge = edge;
+		if (edge) {
+			gesture.edge = edge;
+		}
 		if (
 			gesture.edge !== "range" &&
 			selection.some((n) => view.layout.get(n)?.locked)
@@ -117,20 +129,26 @@ export function pointer({
 	function update(event: PointerEvent) {
 		const { start, edge } = gesture;
 		if (!start) {
-			if (event.target !== layer) return;
+			if (event.target !== layer) {
+				return;
+			}
 			const node = pick(event.clientX, event.clientY);
-			if (!selection.length) outline(ui, node ? [node] : [], true);
-			else if (node && !selection.includes(node))
+			if (!selection.length) {
+				outline(ui, node ? [node] : [], true);
+			} else if (node && !selection.includes(node)) {
 				outline(ui, selection, false, node.getBoundingClientRect());
-			else outline(ui, selection);
+			} else {
+				outline(ui, selection);
+			}
 			return;
 		}
 		if (
 			!gesture.move &&
 			Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) <
 				5
-		)
+		) {
 			return;
+		}
 		if (edge === "range") {
 			const x = Math.min(start.clientX, event.clientX),
 				y = Math.min(start.clientY, event.clientY);
@@ -145,7 +163,9 @@ export function pointer({
 			});
 			return;
 		}
-		if (!selection.length) return;
+		if (!selection.length) {
+			return;
+		}
 		layer.classList.add("drag");
 		gesture.move ??= drag({
 			items: [...selection],
@@ -162,29 +182,40 @@ export function pointer({
 	}
 
 	layer.onpointermove = (event) => {
-		if (gesture.frame) cancelAnimationFrame(gesture.frame);
+		if (gesture.frame) {
+			cancelAnimationFrame(gesture.frame);
+		}
 		gesture.frame = requestAnimationFrame(() => update(event));
 	};
 	function end(cancel: boolean) {
-		if (gesture.frame) cancelAnimationFrame(gesture.frame);
+		if (gesture.frame) {
+			cancelAnimationFrame(gesture.frame);
+		}
 		const { start, result } = gesture;
-		if (!start) return false;
+		if (!start) {
+			return false;
+		}
 		Object.assign(gesture, {
 			start: undefined,
 			move: undefined,
 			result: undefined,
 			edge: undefined,
 		});
-		if (layer.hasPointerCapture(start.pointerId))
+		if (layer.hasPointerCapture(start.pointerId)) {
 			layer.releasePointerCapture(start.pointerId);
+		}
 		layer.classList.remove("drag");
 		hover.x = -100;
-		if (!cancel && result) commit(result);
+		if (!cancel && result) {
+			commit(result);
+		}
 		outline(ui, selection);
 		return true;
 	}
 	layer.onpointerup = (event) => {
-		if (event.pointerId !== gesture.start?.pointerId) return;
+		if (event.pointerId !== gesture.start?.pointerId) {
+			return;
+		}
 		update(event);
 		end(false);
 	};

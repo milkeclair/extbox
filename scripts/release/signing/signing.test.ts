@@ -17,7 +17,9 @@ function createDraft() {
 	const file = (name: string) => join(cwd, name);
 	const write = (name: string) => writeFileSync(file(name), "fixture");
 
-	for (const dir of ["draft", "dist", "bin"]) mkdirSync(file(dir));
+	for (const dir of ["draft", "dist", "bin"]) {
+		mkdirSync(file(dir));
+	}
 	write("dist/manifest.json");
 	write("dist/app.js");
 
@@ -57,7 +59,9 @@ function createDraft() {
 	}
 
 	function run(step: "source" | "sign", scenario = "success") {
-		if (step === "source") return invoke("../source/archive.sh", scenario);
+		if (step === "source") {
+			return invoke("../source/archive.sh", scenario);
+		}
 
 		writeFileSync(file("output"), "");
 		const status = invoke("sign.sh", scenario);

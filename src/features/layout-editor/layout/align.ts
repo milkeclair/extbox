@@ -23,6 +23,8 @@ export function align(
 			}),
 		);
 	}
-	if (!preview) view.apply(previous);
+	if (!preview) {
+		view.apply(previous);
+	}
 	return adjusted;
 }

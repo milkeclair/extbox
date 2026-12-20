@@ -43,9 +43,13 @@ function useSettingsSnapshot(onError: (message: string) => void) {
 
 			try {
 				const result = await request;
-				if (latestRequest.current === request) setData(result);
+				if (latestRequest.current === request) {
+					setData(result);
+				}
 			} catch (error) {
-				if (latestRequest.current === request) onError(String(error));
+				if (latestRequest.current === request) {
+					onError(String(error));
+				}
 			}
 		}
 
@@ -55,12 +59,16 @@ function useSettingsSnapshot(onError: (message: string) => void) {
 			browser.permissions.onRemoved,
 		];
 
-		for (const event of events) event.addListener(refresh);
+		for (const event of events) {
+			event.addListener(refresh);
+		}
 		void refresh();
 
 		return () => {
 			latestRequest.current = null;
-			for (const event of events) event.removeListener(refresh);
+			for (const event of events) {
+				event.removeListener(refresh);
+			}
 		};
 	}, [onError]);
 
@@ -73,7 +81,9 @@ export function useSettings() {
 	const theme = data?.theme;
 
 	useEffect(() => {
-		if (theme) document.documentElement.dataset.theme = theme;
+		if (theme) {
+			document.documentElement.dataset.theme = theme;
+		}
 	}, [theme]);
 
 	function run(task: Promise<unknown>, success = "") {

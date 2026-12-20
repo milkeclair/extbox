@@ -11,13 +11,16 @@ export async function contentScripts() {
 		: [];
 
 	return async ({ id, matches, onDemand }: Feature, active: boolean) => {
-		if (!onDemand && !matches?.length) return;
+		if (!onDemand && !matches?.length) {
+			return;
+		}
 		const current = registered.find((script) => script.id === id);
 		const sites = active ? (onDemand ? await allowedSites(id) : matches) : [];
 
 		if (!sites?.length) {
-			if (current)
+			if (current) {
 				await browser.scripting.unregisterContentScripts({ ids: [id] });
+			}
 			return;
 		}
 

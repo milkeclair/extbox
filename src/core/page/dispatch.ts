@@ -1,14 +1,17 @@
 export async function dispatchPageAction(id: string, action: string) {
 	const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
 	const tabId = tab?.id;
-	if (tabId === undefined || !tab.url?.match(/^https?:/))
+	if (tabId === undefined || !tab.url?.match(/^https?:/)) {
 		throw Error("Webページで実行してください");
+	}
 
 	// 初回の操作だけ activeTab で注入する。自動復元済みのタブでも同じエディターを使う。
 	const send = () =>
 		browser.tabs.sendMessage(tabId, { id, action }, { frameId: 0 });
 	try {
-		if ((await send()) === true) return;
+		if ((await send()) === true) {
+			return;
+		}
 	} catch {
 		// 未注入のタブには受信先がない。
 	}
@@ -16,5 +19,7 @@ export async function dispatchPageAction(id: string, action: string) {
 		target: { tabId },
 		files: [`${id}.content.js`],
 	});
-	if ((await send()) !== true) throw Error("ページを再読み込みしてください");
+	if ((await send()) !== true) {
+		throw Error("ページを再読み込みしてください");
+	}
 }

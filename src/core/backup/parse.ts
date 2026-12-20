@@ -10,8 +10,9 @@ export function parseBackup(data: unknown, defaults: Preferences) {
 		data.version !== 1 ||
 		!("settings" in data) ||
 		!("theme" in data)
-	)
+	) {
 		throw Error("Extbox の設定ファイルを選択してください");
+	}
 
 	return {
 		settings: parseSettings(data.settings, defaults),

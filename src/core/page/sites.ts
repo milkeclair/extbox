@@ -1,7 +1,9 @@
 export async function allowedSites(id: string) {
 	const key = `${id}:sites`;
 	const saved: unknown = (await browser.storage.local.get(key))[key];
-	if (!Array.isArray(saved)) return [];
+	if (!Array.isArray(saved)) {
+		return [];
+	}
 
 	const { origins = [] } = await browser.permissions.getAll();
 	return saved.filter(

@@ -34,9 +34,13 @@ function start() {
 	}
 
 	function resolve() {
-		if (!state.auto || state.close || document.fullscreenElement) return;
+		if (!state.auto || state.close || document.fullscreenElement) {
+			return;
+		}
 		const layout = store.restore(state.auto);
-		if (layout) view.apply(layout);
+		if (layout) {
+			view.apply(layout);
+		}
 	}
 
 	async function restore() {
@@ -53,11 +57,13 @@ function start() {
 			local.disabled?.includes(id) ||
 			!Array.isArray(sites) ||
 			!sites.includes(`${location.protocol}//${location.hostname}/*`)
-		)
+		) {
 			return;
+		}
 		const list = await store.list(local[syncKey] === true);
-		if (signal.aborted || generation !== state.generation || state.close)
+		if (signal.aborted || generation !== state.generation || state.close) {
 			return;
+		}
 		state.auto = store.applicable(list)[0];
 		if (state.auto) {
 			state.index = 0;
@@ -76,8 +82,9 @@ function start() {
 			!state.close &&
 			(!view.layout.size ||
 				[...view.layout.keys()].some((el) => !el.isConnected))
-		)
+		) {
 			resolve();
+		}
 	}
 	const interval = window.setInterval(check, 750);
 	window.addEventListener(
@@ -109,7 +116,9 @@ function start() {
 			reset();
 			return;
 		}
-		if (document.fullscreenElement) return;
+		if (document.fullscreenElement) {
+			return;
+		}
 		if (name === "edit" && state.close) {
 			state.close(false);
 			return;
@@ -119,17 +128,25 @@ function start() {
 		const motion =
 			(await browser.storage.sync.get(`${id}.motion`))[`${id}.motion`] !==
 			false;
-		if (signal.aborted) return;
+		if (signal.aborted) {
+			return;
+		}
 		if (name === "edit") {
-			if (state.close) return;
+			if (state.close) {
+				return;
+			}
 			const baseline = view.layout;
 			state.close = openEditor(
 				view,
 				motion,
 				(last) => {
 					state.close = undefined;
-					if (view.layout !== baseline) state.auto = undefined;
-					if (last) state.last = last;
+					if (view.layout !== baseline) {
+						state.auto = undefined;
+					}
+					if (last) {
+						state.last = last;
+					}
 				},
 				(ui, apply) =>
 					void presets(ui, () => view.layout, apply, sync).catch(() =>
@@ -138,10 +155,14 @@ function start() {
 			);
 		} else if (name === "next") {
 			const list = store.applicable(await store.list(sync));
-			if (!list.length) return;
+			if (!list.length) {
+				return;
+			}
 			const index = (state.index + 1) % list.length;
 			const layout = store.restore(list[index]);
-			if (!layout || signal.aborted) return;
+			if (!layout || signal.aborted) {
+				return;
+			}
 			state.close?.(false);
 			state.index = index;
 			state.auto = list[index];
@@ -169,7 +190,9 @@ function start() {
 	window.addEventListener(
 		"pagehide",
 		(event) => {
-			if (!event.persisted) stop();
+			if (!event.persisted) {
+				stop();
+			}
 		},
 		{ signal },
 	);

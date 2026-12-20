@@ -29,7 +29,9 @@ export function Popup({ data, run }: SettingsProps) {
 
 		getActiveTabUrl()
 			.then((value) => {
-				if (!controller.signal.aborted) setUrl(value);
+				if (!controller.signal.aborted) {
+					setUrl(value);
+				}
 			})
 			.catch(console.error);
 

@@ -11,8 +11,9 @@ export function listenPageShortcut(
 	{ setting, onPress }: PageShortcut,
 	fallback: unknown,
 ) {
-	if (typeof fallback !== "string")
+	if (typeof fallback !== "string") {
 		throw Error("ページのショートカットを文字列の設定として定義してください");
+	}
 	const initial = fallback;
 	const key = featureKey(id, setting);
 	const mac = navigator.platform.startsWith("Mac");
@@ -24,20 +25,26 @@ export function listenPageShortcut(
 			event.defaultPrevented ||
 			event.isComposing ||
 			event.repeat
-		)
+		) {
 			return;
+		}
 		if (
 			event.target instanceof HTMLElement &&
 			(event.target.isContentEditable ||
 				event.target.closest("input,textarea,select"))
-		)
+		) {
 			return;
+		}
 
-		if (shortcutFromEvent(event, mac) === binding.value) onPress(event);
+		if (shortcutFromEvent(event, mac) === binding.value) {
+			onPress(event);
+		}
 	}
 
 	function changed(changes: Record<string, { newValue?: unknown }>) {
-		if (!Object.hasOwn(changes, key)) return;
+		if (!Object.hasOwn(changes, key)) {
+			return;
+		}
 		const value = changes[key]?.newValue;
 		binding.value = typeof value === "string" ? value : initial;
 	}

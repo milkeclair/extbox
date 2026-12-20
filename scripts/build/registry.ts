@@ -21,8 +21,9 @@ export function generate() {
 	const ids = readdirSync("src/features")
 		.filter((id) => existsSync(`src/features/${id}/feature.ts`))
 		.sort();
-	if (ids.some((id) => !isValidFeatureId(id)))
+	if (ids.some((id) => !isValidFeatureId(id))) {
 		throw Error("Invalid feature directory");
+	}
 
 	// 設定画面の React と CSS がバックグラウンドにも入るのを避ける。
 	writeFileSync(
@@ -50,4 +51,6 @@ export function generate() {
 	);
 }
 
-if (import.meta.main) generate();
+if (import.meta.main) {
+	generate();
+}

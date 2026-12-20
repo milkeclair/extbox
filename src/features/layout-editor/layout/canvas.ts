@@ -36,12 +36,21 @@ function paint(node: HTMLElement, p: Patch) {
 		set("bottom", "auto");
 		set("top", "0");
 		set("left", "0");
-		for (const side of ["top", "right", "bottom", "left"])
+		for (const side of ["top", "right", "bottom", "left"]) {
 			set(`margin-${side}`, "0");
-	} else if (p.z !== undefined && getComputedStyle(node).position === "static")
+		}
+	} else if (
+		p.z !== undefined &&
+		getComputedStyle(node).position === "static"
+	) {
 		set("position", "relative");
-	if (p.x || p.y || detached) set("translate", `${p.x ?? 0}px ${p.y ?? 0}px`);
-	if (p.width || p.height) set("box-sizing", "border-box");
+	}
+	if (p.x || p.y || detached) {
+		set("translate", `${p.x ?? 0}px ${p.y ?? 0}px`);
+	}
+	if (p.width || p.height) {
+		set("box-sizing", "border-box");
+	}
 	for (const dim of ["width", "height"] as const) {
 		const value = p[dim];
 		if (value) {
@@ -59,8 +68,12 @@ function paint(node: HTMLElement, p: Patch) {
 		set("transform-origin", "top left");
 		set("scale", String(p.scale));
 	}
-	if (p.z !== undefined) set("z-index", String(p.z));
-	if (p.opacity !== undefined) set("opacity", String(p.opacity));
+	if (p.z !== undefined) {
+		set("z-index", String(p.z));
+	}
+	if (p.opacity !== undefined) {
+		set("opacity", String(p.opacity));
+	}
 	if (p.scroll) {
 		set("overflow-x", "auto");
 		set("overflow-y", "auto");
@@ -69,11 +82,16 @@ function paint(node: HTMLElement, p: Patch) {
 		set("visibility", "hidden");
 		set("overflow", "hidden");
 	}
-	if (p.hidden) set("display", "none");
+	if (p.hidden) {
+		set("display", "none");
+	}
 	return () => {
 		for (const [key, [value, priority]] of [...saved].reverse()) {
-			if (value) node.style.setProperty(key, value, priority);
-			else node.style.removeProperty(key);
+			if (value) {
+				node.style.setProperty(key, value, priority);
+			} else {
+				node.style.removeProperty(key);
+			}
 		}
 	};
 }
@@ -96,13 +114,19 @@ export function canvas() {
 			styles.get(node)?.();
 			styles.delete(node);
 			const patch = next.get(node);
-			if (patch && node.isConnected) styles.set(node, paint(node, patch));
+			if (patch && node.isConnected) {
+				styles.set(node, paint(node, patch));
+			}
 		}
 		current.layout = next;
-		if (!animate) return;
+		if (!animate) {
+			return;
+		}
 		const after = changed.map((node) => node.getBoundingClientRect());
 		changed.forEach((node, i) => {
-			if (!before[i].width || dragging.includes(node)) return;
+			if (!before[i].width || dragging.includes(node)) {
+				return;
+			}
 			const animation = settle(node, before[i], after[i]);
 			if (animation) {
 				animations.set(node, animation);
@@ -119,7 +143,9 @@ export function canvas() {
 			return current.layout;
 		},
 		stop() {
-			for (const animation of animations.values()) animation.cancel();
+			for (const animation of animations.values()) {
+				animation.cancel();
+			}
 			animations.clear();
 		},
 	};

@@ -20,16 +20,19 @@ const { positionals, values } = parseArgs({
 });
 
 const [id] = positionals;
-if (positionals.length !== 1 || !id || !isValidFeatureId(id))
+if (positionals.length !== 1 || !id || !isValidFeatureId(id)) {
 	throw Error(
 		"bun run create-feature <lowercase-id> [--content --matches https://example.com/*] [--settings]",
 	);
+}
 
 if (process.stdin.isTTY && !Object.keys(values).length) {
 	values.name = prompt("機能名", id) ?? id;
 	values.category = prompt("カテゴリ", "utility") ?? "utility";
 	values.content = confirm("Content Script と CSS Modules を追加しますか？");
-	if (values.content) values.matches = prompt("対象サイト") ?? "";
+	if (values.content) {
+		values.matches = prompt("対象サイト") ?? "";
+	}
 	values.settings = confirm("設定画面を追加しますか？");
 	values.background = confirm("バックグラウンド処理を追加しますか？");
 	values.popup = confirm("ポップアップに表示しますか？");
@@ -48,7 +51,9 @@ if (
 function actionSource() {
 	const { popup, menu, command, content, background } = values;
 	const needsAction = popup || menu || command || (!content && !background);
-	if (!needsAction) return "";
+	if (!needsAction) {
+		return "";
+	}
 
 	return `action: {
   title: "${id}",
@@ -63,8 +68,9 @@ function actionSource() {
 
 function featureSource() {
 	const lines = ['import { defineFeature } from "@core/feature/define";'];
-	if (values.background)
+	if (values.background) {
 		lines.push('import { background } from "./background";');
+	}
 
 	lines.push(
 		"export default defineFeature({",
@@ -72,10 +78,15 @@ function featureSource() {
 		`category: ${JSON.stringify(values.category || "utility")},`,
 		'description: "",',
 	);
-	if (values.content)
+	if (values.content) {
 		lines.push(`matches: [${JSON.stringify(values.matches)}],`);
-	if (values.settings) lines.push("settings: { example: false },");
-	if (values.background) lines.push("background,");
+	}
+	if (values.settings) {
+		lines.push("settings: { example: false },");
+	}
+	if (values.background) {
+		lines.push("background,");
+	}
 	lines.push(actionSource(), "});");
 
 	return lines.join("\n");
@@ -94,14 +105,18 @@ const dir = `src/features/${id}`;
 mkdirSync(dir);
 writeFileSync(`${dir}/feature.ts`, featureSource());
 
-if (values.background) writeTemplate("background.ts");
+if (values.background) {
+	writeTemplate("background.ts");
+}
 if (values.content) {
 	writeTemplate("content.tsx");
 	writeTemplate("content.module.css");
 }
 if (values.settings) {
 	writeTemplate("Settings.tsx");
-	if (values.popup) writeTemplate("Popup.tsx");
+	if (values.popup) {
+		writeTemplate("Popup.tsx");
+	}
 	writeTemplate("Settings.module.css");
 }
 
@@ -110,6 +125,8 @@ generate();
 const result = Bun.spawnSync(["bun", "run", "biome", "check", "--write", dir], {
 	stderr: "inherit",
 });
-if (result.exitCode) process.exit(result.exitCode);
+if (result.exitCode) {
+	process.exit(result.exitCode);
+}
 
 console.log(dir);

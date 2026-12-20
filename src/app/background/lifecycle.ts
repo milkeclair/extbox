@@ -4,7 +4,9 @@ const running = new Map<string, undefined | (() => void)>();
 
 export function updateBackground({ id, background }: Feature, active: boolean) {
 	if (active) {
-		if (background && !running.has(id)) running.set(id, background());
+		if (background && !running.has(id)) {
+			running.set(id, background());
+		}
 		return;
 	}
 

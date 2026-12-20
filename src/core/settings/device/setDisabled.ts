@@ -8,8 +8,11 @@ export async function setLocallyDisabled(
 ) {
 	const ids = new Set(await getLocallyDisabledIds(features));
 
-	if (disabled) ids.add(id);
-	else ids.delete(id);
+	if (disabled) {
+		ids.add(id);
+	} else {
+		ids.delete(id);
+	}
 
 	await browser.storage.local.set({ disabled: [...ids] });
 }

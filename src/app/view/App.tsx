@@ -13,7 +13,9 @@ const isPopup = location.pathname === "/popup.html";
 
 function App() {
 	const { data, run, message } = useSettings();
-	if (!data) return <p>{message || "読み込み中…"}</p>;
+	if (!data) {
+		return <p>{message || "読み込み中…"}</p>;
+	}
 
 	return (
 		<main
@@ -37,4 +39,6 @@ function App() {
 }
 
 const root = document.getElementById("root");
-if (root) createRoot(root).render(<App />);
+if (root) {
+	createRoot(root).render(<App />);
+}

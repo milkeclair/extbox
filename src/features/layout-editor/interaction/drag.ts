@@ -102,12 +102,15 @@ export function drag({ items, start, edge, view, host, motion }: DragOptions) {
 		const change =
 			hover.zone !== edgeZone || hover.preview?.keys().next().value !== node;
 		if (proposal && node && rect && edgeZone === "swap") {
-			if (change || !hover.preview)
+			if (change || !hover.preview) {
 				hover.preview = new Map([
 					[node, place(initial, node, rect, proposal[1])],
 				]);
+			}
 			next.set(node, hover.preview.get(node) ?? {});
-		} else hover.preview = undefined;
+		} else {
+			hover.preview = undefined;
+		}
 		hover.zone = edgeZone;
 
 		const horizontal = shiftKey && Math.abs(dx) > Math.abs(dy);
@@ -136,8 +139,9 @@ export function drag({ items, start, edge, view, host, motion }: DragOptions) {
 		view.apply(next, Boolean(change && motion), items);
 		const result = new Map(next);
 		// ドラッグ中に兄弟の幅を変えると、判定に使う領域まで動いてしまう。
-		if (proposal && node && rect && edgeZone !== "swap")
+		if (proposal && node && rect && edgeZone !== "swap") {
 			result.set(node, place(initial, node, rect, proposal[1]));
+		}
 		items.forEach((item, i) => {
 			const { z, ...patch } = next.get(item) ?? {};
 			result.set(

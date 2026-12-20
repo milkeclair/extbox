@@ -20,7 +20,9 @@ export function properties({ ui, items, layout, commit }: Properties) {
 	const current = layout.get(first) ?? {};
 	function change(patch: Patch) {
 		const next = new Map(layout);
-		for (const node of items) next.set(node, { ...layout.get(node), ...patch });
+		for (const node of items) {
+			next.set(node, { ...layout.get(node), ...patch });
+		}
 		commit(next);
 	}
 	const box = first.getBoundingClientRect();
@@ -49,7 +51,9 @@ export function properties({ ui, items, layout, commit }: Properties) {
 		input.min = String(min);
 		input.max = String(max);
 		input.onchange = () => {
-			if (input.value && input.reportValidity()) save(input.valueAsNumber);
+			if (input.value && input.reportValidity()) {
+				save(input.valueAsNumber);
+			}
 		};
 		field.append(input);
 		panel.append(field);
@@ -159,7 +163,9 @@ export function properties({ ui, items, layout, commit }: Properties) {
 		"選択を初期化",
 		() => {
 			const next = new Map(layout);
-			for (const item of items) next.delete(item);
+			for (const item of items) {
+				next.delete(item);
+			}
 			commit(next);
 		},
 		panel,
