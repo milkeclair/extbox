@@ -39,4 +39,4 @@ if ! WEB_EXT_API_KEY="$WEB_EXT_API_KEY" WEB_EXT_API_SECRET="$WEB_EXT_API_SECRET"
 fi
 
 # 固定版の web-ext はソース提出に成功してから署名済み XPI を取得する。
-GH_TOKEN="$GH_TOKEN" bash "$(dirname "$0")/save.sh" "$version" "$workspace/signed"
+GH_TOKEN="$GH_TOKEN" bash "$(dirname "$0")/verify-and-upload.sh" "$version" "$workspace/signed"

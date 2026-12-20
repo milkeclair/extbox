@@ -29,7 +29,14 @@ function createDraft() {
 
 	function run(step: "source" | "sign", scenario = "success") {
 		const result = Bun.spawnSync(
-			["/bin/bash", join(import.meta.dir, `${step}.sh`), "0.1.0"],
+			[
+				"/bin/bash",
+				join(
+					import.meta.dir,
+					step === "source" ? "../source/archive.sh" : "sign.sh",
+				),
+				"0.1.0",
+			],
 			{
 				cwd,
 				env: {
