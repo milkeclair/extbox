@@ -24,7 +24,7 @@ async function bundle(
 
 // 静的 import では初回ビルド時に未生成のレジストリを解決してしまう。
 generate();
-const { features } = await import("../src/registry");
+const { features } = await import("@generated/features");
 
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist");

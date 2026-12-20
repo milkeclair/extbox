@@ -1,5 +1,5 @@
-import { features } from "../../registry";
-import type { SettingsSnapshot } from "../hooks/useSettings";
+import { features } from "@generated/features";
+import type { SettingsSnapshot } from "@ui/hooks/useSettings";
 
 export function activeFeatures({
 	settings,

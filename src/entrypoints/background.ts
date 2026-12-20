@@ -1,11 +1,11 @@
-import { applyShortcuts } from "../core/commands/applyShortcuts";
-import { listenCommands } from "../core/commands/listenCommands";
-import type { Feature } from "../core/feature/defineFeature";
-import { listenMenus } from "../core/menus/listenMenus";
-import { registerMenu } from "../core/menus/registerMenu";
-import { hasPermissions } from "../core/permissions/hasPermissions";
-import { readEffectiveSettings } from "../core/storage/readEffectiveSettings";
-import { features } from "../registry";
+import { applyShortcuts } from "@core/commands/applyShortcuts";
+import { listenCommands } from "@core/commands/listenCommands";
+import type { Feature } from "@core/feature/defineFeature";
+import { listenMenus } from "@core/menus/listenMenus";
+import { registerMenu } from "@core/menus/registerMenu";
+import { hasPermissions } from "@core/permissions/hasPermissions";
+import { readEffectiveSettings } from "@core/storage/readEffectiveSettings";
+import { features } from "@generated/features";
 
 const running = new Map<string, undefined | (() => void)>();
 

@@ -1,8 +1,8 @@
+import { backup } from "@core/storage/backup";
+import { restore } from "@core/storage/restore";
+import { Button } from "@ui/components/Button";
+import type { RunTask } from "@ui/hooks/useSettings";
 import { type ChangeEvent, useRef } from "react";
-import { backup } from "../../core/storage/backup";
-import { restore } from "../../core/storage/restore";
-import { Button } from "../../ui/components/Button";
-import type { RunTask } from "../../ui/hooks/useSettings";
 import styles from "../app.module.css";
 
 export function BackupSettings({ run }: { run: RunTask }) {

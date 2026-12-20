@@ -11,7 +11,7 @@ bun run create-feature site-tools --content --matches 'https://example.com/*'
 生成した `content.tsx` を次の内容で置き換えます。JSX を使わない場合は `content.ts` に改名できます。どちらか一方だけを置いてください。
 
 ```ts
-import { defineContent } from "../../core/feature/defineContent";
+import { defineContent } from "@core/feature/defineContent";
 import css from "./page.css" with { type: "text" };
 
 export default defineContent({ css });
@@ -30,7 +30,7 @@ article .site-title {
 `content.tsx` の例です。UI ごとに Shadow DOM を作ります。生成された `content.module.css` や共通コンポーネントのスタイルはその中で使えます。
 
 ```tsx
-import { defineContent } from "../../core/feature/defineContent";
+import { defineContent } from "@core/feature/defineContent";
 import styles from "./content.module.css";
 
 export default defineContent({

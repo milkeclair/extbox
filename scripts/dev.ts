@@ -14,7 +14,7 @@ for (const dir of ["src", "public", "scripts"]) {
 		// 生成ファイルの変更まで拾うと、ビルドが繰り返される。
 		if (
 			dir === "src" &&
-			(file === "registry.ts" || file === "settingsRegistry.ts")
+			(file === "generated" || file?.startsWith("generated/"))
 		)
 			return;
 

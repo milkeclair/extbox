@@ -1,7 +1,7 @@
-import { features } from "../../registry";
-import { requiredPermissions } from "../permissions/requiredPermissions";
-import type { Preferences } from "../storage/featureValues";
-import { saveSetting } from "../storage/saveSetting";
+import { requiredPermissions } from "@core/permissions/requiredPermissions";
+import type { Preferences } from "@core/storage/featureValues";
+import { saveSetting } from "@core/storage/saveSetting";
+import { features } from "@generated/features";
 import type { Feature } from "./defineFeature";
 
 export async function disableFeature(feature: Feature, settings: Preferences) {

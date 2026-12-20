@@ -1,9 +1,9 @@
+import { hasPermissions } from "@core/permissions/hasPermissions";
+import { currentTheme } from "@core/storage/currentTheme";
+import { getLocallyDisabledIds } from "@core/storage/getLocallyDisabledIds";
+import { readSyncedSettings } from "@core/storage/readSyncedSettings";
+import { features } from "@generated/features";
 import { useEffect, useRef, useState } from "react";
-import { hasPermissions } from "../../core/permissions/hasPermissions";
-import { currentTheme } from "../../core/storage/currentTheme";
-import { getLocallyDisabledIds } from "../../core/storage/getLocallyDisabledIds";
-import { readSyncedSettings } from "../../core/storage/readSyncedSettings";
-import { features } from "../../registry";
 
 async function loadPermissions() {
 	const entries = await Promise.all(

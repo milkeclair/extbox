@@ -1,4 +1,4 @@
-import { features } from "../../registry";
+import { features } from "@generated/features";
 
 export async function getLocallyDisabledIds(): Promise<string[]> {
 	const { disabled }: { disabled?: unknown } =

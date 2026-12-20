@@ -1,5 +1,5 @@
+import { shortcutFromEvent } from "@core/commands/shortcutFromEvent";
 import { type KeyboardEvent, useState } from "react";
-import { shortcutFromEvent } from "../../core/commands/shortcutFromEvent";
 import { Button } from "./Button";
 import styles from "./ShortcutInput.module.css";
 
