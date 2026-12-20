@@ -1,4 +1,5 @@
-:root {
+:root,
+:host {
 	--accent: light-dark(#284fbd, #a9c2ff);
 	--surface: light-dark(#fff, #20232d);
 	--background: light-dark(#f5f6fa, #15171e);

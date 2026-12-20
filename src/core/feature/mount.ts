@@ -1,22 +1,37 @@
-export function mount(
-	id: string,
-	setup: (root: ShadowRoot) => undefined | (() => void),
-) {
-	const host = document.createElement("div");
-	const root = host.attachShadow({ mode: "closed" });
+import { addStyle } from "./addStyle";
+import type { ContentDefinition } from "./defineContent";
+import { insert } from "./insert";
+import { observe } from "./observe";
 
-	const link = document.createElement("link");
-	link.rel = "stylesheet";
-	link.href = browser.runtime.getURL(`${id}.content.css`);
-	root.append(link);
+export function mount(id: string, definition: ContentDefinition) {
+	const controller = new AbortController();
+	const { signal } = controller;
+	const active = new Set<() => void>();
 
-	const cleanup = setup(root);
-	document.documentElement.append(host);
+	// 個別に解除した操作を、機能の停止時にもう一度実行しない。
+	function manage(cleanup: () => void) {
+		const remove = () => {
+			if (!active.delete(remove)) return;
+			cleanup();
+		};
+
+		active.add(remove);
+		if (signal.aborted) remove();
+		return remove;
+	}
 
 	function stop() {
+		if (signal.aborted) return;
 		browser.storage.onChanged.removeListener(changed);
-		host.remove();
-		cleanup?.();
+		controller.abort();
+
+		for (const remove of active) {
+			try {
+				remove();
+			} catch (error) {
+				console.error(id, error);
+			}
+		}
 	}
 
 	// スクリプトの登録を解除しても、開いているページの DOM は残る。
@@ -33,5 +48,20 @@ export function mount(
 		if (disabledHere || disabledEverywhere) stop();
 	}
 
-	browser.storage.onChanged.addListener(changed);
+	try {
+		if (definition.css) manage(addStyle({ css: definition.css }));
+		const result = definition.setup?.({
+			insert: (options) => manage(insert(id, options)),
+			observe: (options) => manage(observe(options)),
+			addStyle: (options) => manage(addStyle(options)),
+			signal,
+		});
+
+		if (result?.cleanup) manage(result.cleanup);
+		browser.storage.onChanged.addListener(changed);
+		return stop;
+	} catch (error) {
+		stop();
+		throw error;
+	}
 }
