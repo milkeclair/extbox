@@ -4,9 +4,8 @@ import { disableFeature } from "@core/feature/disable";
 import { enableFeature } from "@core/feature/enable";
 import type { Preferences } from "@core/settings/feature/values";
 import { features } from "@generated/features";
-import { Switch } from "@ui/forms/Switch";
 import { Card } from "@ui/layout/Card";
-import { SettingRow } from "@ui/layout/SettingRow";
+import { SwitchRow } from "@ui/layout/SwitchRow";
 import { FeatureSettings } from "./Settings";
 
 export interface FeatureCardProps {
@@ -31,13 +30,12 @@ export function FeatureCard(props: FeatureCardProps) {
 
 	return (
 		<Card>
-			<SettingRow label={feature.name} detail={feature.description}>
-				<Switch
-					label={feature.name}
-					checked={enabled}
-					onChange={handleToggle}
-				/>
-			</SettingRow>
+			<SwitchRow
+				label={feature.name}
+				detail={feature.description}
+				checked={enabled}
+				onChange={handleToggle}
+			/>
 			{enabled && <FeatureSettings {...props} />}
 		</Card>
 	);
