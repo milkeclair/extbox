@@ -1,7 +1,6 @@
 import type { RunTask } from "@app/view/useSettings";
 import { saveSetting } from "@core/settings/sync/save";
-import { Switch } from "@ui/forms/Switch";
-import { SettingRow } from "@ui/layout/SettingRow";
+import { SwitchRow } from "@ui/layout/SwitchRow";
 
 interface Props {
 	name: string;
@@ -12,12 +11,10 @@ interface Props {
 
 export function SyncedSwitch({ name, label, checked, run }: Props) {
 	return (
-		<SettingRow label={label}>
-			<Switch
-				label={label}
-				checked={checked}
-				onChange={(value) => run(saveSetting({ key: name, isEnabled: value }))}
-			/>
-		</SettingRow>
+		<SwitchRow
+			label={label}
+			checked={checked}
+			onChange={(value) => run(saveSetting({ key: name, isEnabled: value }))}
+		/>
 	);
 }
