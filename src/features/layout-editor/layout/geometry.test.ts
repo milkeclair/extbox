@@ -44,3 +44,13 @@ test("画面より縦に長いカラムでも見えている中央で交換で�
 	expect(geometry.zone(tall, 700, 340, 700)).toBe("swap");
 	expect(geometry.zone({ ...tall, y: -3000 }, 700, 680, 700)).toBe("bottom");
 });
+
+test("左への配置では親カラムの移動量も子の位置から差し引く", () => {
+	const parent = { ...right, x: 8 };
+	const sidebar = { ...left, x: 924 };
+	const { column, target } = geometry.docked(parent, sidebar, true, 500);
+	expect(column.x).toBe(344);
+	expect(target.x + column.x - parent.x).toBe(16);
+	expect(target.width).toBe(304);
+	expect(geometry.docked(parent, sidebar, false, 500).target.x).toBe(932);
+});

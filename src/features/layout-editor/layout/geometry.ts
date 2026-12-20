@@ -61,6 +61,18 @@ function swap(a: Box, b: Box): [Box, Box] {
 	return [b, a];
 }
 
+function docked(parent: Box, side: Box, left: boolean, height: number) {
+	const [column, slot] =
+		side.x < parent.x === left ? [parent, side] : swap(parent, side);
+	const target = {
+		x: slot.x - (column.x - parent.x) + 8,
+		y: Math.max(parent.y, side.y),
+		width: slot.width - 16,
+		height,
+	};
+	return { column, target };
+}
+
 function zone(box: Box, x: number, y: number, viewportHeight = Infinity): Drop {
 	const u = (x - box.x) / box.width;
 	// 長いコメント欄でも、見えている範囲の中央へ落とせば交換できる。
@@ -100,4 +112,4 @@ function resize(
 	};
 }
 
-export const geometry = { snapshot, bounds, swap, split, zone, resize };
+export const geometry = { docked, snapshot, bounds, swap, split, zone, resize };

@@ -23,6 +23,10 @@ function score(node: HTMLElement) {
 	const style = getComputedStyle(node);
 	const parent = node.parentElement;
 	const sideBySide = column(node, box);
+	const discussion =
+		node.matches("#comments, #chat, [role=log], [data-testid=comments]") &&
+		box.width >= 160 &&
+		box.height >= 180;
 	const semantic = node.matches(
 		"main,aside,nav,section,article,header,footer,video,iframe,[role=main],[role=complementary],[role=navigation],[role=region]",
 	);
@@ -31,6 +35,7 @@ function score(node: HTMLElement) {
 		/auto|scroll/.test(style.overflowY) &&
 		node.scrollHeight > node.clientHeight;
 	return (
+		(discussion ? 20 : 0) +
 		Math.min(area, 0.3) * 10 +
 		(sideBySide ? 9 : 0) +
 		(semantic ? 2 : 0) +

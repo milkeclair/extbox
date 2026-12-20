@@ -9,6 +9,7 @@ export interface Patch {
 	opacity?: number;
 	z?: number;
 	hidden?: boolean;
+	reserved?: boolean;
 	fixed?: boolean;
 	collapse?: boolean;
 	scroll?: boolean;
@@ -63,6 +64,10 @@ function paint(node: HTMLElement, p: Patch) {
 	if (p.scroll) {
 		set("overflow-x", "auto");
 		set("overflow-y", "auto");
+	}
+	if (p.reserved) {
+		set("visibility", "hidden");
+		set("overflow", "hidden");
 	}
 	if (p.hidden) set("display", "none");
 	return () => {

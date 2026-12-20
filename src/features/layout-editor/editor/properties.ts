@@ -1,4 +1,5 @@
 import type { Layout, Patch } from "../layout/canvas";
+import { dock } from "../layout/dock";
 import { place } from "../layout/place";
 import type { Surface } from "./surface";
 
@@ -64,6 +65,11 @@ export function properties({ ui, items, layout, commit }: Properties) {
 	const w = current.relative ? innerWidth : 1,
 		h = current.relative ? innerHeight : 1;
 	if (items.length === 1) {
+		const fit = dock(first, layout);
+		if (fit && !current.fixed && !current.collapse && !current.locked) {
+			button("左欄に配置", () => commit(fit(true)), panel);
+			button("右欄に配置", () => commit(fit(false)), panel);
+		}
 		panel.append(unit);
 		number("X 移動量", current.x ?? 0, -50000, 50000, (x) => change({ x }));
 		number("Y 移動量", current.y ?? 0, -50000, 50000, (y) => change({ y }));
