@@ -24,12 +24,14 @@ test("機能の初期値と変更した項目を組み合わせ、ほかの機�
 		{ "sample.word": "", "sample.limit": 0, "sample.enabled": false },
 		defaults,
 	);
-	expect(featureValues("sample", values, saved)).toEqual({
+	expect(featureValues({ id: "sample", defaults: values, saved })).toEqual({
 		word: "",
 		limit: 0,
 		enabled: false,
 	});
-	expect(featureValues("other", values, saved)).toEqual(values);
+	expect(featureValues({ id: "other", defaults: values, saved })).toEqual(
+		values,
+	);
 });
 
 test("設定ごとに型を検証し、有限でない数値も拒否する", () => {

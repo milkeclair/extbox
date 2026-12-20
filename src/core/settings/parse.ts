@@ -9,7 +9,7 @@ export function parseSettings(input: unknown, defaults: Preferences) {
 	const settings = { ...defaults };
 
 	for (const [key, value] of Object.entries(input)) {
-		settings[key] = validateValue(defaults, key, value);
+		settings[key] = validateValue({ defaults, key, value });
 	}
 
 	return settings;

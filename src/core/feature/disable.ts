@@ -3,20 +3,26 @@ import type { Preferences } from "@core/settings/feature/values";
 import { saveSetting } from "@core/settings/sync/save";
 import type { Feature } from "./define";
 
-export async function disableFeature(
-	features: Feature[],
-	feature: Feature,
-	settings: Preferences,
-) {
-	await saveSetting(feature.id, false);
-	await releaseUnusedPermissions(features, feature, settings);
+interface DisableOptions {
+	features: Feature[];
+	feature: Feature;
+	settings: Preferences;
 }
 
-async function releaseUnusedPermissions(
-	features: Feature[],
-	feature: Feature,
-	syncedSettings: Preferences,
-) {
+export async function disableFeature({
+	features,
+	feature,
+	settings,
+}: DisableOptions) {
+	await saveSetting({ key: feature.id, isEnabled: false });
+	await releaseUnusedPermissions({ features, feature, settings });
+}
+
+async function releaseUnusedPermissions({
+	features,
+	feature,
+	settings: syncedSettings,
+}: DisableOptions) {
 	// Firefox の権限は拡張全体で共有されるため、一括解除すると他の機能も止まる。
 	const otherEnabledFeatures = features.filter(
 		({ id }) => id !== feature.id && syncedSettings[id],

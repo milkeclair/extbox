@@ -1,11 +1,13 @@
 import type { Preferences } from "@core/settings/feature/values";
 import { shortcutKey } from "./key";
 
-export async function saveShortcut(
-	settings: Preferences,
-	key: string,
-	value: string,
-) {
+interface ShortcutUpdate {
+	settings: Preferences;
+	key: string;
+	value: string;
+}
+
+export async function saveShortcut({ settings, key, value }: ShortcutUpdate) {
 	if (
 		value &&
 		Object.entries(settings).some(

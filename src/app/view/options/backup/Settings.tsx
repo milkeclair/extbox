@@ -12,6 +12,7 @@ export function BackupSettings({ run }: { run: RunTask }) {
 	function handleImport(event: ChangeEvent<HTMLInputElement>) {
 		const input = event.currentTarget;
 		const file = input.files?.[0];
+
 		if (file) {
 			run(restore(features, file));
 		}

@@ -21,11 +21,11 @@ export function FeatureCard(props: FeatureCardProps) {
 	const { feature, settings, granted, run } = props;
 	const enabled = settings[feature.id] === true;
 
-	function handleToggle(checked: boolean) {
+	function handleToggle(isChecked: boolean) {
 		run(
-			checked
+			isChecked
 				? enableFeature(feature, granted)
-				: disableFeature(features, feature, settings),
+				: disableFeature({ features, feature, settings }),
 		);
 	}
 

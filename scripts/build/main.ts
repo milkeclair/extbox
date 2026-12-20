@@ -17,7 +17,7 @@ copyFileSync("THIRD_PARTY_NOTICES.txt", "dist/THIRD_PARTY_NOTICES.txt");
 const manifest = createManifest(features);
 await Bun.write("dist/manifest.json", JSON.stringify(manifest, null, 2));
 
-await bundle("src/app/background/main.ts", "background");
+await bundle({ file: "src/app/background/main.ts", name: "background" });
 
 for (const feature of features) {
 	if (feature.matches?.length) {
@@ -25,7 +25,7 @@ for (const feature of features) {
 	}
 }
 
-await bundle("src/app/view/App.tsx", "app");
+await bundle({ file: "src/app/view/App.tsx", name: "app" });
 
 const html = [
 	"<!doctype html>",
