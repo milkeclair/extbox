@@ -1,3 +1,4 @@
+import { formatShortcut } from "@core/shortcut/format";
 import { shortcutFromEvent } from "@core/shortcut/fromEvent";
 import { type KeyboardEvent, useState } from "react";
 import { Button } from "./Button";
@@ -12,10 +13,6 @@ interface Props {
 export function ShortcutInput({ label, value, onChange }: Props) {
 	const [hint, setHint] = useState("");
 	const mac = navigator.platform.startsWith("Mac");
-	const display = mac
-		? value.replace(/^Ctrl\+/, "⌘+").replace("Alt+", "⌥+")
-		: value;
-
 	function capture(event: KeyboardEvent<HTMLInputElement>) {
 		if (event.key === "Tab") return;
 		event.preventDefault();
@@ -35,7 +32,7 @@ export function ShortcutInput({ label, value, onChange }: Props) {
 			<input
 				readOnly
 				aria-label={label}
-				value={hint || display}
+				value={hint || formatShortcut(value, mac)}
 				placeholder="未設定"
 				onFocus={() => setHint("キーを押してください")}
 				onBlur={() => setHint("")}

@@ -4,6 +4,7 @@ import { registerMenu } from "@core/menu/register";
 import { hasPermissions } from "@core/permission/has";
 import { readEffectiveSettings } from "@core/settings/effective";
 import { applyShortcuts } from "@core/shortcut/browser/apply";
+import { shortcutKey } from "@core/shortcut/browser/key";
 import { listenCommands } from "@core/shortcut/browser/listen";
 import { features } from "@generated/features";
 
@@ -81,7 +82,7 @@ browser.storage.sync.onChanged.addListener((changes) => {
 		Object.keys(changes).some(
 			(key) =>
 				key === "menus" ||
-				key.startsWith("@shortcut:") ||
+				shortcutKey.matches(key) ||
 				features.some(({ id }) => id === key),
 		)
 	)
