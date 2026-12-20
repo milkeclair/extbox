@@ -1,5 +1,5 @@
 import { hasPermissions } from "@core/permission/has";
-import { getLocallyDisabledIds } from "@core/settings/device/disabled";
+import { disabledIds } from "@core/settings/device/disabled";
 import { readSyncedSettings } from "@core/settings/sync/read";
 import { currentTheme } from "@core/theme/current";
 import { features } from "@generated/features";
@@ -21,7 +21,7 @@ async function loadPermissions() {
 async function loadSettings() {
 	const [settings, disabled, theme, grants] = await Promise.all([
 		readSyncedSettings(features),
-		getLocallyDisabledIds(features),
+		disabledIds(features),
 		currentTheme(),
 		loadPermissions(),
 	]);
@@ -32,7 +32,7 @@ async function loadSettings() {
 type SettingsSnapshot = Awaited<ReturnType<typeof loadSettings>>;
 
 function useSettingsSnapshot(onError: (message: string) => void) {
-	const [data, setData] = useState<SettingsSnapshot>();
+	const [snapshot, setSnapshot] = useState<SettingsSnapshot>();
 	const latestRequest = useRef<Promise<SettingsSnapshot> | null>(null);
 
 	useEffect(() => {
@@ -43,9 +43,13 @@ function useSettingsSnapshot(onError: (message: string) => void) {
 
 			try {
 				const result = await request;
-				if (latestRequest.current === request) setData(result);
+				if (latestRequest.current === request) {
+					setSnapshot(result);
+				}
 			} catch (error) {
-				if (latestRequest.current === request) onError(String(error));
+				if (latestRequest.current === request) {
+					onError(String(error));
+				}
 			}
 		}
 
@@ -55,25 +59,31 @@ function useSettingsSnapshot(onError: (message: string) => void) {
 			browser.permissions.onRemoved,
 		];
 
-		for (const event of events) event.addListener(refresh);
+		for (const event of events) {
+			event.addListener(refresh);
+		}
 		void refresh();
 
 		return () => {
 			latestRequest.current = null;
-			for (const event of events) event.removeListener(refresh);
+			for (const event of events) {
+				event.removeListener(refresh);
+			}
 		};
 	}, [onError]);
 
-	return data;
+	return snapshot;
 }
 
 export function useSettings() {
 	const [message, setMessage] = useState("");
-	const data = useSettingsSnapshot(setMessage);
-	const theme = data?.theme;
+	const snapshot = useSettingsSnapshot(setMessage);
+	const theme = snapshot?.theme;
 
 	useEffect(() => {
-		if (theme) document.documentElement.dataset.theme = theme;
+		if (theme) {
+			document.documentElement.dataset.theme = theme;
+		}
 	}, [theme]);
 
 	function run(task: Promise<unknown>, success = "") {
@@ -83,12 +93,12 @@ export function useSettings() {
 			.catch((error) => setMessage(String(error)));
 	}
 
-	return { data, message, run };
+	return { snapshot, message, run };
 }
 
 export type RunTask = ReturnType<typeof useSettings>["run"];
 
 export interface SettingsProps {
-	data: SettingsSnapshot;
+	snapshot: SettingsSnapshot;
 	run: RunTask;
 }

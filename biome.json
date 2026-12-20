@@ -1,18 +1,47 @@
 {
-	"files": {
-		"includes": ["src/**", "!src/generated", "scripts/**", "*.json"]
-	},
+	"files": { "includes": ["src/**", "!src/generated", "scripts/**", "*.json"] },
 	"css": { "parser": { "cssModules": true } },
-	"plugins": ["./scripts/syntax.grit"],
+	"plugins": ["./scripts/biome/syntax.ts", "./scripts/biome/imports.ts"],
 	"linter": {
 		"rules": {
 			"style": {
 				"noExcessiveLinesPerFile": {
 					"level": "error",
 					"options": { "maxLines": 200 }
+				},
+				"noNestedTernary": "error",
+				"useBlockStatements": "error",
+				"useNamingConvention": {
+					"level": "error",
+					"options": {
+						"conventions": [
+							{
+								"selector": { "kind": "objectLiteralProperty" },
+								"formats": [
+									"camelCase",
+									"PascalCase",
+									"CONSTANT_CASE",
+									"snake_case"
+								]
+							}
+						]
+					}
 				}
 			},
-			"suspicious": { "noExplicitAny": "error", "noVar": "error" }
+			"suspicious": { "noExplicitAny": "error", "noVar": "error" },
+			"complexity": {
+				"noExcessiveCognitiveComplexity": {
+					"level": "error",
+					"options": { "maxAllowedComplexity": 15 }
+				},
+				"noExcessiveLinesPerFunction": {
+					"level": "error",
+					"options": { "maxLines": 50, "skipBlankLines": true }
+				}
+			},
+			"nursery": {
+				"noExcessiveNestedBlocks": { "level": "error", "options": { "max": 3 } }
+			}
 		}
 	}
 }

@@ -12,7 +12,9 @@ export function BackupSettings({ run }: { run: RunTask }) {
 	function handleImport(event: ChangeEvent<HTMLInputElement>) {
 		const input = event.currentTarget;
 		const file = input.files?.[0];
-		if (file) run(restore(features, file));
+		if (file) {
+			run(restore(features, file));
+		}
 
 		// 同じファイルを再選択しても change が発火するように選択を解除する。
 		input.value = "";

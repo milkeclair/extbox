@@ -6,13 +6,16 @@ export function listenCommands(features: Feature[]) {
 	const commands = features.flatMap((feature) =>
 		featureCommands(feature).map((entry) => ({ ...entry, feature })),
 	);
-	if (!commands.length) return;
+	if (!commands.length) {
+		return;
+	}
 
 	browser.commands.onCommand.addListener((name, tab) => {
 		const entry = commands.find((command) => command.name === name);
-		if (entry)
+		if (entry) {
 			executeAction(features, entry.feature, tab?.url, entry.command).catch(
 				console.error,
 			);
+		}
 	});
 }

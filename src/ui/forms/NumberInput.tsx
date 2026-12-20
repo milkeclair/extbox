@@ -26,8 +26,9 @@ export function NumberInput({ label, value, onChange, ...range }: Props) {
 				const input = event.currentTarget;
 				setDraft(input.value);
 
-				if (input.validity.valid && Number.isFinite(input.valueAsNumber))
+				if (input.validity.valid && Number.isFinite(input.valueAsNumber)) {
 					onChange(input.valueAsNumber);
+				}
 			}}
 		/>
 	);

@@ -1,4 +1,4 @@
-import s from "@ui/styles/controls.module.css";
+import styles from "@ui/styles/controls.module.css";
 
 export function Switch({
 	label,
@@ -14,10 +14,10 @@ export function Switch({
 			type="checkbox"
 			role="switch"
 			aria-checked={checked}
-			className={s.toggle}
+			className={styles.toggle}
 			aria-label={label}
 			checked={checked}
-			onChange={(e) => onChange(e.currentTarget.checked)}
+			onChange={(event) => onChange(event.currentTarget.checked)}
 		/>
 	);
 }

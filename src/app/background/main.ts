@@ -21,8 +21,9 @@ browser.storage.sync.onChanged.addListener((changes) => {
 				shortcutKey.matches(key) ||
 				features.some(({ id }) => id === key),
 		)
-	)
+	) {
 		refresh();
+	}
 });
 browser.storage.local.onChanged.addListener(refresh);
 browser.permissions.onAdded.addListener(refresh);

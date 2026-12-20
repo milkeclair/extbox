@@ -6,5 +6,7 @@ export async function requestPermissions(feature: Feature) {
 		requiredPermissions(feature),
 	);
 
-	if (!granted) throw Error("権限が必要です");
+	if (!granted) {
+		throw Error("権限が必要です");
+	}
 }
