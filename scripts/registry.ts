@@ -33,9 +33,12 @@ export function generate() {
 
 	writeFileSync(
 		"src/registry.ts",
-		[...imports, `export const features = [${entries.join(",")}];`, ""].join(
-			"\n",
-		),
+		[
+			'import type { Feature } from "./core/feature/defineFeature";',
+			...imports,
+			`export const features: Feature[] = [${entries.join(",")}];`,
+			"",
+		].join("\n"),
 	);
 }
 
