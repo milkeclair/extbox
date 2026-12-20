@@ -148,7 +148,7 @@ export function openEditor({
 		select([...items]);
 		track();
 		ui.say(
-			"ホイールで階層選択 ・ Shift で複数選択 ・ ドラッグで入れ替え ・ Esc で解除",
+			"Alt＋ホイールで階層選択 ・ Shift で複数選択 ・ ドラッグで入れ替え ・ Esc で解除",
 		);
 	}
 

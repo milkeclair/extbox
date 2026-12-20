@@ -1,6 +1,7 @@
 import { outline } from "../editor/outline";
 import type { Surface } from "../editor/surface";
 import { detect } from "./detect";
+import { scroll } from "./scroll";
 
 const visibleLevels = 4;
 
@@ -25,18 +26,22 @@ export function hoverSelection(ui: Surface, busy: () => boolean) {
 	}
 
 	layer.onwheel = (event) => {
-		if (busy()) {
+		if (event.ctrlKey || event.metaKey) {
 			return;
 		}
 
-		if (event.altKey) {
-			event.preventDefault();
-			window.scrollBy(0, event.deltaY);
+		if (!event.altKey) {
+			scroll(event, host);
 
 			return;
 		}
 
 		event.preventDefault();
+
+		if (busy()) {
+			return;
+		}
+
 		pick(event.clientX, event.clientY);
 		hover.index = Math.max(
 			0,
