@@ -1,0 +1,43 @@
+.toggle {
+	display: flex;
+	padding: 3px;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 24px;
+}
+.toggle label {
+	display: grid;
+	place-items: center;
+	color: var(--muted);
+}
+.toggle input,
+.toggle svg {
+	grid-area: 1 / 1;
+}
+.toggle input {
+	appearance: none;
+	margin: 0;
+	width: 38px;
+	height: 32px;
+	border-radius: 20px;
+	cursor: pointer;
+}
+.toggle input:hover {
+	background: var(--background);
+}
+.toggle input:checked {
+	background: var(--accent);
+}
+.toggle svg {
+	width: 18px;
+	height: 18px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	pointer-events: none;
+}
+.toggle input:checked + svg {
+	color: var(--surface);
+}

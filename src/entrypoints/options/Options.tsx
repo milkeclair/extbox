@@ -1,7 +1,9 @@
 import { useState } from "react";
 import type { Feature } from "../../core/feature/defineFeature";
+import { saveTheme } from "../../core/storage/saveTheme";
 import { features } from "../../registry";
 import { SearchInput } from "../../ui/components/SearchInput";
+import { ThemeToggle } from "../../ui/components/ThemeToggle";
 import type { RunTask, SettingsSnapshot } from "../../ui/hooks/useSettings";
 import { activeFeatures } from "../../ui/settings/activeFeatures";
 import styles from "../app.module.css";
@@ -35,6 +37,10 @@ export function Options({ data, run }: SettingsProps) {
 				<p>
 					{activeFeatures(data).length} / {features.length} 有効
 				</p>
+				<ThemeToggle
+					value={data.theme}
+					onChange={(theme) => run(saveTheme(theme))}
+				/>
 			</div>
 
 			{features.length > 0 && (
