@@ -13,7 +13,6 @@
 	width: 320px;
 	padding: 18px;
 }
-.header,
 .heading,
 .tools {
 	display: flex;
@@ -21,15 +20,11 @@
 	gap: 12px;
 	flex-wrap: wrap;
 }
-.header h1 {
-	flex: 1;
-}
-.header {
-	padding-bottom: 16px;
-	border-bottom: 1px solid var(--line);
-}
 .heading {
 	justify-content: space-between;
+}
+.heading p {
+	margin-right: auto;
 }
 .page > h2 {
 	margin-top: 14px;
@@ -40,22 +35,4 @@
 }
 .status:empty {
 	display: none;
-}
-.file {
-	position: relative;
-	overflow: hidden;
-	color: var(--accent);
-	font-size: 14px;
-	font-weight: 600;
-	padding: 10px;
-}
-.file input {
-	position: absolute;
-	inset: 0;
-	opacity: 0;
-	cursor: pointer;
-	width: 100%;
-}
-.file:focus-within {
-	outline: 2px solid var(--accent);
 }
