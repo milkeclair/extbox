@@ -4,6 +4,7 @@ import { panels } from "../../settingsRegistry";
 import { Button } from "../../ui/components/Button";
 import { SettingRow } from "../../ui/components/SettingRow";
 import { Switch } from "../../ui/components/Switch";
+import { CommandSettings } from "../../ui/settings/CommandSettings";
 import { FeatureContext } from "../../ui/settings/FeatureContext";
 import type { FeatureCardProps } from "./FeatureCard";
 
@@ -33,6 +34,8 @@ export function FeatureSettings({
 					<Panel />
 				</FeatureContext>
 			)}
+
+			<CommandSettings feature={feature} settings={settings} run={run} />
 
 			<SettingRow label="この端末でのみ停止">
 				<Switch

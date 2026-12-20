@@ -1,12 +1,18 @@
 import { features } from "../../registry";
 import { executeAction } from "../feature/executeAction";
+import { featureCommands } from "./featureCommands";
 
 export function listenCommands() {
-	if (!features.some((feature) => feature.action?.command)) return;
+	const commands = features.flatMap((feature) =>
+		featureCommands(feature).map((entry) => ({ ...entry, feature })),
+	);
+	if (!commands.length) return;
+
 	browser.commands.onCommand.addListener((name, tab) => {
-		const feature = features.find(
-			(feature) => feature.id === name && feature.action?.command,
-		);
-		if (feature) executeAction(feature, tab?.url).catch(console.error);
+		const entry = commands.find((command) => command.name === name);
+		if (entry)
+			executeAction(entry.feature, tab?.url, entry.command).catch(
+				console.error,
+			);
 	});
 }

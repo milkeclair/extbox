@@ -49,7 +49,7 @@ for (const feature of features) {
 		[entry]: `
 			import { mount } from ${JSON.stringify(mount)};
 			import definition from ${JSON.stringify(content)};
-			mount("${feature.id}", definition);
+			mount("${feature.id}", definition, ${JSON.stringify(feature.settings ?? {})});
 		`,
 	});
 }

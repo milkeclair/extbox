@@ -4,13 +4,17 @@ import { readEffectiveSettings } from "../storage/readEffectiveSettings";
 import type { Feature } from "./defineFeature";
 import { matchesSite } from "./matches";
 
-export async function executeAction(feature: Feature, url?: string) {
+export async function executeAction(
+	feature: Feature,
+	url?: string,
+	action = feature.action,
+) {
 	const effectiveSettings = await readEffectiveSettings();
 
 	if (
 		!effectiveSettings[feature.id] ||
 		!(await hasPermissions(feature)) ||
-		!feature.action
+		!action
 	)
 		throw Error("設定で機能を有効にしてください");
 	if (!url || !/^https?:/.test(url))
@@ -23,5 +27,5 @@ export async function executeAction(feature: Feature, url?: string) {
 		feature.settings ?? {},
 		effectiveSettings,
 	);
-	await feature.action.run(url, options);
+	await action.run(url, options);
 }

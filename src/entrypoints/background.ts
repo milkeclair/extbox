@@ -1,3 +1,4 @@
+import { applyShortcuts } from "../core/commands/applyShortcuts";
 import { listenCommands } from "../core/commands/listenCommands";
 import type { Feature } from "../core/feature/defineFeature";
 import { listenMenus } from "../core/menus/listenMenus";
@@ -47,12 +48,14 @@ async function reconcile() {
 
 	await browser.menus.removeAll();
 	const registered = await registeredScriptIds();
+	const activeIds = new Set<string>();
 
 	for (const feature of features) {
 		try {
 			const active =
 				settings[feature.id] === true && (await hasPermissions(feature));
 
+			if (active) activeIds.add(feature.id);
 			updateBackground(feature, active);
 			if (active && settings.menus) registerMenu(feature);
 			await updateContentScript(feature, active, registered.has(feature.id));
@@ -60,6 +63,8 @@ async function reconcile() {
 			console.error(feature.id, error);
 		}
 	}
+
+	await applyShortcuts(features, activeIds, settings);
 }
 
 // 設定変更と権限変更が続いても、メニューの削除と再登録が重ならないようにする。
@@ -70,7 +75,18 @@ function refresh() {
 listenMenus();
 listenCommands();
 
-browser.storage.sync.onChanged.addListener(refresh);
+// テキストの入力ごとにメニューとスクリプトを登録し直さない。
+browser.storage.sync.onChanged.addListener((changes) => {
+	if (
+		Object.keys(changes).some(
+			(key) =>
+				key === "menus" ||
+				key.startsWith("@shortcut:") ||
+				features.some(({ id }) => id === key),
+		)
+	)
+		refresh();
+});
 browser.storage.local.onChanged.addListener(refresh);
 browser.permissions.onAdded.addListener(refresh);
 browser.permissions.onRemoved.addListener(refresh);

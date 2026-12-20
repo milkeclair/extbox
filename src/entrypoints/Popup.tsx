@@ -6,6 +6,7 @@ import { features } from "../registry";
 import { popups } from "../settingsRegistry";
 import { Button } from "../ui/components/Button";
 import { activeFeatures } from "../ui/settings/activeFeatures";
+import { CommandSettings } from "../ui/settings/CommandSettings";
 import { FeatureContext } from "../ui/settings/FeatureContext";
 import type { SettingsProps } from "./options/Options";
 
@@ -36,8 +37,10 @@ export function Popup({ data, run }: SettingsProps) {
 	}, []);
 
 	const visible = activeFeatures(data).filter(
-		({ id, action, matches }) =>
-			(popups[id] || (action && action.popup !== false)) &&
+		({ id, action, matches, commands }) =>
+			(popups[id] ||
+				(action && action.popup !== false) ||
+				(commands && Object.keys(commands).length > 0)) &&
 			matchesSite(matches, url),
 	);
 
@@ -58,6 +61,11 @@ export function Popup({ data, run }: SettingsProps) {
 							</Button>
 						)}
 						{Panel && <Panel />}
+						<CommandSettings
+							feature={feature}
+							settings={data.settings}
+							run={run}
+						/>
 					</FeatureContext>
 				);
 			})}

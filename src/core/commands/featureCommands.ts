@@ -1,0 +1,16 @@
+import type { Feature } from "../feature/defineFeature";
+
+export function featureCommands({ id, action, commands }: Feature) {
+	const entries = Object.entries(commands ?? {}).map(([key, command]) => ({
+		name: `${id}.${key}`,
+		command,
+	}));
+
+	if (action?.command) entries.unshift({ name: id, command: action });
+
+	return entries.map(({ name, command }) => ({
+		name,
+		command,
+		setting: `@shortcut:${name}`,
+	}));
+}
