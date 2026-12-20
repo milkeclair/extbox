@@ -1,4 +1,5 @@
 import type { Feature } from "@core/feature/define";
+import { keys } from "@core/settings/keys";
 import { disabledIds } from "./disabled";
 
 interface DeviceToggle {
@@ -20,5 +21,5 @@ export async function setLocallyDisabled({
 		ids.delete(id);
 	}
 
-	await browser.storage.local.set({ disabled: [...ids] });
+	await browser.storage.local.set({ [keys.disabled]: [...ids] });
 }

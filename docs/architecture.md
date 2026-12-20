@@ -28,6 +28,9 @@
 - boolean の型注釈や真偽値リテラルで宣言した変数・引数は is、has、can、should、will、did、was、needs で始めます。実行結果から推論される型は判定対象外です。
 - 3プロパティ以上のオブジェクト型には名前を付けます。同じユーティリティ型の入れ子を避けます。異なる役割を組み合わせた `Awaited<ReturnType<typeof load>>` は使用できます。
 - 数値の意味は定数名で表します。検出範囲は Biome の noMagicNumbers に従います。
+- タイマーの待ち時間に変数やプロパティを渡す場合は末尾を `Ms` または `_MS` にします。
+- `browser.storage` と `chrome.storage` の各領域で get、set、remove に直接渡すキーは定数や生成関数で共有します。配列やオブジェクト内のキーも対象です。
+- app と features の button、input、select、svg は共通 UI を使います。JSX と document.createElement、document.createElementNS の直接指定を検査します。スイッチは SwitchRow を使います。
 - 名前付きの値は定義元から読み込みます。画面の入口を共有する `export { default } from "./Settings"` や型の再公開は利用できます。
 
 標準ルールは [biome.json](../biome.json)、独自ルールは [scripts/biome](../scripts/biome) で管理します。依存検査は文字列で指定した参照が対象です。ページに挿入する UI のため、core から共通の reset.css と tokens.css を読み込めます。

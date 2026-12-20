@@ -128,3 +128,33 @@ test("文数・宣言・ネストの上限ちょうどを許可する", () => {
  `);
 	expect(code, logs).toBe(0);
 });
+
+test.each([
+	["setInterval(run,delay);", "待ち時間"],
+	["window.setTimeout(run,options.delay);", "待ち時間"],
+	['browser.storage.sync.get("theme");', "保存キー"],
+	['browser.storage.local.remove([key,"id"]);', "保存キー"],
+	["browser.storage.local.set({id});", "保存キー"],
+	['browser.storage.sync.set({["id"]:value});', "保存キー"],
+	["browser.storage.sync.get({id:null});", "保存キー"],
+	['document.createElement("button");', "操作部品"],
+	['document.createElementNS(ns,"svg");', "操作部品"],
+	['import { Switch } from "@ui/forms/Switch";', "SwitchRow"],
+	['export const view = <input type="file" />;', "noRestrictedElements"],
+])("%s を画面側で拒否する", (source, message) => {
+	expect(lint(source, "src/features/sample/view.tsx").logs).toContain(message);
+});
+
+test("UI内部の要素、単位付きタイマーと計算済みキーを許可する", () => {
+	const { code, logs } = lint(
+		`
+document.createElement("button");
+window.setTimeout(run,delayMs);
+browser.storage.local.set({[key]:value});
+browser.storage.sync.get([key]);
+export const view = <input type="file" />;
+`,
+		"src/ui/sample.tsx",
+	);
+	expect(code, logs).toBe(0);
+});

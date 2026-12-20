@@ -4,23 +4,9 @@ import { backup } from "@core/backup/export";
 import { restore } from "@core/backup/restore";
 import { features } from "@generated/features";
 import { Button } from "@ui/actions/Button";
-import { type ChangeEvent, useRef } from "react";
+import { FileButton } from "@ui/actions/FileButton";
 
 export function BackupSettings({ run }: { run: RunTask }) {
-	const fileInput = useRef<HTMLInputElement>(null);
-
-	function handleImport(event: ChangeEvent<HTMLInputElement>) {
-		const input = event.currentTarget;
-		const file = input.files?.[0];
-
-		if (file) {
-			run(restore(features, file));
-		}
-
-		// 同じファイルを再選択しても change が発火するように選択を解除する。
-		input.value = "";
-	}
-
 	return (
 		<>
 			<h2>同期とバックアップ</h2>
@@ -30,13 +16,10 @@ export function BackupSettings({ run }: { run: RunTask }) {
 			</p>
 			<div className={styles.tools}>
 				<Button onClick={() => run(backup(features))}>エクスポート</Button>
-				<Button onClick={() => fileInput.current?.click()}>インポート</Button>
-				<input
-					ref={fileInput}
-					hidden
-					type="file"
+				<FileButton
+					label="インポート"
 					accept=".json"
-					onChange={handleImport}
+					onSelect={(file) => run(restore(features, file))}
 				/>
 			</div>
 		</>

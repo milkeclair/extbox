@@ -4,8 +4,8 @@ import { features } from "@generated/features";
 import { panels } from "@generated/panels";
 import { Button } from "@ui/actions/Button";
 import { FeatureContext } from "@ui/feature/Context";
-import { Switch } from "@ui/forms/Switch";
 import { SettingRow } from "@ui/layout/SettingRow";
+import { SwitchRow } from "@ui/layout/SwitchRow";
 import { CommandSettings } from "@ui/shortcut/Settings";
 import type { FeatureCardProps } from "./Card";
 
@@ -38,15 +38,14 @@ export function FeatureSettings({
 
 			<CommandSettings feature={feature} settings={settings} run={run} />
 
-			<SettingRow label="この端末でのみ停止">
-				<Switch
-					label={`${name}をこの端末でのみ停止`}
-					checked={disabledHere}
-					onChange={(value) =>
-						run(setLocallyDisabled({ features, id, isDisabled: value }))
-					}
-				/>
-			</SettingRow>
+			<SwitchRow
+				label="この端末でのみ停止"
+				ariaLabel={`${name}をこの端末でのみ停止`}
+				checked={disabledHere}
+				onChange={(value) =>
+					run(setLocallyDisabled({ features, id, isDisabled: value }))
+				}
+			/>
 		</>
 	);
 }
