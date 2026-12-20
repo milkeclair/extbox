@@ -26,6 +26,7 @@ function capture(name: string, pattern: string, layout: Layout): Preset {
 		selector: locator.create(node),
 		patch,
 	}));
+
 	return {
 		name: name.trim(),
 		pattern,
@@ -57,13 +58,15 @@ function restore(preset: Preset) {
 				: patch,
 		);
 	}
+
 	return layout;
 }
 
 async function list(sync: boolean): Promise<Preset[]> {
 	const storage = sync ? browser.storage.sync : browser.storage.local;
-	const data = await storage.get(key());
-	const presets: unknown = data[key()];
+	const stored = await storage.get(key());
+	const presets: unknown = stored[key()];
+
 	return Array.isArray(presets) ? presets : [];
 }
 
@@ -77,7 +80,10 @@ async function write(presets: Preset[], sync: boolean) {
 	}
 	await storage.set({ [key()]: presets });
 }
+
 function applicable(presets: Preset[]) {
-	return presets.filter((p) => matchesScope(p.pattern, location.pathname));
+	return presets.filter((preset) =>
+		matchesScope(preset.pattern, location.pathname),
+	);
 }
 export const store = { capture, restore, list, write, applicable, key };

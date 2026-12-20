@@ -5,7 +5,33 @@ import { Switch } from "@ui/forms/Switch";
 import { SettingRow } from "@ui/layout/SettingRow";
 import { useEffect, useState } from "react";
 
-export default function Popup() {
+async function activeSite() {
+	const [tab] = await browser.tabs.query({
+		active: true,
+		currentWindow: true,
+	});
+	if (!tab.url?.match(/^https?:/)) {
+		return;
+	}
+
+	return new URL(tab.url);
+}
+
+async function saveSite(pattern: string, value: boolean) {
+	const sites = await allowedSites("layout-editor");
+	const updated = new Set(sites);
+	if (value) {
+		updated.add(pattern);
+	} else {
+		updated.delete(pattern);
+	}
+	await browser.storage.local.set({ "layout-editor:sites": [...updated] });
+	if (!value) {
+		await browser.permissions.remove({ origins: [pattern] });
+	}
+}
+
+function useSite() {
 	const [origin, setOrigin] = useState("");
 	const [enabled, setEnabled] = useState(false);
 	const [sync, setSync] = useState(false);
@@ -16,14 +42,10 @@ export default function Popup() {
 
 	useEffect(() => {
 		async function load() {
-			const [tab] = await browser.tabs.query({
-				active: true,
-				currentWindow: true,
-			});
-			if (!tab.url?.match(/^https?:/)) {
+			const url = await activeSite();
+			if (!url) {
 				return;
 			}
-			const url = new URL(tab.url);
 			setOrigin(url.origin);
 			setEnabled(
 				(await allowedSites("layout-editor")).includes(
@@ -40,20 +62,11 @@ export default function Popup() {
 		if (value && !(await browser.permissions.request({ origins: [pattern] }))) {
 			return;
 		}
-		const sites = await allowedSites("layout-editor");
-		const updated = new Set(sites);
-		if (value) {
-			updated.add(pattern);
-		} else {
-			updated.delete(pattern);
-		}
-		await browser.storage.local.set({ "layout-editor:sites": [...updated] });
-		if (!value) {
-			await browser.permissions.remove({ origins: [pattern] });
-		}
+		await saveSite(pattern, value);
 		setEnabled(value);
 		setMessage("次回の読み込みから反映します");
 	}
+
 	async function changeSync(value: boolean) {
 		if (
 			value &&
@@ -69,14 +82,23 @@ export default function Popup() {
 		setSync(value);
 		setMessage("次に編集するときから保存先を切り替えます");
 	}
+
 	function run(task: Promise<unknown>) {
 		void task.catch(() =>
 			setMessage("操作できません。ページと権限を確認してください"),
 		);
 	}
+
+	return { origin, enabled, pattern, sync, message, run, auto, changeSync };
+}
+
+export default function Popup() {
+	const { origin, enabled, pattern, sync, message, run, auto, changeSync } =
+		useSite();
 	if (!origin) {
 		return <p>{message || "Webページで利用できます"}</p>;
 	}
+
 	return (
 		<>
 			<SettingRow label="このサイトで自動復元" detail={pattern}>

@@ -1,97 +1,98 @@
-import { openEditor } from "./editor/open";
+import { action } from "./actions";
+import type { openEditor } from "./editor/open";
 import { canvas, type Layout } from "./layout/canvas";
 import { lifetime } from "./lifetime";
-import { presets } from "./preset/panel";
 import { type Preset, store } from "./preset/store";
 
 const id = "layout-editor";
 const siteKey = `${id}:sites`;
 const syncKey = `${id}:sync:${location.origin}`;
 
-function start() {
-	const view = canvas();
-	const controller = new AbortController();
-	const { signal } = controller;
-	const state: {
-		close?: ReturnType<typeof openEditor>;
-		last?: HTMLElement;
-		auto?: Preset;
-		path: string;
-		index: number;
-		paused?: Layout;
-		generation: number;
-		timer?: number;
-	} = { path: location.href, index: -1, generation: 0 };
+export interface Session {
+	view: ReturnType<typeof canvas>;
+	signal: AbortSignal;
 
-	function reset() {
-		state.generation++;
-		state.close?.(true);
-		state.auto = undefined;
-		state.last = undefined;
-		state.paused = undefined;
-		state.index = -1;
-		view.apply(new Map());
-	}
+	close?: ReturnType<typeof openEditor>;
+	last?: HTMLElement;
+	auto?: Preset;
+	path: string;
+	index: number;
+	paused?: Layout;
+	generation: number;
+	timer?: number;
+}
 
-	function resolve() {
-		if (!state.auto || state.close || document.fullscreenElement) {
-			return;
-		}
-		const layout = store.restore(state.auto);
-		if (layout) {
-			view.apply(layout);
-		}
-	}
+function reset(session: Session) {
+	const { view } = session;
+	session.generation++;
+	session.close?.(true);
+	session.auto = undefined;
+	session.last = undefined;
+	session.paused = undefined;
+	session.index = -1;
+	view.apply(new Map());
+}
 
-	async function restore() {
-		const generation = ++state.generation;
-		const local = await browser.storage.local.get([
-			syncKey,
-			siteKey,
-			"disabled",
-		]);
-		const settings = await browser.storage.sync.get(id);
-		const sites = local[siteKey];
-		if (
-			!settings[id] ||
-			local.disabled?.includes(id) ||
-			!Array.isArray(sites) ||
-			!sites.includes(`${location.protocol}//${location.hostname}/*`)
-		) {
-			return;
-		}
-		const list = await store.list(local[syncKey] === true);
-		if (signal.aborted || generation !== state.generation || state.close) {
-			return;
-		}
-		state.auto = store.applicable(list)[0];
-		if (state.auto) {
-			state.index = 0;
-			resolve();
-		}
+function resolve(session: Session) {
+	const { view } = session;
+	if (!session.auto || session.close || document.fullscreenElement) {
+		return;
 	}
+	const layout = store.restore(session.auto);
+	if (layout) {
+		view.apply(layout);
+	}
+}
 
-	// URL だけの遷移にも対応し、チャットの更新ごとに DOM を検索しない。
-	function check() {
-		if (state.path !== location.href) {
-			state.path = location.href;
-			reset();
-			void restore();
-		} else if (
-			state.auto &&
-			!state.close &&
-			(!view.layout.size ||
-				[...view.layout.keys()].some((el) => !el.isConnected))
-		) {
-			resolve();
-		}
+async function restore(session: Session) {
+	const { signal } = session;
+	const generation = ++session.generation;
+	const local = await browser.storage.local.get([syncKey, siteKey, "disabled"]);
+	const settings = await browser.storage.sync.get(id);
+	const sites = local[siteKey];
+	if (
+		!settings[id] ||
+		local.disabled?.includes(id) ||
+		!Array.isArray(sites) ||
+		!sites.includes(`${location.protocol}//${location.hostname}/*`)
+	) {
+		return;
 	}
-	const interval = window.setInterval(check, 750);
+	const list = await store.list(local[syncKey] === true);
+	if (signal.aborted || generation !== session.generation || session.close) {
+		return;
+	}
+	session.auto = store.applicable(list)[0];
+	if (session.auto) {
+		session.index = 0;
+		resolve(session);
+	}
+}
+
+// URL だけの遷移にも対応し、チャットの更新ごとに DOM を検索しない。
+function check(session: Session) {
+	const { view } = session;
+	if (session.path !== location.href) {
+		session.path = location.href;
+		reset(session);
+		void restore(session);
+	} else if (
+		session.auto &&
+		!session.close &&
+		(!view.layout.size || [...view.layout.keys()].some((el) => !el.isConnected))
+	) {
+		resolve(session);
+	}
+}
+
+function watch(session: Session) {
+	const { signal, view } = session;
+
 	window.addEventListener(
 		"resize",
 		() => {
-			clearTimeout(state.timer);
-			state.timer = window.setTimeout(resolve, 180);
+			clearTimeout(session.timer);
+			session.timer = window.setTimeout(() => resolve(session), 180);
 		},
 		{ signal },
 	);
@@ -99,94 +100,46 @@ function start() {
 		"fullscreenchange",
 		() => {
 			if (document.fullscreenElement) {
-				state.close?.(false);
-				state.paused = view.layout;
+				session.close?.(false);
+				session.paused = view.layout;
 				view.apply(new Map());
-			} else if (state.paused) {
-				view.apply(state.paused);
-				state.paused = undefined;
+			} else if (session.paused) {
+				view.apply(session.paused);
+				session.paused = undefined;
 			}
 		},
 		{ signal },
 	);
+}
 
-	async function action(name: string) {
-		state.generation++;
-		if (name === "reset") {
-			reset();
-			return;
-		}
-		if (document.fullscreenElement) {
-			return;
-		}
-		if (name === "edit" && state.close) {
-			state.close(false);
-			return;
-		}
-		const local = await browser.storage.local.get(syncKey);
-		const sync = local[syncKey] === true;
-		const motion =
-			(await browser.storage.sync.get(`${id}.motion`))[`${id}.motion`] !==
-			false;
-		if (signal.aborted) {
-			return;
-		}
-		if (name === "edit") {
-			if (state.close) {
-				return;
-			}
-			const baseline = view.layout;
-			state.close = openEditor(
-				view,
-				motion,
-				(last) => {
-					state.close = undefined;
-					if (view.layout !== baseline) {
-						state.auto = undefined;
-					}
-					if (last) {
-						state.last = last;
-					}
-				},
-				(ui, apply) =>
-					void presets(ui, () => view.layout, apply, sync).catch(() =>
-						ui.say("配置を読み込めません"),
-					),
-			);
-		} else if (name === "next") {
-			const list = store.applicable(await store.list(sync));
-			if (!list.length) {
-				return;
-			}
-			const index = (state.index + 1) % list.length;
-			const layout = store.restore(list[index]);
-			if (!layout || signal.aborted) {
-				return;
-			}
-			state.close?.(false);
-			state.index = index;
-			state.auto = list[index];
-			view.apply(layout, motion);
-		} else if (name === "toggle" && state.last?.isConnected && !state.close) {
-			const node = state.last;
-			const previous = view.layout.get(node);
-			view.apply(
-				new Map(view.layout).set(node, {
-					...previous,
-					hidden: !previous?.hidden,
-				}),
-			);
-		}
-	}
+function start() {
+	const controller = new AbortController();
+	const { signal } = controller;
+	const session: Session = {
+		view: canvas(),
+		signal,
+		path: location.href,
+		index: -1,
+		generation: 0,
+	};
+	const interval = window.setInterval(() => check(session), 750);
+	watch(session);
+	const clear = () => reset(session);
+
 	function stop() {
 		controller.abort();
 		clearInterval(interval);
-		clearTimeout(state.timer);
+		clearTimeout(session.timer);
 
-		reset();
+		clear();
 		Reflect.deleteProperty(globalThis, marker);
 	}
-	lifetime(action, stop, reset, signal);
+	lifetime(
+		(name) => action(session, name, syncKey, clear),
+		stop,
+		clear,
+		signal,
+	);
 	window.addEventListener(
 		"pagehide",
 		(event) => {
@@ -196,7 +149,7 @@ function start() {
 		},
 		{ signal },
 	);
-	void restore();
+	void restore(session);
 }
 
 const marker = Symbol.for("extbox.layout-editor");

@@ -14,5 +14,6 @@ export function matchesScope(pattern: string, path: string) {
 		}
 		cursor.at = index + part.length;
 	}
+
 	return cursor.at <= path.length - (parts.at(-1)?.length ?? 0);
 }

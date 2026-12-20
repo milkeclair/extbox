@@ -6,6 +6,7 @@ import { Sites } from "./Sites";
 
 export default function Settings() {
 	const { settings, update } = useFeatureSettings(feature);
+
 	return (
 		<>
 			<SettingRow

@@ -11,14 +11,16 @@ export function Sites() {
 		};
 		refresh();
 		browser.storage.local.onChanged.addListener(refresh);
+
 		return () => browser.storage.local.onChanged.removeListener(refresh);
 	}, []);
 	async function remove(site: string) {
 		await browser.storage.local.set({
-			"layout-editor:sites": sites.filter((s) => s !== site),
+			"layout-editor:sites": sites.filter((pattern) => pattern !== site),
 		});
 		await browser.permissions.remove({ origins: [site] });
 	}
+
 	return (
 		<>
 			{sites.map((site) => (

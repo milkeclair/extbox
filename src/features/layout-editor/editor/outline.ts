@@ -9,6 +9,7 @@ function fit(node: HTMLElement, rect: Box) {
 		height: `${rect.height}px`,
 	});
 }
+
 export function outline(
 	ui: Surface,
 	items: HTMLElement[],

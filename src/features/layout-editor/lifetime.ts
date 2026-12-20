@@ -18,8 +18,10 @@ export function lifetime(
 		) {
 			return;
 		}
+
 		return action(message.action).then(() => true);
 	}
+
 	function changed(
 		changes: Record<string, { newValue?: unknown }>,
 		area: string,
@@ -30,6 +32,7 @@ export function lifetime(
 			(area === "sync" && changes[id]?.newValue === false)
 		) {
 			stop();
+
 			return;
 		}
 		if (area === "local" && changes[siteKey]) {

@@ -19,6 +19,44 @@ export async function presets(
 	if (!panel.contains(heading)) {
 		return;
 	}
+	const { name, path } = fields(panel);
+
+	async function update(next: Preset[]) {
+		try {
+			await store.write(next, sync);
+			say("保存しました。自動復元はポップアップで有効にできます");
+			if (panel.contains(heading)) {
+				await presets(ui, layout, apply, sync);
+			}
+		} catch {
+			say("保存に失敗しました。同期容量を確認してください");
+		}
+	}
+	button(
+		"配置を保存",
+		() => {
+			try {
+				const preset = store.capture(name.value, path.value, layout());
+				if (
+					all.some((entry) => entry.name === preset.name) &&
+					!confirm("同名の配置を上書きしますか？")
+				) {
+					return;
+				}
+				void update([
+					preset,
+					...all.filter((entry) => entry.name !== preset.name),
+				]);
+			} catch (error) {
+				say(String(error));
+			}
+		},
+		panel,
+	).className = "wide";
+	showList(ui, all, apply, update);
+}
+
+function fields(panel: HTMLElement) {
 	const name = document.createElement("input");
 	name.className = "wide";
 	name.placeholder = "配置名";
@@ -50,35 +88,16 @@ export async function presets(
 	path.readOnly = true;
 	panel.append(name, scope, path);
 
-	async function update(next: Preset[]) {
-		try {
-			await store.write(next, sync);
-			say("保存しました。自動復元はポップアップで有効にできます");
-			if (panel.contains(heading)) {
-				await presets(ui, layout, apply, sync);
-			}
-		} catch {
-			say("保存に失敗しました。同期容量を確認してください");
-		}
-	}
-	button(
-		"配置を保存",
-		() => {
-			try {
-				const preset = store.capture(name.value, path.value, layout());
-				if (
-					all.some((p) => p.name === preset.name) &&
-					!confirm("同名の配置を上書きしますか？")
-				) {
-					return;
-				}
-				void update([preset, ...all.filter((p) => p.name !== preset.name)]);
-			} catch (error) {
-				say(String(error));
-			}
-		},
-		panel,
-	).className = "wide";
+	return { name, path };
+}
+
+function showList(
+	ui: Surface,
+	all: Preset[],
+	apply: (layout: Layout) => void,
+	update: (next: Preset[]) => Promise<void>,
+) {
+	const { panel, say, button } = ui;
 	for (const preset of all) {
 		const load = button(
 			preset.name,
@@ -98,7 +117,7 @@ export async function presets(
 			"削除",
 			() => {
 				if (confirm("この配置を削除しますか？")) {
-					void update(all.filter((p) => p !== preset));
+					void update(all.filter((entry) => entry !== preset));
 				}
 			},
 			panel,
