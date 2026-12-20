@@ -106,6 +106,7 @@ export function pointer({
 			gesture.edge !== "range" &&
 			selection.some((n) => view.layout.get(n)?.locked)
 		) {
+			gesture.edge = undefined;
 			ui.say("位置を固定中です。調整から解除できます");
 			return;
 		}

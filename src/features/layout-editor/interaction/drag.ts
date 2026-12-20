@@ -24,7 +24,9 @@ const labels = {
 export function drag({ items, start, edge, view, host, motion }: DragOptions) {
 	view.stop();
 	const initial = view.layout;
-	const boxes = items.map((node) => node.getBoundingClientRect());
+	const boxes = items.map((node) =>
+		geometry.snapshot(node.getBoundingClientRect()),
+	);
 	const area = geometry.bounds(boxes);
 	const siblings = Array.from(items[0].parentElement?.children ?? [])
 		.filter((node) => node instanceof HTMLElement && !items.includes(node))
@@ -78,7 +80,9 @@ export function drag({ items, start, edge, view, host, motion }: DragOptions) {
 					: undefined;
 			if (target !== hover.node) {
 				hover.node = target;
-				hover.rect = target?.getBoundingClientRect();
+				hover.rect = target
+					? geometry.snapshot(target.getBoundingClientRect())
+					: undefined;
 				hover.zone = undefined;
 			}
 		}
@@ -93,7 +97,7 @@ export function drag({ items, start, edge, view, host, motion }: DragOptions) {
 				: undefined;
 		const change =
 			hover.zone !== edgeZone || hover.preview?.keys().next().value !== node;
-		if (proposal && node && rect && edgeZone) {
+		if (proposal && node && rect && edgeZone === "swap") {
 			if (change || !hover.preview)
 				hover.preview = new Map([
 					[node, place(initial, node, rect, proposal[1])],
@@ -127,6 +131,9 @@ export function drag({ items, start, edge, view, host, motion }: DragOptions) {
 		});
 		view.apply(next, Boolean(change && motion), items);
 		const result = new Map(next);
+		// ドラッグ中に兄弟の幅を変えると、判定に使う領域まで動いてしまう。
+		if (proposal && node && rect && edgeZone !== "swap")
+			result.set(node, place(initial, node, rect, proposal[1]));
 		items.forEach((item, i) => {
 			const { z, ...patch } = next.get(item) ?? {};
 			result.set(

@@ -33,3 +33,8 @@ test("戻した後の新規操作でやり直し履歴を破棄する", () => {
 	edits.commit(new Map());
 	expect(edits.canRedo).toBe(false);
 });
+
+test("DOMRect の継承プロパティも交換時に残す", () => {
+	const box = geometry.snapshot(Object.create(left));
+	expect(geometry.swap(box, right)[0]).toEqual({ ...left, x: 924 });
+});

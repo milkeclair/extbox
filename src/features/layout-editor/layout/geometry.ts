@@ -6,6 +6,11 @@ export interface Box {
 }
 export type Drop = "left" | "right" | "top" | "bottom" | "swap";
 
+// DOMRect の座標はプロトタイプ上にあるので、展開の前に値を取り出す。
+function snapshot({ x, y, width, height }: Box): Box {
+	return { x, y, width, height };
+}
+
 function split(a: Box, b: Box, edge: Exclude<Drop, "swap">): [Box, Box] {
 	const horizontal = edge === "left" || edge === "right";
 	const size = horizontal ? "width" : "height";
@@ -92,4 +97,4 @@ function resize(
 	};
 }
 
-export const geometry = { bounds, swap, split, zone, resize };
+export const geometry = { snapshot, bounds, swap, split, zone, resize };

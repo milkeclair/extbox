@@ -1,3 +1,20 @@
+// 大きなラッパーより、隣に独立したカラムがあるブロックを優先する。
+function column(node: HTMLElement, box: DOMRect) {
+	if (box.width < 120 || box.height < innerHeight * 0.24) return false;
+	return [node.previousElementSibling, node.nextElementSibling].some(
+		(sibling) => {
+			if (!sibling) return false;
+			const other = sibling.getBoundingClientRect();
+			return (
+				other.width >= 120 &&
+				(other.right <= box.left + 1 || other.left >= box.right - 1) &&
+				Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top) >=
+					innerHeight * 0.24
+			);
+		},
+	);
+}
+
 function score(node: HTMLElement) {
 	const box = node.getBoundingClientRect();
 	const area = (box.width * box.height) / (innerWidth * innerHeight);
@@ -11,7 +28,8 @@ function score(node: HTMLElement) {
 		/auto|scroll/.test(style.overflowY) &&
 		node.scrollHeight > node.clientHeight;
 	return (
-		Math.min(area, 0.3) * 12 +
+		Math.min(area, 0.3) * 10 +
+		(column(node, box) ? 7 : 0) +
 		(semantic ? 2 : 0) +
 		(panel ? 1.7 : 0) +
 		(scroll ? 1 : 0) -
