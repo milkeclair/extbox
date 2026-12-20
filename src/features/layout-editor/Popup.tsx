@@ -10,6 +10,7 @@ async function activeSite() {
 		active: true,
 		currentWindow: true,
 	});
+
 	if (!tab.url?.match(/^https?:/)) {
 		return;
 	}
@@ -20,12 +21,15 @@ async function activeSite() {
 async function saveSite(pattern: string, isEnabled: boolean) {
 	const sites = await allowedSites("layout-editor");
 	const updated = new Set(sites);
+
 	if (isEnabled) {
 		updated.add(pattern);
 	} else {
 		updated.delete(pattern);
 	}
+
 	await browser.storage.local.set({ "layout-editor:sites": [...updated] });
+
 	if (!isEnabled) {
 		await browser.permissions.remove({ origins: [pattern] });
 	}
@@ -43,9 +47,11 @@ function useSite() {
 	useEffect(() => {
 		async function load() {
 			const url = await activeSite();
+
 			if (!url) {
 				return;
 			}
+
 			setOrigin(url.origin);
 			setEnabled(
 				(await allowedSites("layout-editor")).includes(
@@ -65,6 +71,7 @@ function useSite() {
 		) {
 			return;
 		}
+
 		await saveSite(pattern, isEnabled);
 		setEnabled(isEnabled);
 		setMessage("次回の読み込みから反映します");
@@ -79,6 +86,7 @@ function useSite() {
 		) {
 			return;
 		}
+
 		await browser.storage.local.set({
 			[`layout-editor:sync:${origin}`]: isSynced,
 		});
@@ -98,6 +106,7 @@ function useSite() {
 export default function Popup() {
 	const { origin, enabled, pattern, sync, message, run, auto, changeSync } =
 		useSite();
+
 	if (!origin) {
 		return <p>{message || "Webページで利用できます"}</p>;
 	}

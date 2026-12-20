@@ -2,6 +2,9 @@ import type { Surface } from "../editor/surface";
 import type { Layout } from "../layout/canvas";
 import { type Preset, store } from "./store";
 
+const nameLimit = 50;
+const pathLimit = 256;
+
 interface PresetsOptions {
 	ui: Surface;
 	layout: () => Layout;
@@ -18,15 +21,18 @@ export async function presets({ ui, layout, apply, isSynced }: PresetsOptions) {
 		: "このサイトの配置 · 端末内";
 	panel.append(heading);
 	const all = await store.list(isSynced);
+
 	if (!panel.contains(heading)) {
 		return;
 	}
+
 	const { name, path } = fields(panel);
 
 	async function update(next: Preset[]) {
 		try {
 			await store.write(next, isSynced);
 			say("保存しました。自動復元はポップアップで有効にできます");
+
 			if (panel.contains(heading)) {
 				await presets({ ui, layout, apply, isSynced });
 			}
@@ -43,12 +49,14 @@ export async function presets({ ui, layout, apply, isSynced }: PresetsOptions) {
 					pattern: path.value,
 					layout: layout(),
 				});
+
 				if (
 					all.some((entry) => entry.name === preset.name) &&
 					!confirm("同名の配置を上書きしますか？")
 				) {
 					return;
 				}
+
 				void update([
 					preset,
 					...all.filter((entry) => entry.name !== preset.name),
@@ -66,7 +74,7 @@ function fields(panel: HTMLElement) {
 	const name = document.createElement("input");
 	name.className = "wide";
 	name.placeholder = "配置名";
-	name.maxLength = 50;
+	name.maxLength = nameLimit;
 	name.ariaLabel = "配置名";
 	const scope = document.createElement("select");
 	scope.ariaLabel = "適用範囲";
@@ -74,8 +82,9 @@ function fields(panel: HTMLElement) {
 	const path = document.createElement("input");
 	path.ariaLabel = "対象パス";
 	path.className = "wide";
-	path.maxLength = 256;
+	path.maxLength = pathLimit;
 	path.value = location.pathname;
+
 	for (const [label, value] of [
 		["このパス", location.pathname],
 		[
@@ -87,6 +96,7 @@ function fields(panel: HTMLElement) {
 	]) {
 		scope.add(new Option(label, value));
 	}
+
 	scope.onchange = () => {
 		path.value = scope.value || location.pathname;
 		path.readOnly = Boolean(scope.value);
@@ -106,14 +116,17 @@ interface ShowListOptions {
 
 function showList({ ui, all, apply, update }: ShowListOptions) {
 	const { panel, say, button } = ui;
+
 	for (const preset of all) {
 		const load = button({
 			label: preset.name,
 			action: () => {
 				const result = store.restore(preset);
+
 				if (!result) {
 					return say("一致する領域が見つかりません");
 				}
+
 				apply(result);
 				say("配置を適用しました");
 			},
@@ -131,6 +144,7 @@ function showList({ ui, all, apply, update }: ShowListOptions) {
 			parent: panel,
 		});
 	}
+
 	button({
 		label: "閉じる",
 		action: () => {

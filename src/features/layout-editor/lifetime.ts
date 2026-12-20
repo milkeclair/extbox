@@ -29,6 +29,7 @@ export function lifetime({ action, stop, reset, signal }: LifetimeOptions) {
 		area: string,
 	) {
 		const disabled = changes.disabled?.newValue;
+
 		if (
 			(area === "local" && Array.isArray(disabled) && disabled.includes(id)) ||
 			(area === "sync" && changes[id]?.newValue === false)
@@ -37,8 +38,10 @@ export function lifetime({ action, stop, reset, signal }: LifetimeOptions) {
 
 			return;
 		}
+
 		if (area === "local" && changes[siteKey]) {
 			const sites = changes[siteKey].newValue;
+
 			if (
 				!Array.isArray(sites) ||
 				!sites.includes(`${location.protocol}//${location.hostname}/*`)

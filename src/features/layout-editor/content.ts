@@ -4,6 +4,9 @@ import { canvas, type Layout } from "./layout/canvas";
 import { lifetime } from "./lifetime";
 import { type Preset, store } from "./preset/store";
 
+const restoreDelay = 180;
+const checkInterval = 750;
+
 const id = "layout-editor";
 const siteKey = `${id}:sites`;
 const syncKey = `${id}:sync:${location.origin}`;
@@ -35,10 +38,13 @@ function reset(session: Session) {
 
 function resolve(session: Session) {
 	const { view } = session;
+
 	if (!session.auto || session.close || document.fullscreenElement) {
 		return;
 	}
+
 	const layout = store.restore(session.auto);
+
 	if (layout) {
 		view.apply(layout);
 	}
@@ -50,6 +56,7 @@ async function restore(session: Session) {
 	const local = await browser.storage.local.get([syncKey, siteKey, "disabled"]);
 	const settings = await browser.storage.sync.get(id);
 	const sites = local[siteKey];
+
 	if (
 		!settings[id] ||
 		local.disabled?.includes(id) ||
@@ -58,11 +65,15 @@ async function restore(session: Session) {
 	) {
 		return;
 	}
+
 	const list = await store.list(local[syncKey] === true);
+
 	if (signal.aborted || generation !== session.generation || session.close) {
 		return;
 	}
+
 	session.auto = store.applicable(list)[0];
+
 	if (session.auto) {
 		session.index = 0;
 		resolve(session);
@@ -72,6 +83,7 @@ async function restore(session: Session) {
 // URL だけの遷移にも対応し、チャットの更新ごとに DOM を検索しない。
 function check(session: Session) {
 	const { view } = session;
+
 	if (session.path !== location.href) {
 		session.path = location.href;
 		reset(session);
@@ -92,7 +104,7 @@ function watch(session: Session) {
 		"resize",
 		() => {
 			clearTimeout(session.timer);
-			session.timer = window.setTimeout(() => resolve(session), 180);
+			session.timer = window.setTimeout(() => resolve(session), restoreDelay);
 		},
 		{ signal },
 	);
@@ -122,7 +134,7 @@ function start() {
 		index: -1,
 		generation: 0,
 	};
-	const interval = window.setInterval(() => check(session), 750);
+	const interval = window.setInterval(() => check(session), checkInterval);
 	watch(session);
 	const clear = () => reset(session);
 
@@ -153,6 +165,7 @@ function start() {
 }
 
 const marker = Symbol.for("extbox.layout-editor");
+
 if (!Object.hasOwn(globalThis, marker)) {
 	Object.defineProperty(globalThis, marker, {
 		value: true,
