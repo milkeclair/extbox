@@ -27,6 +27,7 @@ export function mount(
 		if (signal.aborted) {
 			remove();
 		}
+
 		return remove;
 	}
 
@@ -79,6 +80,7 @@ export function mount(
 			manage(result.cleanup);
 		}
 		browser.storage.onChanged.addListener(changed);
+
 		return stop;
 	} catch (error) {
 		stop();

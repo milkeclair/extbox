@@ -10,7 +10,7 @@ function build() {
 const scheduledBuild = setTimeout(build, 150);
 
 for (const dir of ["src", "public", "scripts"]) {
-	watch(dir, { recursive: true }, (_, file) => {
+	watch(dir, { recursive: true }, (_event, file) => {
 		// 生成ファイルの変更まで拾うと、ビルドが繰り返される。
 		if (
 			dir === "src" &&

@@ -6,6 +6,7 @@ export async function allowedSites(id: string) {
 	}
 
 	const { origins = [] } = await browser.permissions.getAll();
+
 	return saved.filter(
 		(value): value is string =>
 			typeof value === "string" &&

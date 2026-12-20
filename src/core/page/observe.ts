@@ -29,6 +29,16 @@ export function observe({ selector, onMatch }: ObserveOptions) {
 		}
 	}
 
+	function visit(node: Node) {
+		if (!(node instanceof Element) || !node.isConnected) {
+			return;
+		}
+		if (node.matches(selector)) {
+			apply(node);
+		}
+		node.querySelectorAll(selector).forEach(apply);
+	}
+
 	const observer = new MutationObserver((records) => {
 		// 同じ更新で別の親に移った要素は作り直さない。
 		if (records.some((record) => record.removedNodes.length)) {
@@ -42,13 +52,7 @@ export function observe({ selector, onMatch }: ObserveOptions) {
 		// 一覧への追記ごとにページ全体を検索し直さない。
 		for (const record of records) {
 			for (const node of record.addedNodes) {
-				if (!(node instanceof Element) || !node.isConnected) {
-					continue;
-				}
-				if (node.matches(selector)) {
-					apply(node);
-				}
-				node.querySelectorAll(selector).forEach(apply);
+				visit(node);
 			}
 		}
 	});
@@ -63,6 +67,7 @@ export function observe({ selector, onMatch }: ObserveOptions) {
 	try {
 		observer.observe(document, { childList: true, subtree: true });
 		document.querySelectorAll(selector).forEach(apply);
+
 		return disconnect;
 	} catch (error) {
 		disconnect();

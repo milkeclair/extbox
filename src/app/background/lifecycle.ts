@@ -7,6 +7,7 @@ export function updateBackground({ id, background }: Feature, active: boolean) {
 		if (background && !running.has(id)) {
 			running.set(id, background());
 		}
+
 		return;
 	}
 

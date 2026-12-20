@@ -13,3 +13,18 @@ test("手動起動用のサイト権限は任意で、常時注入の対象に�
 	expect(manifest.web_accessible_resources).toEqual([]);
 	expect(createManifest([]).permissions).not.toContain("scripting");
 });
+
+const feature = {
+	id: "reader",
+	name: "例",
+	description: "",
+	action: { title: "開く", command: true, async run() {} },
+	commands: { next: { title: "次へ", shortcut: "Alt+Right", async run() {} } },
+};
+
+test("複数のコマンドを manifest に登録する", () => {
+	expect(Object.keys(createManifest([feature]).commands)).toEqual([
+		"reader",
+		"reader.next",
+	]);
+});

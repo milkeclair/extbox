@@ -10,24 +10,25 @@ import { FeatureContext } from "@ui/feature/Context";
 import { CommandSettings } from "@ui/shortcut/Settings";
 import { useEffect, useState } from "react";
 
-async function getActiveTabUrl() {
+async function activeTabUrl() {
 	const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+
 	return tab?.url;
 }
 
 async function invoke(feature: Feature) {
 	// 表示時の URL を使い回すと、ページ内遷移の前の URL をコピーしてしまう。
-	const url = await getActiveTabUrl();
+	const url = await activeTabUrl();
 	await executeAction(features, feature, url);
 }
 
-export function Popup({ data, run }: SettingsProps) {
+export function Popup({ snapshot, run }: SettingsProps) {
 	const [url, setUrl] = useState<string>();
 
 	useEffect(() => {
 		const controller = new AbortController();
 
-		getActiveTabUrl()
+		activeTabUrl()
 			.then((value) => {
 				if (!controller.signal.aborted) {
 					setUrl(value);
@@ -38,7 +39,7 @@ export function Popup({ data, run }: SettingsProps) {
 		return () => controller.abort();
 	}, []);
 
-	const visible = activeFeatures(features, data).filter(
+	const visible = activeFeatures(features, snapshot).filter(
 		({ id, action, matches, commands }) =>
 			(popups[id] ||
 				(action && action.popup !== false) ||
@@ -55,7 +56,7 @@ export function Popup({ data, run }: SettingsProps) {
 				return (
 					<FeatureContext
 						key={feature.id}
-						value={{ feature, settings: data.settings, run }}
+						value={{ feature, settings: snapshot.settings, run }}
 					>
 						{feature.action && feature.action.popup !== false && (
 							<Button onClick={() => run(invoke(feature), "実行しました")}>
@@ -65,7 +66,7 @@ export function Popup({ data, run }: SettingsProps) {
 						{Panel && <Panel />}
 						<CommandSettings
 							feature={feature}
-							settings={data.settings}
+							settings={snapshot.settings}
 							run={run}
 						/>
 					</FeatureContext>

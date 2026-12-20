@@ -12,9 +12,25 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+function installFixtures(file: (name: string) => string) {
+	for (const cli of ["gh", "bunx", "git", "find", "unzip"]) {
+		const target = file(`bin/${cli}`);
+		copyFileSync(join(import.meta.dir, "signing.test.sh"), target);
+		chmodSync(target, 0o700);
+	}
+}
+
+function checkLogs(logs: string, exposure: string) {
+	expect(/private-output|fixture-(github|issuer|secret)/.test(logs)).toBe(
+		false,
+	);
+	expect(existsSync(exposure)).toBe(false);
+}
+
 function createDraft() {
 	const cwd = mkdtempSync(join(tmpdir(), "extbox-signing-"));
 	const file = (name: string) => join(cwd, name);
+
 	const write = (name: string) => writeFileSync(file(name), "fixture");
 
 	for (const dir of ["draft", "dist", "bin"]) {
@@ -23,11 +39,7 @@ function createDraft() {
 	write("dist/manifest.json");
 	write("dist/app.js");
 
-	for (const cli of ["gh", "bunx", "git", "find", "unzip"]) {
-		const target = file(`bin/${cli}`);
-		copyFileSync(join(import.meta.dir, "signing.test.sh"), target);
-		chmodSync(target, 0o700);
-	}
+	installFixtures(file);
 
 	function invoke(script: string, scenario: string, args: string[] = []) {
 		const result = Bun.spawnSync(
@@ -48,12 +60,10 @@ function createDraft() {
 			},
 		);
 
-		const output = result.stdout.toString();
-		const logs = output + result.stderr.toString();
-		expect(/private-output|fixture-(github|issuer|secret)/.test(logs)).toBe(
-			false,
+		checkLogs(
+			result.stdout.toString() + result.stderr.toString(),
+			file("exposure"),
 		);
-		expect(existsSync(file("exposure"))).toBe(false);
 
 		return result.exitCode;
 	}
@@ -68,10 +78,12 @@ function createDraft() {
 		const output = readFileSync(file("output"), "utf8").trim();
 		if (status !== 0) {
 			expect(output).toBe("");
+
 			return status;
 		}
 
 		expect(output.startsWith(`signed=${cwd}/extbox.`)).toBe(true);
+
 		return invoke("verify-and-upload.sh", scenario, [
 			output.slice("signed=".length),
 		]);

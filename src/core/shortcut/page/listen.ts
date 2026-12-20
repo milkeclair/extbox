@@ -55,8 +55,8 @@ export function listenPageShortcut(
 	// 初回の読み込み中に届いた変更を古い値で上書きしない。
 	browser.storage.sync
 		.get(key)
-		.then((data) => {
-			binding.value ??= typeof data[key] === "string" ? data[key] : initial;
+		.then((stored) => {
+			binding.value ??= typeof stored[key] === "string" ? stored[key] : initial;
 		})
 		.catch(console.error);
 

@@ -7,6 +7,7 @@ function matchesHost(pattern: string, hostname: string) {
 	}
 
 	const domain = pattern.slice(2);
+
 	return hostname === domain || hostname.endsWith(`.${domain}`);
 }
 
@@ -38,6 +39,7 @@ export function matchesSite(patterns: string[] | undefined, url?: string) {
 		if (!matchesHost(host, page.hostname)) {
 			return false;
 		}
+
 		return matchesPath(parts.join("/"), page.pathname + page.search);
 	});
 }

@@ -20,7 +20,7 @@ function matchesQuery(feature: Feature, query: string) {
 		.includes(query);
 }
 
-export function Options({ data, run }: SettingsProps) {
+export function Options({ snapshot, run }: SettingsProps) {
 	const [query, setQuery] = useState("");
 	const search = query.trim().toLowerCase();
 	const visible = features.filter((feature) => matchesQuery(feature, search));
@@ -30,10 +30,10 @@ export function Options({ data, run }: SettingsProps) {
 			<div className={styles.heading}>
 				<h2>機能</h2>
 				<p>
-					{activeFeatures(features, data).length} / {features.length} 有効
+					{activeFeatures(features, snapshot).length} / {features.length} 有効
 				</p>
 				<ThemeToggle
-					value={data.theme}
+					value={snapshot.theme}
 					onChange={(theme) => run(saveTheme(theme))}
 				/>
 			</div>
@@ -56,14 +56,14 @@ export function Options({ data, run }: SettingsProps) {
 				<FeatureCard
 					key={feature.id}
 					feature={feature}
-					settings={data.settings}
-					disabledHere={data.disabled.includes(feature.id)}
-					granted={data.grants[feature.id]}
+					settings={snapshot.settings}
+					disabledHere={snapshot.disabled.includes(feature.id)}
+					granted={snapshot.grants[feature.id]}
 					run={run}
 				/>
 			))}
 
-			<GeneralSettings data={data} run={run} />
+			<GeneralSettings snapshot={snapshot} run={run} />
 			<BackupSettings run={run} />
 		</>
 	);

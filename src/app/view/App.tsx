@@ -12,8 +12,8 @@ import popupStyles from "./popup/Popup.module.css";
 const isPopup = location.pathname === "/popup.html";
 
 function App() {
-	const { data, run, message } = useSettings();
-	if (!data) {
+	const { snapshot, run, message } = useSettings();
+	if (!snapshot) {
 		return <p>{message || "読み込み中…"}</p>;
 	}
 
@@ -25,9 +25,9 @@ function App() {
 				{message}
 			</div>
 			{isPopup ? (
-				<Popup data={data} run={run} />
+				<Popup snapshot={snapshot} run={run} />
 			) : (
-				<Options data={data} run={run} />
+				<Options snapshot={snapshot} run={run} />
 			)}
 			{isPopup && (
 				<Button onClick={() => run(browser.runtime.openOptionsPage())}>

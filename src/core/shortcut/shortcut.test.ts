@@ -1,5 +1,4 @@
 import { expect, test } from "bun:test";
-import { createManifest } from "@app/manifest";
 import { defaultSettings } from "@core/settings/defaults";
 import { parseSettings } from "@core/settings/parse";
 import { applyShortcuts } from "./browser/apply";
@@ -33,10 +32,6 @@ const feature = {
 const defaults = defaultSettings([feature]);
 
 test("複数のコマンドを個別に復元し、不正な割り当ては拒否する", () => {
-	expect(Object.keys(createManifest([feature]).commands)).toEqual([
-		"reader",
-		"reader.next",
-	]);
 	const settings = parseSettings(
 		{ "@shortcut:reader": "Ctrl+Shift+D" },
 		defaults,
