@@ -1,9 +1,13 @@
 // 大きなラッパーより、隣に独立したカラムがあるブロックを優先する。
 function column(node: HTMLElement, box: DOMRect) {
-	if (box.width < 120 || box.height < innerHeight * 0.24) return false;
+	if (box.width < 120 || box.height < innerHeight * 0.24) {
+		return false;
+	}
 	return [node.previousElementSibling, node.nextElementSibling].some(
 		(sibling) => {
-			if (!sibling) return false;
+			if (!sibling) {
+				return false;
+			}
 			const other = sibling.getBoundingClientRect();
 			return (
 				other.width >= 120 &&
@@ -63,11 +67,16 @@ export function detect(
 		cursor.node = cursor.node.parentElement ?? undefined
 	) {
 		const node = cursor.node;
-		if (!(node instanceof HTMLElement) || ignore.some((n) => node.contains(n)))
+		if (
+			!(node instanceof HTMLElement) ||
+			ignore.some((n) => node.contains(n))
+		) {
 			continue;
+		}
 		const rect = node.getBoundingClientRect();
-		if (rect.width < 32 || rect.height < 20 || rect.width > innerWidth * 2.5)
+		if (rect.width < 32 || rect.height < 20 || rect.width > innerWidth * 2.5) {
 			continue;
+		}
 		path.push(node);
 	}
 	const scores = path.map(score);

@@ -67,8 +67,9 @@ export function openEditor(
 		panel.replaceChildren();
 	}
 	function details() {
-		if (adjust.ariaPressed === "true")
+		if (adjust.ariaPressed === "true") {
 			properties({ ui, items, layout: edits.current, commit });
+		}
 	}
 	function select(nodes: HTMLElement[]) {
 		items.splice(
@@ -84,9 +85,13 @@ export function openEditor(
 	}
 	const tracking = { frame: 0 };
 	function track() {
-		if (signal.aborted || controls.busy) return;
+		if (signal.aborted || controls.busy) {
+			return;
+		}
 		outline(ui, items);
-		if (view.moving) tracking.frame = requestAnimationFrame(track);
+		if (view.moving) {
+			tracking.frame = requestAnimationFrame(track);
+		}
 	}
 	function refresh() {
 		view.apply(edits.current, motion);
@@ -94,7 +99,9 @@ export function openEditor(
 		redo.disabled = !edits.canRedo;
 		select([...items]);
 		cancelAnimationFrame(tracking.frame);
-		if (view.moving) track();
+		if (view.moving) {
+			track();
+		}
 		say(
 			"ホイールで階層選択 ・ Shift で複数選択 ・ Alt で自由移動 ・ Esc で解除",
 		);
@@ -104,21 +111,28 @@ export function openEditor(
 		refresh();
 	}
 	function modify(patch: Patch) {
-		if (!items.length) return;
+		if (!items.length) {
+			return;
+		}
 		const next = new Map(edits.current);
-		for (const item of items) next.set(item, { ...next.get(item), ...patch });
+		for (const item of items) {
+			next.set(item, { ...next.get(item), ...patch });
+		}
 		commit(next);
 	}
 	function toggleGroup() {
-		if (items.length >= 2)
+		if (items.length >= 2) {
 			modify({
 				group: edits.current.get(items[0])?.group
 					? undefined
 					: crypto.getRandomValues(new Uint32Array(2)).join("-"),
 			});
+		}
 	}
 	function cancelDrag() {
-		if (!controls.end(true)) return false;
+		if (!controls.end(true)) {
+			return false;
+		}
 		refresh();
 		return true;
 	}
@@ -126,33 +140,43 @@ export function openEditor(
 		cancelDrag();
 		controller.abort();
 		ui.host.remove();
-		if (cancel) view.apply(initial, motion);
-		if (previous instanceof HTMLElement && previous.isConnected)
+		if (cancel) {
+			view.apply(initial, motion);
+		}
+		if (previous instanceof HTMLElement && previous.isConnected) {
 			previous.focus({ preventScroll: true });
+		}
 		onClose(cancel ? undefined : items[0]);
 	}
 	layer.onlostpointercapture = cancelDrag;
 	layer.onpointercancel = cancelDrag;
 	layer.ondblclick = (event) => {
-		if (event.target instanceof HTMLElement && event.target.dataset.edge)
+		if (event.target instanceof HTMLElement && event.target.dataset.edge) {
 			modify({ width: undefined, height: undefined });
+		}
 	};
 	ui.host.addEventListener("keydown", (event) => {
 		event.stopPropagation();
 		if (event.key === "Escape") {
 			event.preventDefault();
-			if (cancelDrag()) return;
+			if (cancelDrag()) {
+				return;
+			}
 			if (!panel.hidden) {
 				closePanel();
 				layer.focus();
 				return;
 			}
-			if (items.length) select([]);
-			else finish(true);
+			if (items.length) {
+				select([]);
+			} else {
+				finish(true);
+			}
 			return;
 		}
-		if (controls.busy || event.composedPath()[0] instanceof HTMLInputElement)
+		if (controls.busy || event.composedPath()[0] instanceof HTMLInputElement) {
 			return;
+		}
 		const key = event.key.toLowerCase();
 		if (event.ctrlKey || event.metaKey) {
 			if (key === "z") {
@@ -180,7 +204,9 @@ export function openEditor(
 	window.addEventListener(
 		"scroll",
 		() => {
-			if (!controls.busy) outline(ui, items);
+			if (!controls.busy) {
+				outline(ui, items);
+			}
 		},
 		{ signal, capture: true },
 	);

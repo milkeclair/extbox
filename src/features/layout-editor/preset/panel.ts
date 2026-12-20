@@ -16,7 +16,9 @@ export async function presets(
 		: "このサイトの配置 · 端末内";
 	panel.append(heading);
 	const all = await store.list(sync);
-	if (!panel.contains(heading)) return;
+	if (!panel.contains(heading)) {
+		return;
+	}
 	const name = document.createElement("input");
 	name.className = "wide";
 	name.placeholder = "配置名";
@@ -52,7 +54,9 @@ export async function presets(
 		try {
 			await store.write(next, sync);
 			say("保存しました。自動復元はポップアップで有効にできます");
-			if (panel.contains(heading)) await presets(ui, layout, apply, sync);
+			if (panel.contains(heading)) {
+				await presets(ui, layout, apply, sync);
+			}
 		} catch {
 			say("保存に失敗しました。同期容量を確認してください");
 		}
@@ -65,8 +69,9 @@ export async function presets(
 				if (
 					all.some((p) => p.name === preset.name) &&
 					!confirm("同名の配置を上書きしますか？")
-				)
+				) {
 					return;
+				}
 				void update([preset, ...all.filter((p) => p.name !== preset.name)]);
 			} catch (error) {
 				say(String(error));
@@ -79,7 +84,9 @@ export async function presets(
 			preset.name,
 			() => {
 				const result = store.restore(preset);
-				if (!result) return say("一致する領域が見つかりません");
+				if (!result) {
+					return say("一致する領域が見つかりません");
+				}
 				apply(result);
 				say("配置を適用しました");
 			},
@@ -90,8 +97,9 @@ export async function presets(
 		button(
 			"削除",
 			() => {
-				if (confirm("この配置を削除しますか？"))
+				if (confirm("この配置を削除しますか？")) {
 					void update(all.filter((p) => p !== preset));
+				}
 			},
 			panel,
 		);

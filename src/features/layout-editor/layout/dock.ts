@@ -11,23 +11,31 @@ export function dock(item: HTMLElement, layout: Layout) {
 	) {
 		const main = cursor.node;
 		const box = geometry.snapshot(main.getBoundingClientRect());
-		if (box.width < 320 || box.height < innerHeight * 0.4) continue;
+		if (box.width < 320 || box.height < innerHeight * 0.4) {
+			continue;
+		}
 		for (const side of [main.nextElementSibling, main.previousElementSibling]) {
 			if (
 				!(side instanceof HTMLElement) ||
 				layout.get(side)?.locked ||
 				layout.get(main)?.locked
-			)
+			) {
 				continue;
+			}
 			const other = geometry.snapshot(side.getBoundingClientRect());
 			if (
 				other.width < 180 ||
 				other.height < innerHeight * 0.3 ||
 				Math.abs(other.y - box.y) > 100
-			)
+			) {
 				continue;
-			if (other.x + other.width > box.x + 1 && box.x + box.width > other.x + 1)
+			}
+			if (
+				other.x + other.width > box.x + 1 &&
+				box.x + box.width > other.x + 1
+			) {
 				continue;
+			}
 			return (left: boolean) => {
 				const from = geometry.snapshot(item.getBoundingClientRect());
 				const top = Math.max(box.y, other.y);

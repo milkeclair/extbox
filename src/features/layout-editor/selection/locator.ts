@@ -1,12 +1,14 @@
 const stable = /^[a-zA-Z][a-zA-Z0-9_-]{0,55}$/;
 function segment(node: HTMLElement) {
 	const tag = node.localName;
-	if (stable.test(node.id) && !/[0-9]{5}/.test(node.id))
+	if (stable.test(node.id) && !/[0-9]{5}/.test(node.id)) {
 		return `${tag}#${node.id}`;
+	}
 	for (const key of ["data-testid", "role", "aria-label"]) {
 		const value = node.getAttribute(key);
-		if (value && stable.test(value) && !/[0-9]{5}/.test(value))
+		if (value && stable.test(value) && !/[0-9]{5}/.test(value)) {
 			return `${tag}[${key}="${value}"]`;
+		}
 	}
 	const token = [...node.classList].find(
 		(name) => stable.test(name) && !/[0-9]{3}/.test(name),
@@ -23,13 +25,17 @@ function create(node: HTMLElement) {
 	) {
 		parts.unshift(segment(p.el));
 		const selector = parts.join(" > ");
-		if (document.querySelectorAll(selector).length === 1) return selector;
+		if (document.querySelectorAll(selector).length === 1) {
+			return selector;
+		}
 	}
 	throw Error("識別できない領域があります。親のブロックを選び直してください");
 }
 
 function resolve(selector: string) {
-	if (!selector || selector.length > 1024) return;
+	if (!selector || selector.length > 1024) {
+		return;
+	}
 	const nodes = document.querySelectorAll(selector);
 	const el = nodes[0];
 	if (
@@ -37,7 +43,8 @@ function resolve(selector: string) {
 		el instanceof HTMLElement &&
 		document.body.contains(el) &&
 		el !== document.body
-	)
+	) {
 		return el;
+	}
 }
 export const locator = { create, resolve };

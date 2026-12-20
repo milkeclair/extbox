@@ -38,26 +38,30 @@ function bounds(boxes: Box[]): Box {
 
 function swap(a: Box, b: Box): [Box, Box] {
 	// 幅が異なる左右のパネルでも、外側の端と間隔は維持する。
-	if (a.x + a.width <= b.x + 1)
+	if (a.x + a.width <= b.x + 1) {
 		return [
 			{ ...a, x: b.x + b.width - a.width },
 			{ ...b, x: a.x },
 		];
-	if (b.x + b.width <= a.x + 1)
+	}
+	if (b.x + b.width <= a.x + 1) {
 		return [
 			{ ...a, x: b.x },
 			{ ...b, x: a.x + a.width - b.width },
 		];
-	if (a.y + a.height <= b.y + 1)
+	}
+	if (a.y + a.height <= b.y + 1) {
 		return [
 			{ ...a, y: b.y + b.height - a.height },
 			{ ...b, y: a.y },
 		];
-	if (b.y + b.height <= a.y + 1)
+	}
+	if (b.y + b.height <= a.y + 1) {
 		return [
 			{ ...a, y: b.y },
 			{ ...b, y: a.y + a.height - b.height },
 		];
+	}
 	return [b, a];
 }
 
@@ -80,10 +84,15 @@ function zone(box: Box, x: number, y: number, viewportHeight = Infinity): Drop {
 	const height = Math.min(viewportHeight, box.y + box.height) - top;
 	const v = (y - top) / height;
 	const margin = Math.min(u, 1 - u, v, 1 - v);
-	if (margin > 0.18) return "swap";
-	if ((margin === u || margin === 1 - u) && box.width >= 200)
+	if (margin > 0.18) {
+		return "swap";
+	}
+	if ((margin === u || margin === 1 - u) && box.width >= 200) {
 		return u < 0.5 ? "left" : "right";
-	if (box.height >= 150) return v < 0.5 ? "top" : "bottom";
+	}
+	if (box.height >= 150) {
+		return v < 0.5 ? "top" : "bottom";
+	}
 	return "swap";
 }
 

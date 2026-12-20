@@ -5,8 +5,9 @@ export function settle(element: HTMLElement, from: Box, to: Box) {
 		matchMedia("(prefers-reduced-motion: reduce)").matches ||
 		!to.width ||
 		!to.height
-	)
+	) {
 		return;
+	}
 
 	const dx = from.x - to.x;
 	const dy = from.y - to.y;
@@ -14,8 +15,9 @@ export function settle(element: HTMLElement, from: Box, to: Box) {
 	if (
 		distance < 1 &&
 		Math.abs(from.width - to.width) + Math.abs(from.height - to.height) < 1
-	)
+	) {
 		return;
+	}
 
 	// 進行方向に伸ばし、体積を保つように直交方向を縮める。長距離でも跳ね返りを抑える。
 	const alongX = Math.abs(dx) > Math.abs(dy);

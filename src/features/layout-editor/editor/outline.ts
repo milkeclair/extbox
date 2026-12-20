@@ -18,7 +18,9 @@ export function outline(
 	ui.frame.hidden = !items.length;
 	ui.frame.classList.toggle("hover", hover);
 	ui.hints.replaceChildren();
-	if (!items.length) return;
+	if (!items.length) {
+		return;
+	}
 	const [first, ...others] = items;
 	const box = first.getBoundingClientRect();
 	fit(ui.frame, box);

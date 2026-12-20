@@ -15,21 +15,29 @@ export function history(initial: Layout) {
 			return future.length > 0;
 		},
 		commit(next: Layout) {
-			if (next === state.current) return;
+			if (next === state.current) {
+				return;
+			}
 			past.push(state.current);
-			if (past.length > 50) past.shift();
+			if (past.length > 50) {
+				past.shift();
+			}
 			future.length = 0;
 			state.current = next;
 		},
 		undo() {
 			const previous = past.pop();
-			if (!previous) return;
+			if (!previous) {
+				return;
+			}
 			future.push(state.current);
 			state.current = previous;
 		},
 		redo() {
 			const next = future.pop();
-			if (!next) return;
+			if (!next) {
+				return;
+			}
 			past.push(state.current);
 			state.current = next;
 		},
