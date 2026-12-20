@@ -98,7 +98,7 @@ writeFileSync(`${dir}/feature.ts`, featureSource());
 
 if (values.background) writeTemplate("background.ts");
 if (values.content) {
-	writeTemplate("content.ts");
+	writeTemplate("content.tsx");
 	writeTemplate("content.module.css");
 }
 if (values.settings) {
