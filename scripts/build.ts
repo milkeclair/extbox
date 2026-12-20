@@ -23,6 +23,8 @@ const { features } = await import("../src/registry");
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist");
 copyFileSync("public/icon.png", "dist/icon.png");
+copyFileSync("LICENSE", "dist/LICENSE.txt");
+copyFileSync("THIRD_PARTY_NOTICES.txt", "dist/THIRD_PARTY_NOTICES.txt");
 
 const manifest = createManifest(features);
 await Bun.write("dist/manifest.json", JSON.stringify(manifest, null, 2));
