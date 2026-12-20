@@ -20,8 +20,8 @@ async function loadPermissions() {
 
 async function loadSettings() {
 	const [settings, disabled, theme, grants] = await Promise.all([
-		readSyncedSettings(),
-		getLocallyDisabledIds(),
+		readSyncedSettings(features),
+		getLocallyDisabledIds(features),
 		currentTheme(),
 		loadPermissions(),
 	]);

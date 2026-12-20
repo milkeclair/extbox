@@ -7,7 +7,7 @@ import { updateBackground } from "./lifecycle";
 import { contentScripts } from "./scripts";
 
 export async function reconcile() {
-	const settings = await readEffectiveSettings();
+	const settings = await readEffectiveSettings(features);
 
 	await browser.menus.removeAll();
 	const updateScript = await contentScripts();

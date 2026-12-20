@@ -1,6 +1,8 @@
-import { features } from "@generated/features";
+import type { Feature } from "@core/feature/define";
 
-export async function getLocallyDisabledIds(): Promise<string[]> {
+export async function getLocallyDisabledIds(
+	features: Feature[],
+): Promise<string[]> {
 	const { disabled }: { disabled?: unknown } =
 		await browser.storage.local.get("disabled");
 	if (!Array.isArray(disabled)) return [];

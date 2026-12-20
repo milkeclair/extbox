@@ -3,6 +3,7 @@ import type { Feature } from "@core/feature/define";
 import { disableFeature } from "@core/feature/disable";
 import { enableFeature } from "@core/feature/enable";
 import type { Preferences } from "@core/settings/feature/values";
+import { features } from "@generated/features";
 import { Switch } from "@ui/forms/Switch";
 import { Card } from "@ui/layout/Card";
 import { SettingRow } from "@ui/layout/SettingRow";
@@ -24,7 +25,7 @@ export function FeatureCard(props: FeatureCardProps) {
 		run(
 			checked
 				? enableFeature(feature, granted)
-				: disableFeature(feature, settings),
+				: disableFeature(features, feature, settings),
 		);
 	}
 

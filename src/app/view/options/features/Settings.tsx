@@ -1,5 +1,6 @@
 import { requestPermissions } from "@core/permission/request";
 import { setLocallyDisabled } from "@core/settings/device/setDisabled";
+import { features } from "@generated/features";
 import { panels } from "@generated/panels";
 import { Button } from "@ui/actions/Button";
 import { FeatureContext } from "@ui/feature/Context";
@@ -41,7 +42,7 @@ export function FeatureSettings({
 				<Switch
 					label={`${name}をこの端末でのみ停止`}
 					checked={disabledHere}
-					onChange={(value) => run(setLocallyDisabled(id, value))}
+					onChange={(value) => run(setLocallyDisabled(features, id, value))}
 				/>
 			</SettingRow>
 		</>

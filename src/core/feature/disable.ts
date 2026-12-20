@@ -1,15 +1,19 @@
 import { requiredPermissions } from "@core/permission/required";
 import type { Preferences } from "@core/settings/feature/values";
 import { saveSetting } from "@core/settings/sync/save";
-import { features } from "@generated/features";
 import type { Feature } from "./define";
 
-export async function disableFeature(feature: Feature, settings: Preferences) {
+export async function disableFeature(
+	features: Feature[],
+	feature: Feature,
+	settings: Preferences,
+) {
 	await saveSetting(feature.id, false);
-	await releaseUnusedPermissions(feature, settings);
+	await releaseUnusedPermissions(features, feature, settings);
 }
 
 async function releaseUnusedPermissions(
+	features: Feature[],
 	feature: Feature,
 	syncedSettings: Preferences,
 ) {

@@ -4,13 +4,13 @@ import { featureValues } from "./feature/values";
 import { parseSettings } from "./parse";
 
 test("同期設定の既定値から変更した項目を復元する", () => {
-	const settings = { ...defaultSettings(), menus: false };
-	expect(parseSettings({ ...settings })).toEqual(settings);
+	const settings = { ...defaultSettings([]), menus: false };
+	expect(parseSettings({ ...settings }, defaultSettings([]))).toEqual(settings);
 });
 
 test("不正なインポートを拒否する", () => {
 	for (const value of [null, [], { menus: 1 }, { unknown: false }])
-		expect(() => parseSettings(value)).toThrow();
+		expect(() => parseSettings(value, defaultSettings([]))).toThrow();
 });
 
 const values = { word: "検索", limit: 10, enabled: true };

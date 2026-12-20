@@ -5,11 +5,12 @@ import type { Feature } from "./define";
 import { matchesSite } from "./matches";
 
 export async function executeAction(
+	features: Feature[],
 	feature: Feature,
 	url?: string,
 	action = feature.action,
 ) {
-	const effectiveSettings = await readEffectiveSettings();
+	const effectiveSettings = await readEffectiveSettings(features);
 
 	if (
 		!effectiveSettings[feature.id] ||

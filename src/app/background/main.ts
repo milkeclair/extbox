@@ -9,8 +9,8 @@ function refresh() {
 	navigator.locks.request("extbox:refresh", reconcile).catch(console.error);
 }
 
-listenMenus();
-listenCommands();
+listenMenus(features);
+listenCommands(features);
 
 // テキストの入力ごとにメニューとスクリプトを登録し直さない。
 browser.storage.sync.onChanged.addListener((changes) => {
