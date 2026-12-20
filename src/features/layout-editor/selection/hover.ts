@@ -3,6 +3,7 @@ import { destination } from "../interaction/drop";
 import type { Layout } from "../layout/canvas";
 import { detect } from "./detect";
 import { scroll } from "./scroll";
+import { tracks } from "./tracks";
 
 const visibleLevels = 4;
 
@@ -14,24 +15,27 @@ interface Controls {
 
 export function hoverSelection(ui: Surface, controls: Controls) {
 	const { layer, host } = ui;
-	const hover: ReturnType<typeof detect> & { chosen?: HTMLElement } = {
+	const hover: ReturnType<typeof detect> & {
+		chosen?: HTMLElement;
+		axis?: string;
+	} = {
 		path: [],
 		index: 0,
 	};
 	function pick(x: number, y: number) {
-		const columns = host.hasAttribute("data-columns");
-		const hit = detect({ x, y, host, columns });
+		const axis = tracks.mode(host);
+		const hit = detect({ x, y, host });
 		const index = hover.chosen ? hit.path.indexOf(hover.chosen) : -1;
 		Object.assign(hover, hit);
 
-		if (!columns && index >= 0) {
+		if (index >= 0 && hover.axis === axis) {
 			hover.index = index;
 		} else {
 			hover.chosen = undefined;
 			const members = destination.members(controls.layout());
 			const managed = hit.path.findIndex((node) => members.includes(node));
 
-			if (!columns && managed >= 0 && managed <= hit.index) {
+			if (!axis && managed >= 0 && managed <= hit.index) {
 				hover.index = managed;
 			}
 		}
@@ -68,7 +72,8 @@ export function hoverSelection(ui: Surface, controls: Controls) {
 		}
 
 		hover.chosen = node;
-		controls.select([node]);
+		hover.axis = tracks.mode(host);
+		controls.select(tracks.members(host, node));
 		ui.say(
 			hover.path
 				.slice(hover.index, hover.index + visibleLevels)

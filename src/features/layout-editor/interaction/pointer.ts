@@ -33,6 +33,7 @@ type Session = Controls & {
 function selectTarget(session: Session, event: PointerEvent) {
 	const { gesture, selection, view, select, hover } = session;
 	const choice = choose({
+		host: session.ui.host,
 		event,
 		selection,
 		layout: view.layout,
@@ -85,7 +86,6 @@ function begin(session: Session, event: PointerEvent) {
 
 function update(session: Session, event: PointerEvent) {
 	const { ui, gesture, selection, view, select } = session;
-	const { layer } = ui;
 	const { start, edge } = gesture;
 
 	if (!start) {
@@ -110,7 +110,7 @@ function update(session: Session, event: PointerEvent) {
 		return;
 	}
 
-	layer.classList.add("drag");
+	ui.layer.classList.add("drag");
 	gesture.move ??= drag({
 		items: [...selection],
 		start,

@@ -1,4 +1,4 @@
-import type { Box } from "../layout/geometry";
+import { type Box, geometry } from "../layout/geometry";
 import type { Surface } from "./surface";
 
 function fit(node: HTMLElement, rect: Box) {
@@ -11,10 +11,10 @@ function fit(node: HTMLElement, rect: Box) {
 }
 
 // 長い列でも左右の境界を画面内でつかめるよう、表示部分の中央に寄せる。
-function placeHandles(frame: HTMLElement, box: DOMRect) {
-	const top = Math.max(0, box.top);
-	const bottom = Math.min(innerHeight, box.bottom);
-	const middle = (top + bottom) / 2 - box.top;
+function placeHandles(frame: HTMLElement, box: Box) {
+	const top = Math.max(0, box.y);
+	const bottom = Math.min(innerHeight, box.y + box.height);
+	const middle = (top + bottom) / 2 - box.y;
 	frame.style.setProperty("--middle", `${middle}px`);
 }
 
@@ -41,14 +41,16 @@ export function outline({
 		return;
 	}
 
-	const [first, ...others] = items;
-	const box = first.getBoundingClientRect();
+	const [first] = items;
+	const box = geometry.bounds(
+		items.map((item) => item.getBoundingClientRect()),
+	);
 	fit(ui.frame, box);
 	placeHandles(ui.frame, box);
 	const name = first.localName + (first.id ? `#${first.id}` : "");
 	ui.tag.textContent = `${items.length > 1 ? `${items.length} 件` : name}　${Math.round(box.width)} × ${Math.round(box.height)}`;
 
-	for (const node of others) {
+	for (const node of items.length > 1 ? items : []) {
 		const hint = document.createElement("div");
 		fit(hint, node.getBoundingClientRect());
 		ui.hints.append(hint);

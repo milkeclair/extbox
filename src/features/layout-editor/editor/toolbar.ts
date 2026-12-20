@@ -21,7 +21,7 @@ export function toolbar(options: Options) {
 	const { button, panel } = ui;
 	const { undo, redo } = historyButtons(options);
 
-	columnMode(options);
+	selectionMode(options);
 	const group = button({ label: "まとめる", action: toggleGroup });
 	const adjust = button({
 		label: "調整",
@@ -94,21 +94,26 @@ function historyButtons({ ui: { button }, edits, refresh }: Options) {
 	return { undo, redo };
 }
 
-function columnMode({ ui, select }: Options) {
-	const toggle = ui.button({
-		label: "列ごと",
-		action: () => {
-			const enabled = toggle.ariaPressed !== "true";
-			toggle.ariaPressed = String(enabled);
-			ui.host.toggleAttribute("data-columns", enabled);
-			select([]);
-			ui.say(
-				enabled
-					? "列全体を選択します。もう一度押すとブロック単位に戻ります"
-					: "列の中のブロックを選択します",
-			);
-		},
-	});
-	toggle.ariaLabel = "列ごと選択";
-	toggle.ariaPressed = "false";
+function selectionMode({ ui, select }: Options) {
+	const column = ui.button({ label: "列ごと", action: () => choose("column") });
+	const row = ui.button({ label: "行ごと", action: () => choose("row") });
+	column.ariaLabel = "列ごと選択";
+	row.ariaLabel = "行ごと選択";
+	column.ariaPressed = "false";
+	row.ariaPressed = "false";
+
+	function choose(axis: "column" | "row") {
+		const mode = ui.host.dataset.axis === axis ? "block" : axis;
+		ui.host.dataset.axis = mode;
+		column.ariaPressed = String(mode === "column");
+		row.ariaPressed = String(mode === "row");
+		select([]);
+		ui.say(
+			{
+				block: "ブロック単位で選択します",
+				column: "列全体を左右に移動します",
+				row: "行全体を上下に移動します",
+			}[mode],
+		);
+	}
 }

@@ -1,6 +1,7 @@
 import { outline } from "../editor/outline";
 import type { Surface } from "../editor/surface";
 import type { hoverSelection } from "./hover";
+import { tracks } from "./tracks";
 
 interface Highlight {
 	ui: Surface;
@@ -21,7 +22,11 @@ export function highlight(
 	const node = hover.pick(event.clientX, event.clientY);
 
 	if (!selection.length) {
-		outline({ ui, items: node ? [node] : [], isHovered: true });
+		outline({
+			ui,
+			items: node ? tracks.members(ui.host, node) : [],
+			isHovered: true,
+		});
 	} else if (
 		node &&
 		!selection.some((item) => item.contains(node) || node.contains(item))
@@ -29,7 +34,7 @@ export function highlight(
 		outline({
 			ui,
 			items: selection,
-			target: node.getBoundingClientRect(),
+			target: tracks.measure(tracks.members(ui.host, node)).box,
 		});
 	} else {
 		outline({ ui, items: selection });

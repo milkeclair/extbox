@@ -1,13 +1,15 @@
 import type { Layout } from "../layout/canvas";
+import { tracks } from "./tracks";
 
 interface Choice {
 	event: PointerEvent;
 	selection: HTMLElement[];
 	layout: Layout;
 	node?: HTMLElement;
+	host: HTMLElement;
 }
 
-export function choose({ event, selection, layout, node }: Choice) {
+export function choose({ event, selection, layout, node, host }: Choice) {
 	const under = selection.find((item) => {
 		const box = item.getBoundingClientRect();
 
@@ -21,14 +23,21 @@ export function choose({ event, selection, layout, node }: Choice) {
 
 	const item = event.shiftKey ? node : (under ?? node);
 
+	if (!item && tracks.mode(host) && !event.ctrlKey && !event.metaKey) {
+		return { items: [], toggle: true };
+	}
+
 	if (event.ctrlKey || event.metaKey || !item) {
 		return { range: true };
 	}
 
 	const group = layout.get(item)?.group;
-	const members = group
-		? [...layout.keys()].filter((member) => layout.get(member)?.group === group)
-		: [item];
+	const members =
+		!tracks.mode(host) && group
+			? [...layout.keys()].filter(
+					(member) => layout.get(member)?.group === group,
+				)
+			: tracks.members(host, item);
 
 	if (event.shiftKey) {
 		const others = selection.filter(

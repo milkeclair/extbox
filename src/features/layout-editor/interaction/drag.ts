@@ -87,13 +87,14 @@ function resizeDrag(options: DragOptions, measured: Measured) {
 	const { area, boxes, initial } = measured;
 	const apply = prepare({ view, initial, boxes });
 	const boundary = destination.divider({
-		item: items[0],
+		host: options.host,
+		items,
 		layout: initial,
 		edge,
 	});
 	const resizeNeighbor =
-		items.length === 1
-			? neighbor({ item: items[0], layout: initial, box: area })
+		!boundary && items.length === 1
+			? neighbor({ edge, item: items[0], layout: initial, box: area })
 			: undefined;
 
 	function move(event: PointerEvent, isFinal = false): Preview {

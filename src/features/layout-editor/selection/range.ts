@@ -1,4 +1,5 @@
 import { detect } from "./detect";
+import { tracks } from "./tracks";
 
 const inset = 0.15;
 const center = 0.5;
@@ -24,7 +25,9 @@ export function range(
 				node &&
 				![...candidates].some((el) => el.contains(node) || node.contains(el))
 			) {
-				candidates.add(node);
+				tracks.members(host, node).forEach((item) => {
+					candidates.add(item);
+				});
 			}
 		}
 	}

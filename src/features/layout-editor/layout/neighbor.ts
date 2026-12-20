@@ -4,12 +4,13 @@ import { type Box, geometry } from "./geometry";
 const minimumWidth = 88;
 
 interface Options {
+	edge: string;
 	item: HTMLElement;
 	layout: Layout;
 	box: Box;
 }
 
-export function neighbor({ item, layout, box }: Options) {
+export function neighbor({ edge, item, layout, box }: Options) {
 	const siblings = [item.previousElementSibling, item.nextElementSibling];
 
 	for (const node of siblings) {
@@ -24,7 +25,11 @@ export function neighbor({ item, layout, box }: Options) {
 		const onLeft = other.x + other.width <= box.x + 1;
 		const onRight = box.x + box.width <= other.x + 1;
 
-		if (!other.width || overlap <= 0 || !(onLeft || onRight)) {
+		if (
+			!other.width ||
+			overlap <= 0 ||
+			!((onLeft && edge.includes("w")) || (onRight && edge.includes("e")))
+		) {
 			continue;
 		}
 

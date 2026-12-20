@@ -1,4 +1,5 @@
 import { ancestors } from "./ancestors";
+import { tracks } from "./tracks";
 
 const minWidth = 32;
 const minHeight = 20;
@@ -23,7 +24,7 @@ function adjacent(
 }
 
 // 子要素が密集するページでは、独立した行や列を形成する最も内側の枠を選ぶ。
-function independent(node: HTMLElement, mode: "column" | "block") {
+function independent(node: HTMLElement) {
 	const box = node.getBoundingClientRect();
 
 	if (box.width < blockWidth || box.height < blockHeight) {
@@ -46,10 +47,7 @@ function independent(node: HTMLElement, mode: "column" | "block") {
 
 		return (
 			(overlapX <= 1 && overlapY >= blockHeight && other.width >= blockWidth) ||
-			(mode === "block" &&
-				overlapY <= 1 &&
-				overlapX >= blockWidth &&
-				other.height >= blockHeight)
+			(overlapY <= 1 && overlapX >= blockWidth && other.height >= blockHeight)
 		);
 	});
 }
@@ -59,16 +57,9 @@ interface DetectOptions {
 	y: number;
 	host: HTMLElement;
 	ignore?: HTMLElement[];
-	columns?: boolean;
 }
 
-export function detect({
-	x,
-	y,
-	host,
-	ignore = [],
-	columns = false,
-}: DetectOptions) {
+export function detect({ x, y, host, ignore = [] }: DetectOptions) {
 	const first = document
 		.elementsFromPoint(x, y)
 		.find(
@@ -94,14 +85,13 @@ export function detect({
 		path.push(node);
 	}
 
-	if (columns) {
-		return {
-			path,
-			index: path.findIndex((node) => independent(node, "column")),
-		};
+	const axis = tracks.mode(host);
+
+	if (axis) {
+		return tracks.candidates(path, axis);
 	}
 
-	const block = path.findIndex((node) => independent(node, "block"));
+	const block = path.findIndex(independent);
 	const panel = path.findIndex(
 		(node) =>
 			node.parentElement &&
