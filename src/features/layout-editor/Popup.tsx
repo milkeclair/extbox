@@ -1,9 +1,9 @@
 import { dispatchPageAction } from "@core/page/dispatch";
 import { allowedSites } from "@core/page/sites";
 import { Button } from "@ui/actions/Button";
-import { Switch } from "@ui/forms/Switch";
-import { SettingRow } from "@ui/layout/SettingRow";
+import { SwitchRow } from "@ui/layout/SwitchRow";
 import { useEffect, useState } from "react";
+import { layoutKeys } from "./keys";
 
 async function activeSite() {
 	const [tab] = await browser.tabs.query({
@@ -28,7 +28,7 @@ async function saveSite(pattern: string, isEnabled: boolean) {
 		updated.delete(pattern);
 	}
 
-	await browser.storage.local.set({ "layout-editor:sites": [...updated] });
+	await browser.storage.local.set({ [layoutKeys.sites]: [...updated] });
 
 	if (!isEnabled) {
 		await browser.permissions.remove({ origins: [pattern] });
@@ -58,7 +58,7 @@ function useSite() {
 					`${url.protocol}//${url.hostname}/*`,
 				),
 			);
-			const key = `layout-editor:sync:${url.origin}`;
+			const key = layoutKeys.sync(url.origin);
 			setSync((await browser.storage.local.get(key))[key] === true);
 		}
 		void load().catch(() => setMessage("サイトを確認できません"));
@@ -88,7 +88,7 @@ function useSite() {
 		}
 
 		await browser.storage.local.set({
-			[`layout-editor:sync:${origin}`]: isSynced,
+			[layoutKeys.sync(origin)]: isSynced,
 		});
 		setSync(isSynced);
 		setMessage("次に編集するときから保存先を切り替えます");
@@ -113,20 +113,17 @@ export default function Popup() {
 
 	return (
 		<>
-			<SettingRow label="このサイトで自動復元" detail={pattern}>
-				<Switch
-					label="このサイトで自動復元"
-					checked={enabled}
-					onChange={(value) => run(auto(value))}
-				/>
-			</SettingRow>
-			<SettingRow label="同期用の配置を使う">
-				<Switch
-					label="同期用の配置を使う"
-					checked={sync}
-					onChange={(value) => run(changeSync(value))}
-				/>
-			</SettingRow>
+			<SwitchRow
+				label="このサイトで自動復元"
+				detail={pattern}
+				checked={enabled}
+				onChange={(value) => run(auto(value))}
+			/>
+			<SwitchRow
+				label="同期用の配置を使う"
+				checked={sync}
+				onChange={(value) => run(changeSync(value))}
+			/>
 			<Button onClick={() => run(dispatchPageAction("layout-editor", "next"))}>
 				次の配置
 			</Button>

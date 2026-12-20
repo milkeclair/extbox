@@ -1,3 +1,4 @@
+import { controls } from "@ui/dom/controls";
 import type { Surface } from "../editor/surface";
 import type { Layout } from "../layout/canvas";
 import { type Preset, store } from "./store";
@@ -71,18 +72,13 @@ export async function presets({ ui, layout, apply, isSynced }: PresetsOptions) {
 }
 
 function fields(panel: HTMLElement) {
-	const name = document.createElement("input");
+	const name = controls.text("配置名", nameLimit);
 	name.className = "wide";
 	name.placeholder = "配置名";
-	name.maxLength = nameLimit;
-	name.ariaLabel = "配置名";
-	const scope = document.createElement("select");
-	scope.ariaLabel = "適用範囲";
+	const scope = controls.select("適用範囲");
 	scope.className = "wide";
-	const path = document.createElement("input");
-	path.ariaLabel = "対象パス";
+	const path = controls.text("対象パス", pathLimit);
 	path.className = "wide";
-	path.maxLength = pathLimit;
 	path.value = location.pathname;
 
 	for (const [label, value] of [

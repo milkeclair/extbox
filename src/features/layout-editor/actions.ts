@@ -1,5 +1,6 @@
 import type { Session } from "./content";
 import { openEditor } from "./editor/open";
+import { layoutKeys } from "./keys";
 import { presets } from "./preset/panel";
 import { store } from "./preset/store";
 
@@ -89,9 +90,8 @@ export async function action({ session, name, syncKey, reset }: ActionOptions) {
 	const local = await browser.storage.local.get(syncKey);
 	const sync = local[syncKey] === true;
 	const motion =
-		(await browser.storage.sync.get("layout-editor.motion"))[
-			"layout-editor.motion"
-		] !== false;
+		(await browser.storage.sync.get(layoutKeys.motion))[layoutKeys.motion] !==
+		false;
 
 	if (signal.aborted) {
 		return;

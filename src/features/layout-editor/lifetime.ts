@@ -1,5 +1,7 @@
-const id = "layout-editor";
-const siteKey = `${id}:sites`;
+import { keys } from "@core/settings/keys";
+import { layoutKeys } from "./keys";
+
+const { id, sites: siteKey } = layoutKeys;
 
 interface LifetimeOptions {
 	action: (name: string) => Promise<void>;
@@ -28,7 +30,7 @@ export function lifetime({ action, stop, reset, signal }: LifetimeOptions) {
 		changes: Record<string, { newValue?: unknown }>,
 		area: string,
 	) {
-		const disabled = changes.disabled?.newValue;
+		const disabled = changes[keys.disabled]?.newValue;
 
 		if (
 			(area === "local" && Array.isArray(disabled) && disabled.includes(id)) ||

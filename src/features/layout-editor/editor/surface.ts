@@ -1,3 +1,4 @@
+import { controls } from "@ui/dom/controls";
 import css from "./surface.css" with { type: "text" };
 
 interface ButtonOptions {
@@ -57,10 +58,7 @@ export function surface() {
 	}
 
 	function button({ label, action, parent = toolbar }: ButtonOptions) {
-		const control = document.createElement("button");
-		control.type = "button";
-		control.textContent = label;
-		control.onclick = action;
+		const control = controls.button({ label, action });
 		parent.append(control);
 
 		return control;

@@ -2,6 +2,7 @@ import { allowedSites } from "@core/page/sites";
 import { Button } from "@ui/actions/Button";
 import { SettingRow } from "@ui/layout/SettingRow";
 import { useEffect, useState } from "react";
+import { layoutKeys } from "./keys";
 
 export function Sites() {
 	const [sites, set] = useState<string[]>([]);
@@ -16,7 +17,7 @@ export function Sites() {
 	}, []);
 	async function remove(site: string) {
 		await browser.storage.local.set({
-			"layout-editor:sites": sites.filter((pattern) => pattern !== site),
+			[layoutKeys.sites]: sites.filter((pattern) => pattern !== site),
 		});
 		await browser.permissions.remove({ origins: [site] });
 	}

@@ -1,15 +1,16 @@
+import { keys } from "@core/settings/keys";
 import { action } from "./actions";
 import type { openEditor } from "./editor/open";
+import { layoutKeys } from "./keys";
 import { canvas, type Layout } from "./layout/canvas";
 import { lifetime } from "./lifetime";
 import { type Preset, store } from "./preset/store";
 
-const restoreDelay = 180;
-const checkInterval = 750;
+const restoreDelayMs = 180;
+const intervalMs = 750;
 
-const id = "layout-editor";
-const siteKey = `${id}:sites`;
-const syncKey = `${id}:sync:${location.origin}`;
+const { id, sites: siteKey } = layoutKeys;
+const syncKey = layoutKeys.sync(location.origin);
 
 export interface Session {
 	view: ReturnType<typeof canvas>;
@@ -53,13 +54,17 @@ function resolve(session: Session) {
 async function restore(session: Session) {
 	const { signal } = session;
 	const generation = ++session.generation;
-	const local = await browser.storage.local.get([syncKey, siteKey, "disabled"]);
+	const local = await browser.storage.local.get([
+		syncKey,
+		siteKey,
+		keys.disabled,
+	]);
 	const settings = await browser.storage.sync.get(id);
 	const sites = local[siteKey];
 
 	if (
 		!settings[id] ||
-		local.disabled?.includes(id) ||
+		local[keys.disabled]?.includes(id) ||
 		!Array.isArray(sites) ||
 		!sites.includes(`${location.protocol}//${location.hostname}/*`)
 	) {
@@ -110,7 +115,7 @@ function watch(session: Session) {
 				} else if (view.layout.size) {
 					view.apply(view.layout);
 				}
-			}, restoreDelay);
+			}, restoreDelayMs);
 		},
 		{ signal },
 	);
@@ -140,7 +145,7 @@ function start() {
 		index: -1,
 		generation: 0,
 	};
-	const interval = window.setInterval(() => check(session), checkInterval);
+	const interval = window.setInterval(() => check(session), intervalMs);
 	watch(session);
 	const clear = () => reset(session);
 
