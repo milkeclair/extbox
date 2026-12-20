@@ -9,3 +9,5 @@ bun run create-feature my-tool
 bun run create-feature site-tools --content --matches 'https://example.com/*' --settings
 bun run create-feature link-tool --popup --menu --command --background
 ```
+
+[ページの CSS を変更する・UI を追加する](docs/content.md)
