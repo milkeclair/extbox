@@ -12,6 +12,7 @@ interface Options {
 	commit: (next: Layout) => void;
 	select: (nodes: HTMLElement[]) => void;
 	finish: (shouldCancel: boolean) => void;
+	save?: (layout: Layout) => Promise<void>;
 	showPresets: (ui: Surface, apply: (layout: Layout) => void) => void;
 }
 
@@ -53,7 +54,7 @@ export function toolbar(options: Options) {
 		},
 	});
 	button({ label: "キャンセル", action: () => finish(true) });
-	button({ label: "完了", action: () => finish(false) });
+	button({ label: "完了", action: () => void complete(options) });
 
 	function closePanel() {
 		panel.hidden = true;
@@ -115,5 +116,19 @@ function selectionMode({ ui, select }: Options) {
 				row: "行全体を上下に移動します",
 			}[mode],
 		);
+	}
+}
+
+async function complete({ save, edits, finish, ui }: Options) {
+	try {
+		if (save) {
+			await save(edits.current);
+		}
+
+		if (ui.host.isConnected) {
+			finish(false);
+		}
+	} catch (error) {
+		ui.say(error instanceof Error ? error.message : "配置を保存できません");
 	}
 }

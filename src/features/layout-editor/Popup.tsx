@@ -30,9 +30,15 @@ async function saveSite(pattern: string, isEnabled: boolean) {
 
 	await browser.storage.local.set({ [layoutKeys.sites]: [...updated] });
 
-	if (!isEnabled) {
-		await browser.permissions.remove({ origins: [pattern] });
+	if (isEnabled) {
+		await dispatchPageAction(layoutKeys.id, "remember");
+
+		return "「完了」した配置をこの端末で自動保存します";
 	}
+
+	await browser.permissions.remove({ origins: [pattern] });
+
+	return "自動復元を解除しました";
 }
 
 function useSite() {
@@ -72,9 +78,8 @@ function useSite() {
 			return;
 		}
 
-		await saveSite(pattern, isEnabled);
+		setMessage(await saveSite(pattern, isEnabled));
 		setEnabled(isEnabled);
-		setMessage("次回の読み込みから反映します");
 	}
 
 	async function changeSync(isSynced: boolean) {

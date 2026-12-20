@@ -4,6 +4,7 @@ import type { openEditor } from "./editor/open";
 import { layoutKeys } from "./keys";
 import { canvas, type Layout } from "./layout/canvas";
 import { lifetime } from "./lifetime";
+import { automatic } from "./preset/automatic";
 import { type Preset, store } from "./preset/store";
 
 const restoreDelayMs = 180;
@@ -71,16 +72,17 @@ async function restore(session: Session) {
 		return;
 	}
 
+	const saved = await automatic.read();
 	const list = await store.list(local[syncKey] === true);
 
 	if (signal.aborted || generation !== session.generation || session.close) {
 		return;
 	}
 
-	session.auto = store.applicable(list)[0];
+	session.auto = saved ?? store.applicable(list)[0];
 
 	if (session.auto) {
-		session.index = 0;
+		session.index = saved ? -1 : 0;
 		resolve(session);
 	}
 }

@@ -1,6 +1,7 @@
 import type { Session } from "./content";
 import { openEditor } from "./editor/open";
 import { layoutKeys } from "./keys";
+import { automatic } from "./preset/automatic";
 import { presets } from "./preset/panel";
 import { store } from "./preset/store";
 
@@ -21,6 +22,7 @@ function edit({ session, isSynced, hasMotion }: EditOptions) {
 	session.close = openEditor({
 		view,
 		hasMotion,
+		save: automatic.save,
 		onClose: (last) => {
 			session.close = undefined;
 
@@ -68,7 +70,10 @@ interface ActionOptions {
 }
 
 export async function action({ session, name, syncKey, reset }: ActionOptions) {
-	const { signal } = session;
+	if (name === "remember") {
+		return remember(session);
+	}
+
 	session.generation++;
 
 	if (name === "reset") {
@@ -93,7 +98,7 @@ export async function action({ session, name, syncKey, reset }: ActionOptions) {
 		(await browser.storage.sync.get(layoutKeys.motion))[layoutKeys.motion] !==
 		false;
 
-	if (signal.aborted) {
+	if (session.signal.aborted) {
 		return;
 	}
 
@@ -114,4 +119,10 @@ function toggle({ view }: Session, node: HTMLElement) {
 			hidden: !previous?.hidden,
 		}),
 	);
+}
+
+async function remember({ close, view }: Session) {
+	if (!close && view.layout.size) {
+		await automatic.save(view.layout);
+	}
 }

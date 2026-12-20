@@ -102,6 +102,7 @@ function changes({ items, edits }: Editor, refresh: () => void) {
 interface EditorOptions {
 	view: ReturnType<typeof canvas>;
 	hasMotion: boolean;
+	save?: (layout: Layout) => Promise<void>;
 	onClose: (last?: HTMLElement) => void;
 	showPresets: (
 		ui: ReturnType<typeof surface>,
@@ -112,6 +113,7 @@ interface EditorOptions {
 export function openEditor({
 	view,
 	hasMotion,
+	save,
 	onClose,
 	showPresets,
 }: EditorOptions) {
@@ -136,7 +138,7 @@ export function openEditor({
 	const track = rendering({ editor, signal, controls });
 
 	const bindings = { ...editor, ...actions, select, finish };
-	const tools = toolbar({ ...bindings, refresh, showPresets });
+	const tools = toolbar({ ...bindings, save, refresh, showPresets });
 
 	function select(nodes: HTMLElement[]) {
 		updateSelection({ editor, tools, nodes });
