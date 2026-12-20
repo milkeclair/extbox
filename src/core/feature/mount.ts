@@ -1,9 +1,15 @@
+import { listenPageShortcut } from "../commands/listenPageShortcut";
+import type { Preferences } from "../storage/featureValues";
 import { addStyle } from "./addStyle";
 import type { ContentDefinition } from "./defineContent";
 import { insert } from "./insert";
 import { observe } from "./observe";
 
-export function mount(id: string, definition: ContentDefinition) {
+export function mount(
+	id: string,
+	definition: ContentDefinition,
+	defaults: Preferences = {},
+) {
 	const controller = new AbortController();
 	const { signal } = controller;
 	const active = new Set<() => void>();
@@ -51,6 +57,8 @@ export function mount(id: string, definition: ContentDefinition) {
 	try {
 		if (definition.css) manage(addStyle({ css: definition.css }));
 		const result = definition.setup?.({
+			onShortcut: (options) =>
+				manage(listenPageShortcut(id, options, defaults[options.setting])),
 			insert: (options) => manage(insert(id, options)),
 			observe: (options) => manage(observe(options)),
 			addStyle: (options) => manage(addStyle(options)),

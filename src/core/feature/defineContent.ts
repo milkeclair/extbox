@@ -1,3 +1,4 @@
+import type { PageShortcut } from "../commands/listenPageShortcut";
 import type { addStyle } from "./addStyle";
 import type { InsertOptions } from "./insert";
 import type { observe } from "./observe";
@@ -6,6 +7,7 @@ interface ContentContext {
 	insert: (options: InsertOptions) => () => void;
 	observe: typeof observe;
 	addStyle: typeof addStyle;
+	onShortcut: (options: PageShortcut) => () => void;
 	signal: AbortSignal;
 }
 
