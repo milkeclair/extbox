@@ -1,6 +1,7 @@
 export async function dispatchPageAction(id: string, action: string) {
 	const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
 	const tabId = tab?.id;
+
 	if (tabId === undefined || !tab.url?.match(/^https?:/)) {
 		throw Error("Webページで実行してください");
 	}
@@ -19,6 +20,7 @@ export async function dispatchPageAction(id: string, action: string) {
 		target: { tabId },
 		files: [`${id}.content.js`],
 	});
+
 	if ((await send()) !== true) {
 		throw Error("ページを再読み込みしてください");
 	}

@@ -16,9 +16,11 @@ export async function contentScripts() {
 
 	return async (feature: Feature, isActive: boolean) => {
 		const { id, matches, onDemand } = feature;
+
 		if (!onDemand && !matches?.length) {
 			return;
 		}
+
 		const current = registered.find((script) => script.id === id);
 		const sites = isActive ? await scriptSites(feature) : [];
 
