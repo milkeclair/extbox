@@ -17,17 +17,24 @@ export function mount(
 	// 個別に解除した操作を、機能の停止時にもう一度実行しない。
 	function manage(cleanup: () => void) {
 		const remove = () => {
-			if (!active.delete(remove)) return;
+			if (!active.delete(remove)) {
+				return;
+			}
 			cleanup();
 		};
 
 		active.add(remove);
-		if (signal.aborted) remove();
+		if (signal.aborted) {
+			remove();
+		}
+
 		return remove;
 	}
 
 	function stop() {
-		if (signal.aborted) return;
+		if (signal.aborted) {
+			return;
+		}
 		browser.storage.onChanged.removeListener(changed);
 		controller.abort();
 
@@ -51,11 +58,15 @@ export function mount(
 		const disabledEverywhere =
 			area === "sync" && changes[id]?.newValue === false;
 
-		if (disabledHere || disabledEverywhere) stop();
+		if (disabledHere || disabledEverywhere) {
+			stop();
+		}
 	}
 
 	try {
-		if (definition.css) manage(addStyle({ css: definition.css }));
+		if (definition.css) {
+			manage(addStyle({ css: definition.css }));
+		}
 		const result = definition.setup?.({
 			onShortcut: (options) =>
 				manage(listenPageShortcut(id, options, defaults[options.setting])),
@@ -65,8 +76,11 @@ export function mount(
 			signal,
 		});
 
-		if (result?.cleanup) manage(result.cleanup);
+		if (result?.cleanup) {
+			manage(result.cleanup);
+		}
 		browser.storage.onChanged.addListener(changed);
+
 		return stop;
 	} catch (error) {
 		stop();

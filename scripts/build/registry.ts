@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
-import { isValidFeatureId } from "../feature/validateId";
+import { validFeatureId } from "../feature/validateId";
 
 function panelRegistry(ids: string[], file: string, name: string) {
 	const custom = ids.filter((id) =>
@@ -8,10 +8,10 @@ function panelRegistry(ids: string[], file: string, name: string) {
 
 	return [
 		...custom.map(
-			(id, i) => `import ${file}${i} from "../features/${id}/${file}";`,
+			(id, index) => `import ${file}${index} from "../features/${id}/${file}";`,
 		),
 		`export const ${name}: Partial<Record<string, ComponentType>> = {`,
-		...custom.map((id, i) => `"${id}": ${file}${i},`),
+		...custom.map((id, index) => `"${id}": ${file}${index},`),
 		"};",
 	];
 }
@@ -21,8 +21,9 @@ export function generate() {
 	const ids = readdirSync("src/features")
 		.filter((id) => existsSync(`src/features/${id}/feature.ts`))
 		.sort();
-	if (ids.some((id) => !isValidFeatureId(id)))
+	if (ids.some((id) => !validFeatureId(id))) {
 		throw Error("Invalid feature directory");
+	}
 
 	// 設定画面の React と CSS がバックグラウンドにも入るのを避ける。
 	writeFileSync(
@@ -50,4 +51,6 @@ export function generate() {
 	);
 }
 
-if (import.meta.main) generate();
+if (import.meta.main) {
+	generate();
+}

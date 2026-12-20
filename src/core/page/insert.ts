@@ -26,8 +26,9 @@ export function insert(
 	container.style.display = "contents";
 	shadow.append(link, container);
 
-	if (!target.insertAdjacentElement(position, host))
+	if (!target.insertAdjacentElement(position, host)) {
 		throw Error("挿入先の親要素がありません");
+	}
 
 	const root = createRoot(container);
 	root.render(content);

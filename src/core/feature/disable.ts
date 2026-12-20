@@ -37,6 +37,7 @@ async function releaseUnusedPermissions(
 		(permission) => !sharedPermissions.has(permission),
 	);
 
-	if (origins.length || permissions.length)
+	if (origins.length || permissions.length) {
 		await browser.permissions.remove({ origins, permissions });
+	}
 }

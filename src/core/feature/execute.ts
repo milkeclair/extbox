@@ -16,12 +16,15 @@ export async function executeAction(
 		!effectiveSettings[feature.id] ||
 		!(await hasPermissions(feature)) ||
 		!action
-	)
+	) {
 		throw Error("設定で機能を有効にしてください");
-	if (!url || !/^https?:/.test(url))
+	}
+	if (!url || !/^https?:/.test(url)) {
 		throw Error("Web ページで実行してください");
-	if (!matchesSite(feature.matches, url))
+	}
+	if (!matchesSite(feature.matches, url)) {
 		throw Error("対象サイトで実行してください");
+	}
 
 	const options = featureValues(
 		feature.id,
