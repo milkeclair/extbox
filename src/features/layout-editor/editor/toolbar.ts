@@ -1,10 +1,9 @@
-import type { canvas, Layout } from "../layout/canvas";
+import type { Layout } from "../layout/canvas";
 import type { history } from "../layout/history";
 import { properties } from "./properties";
 import type { Surface } from "./surface";
 
 interface Options {
-	view: ReturnType<typeof canvas>;
 	ui: Surface;
 	edits: ReturnType<typeof history>;
 	items: HTMLElement[];
@@ -68,7 +67,6 @@ export function toolbar(options: Options) {
 				items,
 				layout: edits.current,
 				commit,
-				view: options.view,
 			});
 		}
 	}

@@ -104,7 +104,13 @@ function watch(session: Session) {
 		"resize",
 		() => {
 			clearTimeout(session.timer);
-			session.timer = window.setTimeout(() => resolve(session), restoreDelay);
+			session.timer = window.setTimeout(() => {
+				if (session.auto && !session.close) {
+					resolve(session);
+				} else if (view.layout.size) {
+					view.apply(view.layout);
+				}
+			}, restoreDelay);
 		},
 		{ signal },
 	);

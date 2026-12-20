@@ -1,10 +1,9 @@
 import { align } from "../layout/align";
 import type { canvas, Layout } from "../layout/canvas";
-import { dock } from "../layout/dock";
 import { type Box, geometry } from "../layout/geometry";
 import { neighbor } from "../layout/neighbor";
 import { place } from "../layout/place";
-import { drop } from "./drop";
+import { destination } from "./drop";
 
 interface DragOptions {
 	items: HTMLElement[];
@@ -68,7 +67,7 @@ function prepare({ view, initial, boxes }: Changes) {
 	};
 }
 
-function measure({ items, view, host }: DragOptions) {
+function measure({ items, view }: DragOptions) {
 	const initial = view.layout;
 	const boxes = new Map(
 		items.map((node) => [
@@ -77,23 +76,21 @@ function measure({ items, view, host }: DragOptions) {
 		]),
 	);
 	const area = geometry.bounds([...boxes.values()]);
-	const locate = drop({ host, items, initial, source: area });
-	const slot =
-		items.length === 1
-			? dock({ item: items[0], layout: initial, view })
-			: undefined;
 
-	const isDocked = items.some((item) => initial.get(item)?.docked);
-
-	return { initial, boxes, area, locate, slot, isDocked };
+	return { initial, boxes, area };
 }
 
 type Measured = ReturnType<typeof measure>;
 
 function resizeDrag(options: DragOptions, measured: Measured) {
 	const { start, edge = "", view, items } = options;
-	const { area, slot, boxes, isDocked, initial } = measured;
+	const { area, boxes, initial } = measured;
 	const apply = prepare({ view, initial, boxes });
+	const boundary = destination.divider({
+		item: items[0],
+		layout: initial,
+		edge,
+	});
 	const resizeNeighbor =
 		items.length === 1
 			? neighbor({ item: items[0], layout: initial, box: area })
@@ -111,17 +108,13 @@ function resizeDrag(options: DragOptions, measured: Measured) {
 			keepRatio: event.shiftKey,
 		});
 
-		if (slot && isDocked) {
-			const plan = slot.arrange({
-				isLeft: slot.isLeft,
-				height: target.height,
-				widthDelta: target.width - area.width,
-			});
+		if (boundary) {
+			const preview = boundary(delta);
 
 			return {
-				target: plan.target,
+				target: preview?.target,
+				result: preview?.result ?? initial,
 				label: "サイズ変更",
-				result: isFinal ? plan.commit() : initial,
 			};
 		}
 
@@ -147,46 +140,21 @@ export function drag(options: DragOptions) {
 	const { view, edge } = options;
 	view.stop();
 	const measured = measure(options);
-	const { initial, boxes, area, locate, slot, isDocked } = measured;
 
 	if (edge) {
 		return resizeDrag(options, measured);
 	}
 
-	const apply = prepare({ view, initial, boxes });
-	const unchanged = {
-		result: initial,
-		label: "移動先のブロックを選んでください",
-	};
+	const { initial } = measured;
+	const locate = destination.drop({ ...options, initial });
 
-	function move(event: PointerEvent, isFinal = false): Preview {
-		const placement = slot?.preview(event);
-
-		if (placement) {
-			return {
-				target: placement.target,
-				label: placement.label,
-				result: isFinal ? placement.commit() : initial,
-			};
-		}
-
-		const hit = locate(event);
-
-		if (!hit || isDocked) {
-			return unchanged;
-		}
-
-		const targets = destinations({ boxes, area, target: hit.target });
-
-		for (const [node, box] of hit.moves) {
-			targets.set(node, box);
-		}
-
-		return {
-			result: apply(targets, isFinal),
-			target: hit.target,
-			label: hit.label,
-		};
+	function move(event: PointerEvent): Preview {
+		return (
+			locate(event) ?? {
+				result: initial,
+				label: "移動先のブロックを選んでください",
+			}
+		);
 	}
 
 	return { move };

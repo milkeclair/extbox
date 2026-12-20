@@ -1,5 +1,6 @@
 import { settle } from "../interaction/settle";
-import { paint } from "./paint";
+import type { Tile } from "./flow/arrange";
+import { render } from "./flow/render";
 
 export interface Patch {
 	x?: number;
@@ -7,9 +8,7 @@ export interface Patch {
 	width?: number;
 	height?: number;
 	hidden?: boolean;
-	docked?: boolean;
-	inset?: number;
-	column?: boolean;
+	flow?: Tile;
 	scroll?: boolean;
 	group?: string;
 	locked?: boolean;
@@ -56,9 +55,10 @@ function animate({ changed, before, animations }: Transition) {
 }
 
 export function canvas() {
-	const styles = new Map<HTMLElement, () => void>();
 	const animations = new Map<HTMLElement, Animation>();
-	const current: { layout: Layout } = { layout: new Map() };
+	const current: { layout: Layout; restore?: () => void } = {
+		layout: new Map(),
+	};
 
 	function apply(next: Layout, { shouldAnimate = false }: ApplyOptions = {}) {
 		const changed = [
@@ -68,17 +68,13 @@ export function canvas() {
 			? changed.map((node) => node.getBoundingClientRect())
 			: [];
 
-		for (const node of changed) {
-			animations.get(node)?.cancel();
-			animations.delete(node);
-			styles.get(node)?.();
-			styles.delete(node);
-			const patch = next.get(node);
-
-			if (patch && node.isConnected) {
-				styles.set(node, paint(node, patch));
-			}
+		for (const animation of animations.values()) {
+			animation.cancel();
 		}
+
+		animations.clear();
+		current.restore?.();
+		current.restore = render(next);
 
 		current.layout = next;
 

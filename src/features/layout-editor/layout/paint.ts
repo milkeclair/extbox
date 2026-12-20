@@ -1,6 +1,9 @@
 import type { Patch } from "./canvas";
 
-export function paint(node: HTMLElement, patch: Patch) {
+export function paint(
+	node: HTMLElement,
+	patch: Patch & { reserve?: { right: number; bottom: number } },
+) {
 	const saved = new Map<string, [string, string]>();
 	const set = (name: string, value: string) => {
 		saved.set(name, [
@@ -11,6 +14,12 @@ export function paint(node: HTMLElement, patch: Patch) {
 	};
 	position(patch, set);
 	dimensions(patch, set);
+
+	if (patch.reserve) {
+		set("margin-right", `${patch.reserve.right}px`);
+		set("margin-bottom", `${patch.reserve.bottom}px`);
+	}
+
 	appearance(patch, set);
 
 	return () => {
@@ -57,7 +66,7 @@ function dimensions(patch: Patch, set: SetStyle) {
 }
 
 function appearance(patch: Patch, set: SetStyle) {
-	if (patch.scroll || patch.docked) {
+	if (patch.scroll) {
 		set("overflow-x", "auto");
 		set("overflow-y", "auto");
 	}

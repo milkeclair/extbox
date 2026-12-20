@@ -6,7 +6,6 @@ import { drawRange } from "../selection/drawRange";
 import { highlight } from "../selection/highlight";
 import { hoverSelection } from "../selection/hover";
 import { drag } from "./drag";
-import { restriction } from "./restriction";
 
 const dragThreshold = 5;
 
@@ -72,12 +71,10 @@ function begin(session: Session, event: PointerEvent) {
 		return;
 	}
 
-	const message = selection
-		.map((node) => restriction(view.layout.get(node), selection.length))
-		.find(Boolean);
+	const locked = selection.some((node) => view.layout.get(node)?.locked);
 
-	if (gesture.edge !== "range" && message) {
-		ui.say(message);
+	if (gesture.edge !== "range" && locked) {
+		ui.say("位置を固定中です。調整から解除できます");
 
 		return;
 	}
@@ -88,7 +85,7 @@ function begin(session: Session, event: PointerEvent) {
 
 function update(session: Session, event: PointerEvent) {
 	const { ui, gesture, selection, view, select } = session;
-	const { layer, host } = ui;
+	const { layer } = ui;
 	const { start, edge } = gesture;
 
 	if (!start) {
@@ -119,7 +116,7 @@ function update(session: Session, event: PointerEvent) {
 		start,
 		edge,
 		view,
-		host,
+		host: ui.host,
 	}).move;
 	const preview = gesture.move(event, event.type === "pointerup");
 	gesture.result = preview.result;
@@ -171,7 +168,10 @@ function finish(session: Session, mode: "commit" | "cancel") {
 export function pointer(controls: Controls) {
 	const gesture: Gesture = {};
 	const { layer } = controls.ui;
-	const hover = hoverSelection(controls.ui, () => Boolean(gesture.start));
+	const hover = hoverSelection(controls.ui, {
+		busy: () => Boolean(gesture.start),
+		layout: () => controls.view.layout,
+	});
 	const session = { ...controls, gesture, hover };
 	layer.onpointerdown = (event) => begin(session, event);
 	layer.onpointermove = (event) => {

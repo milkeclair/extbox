@@ -1,11 +1,16 @@
 import { outline } from "../editor/outline";
 import type { Surface } from "../editor/surface";
+import { destination } from "../interaction/drop";
+import type { Layout } from "../layout/canvas";
 import { detect } from "./detect";
 import { scroll } from "./scroll";
 
 const visibleLevels = 4;
 
-export function hoverSelection(ui: Surface, busy: () => boolean) {
+export function hoverSelection(
+	ui: Surface,
+	controls: { busy: () => boolean; layout: () => Layout },
+) {
 	const { layer, host } = ui;
 	const hover: ReturnType<typeof detect> & { chosen?: HTMLElement } = {
 		path: [],
@@ -20,6 +25,12 @@ export function hoverSelection(ui: Surface, busy: () => boolean) {
 			hover.index = index;
 		} else {
 			hover.chosen = undefined;
+			const members = destination.members(controls.layout());
+			const managed = hit.path.findIndex((node) => members.includes(node));
+
+			if (managed >= 0) {
+				hover.index = managed;
+			}
 		}
 
 		return hover.path[hover.index];
@@ -38,7 +49,7 @@ export function hoverSelection(ui: Surface, busy: () => boolean) {
 
 		event.preventDefault();
 
-		if (busy()) {
+		if (controls.busy()) {
 			return;
 		}
 

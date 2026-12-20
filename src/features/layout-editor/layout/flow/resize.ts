@@ -1,0 +1,71 @@
+import type { Box } from "../geometry";
+import { arrange, type Tile } from "./arrange";
+
+interface Resize {
+	index: number;
+	area: Box;
+	edge: string;
+	delta: { dx: number; dy: number };
+}
+
+const minimum = 48;
+
+// 同じ方向の境界が複数ある場合は、選択した要素に最も近い境界だけを動かす。
+function adjust(tree: Tile, options: Resize): Tile {
+	if (typeof tree === "number") {
+		return tree;
+	}
+
+	const { index, area, edge, delta } = options;
+	const { axis, parts } = tree;
+	const regions = arrange.divide(tree, area);
+	const current = regions.findIndex(({ tile }) =>
+		arrange.leaves(tile).includes(index),
+	);
+
+	const region = regions[current];
+	const inner = adjust(region.tile, { ...options, area: region.area });
+
+	if (inner !== region.tile) {
+		return {
+			...tree,
+			parts: parts.map((part) =>
+				part === parts[current] ? { ...part, tile: inner } : part,
+			),
+		};
+	}
+
+	const horizontal = axis === "width";
+	const before = edge === (horizontal ? "w" : "n");
+
+	const boundary = before ? current - 1 : current;
+
+	if (
+		(!before && edge !== (horizontal ? "e" : "s")) ||
+		boundary < 0 ||
+		boundary + 1 >= regions.length
+	) {
+		return tree;
+	}
+
+	const lengths = regions.map((entry) => entry.area[axis]);
+	const shift = Math.max(
+		minimum - lengths[boundary],
+		Math.min(lengths[boundary + 1] - minimum, horizontal ? delta.dx : delta.dy),
+	);
+
+	lengths[boundary] += shift;
+	lengths[boundary + 1] -= shift;
+
+	return {
+		...tree,
+		parts: parts.map((part, key) => ({ ...part, weight: lengths[key] })),
+	};
+}
+
+export function resize(tree: Tile, options: Resize) {
+	return [...options.edge].reduce<Tile>(
+		(result, edge) => adjust(result, { ...options, edge }),
+		tree,
+	);
+}

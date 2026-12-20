@@ -1,4 +1,3 @@
-const gap = 8;
 const minWidth = 88;
 const minHeight = 60;
 
@@ -23,71 +22,6 @@ function bounds(boxes: Box[]): Box {
 		width: Math.max(...boxes.map((target) => target.x + target.width)) - x,
 		height: Math.max(...boxes.map((target) => target.y + target.height)) - y,
 	};
-}
-
-function swap(source: Box, target: Box): [Box, Box] {
-	// 幅が異なる左右のパネルでも、外側の端と間隔は維持する。
-	if (source.x + source.width <= target.x + 1) {
-		return [
-			{ ...source, x: target.x + target.width - source.width },
-			{ ...target, x: source.x },
-		];
-	}
-
-	if (target.x + target.width <= source.x + 1) {
-		return [
-			{ ...source, x: target.x },
-			{ ...target, x: source.x + source.width - target.width },
-		];
-	}
-
-	if (source.y + source.height <= target.y + 1) {
-		return [
-			{ ...source, y: target.y + target.height - source.height },
-			{ ...target, y: source.y },
-		];
-	}
-
-	if (target.y + target.height <= source.y + 1) {
-		return [
-			{ ...source, y: target.y },
-			{ ...target, y: source.y + source.height - target.height },
-		];
-	}
-
-	return [target, source];
-}
-
-interface DockOptions {
-	width?: number;
-	parent: Box;
-	side: Box;
-	isLeft: boolean;
-	height: number;
-}
-
-function docked({
-	parent,
-	side,
-	isLeft,
-	height,
-	width = side.width,
-}: DockOptions) {
-	const left = Math.min(parent.x, side.x);
-	const right = Math.max(parent.x + parent.width, side.x + side.width);
-	const columnWidth = parent.width + side.width - width;
-	const column = {
-		...parent,
-		x: isLeft ? right - columnWidth : left,
-		width: columnWidth,
-	};
-
-	const slotX = isLeft ? left : right - width;
-	const top = Math.max(parent.y, side.y);
-	const target = { x: slotX + gap, y: top, width: width - 2 * gap, height };
-	const suggestions = { ...side, x: slotX, y: top + height + gap, width };
-
-	return { column, target, suggestions };
 }
 
 interface AdjustmentOptions {
@@ -135,4 +69,4 @@ function resize({ box, edge, delta: { dx, dy }, keepRatio }: ResizeOptions) {
 	};
 }
 
-export const geometry = { docked, snapshot, bounds, swap, resize };
+export const geometry = { snapshot, bounds, resize };

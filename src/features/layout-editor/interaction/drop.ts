@@ -1,63 +1,135 @@
-import { between } from "../layout/between";
 import type { Layout } from "../layout/canvas";
-import { type Box, geometry } from "../layout/geometry";
+import { arrange, type Tile } from "../layout/flow/arrange";
+import { move } from "../layout/flow/move";
+import { region } from "../layout/flow/region";
+import { resize } from "../layout/flow/resize";
 import { detect } from "../selection/detect";
-import { restriction } from "./restriction";
+import { position } from "./position";
+
+const labels = {
+	left: "左に挿入",
+	right: "右に挿入",
+	top: "上に挿入",
+	bottom: "下に挿入",
+	center: "入れ替え",
+};
+const minimum = 32;
 
 interface DropOptions {
 	host: HTMLElement;
 	items: HTMLElement[];
 	initial: Layout;
-	source: Box;
 }
 
-export function drop({ host, items, initial, source }: DropOptions) {
-	const parent = items[0].parentElement;
+type Region = NonNullable<ReturnType<typeof region>>;
 
-	if (!parent || items.some((item) => item.parentElement !== parent)) {
-		return () => undefined;
+function plan(ctx: Region, tile: Tile) {
+	const { nodes, layout, box, items } = ctx;
+	const positions = new Map(arrange.rectangles(tile, box));
+	const target = positions.get(nodes.indexOf(items[0]));
+
+	if (
+		!target ||
+		[...positions.values()].some(
+			(area) => area.width < minimum || area.height < minimum,
+		)
+	) {
+		return;
 	}
 
-	const siblings = [...parent.children].filter(
-		(node): node is HTMLElement =>
-			node instanceof HTMLElement && !items.includes(node),
-	);
+	const result = new Map(layout);
+	const owner = nodes[Math.min(...positions.keys())];
 
-	return ({ clientX: x, clientY: y }: PointerEvent) => {
-		const hit = detect({ x, y, host, ignore: items });
+	for (const index of positions.keys()) {
+		const node = nodes[index];
+		const { locked, hidden, group, scroll } = layout.get(node) ?? {};
 
-		const node = hit.path.find(
-			(candidate) => candidate.parentElement === parent,
-		);
-
-		if (!node || restriction(initial.get(node))) {
+		if (locked) {
 			return;
 		}
 
-		const rect = geometry.snapshot(node.getBoundingClientRect());
-		const [target, neighbor] = geometry.swap(source, rect);
+		result.set(node, {
+			group,
+			hidden,
+			scroll: scroll ?? true,
+			flow: node === owner ? tile : undefined,
+		});
+	}
 
-		const moves = new Map([[node, neighbor]]);
+	return { target, result };
+}
 
-		for (const sibling of siblings) {
-			if (sibling === node) {
-				continue;
-			}
+function members(layout: Layout) {
+	const nodes = [...layout.keys()];
+	const tiles = [...layout.values()].flatMap(({ flow }) =>
+		flow === undefined ? [] : arrange.leaves(flow),
+	);
 
-			const box = geometry.snapshot(sibling.getBoundingClientRect());
-			const shifted = between({ source, target: rect }, box);
+	return tiles.map((index) => nodes[index]);
+}
 
-			if (!shifted || !box.width || !box.height) {
-				continue;
-			}
+function drop({ host, items, initial }: DropOptions) {
+	const managed = members(initial);
 
-			if (restriction(initial.get(sibling))) {
-				return;
-			}
+	return ({ clientX: x, clientY: y }: PointerEvent) => {
+		const hit = detect({ x, y, host, ignore: items });
+		const node =
+			hit.path.find((item) => managed.includes(item)) ??
+			hit.path.find((item) => item.parentElement === items[0].parentElement) ??
+			hit.path[hit.index];
 
-			moves.set(sibling, shifted);
+		if (!node) {
+			return;
 		}
 
-		return { moves, target, label: "入れ替え" };
+		const ctx = region(initial, [...items, node]);
+
+		if (!ctx) {
+			return;
+		}
+
+		const side = position(node.getBoundingClientRect(), { x, y });
+		const next = move(ctx.tile, {
+			source: ctx.nodes.indexOf(items[0]),
+			selected: items.map((item) => ctx.nodes.indexOf(item)),
+			target: ctx.nodes.indexOf(node),
+			position: side,
+		});
+		const preview = next === undefined ? undefined : plan(ctx, next);
+
+		if (preview) {
+			return { ...preview, label: labels[side] };
+		}
 	};
 }
+
+interface ResizeOptions {
+	item: HTMLElement;
+	layout: Layout;
+	edge: string;
+}
+
+function divider({ item, layout, edge }: ResizeOptions) {
+	if (!members(layout).includes(item)) {
+		return;
+	}
+
+	return (delta: { dx: number; dy: number }) => {
+		const ctx = region(layout, [item]);
+
+		if (!ctx) {
+			return;
+		}
+
+		const tile = resize(ctx.tile, {
+			index: ctx.nodes.indexOf(item),
+			area: ctx.box,
+			edge,
+			delta,
+		});
+
+		return plan(ctx, tile);
+	};
+}
+
+export const destination = { drop, divider, members };
