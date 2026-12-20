@@ -28,7 +28,16 @@ function positions(layout: Layout) {
 		}
 
 		for (const [index, box] of placements) {
-			targets.set(nodes[index], box);
+			const node = nodes[index];
+			const patch = layout.get(node);
+
+			// 隣との分割線がない外辺では、配置枠内の個別のサイズ変更を反映する。
+			targets.set(node, {
+				x: box.x + (patch?.x ?? 0),
+				y: box.y + (patch?.y ?? 0),
+				width: patch?.width ?? box.width,
+				height: patch?.height ?? box.height,
+			});
 		}
 	}
 
@@ -66,6 +75,8 @@ export function render(layout: Layout) {
 		const style = box
 			? {
 					...patch,
+					x: undefined,
+					y: undefined,
 					width: box.width,
 					height: box.height,
 					scroll: patch.scroll ?? true,

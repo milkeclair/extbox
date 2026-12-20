@@ -51,7 +51,10 @@ interface Changes {
 }
 
 function prepare({ view, initial, boxes }: Changes) {
-	return function apply(targets: Map<HTMLElement, Box>) {
+	return function apply(
+		targets: Map<HTMLElement, Box>,
+		{ isManaged = false } = {},
+	) {
 		const layout = new Map(initial);
 
 		for (const [node, to] of targets) {
@@ -60,7 +63,7 @@ function prepare({ view, initial, boxes }: Changes) {
 			layout.set(node, place({ layout: initial, node, from, to }));
 		}
 
-		return align({ view, layout, targets });
+		return isManaged ? layout : align({ view, layout, targets });
 	};
 }
 
@@ -109,11 +112,15 @@ function resizeDrag(options: DragOptions, measured: Measured) {
 		if (boundary) {
 			const preview = boundary(delta);
 
-			return {
-				target: preview?.target,
-				result: preview?.result ?? initial,
-				label: "サイズ変更",
-			};
+			if (preview) {
+				return { ...preview, label: "サイズ変更" };
+			}
+
+			const result = apply(destinations({ boxes, area, target }), {
+				isManaged: true,
+			});
+
+			return { result, target, label: "サイズ変更" };
 		}
 
 		const pair = resizeNeighbor?.(target);

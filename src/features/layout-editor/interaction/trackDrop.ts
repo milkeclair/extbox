@@ -167,7 +167,9 @@ function divider(options: Divider) {
 			delta,
 		});
 
-		return { ctx, tile: expand(tree, branches) };
+		return tree === root.tile
+			? undefined
+			: { ctx, tile: expand(tree, branches) };
 	};
 }
 

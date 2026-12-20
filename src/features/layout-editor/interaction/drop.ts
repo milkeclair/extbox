@@ -165,22 +165,20 @@ function divider({ host, items, layout, edge }: ResizeOptions) {
 			return (delta: { dx: number; dy: number }) => {
 				const change = adjust(delta);
 
-				return plan(change.ctx, change.tile);
+				return change && (plan(change.ctx, change.tile) ?? { result: layout });
 			};
 		}
 	}
 
-	if (!members(layout).includes(item)) {
+	const ctx = members(layout).includes(item)
+		? region(layout, [item])
+		: undefined;
+
+	if (!ctx) {
 		return;
 	}
 
 	return (delta: { dx: number; dy: number }) => {
-		const ctx = region(layout, [item]);
-
-		if (!ctx) {
-			return;
-		}
-
 		const tile = resize(ctx.tile, {
 			index: ctx.nodes.indexOf(item),
 			area: ctx.box,
@@ -188,7 +186,9 @@ function divider({ host, items, layout, edge }: ResizeOptions) {
 			delta,
 		});
 
-		return plan(ctx, tile);
+		return tile === ctx.tile
+			? undefined
+			: (plan({ ...ctx, items }, tile) ?? { result: layout });
 	};
 }
 
