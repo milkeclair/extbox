@@ -16,38 +16,18 @@ interface Options {
 }
 
 export function toolbar(options: Options) {
-	const {
-		ui,
-		edits,
-		items,
-		toggleGroup,
-		refresh,
-		commit,
-		select,
-		finish,
-		showPresets,
-	} = options;
+	const { ui, edits, items, toggleGroup, commit, select, finish, showPresets } =
+		options;
 	const { button, panel } = ui;
-	const undo = button({
-		label: "戻す",
-		action: () => {
-			edits.undo();
-			refresh();
-		},
-	});
-	const redo = button({
-		label: "やり直す",
-		action: () => {
-			edits.redo();
-			refresh();
-		},
-	});
+	const { undo, redo } = historyButtons(options);
+
 	const group = button({ label: "まとめる", action: toggleGroup });
 	const adjust = button({
 		label: "調整",
 		action: () => {
 			const visible = adjust.ariaPressed !== "true";
 			closePanel();
+
 			if (visible) {
 				adjust.ariaPressed = "true";
 				panel.hidden = false;
@@ -87,4 +67,23 @@ export function toolbar(options: Options) {
 	}
 
 	return { undo, redo, group, details, closePanel };
+}
+
+function historyButtons({ ui: { button }, edits, refresh }: Options) {
+	const undo = button({
+		label: "戻す",
+		action: () => {
+			edits.undo();
+			refresh();
+		},
+	});
+	const redo = button({
+		label: "やり直す",
+		action: () => {
+			edits.redo();
+			refresh();
+		},
+	});
+
+	return { undo, redo };
 }

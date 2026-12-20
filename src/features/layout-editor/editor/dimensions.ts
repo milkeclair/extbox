@@ -1,16 +1,22 @@
 import type { Patch } from "../layout/canvas";
 
+const offsetRange = { min: -50000, max: 50000 };
+const opacityRange = { min: 5, max: 100 };
+const sizeRange = { min: 1, max: 20000 };
+const scaleRange = { min: 10, max: 400 };
+const percent = 100;
+
 type Change = (patch: Patch) => void;
 
 interface FieldOptions {
 	label: string;
 	value: number;
-	range: [number, number];
+	range: { min: number; max: number };
 	save: (amount: number) => void;
 }
 
 function numberField(panel: HTMLElement) {
-	return ({ label, value, range: [min, max], save }: FieldOptions) => {
+	return ({ label, value, range: { min, max }, save }: FieldOptions) => {
 		const field = document.createElement("label");
 		field.textContent = label;
 		const input = document.createElement("input");
@@ -44,7 +50,7 @@ function coordinates({ panel, current, box, change }: CoordinatesOptions) {
 	unit.add(new Option("画面に対する割合", "%"));
 	unit.value = current.relative ? "%" : "px";
 	unit.onchange = () => change({ relative: unit.value === "%" });
-	const factor = current.relative ? 100 : 1;
+	const factor = current.relative ? percent : 1;
 
 	const widthBasis = current.relative ? innerWidth : 1;
 	const heightBasis = current.relative ? innerHeight : 1;
@@ -52,25 +58,25 @@ function coordinates({ panel, current, box, change }: CoordinatesOptions) {
 	number({
 		label: "X 移動量",
 		value: current.x ?? 0,
-		range: [-50000, 50000],
+		range: offsetRange,
 		save: (x) => change({ x }),
 	});
 	number({
 		label: "Y 移動量",
 		value: current.y ?? 0,
-		range: [-50000, 50000],
+		range: offsetRange,
 		save: (y) => change({ y }),
 	});
 	number({
 		label: "幅",
 		value: ((current.width ?? box.width) * factor) / widthBasis,
-		range: [1, 20000],
+		range: sizeRange,
 		save: (value) => change({ width: (value * widthBasis) / factor }),
 	});
 	number({
 		label: "高さ",
 		value: ((current.height ?? box.height) * factor) / heightBasis,
-		range: [1, 20000],
+		range: sizeRange,
 		save: (value) => change({ height: (value * heightBasis) / factor }),
 	});
 }
@@ -86,17 +92,18 @@ export function dimensions({ panel, current, box, change }: DimensionsOptions) {
 	if (box) {
 		coordinates({ panel, current, box, change });
 	}
+
 	const number = numberField(panel);
 	number({
 		label: "拡大率 %",
-		value: (current.scale ?? 1) * 100,
-		range: [10, 400],
-		save: (value) => change({ scale: value / 100 }),
+		value: (current.scale ?? 1) * percent,
+		range: scaleRange,
+		save: (value) => change({ scale: value / percent }),
 	});
 	number({
 		label: "不透明度 %",
-		value: (current.opacity ?? 1) * 100,
-		range: [5, 100],
-		save: (value) => change({ opacity: value / 100 }),
+		value: (current.opacity ?? 1) * percent,
+		range: opacityRange,
+		save: (value) => change({ opacity: value / percent }),
 	});
 }

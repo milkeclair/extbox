@@ -26,19 +26,23 @@ export function outline({
 	ui.frame.hidden = !items.length;
 	ui.frame.classList.toggle("hover", isHovered);
 	ui.hints.replaceChildren();
+
 	if (!items.length) {
 		return;
 	}
+
 	const [first, ...others] = items;
 	const box = first.getBoundingClientRect();
 	fit(ui.frame, box);
 	const name = first.localName + (first.id ? `#${first.id}` : "");
 	ui.tag.textContent = `${items.length > 1 ? `${items.length} 件` : name}　${Math.round(box.width)} × ${Math.round(box.height)}`;
+
 	for (const node of others) {
 		const hint = document.createElement("div");
 		fit(hint, node.getBoundingClientRect());
 		ui.hints.append(hint);
 	}
+
 	if (target) {
 		const hint = document.createElement("div");
 		hint.className = "drop";

@@ -1,58 +1,45 @@
 import type { Layout, Patch } from "../layout/canvas";
 import { dock } from "../layout/dock";
-import { place } from "../layout/place";
 import { dimensions } from "./dimensions";
+import { fillGap } from "./fillGap";
 import type { Surface } from "./surface";
 
-interface Properties {
+export interface Properties {
 	ui: Surface;
 	items: HTMLElement[];
 	layout: Layout;
 	commit: (layout: Layout) => void;
 }
-export function properties({ ui, items, layout, commit }: Properties) {
+
+export function properties(options: Properties) {
+	const { ui, items, layout, commit } = options;
 	const { panel, button } = ui;
 	panel.replaceChildren();
 	const first = items[0];
+
 	if (!first) {
 		panel.textContent = "ページ上でブロックを選択してください";
 
 		return;
 	}
+
 	const current = layout.get(first) ?? {};
 	function change(patch: Patch) {
 		const next = new Map(layout);
+
 		for (const node of items) {
 			next.set(node, { ...layout.get(node), ...patch });
 		}
+
 		commit(next);
 	}
 	const box = first.getBoundingClientRect();
-	const title = document.createElement("strong");
-	title.textContent =
-		items.length > 1
-			? `${items.length} 件を選択中`
-			: first.localName +
-				"　" +
-				Math.round(box.width) +
-				" × " +
-				Math.round(box.height);
-	panel.append(title);
+	panel.append(selectionTitle(items, box));
+
 	if (items.length === 1) {
-		const fit = dock(first, layout);
-		if (fit && !current.fixed && !current.collapse && !current.locked) {
-			button({
-				label: "左欄に配置",
-				action: () => commit(fit(true)),
-				parent: panel,
-			});
-			button({
-				label: "右欄に配置",
-				action: () => commit(fit(false)),
-				parent: panel,
-			});
-		}
+		dockButtons(options, current);
 	}
+
 	dimensions({
 		panel,
 		current,
@@ -60,10 +47,12 @@ export function properties({ ui, items, layout, commit }: Properties) {
 		change,
 	});
 	appearance({ ui, current, change });
+
 	if (items.length === 1) {
 		position({ ui, first, current, change });
 	}
-	fillGap({ properties: { ui, items, layout, commit }, current, box });
+
+	fillGap({ properties: options, current, box });
 	button({
 		label: "非表示",
 		action: () => change({ hidden: true }),
@@ -73,9 +62,11 @@ export function properties({ ui, items, layout, commit }: Properties) {
 		label: "選択を初期化",
 		action: () => {
 			const next = new Map(layout);
+
 			for (const item of items) {
 				next.delete(item);
 			}
+
 			commit(next);
 		},
 		parent: panel,
@@ -118,6 +109,7 @@ interface PositionOptions {
 function position({ ui, first, current, change }: PositionOptions) {
 	const { button, panel } = ui;
 	const box = first.getBoundingClientRect();
+
 	for (const [key, label] of [
 		["fixed", "画面に固定"],
 		["collapse", "空白を詰める"],
@@ -126,11 +118,13 @@ function position({ ui, first, current, change }: PositionOptions) {
 			label: current[key] ? `解除・${label}` : label,
 			action: () => {
 				const detached = { ...current, fixed: false, collapse: false };
+
 				if (current[key]) {
 					change({ ...detached, x: 0, y: 0 });
 
 					return;
 				}
+
 				const parent = first.offsetParent?.getBoundingClientRect();
 				const abs = key === "collapse";
 				change({
@@ -147,43 +141,37 @@ function position({ ui, first, current, change }: PositionOptions) {
 	}
 }
 
-interface GapOptions {
-	properties: Properties;
-	current: Patch;
-	box: DOMRect;
+function selectionTitle(items: HTMLElement[], box: DOMRect) {
+	const title = document.createElement("strong");
+	title.textContent =
+		items.length > 1
+			? `${items.length} 件を選択中`
+			: items[0].localName +
+				"　" +
+				Math.round(box.width) +
+				" × " +
+				Math.round(box.height);
+
+	return title;
 }
 
-function fillGap({
-	properties: { ui, items, layout, commit },
-	current,
-	box,
-}: GapOptions) {
+function dockButtons(
+	{ ui, layout, items, commit }: Properties,
+	current: Patch,
+) {
 	const { button, panel } = ui;
-	if (
-		items.length === 2 &&
-		(current.x || current.y) &&
-		!current.fixed &&
-		!current.collapse
-	) {
+	const fit = dock(items[0], layout);
+
+	if (fit && !current.fixed && !current.collapse && !current.locked) {
 		button({
-			label: "元の空白を埋める",
-			action: () => {
-				const second = items[1];
-				const from = second.getBoundingClientRect();
-				const target = {
-					x: box.x - (current.x ?? 0),
-					y: box.y - (current.y ?? 0),
-					width: box.width,
-					height: box.height,
-				};
-				commit(
-					new Map(layout).set(
-						second,
-						place({ layout, node: second, from, to: target }),
-					),
-				);
-			},
+			label: "左欄に配置",
+			action: () => commit(fit(true)),
 			parent: panel,
-		}).title = "最初に選んだブロックの元の位置に、次のブロックを配置";
+		});
+		button({
+			label: "右欄に配置",
+			action: () => commit(fit(false)),
+			parent: panel,
+		});
 	}
 }

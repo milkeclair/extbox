@@ -50,7 +50,9 @@ function rendering({ editor, signal, controls }: RenderingOptions) {
 		if (signal.aborted || controls.busy) {
 			return;
 		}
+
 		outline({ ui, items });
+
 		if (view.moving) {
 			tracking.frame = requestAnimationFrame(track);
 		}
@@ -58,6 +60,7 @@ function rendering({ editor, signal, controls }: RenderingOptions) {
 
 	return () => {
 		cancelAnimationFrame(tracking.frame);
+
 		if (view.moving) {
 			track();
 		}
@@ -74,10 +77,13 @@ function changes({ items, edits }: Editor, refresh: () => void) {
 		if (!items.length) {
 			return;
 		}
+
 		const next = new Map(edits.current);
+
 		for (const item of items) {
 			next.set(item, { ...next.get(item), ...patch });
 		}
+
 		commit(next);
 	}
 
@@ -128,6 +134,7 @@ export function openEditor({
 		commit: actions.commit,
 	});
 	const track = rendering({ editor, signal, controls });
+
 	const bindings = { ...editor, ...actions, select, finish };
 	const tools = toolbar({ ...bindings, refresh, showPresets });
 
@@ -150,6 +157,7 @@ export function openEditor({
 		if (!controls.end(true)) {
 			return false;
 		}
+
 		refresh();
 
 		return true;
@@ -159,12 +167,15 @@ export function openEditor({
 		cancelDrag();
 		controller.abort();
 		ui.host.remove();
+
 		if (shouldCancel) {
 			view.apply(initial, { shouldAnimate: hasMotion });
 		}
+
 		if (previous instanceof HTMLElement && previous.isConnected) {
 			previous.focus({ preventScroll: true });
 		}
+
 		onClose(shouldCancel ? undefined : items[0]);
 	}
 

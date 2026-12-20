@@ -19,15 +19,18 @@ interface Events {
 
 function dismiss({ ui, items, tools, cancelDrag, select, finish }: Events) {
 	const { panel, layer } = ui;
+
 	if (cancelDrag()) {
 		return;
 	}
+
 	if (!panel.hidden) {
 		tools.closePanel();
 		layer.focus();
 
 		return;
 	}
+
 	if (items.length) {
 		select([]);
 	} else {
@@ -40,11 +43,13 @@ function shortcut(
 	{ tools: { undo, redo }, toggleGroup, modify }: Events,
 ) {
 	const key = event.key.toLowerCase();
+
 	if (event.ctrlKey || event.metaKey) {
 		if (key === "z") {
 			event.preventDefault();
 			(event.shiftKey ? redo : undo).click();
 		}
+
 		if (key === "g") {
 			event.preventDefault();
 			toggleGroup();
@@ -59,15 +64,18 @@ function keyboard(options: Events) {
 	const { ui, controls } = options;
 	ui.host.addEventListener("keydown", (event) => {
 		event.stopPropagation();
+
 		if (event.key === "Escape") {
 			event.preventDefault();
 			dismiss(options);
 
 			return;
 		}
+
 		if (controls.busy || event.composedPath()[0] instanceof HTMLInputElement) {
 			return;
 		}
+
 		shortcut(event, options);
 	});
 }
