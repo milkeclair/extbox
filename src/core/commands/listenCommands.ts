@@ -1,4 +1,4 @@
-import { executeAction } from "@core/feature/executeAction";
+import { executeAction } from "@core/feature/execute";
 import { features } from "@generated/features";
 import { featureCommands } from "./featureCommands";
 

@@ -1,4 +1,4 @@
-import { defineContent } from "@core/feature/defineContent";
+import { defineContent } from "@core/page/define";
 import styles from "./content.module.css";
 
 export default defineContent({

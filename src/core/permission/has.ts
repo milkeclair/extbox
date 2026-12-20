@@ -1,5 +1,5 @@
-import type { Feature } from "@core/feature/defineFeature";
-import { requiredPermissions } from "./requiredPermissions";
+import type { Feature } from "@core/feature/define";
+import { requiredPermissions } from "./required";
 
 export async function hasPermissions(feature: Feature) {
 	return (

@@ -1,4 +1,4 @@
-import type { Feature } from "@core/feature/defineFeature";
+import type { Feature } from "@core/feature/define";
 import type { Preferences } from "@core/settings/feature/values";
 import type { RunTask } from "@ui/hooks/useSettings";
 import { createContext } from "react";

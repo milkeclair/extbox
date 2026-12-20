@@ -1,4 +1,4 @@
-import type { Feature } from "@core/feature/defineFeature";
+import type { Feature } from "@core/feature/define";
 import { saveTheme } from "@core/theme/save";
 import { features } from "@generated/features";
 import { SearchInput } from "@ui/components/SearchInput";

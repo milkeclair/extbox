@@ -1,4 +1,4 @@
-import type { Feature } from "@core/feature/defineFeature";
+import type { Feature } from "@core/feature/define";
 
 export function featureCommands({ id, action, commands }: Feature) {
 	const entries = Object.entries(commands ?? {}).map(([key, command]) => ({
