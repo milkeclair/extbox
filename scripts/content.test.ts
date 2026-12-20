@@ -15,7 +15,8 @@ test("生成した React UI とページ用 CSS だけの機能を一緒にビ�
 
 	function run(...args: string[]) {
 		const result = Bun.spawnSync([process.execPath, ...args], { cwd: dir });
-		if (result.exitCode) throw Error(result.stderr.toString());
+		if (result.exitCode)
+			throw Error(result.stdout.toString() + result.stderr.toString());
 	}
 
 	try {
@@ -36,6 +37,8 @@ test("生成した React UI とページ用 CSS だけの機能を一緒にビ�
 		for (const id of ["sample-ui", "sample-style"]) {
 			run(
 				"scripts/create-feature.ts",
+				"--settings",
+				"--popup",
 				id,
 				"--content",
 				"--matches",
@@ -61,6 +64,7 @@ test("生成した React UI とページ用 CSS だけの機能を一緒にビ�
 		);
 
 		run("scripts/build.ts");
+		run("run", "tsc", "--noEmit");
 
 		const output = (file: string) => Bun.file(join(dir, "dist", file)).text();
 		expect(await output("sample-ui.content.js")).toContain("sample-ui");

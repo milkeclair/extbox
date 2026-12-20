@@ -1,6 +1,21 @@
 import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { isValidFeatureId } from "./isValidFeatureId";
 
+function panelRegistry(ids: string[], file: string, name: string) {
+	const custom = ids.filter((id) =>
+		existsSync(`src/features/${id}/${file}.tsx`),
+	);
+
+	return [
+		...custom.map(
+			(id, i) => `import ${file}${i} from "./features/${id}/${file}";`,
+		),
+		`export const ${name}: Partial<Record<string, ComponentType>> = {`,
+		...custom.map((id, i) => `"${id}": ${file}${i},`),
+		"};",
+	];
+}
+
 export function generate() {
 	const ids = readdirSync("src/features")
 		.filter((id) => existsSync(`src/features/${id}/feature.ts`))
@@ -9,20 +24,12 @@ export function generate() {
 		throw Error("Invalid feature directory");
 
 	// 設定画面の React と CSS がバックグラウンドにも入るのを避ける。
-	const custom = ids.filter((id) =>
-		existsSync(`src/features/${id}/Settings.tsx`),
-	);
-
 	writeFileSync(
 		"src/settingsRegistry.ts",
 		[
-			'import type {ComponentType,ReactNode} from "react";',
-			...custom.map(
-				(id, i) => `import Settings${i} from "./features/${id}/Settings";`,
-			),
-			"export const panels:Record<string,ComponentType<{children:ReactNode}>> = {",
-			...custom.map((id, i) => `"${id}": Settings${i},`),
-			"};",
+			'import type { ComponentType } from "react";',
+			...panelRegistry(ids, "Settings", "panels"),
+			...panelRegistry(ids, "Popup", "popups"),
 		].join("\n"),
 	);
 

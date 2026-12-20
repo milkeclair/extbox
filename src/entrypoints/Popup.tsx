@@ -3,8 +3,10 @@ import type { Feature } from "../core/feature/defineFeature";
 import { executeAction } from "../core/feature/executeAction";
 import { matchesSite } from "../core/feature/matches";
 import { features } from "../registry";
+import { popups } from "../settingsRegistry";
 import { Button } from "../ui/components/Button";
 import { activeFeatures } from "../ui/settings/activeFeatures";
+import { FeatureContext } from "../ui/settings/FeatureContext";
 import type { SettingsProps } from "./options/Options";
 
 async function getActiveTabUrl() {
@@ -33,23 +35,33 @@ export function Popup({ data, run }: SettingsProps) {
 		return () => controller.abort();
 	}, []);
 
-	const actions = activeFeatures(data).filter(
-		({ action, matches }) =>
-			action && action.popup !== false && matchesSite(matches, url),
+	const visible = activeFeatures(data).filter(
+		({ id, action, matches }) =>
+			(popups[id] || (action && action.popup !== false)) &&
+			matchesSite(matches, url),
 	);
 
 	return (
 		<>
 			<h2>アクション</h2>
-			{actions.map((feature) => (
-				<Button
-					key={feature.id}
-					onClick={() => run(invoke(feature), "実行しました")}
-				>
-					{feature.action?.title}
-				</Button>
-			))}
-			{!actions.length && (
+			{visible.map((feature) => {
+				const Panel = popups[feature.id];
+
+				return (
+					<FeatureContext
+						key={feature.id}
+						value={{ feature, settings: data.settings, run }}
+					>
+						{feature.action && feature.action.popup !== false && (
+							<Button onClick={() => run(invoke(feature), "実行しました")}>
+								{feature.action.title}
+							</Button>
+						)}
+						{Panel && <Panel />}
+					</FeatureContext>
+				);
+			})}
+			{!visible.length && (
 				<p>
 					{features.length
 						? "設定から使いたい機能を有効にしてください。"
