@@ -1,3 +1,5 @@
+import type { SettingsProps } from "@app/view/useSettings";
+import { activeFeatures } from "@core/feature/active";
 import type { Feature } from "@core/feature/define";
 import { executeAction } from "@core/feature/execute";
 import { matchesSite } from "@core/feature/matches";
@@ -5,10 +7,8 @@ import { features } from "@generated/features";
 import { popups } from "@generated/panels";
 import { Button } from "@ui/actions/Button";
 import { FeatureContext } from "@ui/feature/Context";
-import { activeFeatures } from "@ui/settings/activeFeatures";
 import { CommandSettings } from "@ui/shortcut/Settings";
 import { useEffect, useState } from "react";
-import type { SettingsProps } from "./options/Options";
 
 async function getActiveTabUrl() {
 	const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
@@ -36,7 +36,7 @@ export function Popup({ data, run }: SettingsProps) {
 		return () => controller.abort();
 	}, []);
 
-	const visible = activeFeatures(data).filter(
+	const visible = activeFeatures(features, data).filter(
 		({ id, action, matches, commands }) =>
 			(popups[id] ||
 				(action && action.popup !== false) ||

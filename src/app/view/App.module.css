@@ -1,5 +1,4 @@
-.page,
-.popup {
+.container {
 	display: flex;
 	flex-direction: column;
 	gap: var(--gap);
@@ -8,23 +7,6 @@
 .page {
 	max-width: 720px;
 	padding: 44px 24px;
-}
-.popup {
-	width: 320px;
-	padding: 18px;
-}
-.heading,
-.tools {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	flex-wrap: wrap;
-}
-.heading {
-	justify-content: space-between;
-}
-.heading p {
-	margin-right: auto;
 }
 .page > h2 {
 	margin-top: 14px;

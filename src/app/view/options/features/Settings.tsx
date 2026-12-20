@@ -6,7 +6,7 @@ import { FeatureContext } from "@ui/feature/Context";
 import { Switch } from "@ui/forms/Switch";
 import { SettingRow } from "@ui/layout/SettingRow";
 import { CommandSettings } from "@ui/shortcut/Settings";
-import type { FeatureCardProps } from "./FeatureCard";
+import type { FeatureCardProps } from "./Card";
 
 export function FeatureSettings({
 	feature,

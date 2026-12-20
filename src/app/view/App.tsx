@@ -1,12 +1,13 @@
 import { Button } from "@ui/actions/Button";
-import { useSettings } from "@ui/hooks/useSettings";
 import { createRoot } from "react-dom/client";
+import { useSettings } from "./useSettings";
 import "@ui/styles/reset.css";
 import "@ui/styles/tokens.css";
 import "@ui/styles/theme.css";
-import styles from "./app.module.css";
+import styles from "./App.module.css";
 import { Options } from "./options/Options";
-import { Popup } from "./Popup";
+import { Popup } from "./popup/Popup";
+import popupStyles from "./popup/Popup.module.css";
 
 const isPopup = location.pathname === "/popup.html";
 
@@ -15,7 +16,9 @@ function App() {
 	if (!data) return <p>{message || "読み込み中…"}</p>;
 
 	return (
-		<main className={isPopup ? styles.popup : styles.page}>
+		<main
+			className={`${styles.container} ${isPopup ? popupStyles.popup : styles.page}`}
+		>
 			<div role="status" className={styles.status}>
 				{message}
 			</div>
