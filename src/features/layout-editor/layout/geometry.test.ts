@@ -6,7 +6,7 @@ const left = { x: 8, y: 40, width: 320, height: 600 };
 const right = { x: 344, y: 40, width: 900, height: 600 };
 test("左右で幅が違っても外端と間隔を維持し、再度の交換で元に戻る", () => {
 	const [a, b] = geometry.swap(left, right);
-	expect(a.x).toBe(932);
+	expect(a.x + a.width).toBe(right.x + right.width);
 	expect(b.x).toBe(8);
 	expect(geometry.swap(a, b)).toEqual([left, right]);
 });
