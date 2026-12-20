@@ -127,3 +127,33 @@ test("グリッドの対角を交換しても残る2セルの領域は維持す�
 		[bottomRight, boxes[bottomRight]],
 	]);
 });
+
+test("同じ行の端へ移動するときは元の幅と列間隔を保つ", () => {
+	const next = move(row, { source: 2, target: 0, position: "left" });
+	expect(next).toEqual({
+		...row,
+		parts: [row.parts[2], row.parts[0], row.parts[1]],
+	});
+});
+
+test("狭い配置でも左へ引いた境界が右に飛ばない", () => {
+	const narrow = { ...area, width: 88 };
+	const pair: Strip = {
+		axis: "width",
+		gap: 8,
+		parts: [
+			{ tile: 0, weight: 1 },
+			{ tile: 1, weight: 1 },
+		],
+	};
+	const next = resize(pair, {
+		index: 0,
+		area: narrow,
+		edge: "e",
+		delta: { dx: -5, dy: 0 },
+	});
+	expect(arrange.rectangles(next, narrow)).toEqual([
+		[0, { ...narrow, width: 35 }],
+		[1, { ...narrow, x: 43, width: 45 }],
+	]);
+});

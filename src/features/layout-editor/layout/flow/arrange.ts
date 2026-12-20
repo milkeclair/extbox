@@ -40,4 +40,6 @@ function rectangles(tile: Tile, box: Box): [number, Box][] {
 	);
 }
 
-export const arrange = { leaves, divide, rectangles };
+const minimum = 32;
+
+export const arrange = { minimum, leaves, divide, rectangles };

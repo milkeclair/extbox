@@ -13,7 +13,7 @@ const labels = {
 	bottom: "下に挿入",
 	center: "入れ替え",
 };
-const minimum = 32;
+const { minimum } = arrange;
 
 interface DropOptions {
 	host: HTMLElement;

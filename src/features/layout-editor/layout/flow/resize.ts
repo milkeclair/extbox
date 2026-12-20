@@ -8,7 +8,21 @@ interface Resize {
 	delta: { dx: number; dy: number };
 }
 
-const minimum = 48;
+const { minimum } = arrange;
+
+interface Shift {
+	before: number;
+	after: number;
+	distance: number;
+}
+
+function clampShift({ before, after, distance }: Shift) {
+	if (before < minimum || after < minimum) {
+		return 0;
+	}
+
+	return Math.max(minimum - before, Math.min(after - minimum, distance));
+}
 
 // 同じ方向の境界が複数ある場合は、選択した要素に最も近い境界だけを動かす。
 function adjust(tree: Tile, options: Resize): Tile {
@@ -49,10 +63,11 @@ function adjust(tree: Tile, options: Resize): Tile {
 	}
 
 	const lengths = regions.map((entry) => entry.area[axis]);
-	const shift = Math.max(
-		minimum - lengths[boundary],
-		Math.min(lengths[boundary + 1] - minimum, horizontal ? delta.dx : delta.dy),
-	);
+	const shift = clampShift({
+		before: lengths[boundary],
+		after: lengths[boundary + 1],
+		distance: horizontal ? delta.dx : delta.dy,
+	});
 
 	lengths[boundary] += shift;
 	lengths[boundary + 1] -= shift;
