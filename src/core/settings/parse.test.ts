@@ -9,8 +9,9 @@ test("同期設定の既定値から変更した項目を復元する", () => {
 });
 
 test("不正なインポートを拒否する", () => {
-	for (const value of [null, [], { menus: 1 }, { unknown: false }])
+	for (const value of [null, [], { menus: 1 }, { unknown: false }]) {
 		expect(() => parseSettings(value, defaultSettings([]))).toThrow();
+	}
 });
 
 const values = { word: "検索", limit: 10, enabled: true };

@@ -14,14 +14,24 @@ export function ShortcutInput({ label, value, onChange }: Props) {
 	const [hint, setHint] = useState("");
 	const mac = navigator.platform.startsWith("Mac");
 	function capture(event: KeyboardEvent<HTMLInputElement>) {
-		if (event.key === "Tab") return;
+		if (event.key === "Tab") {
+			return;
+		}
 		event.preventDefault();
-		if (event.repeat || event.nativeEvent.isComposing) return;
-		if (event.key === "Escape") return event.currentTarget.blur();
-		if (["Control", "Meta", "Alt", "Shift"].includes(event.key)) return;
+		if (event.repeat || event.nativeEvent.isComposing) {
+			return;
+		}
+		if (event.key === "Escape") {
+			return event.currentTarget.blur();
+		}
+		if (["Control", "Meta", "Alt", "Shift"].includes(event.key)) {
+			return;
+		}
 
 		const shortcut = shortcutFromEvent(event, mac);
-		if (!shortcut) return setHint("修飾キーと英数字などを押してください");
+		if (!shortcut) {
+			return setHint("修飾キーと英数字などを押してください");
+		}
 
 		onChange(shortcut);
 		event.currentTarget.blur();

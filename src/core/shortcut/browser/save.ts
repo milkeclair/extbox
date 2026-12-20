@@ -12,8 +12,9 @@ export async function saveShortcut(
 			([other, shortcut]) =>
 				shortcutKey.matches(other) && other !== key && shortcut === value,
 		)
-	)
+	) {
 		throw Error("このキーは別のアクションに割り当て済みです");
+	}
 
 	await browser.storage.sync.set({ [key]: value });
 }

@@ -15,8 +15,9 @@ test("生成した React UI とページ用 CSS だけの機能を一緒にビ�
 
 	function run(...args: string[]) {
 		const result = Bun.spawnSync([process.execPath, ...args], { cwd: dir });
-		if (result.exitCode)
+		if (result.exitCode) {
 			throw Error(result.stdout.toString() + result.stderr.toString());
+		}
 	}
 
 	try {

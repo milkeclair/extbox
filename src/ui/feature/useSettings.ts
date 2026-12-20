@@ -7,8 +7,9 @@ export function useFeatureSettings<T extends Preferences>(feature: {
 	settings: T;
 }) {
 	const context = useContext(FeatureContext);
-	if (!context || context.feature.settings !== feature.settings)
+	if (!context || context.feature.settings !== feature.settings) {
 		throw Error("このパネルの機能定義を指定してください");
+	}
 
 	const { id } = context.feature;
 	const { run } = context;

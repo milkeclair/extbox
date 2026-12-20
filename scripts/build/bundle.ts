@@ -14,5 +14,7 @@ export async function bundle(
 		define: { "process.env.NODE_ENV": '"production"' },
 	});
 
-	if (!result.success) throw new AggregateError(result.logs);
+	if (!result.success) {
+		throw new AggregateError(result.logs);
+	}
 }
