@@ -41,7 +41,7 @@ export function settle({ element, from, to }: SettleOptions) {
 		return;
 	}
 
-	// 進行方向に伸ばし、体積を保つように直交方向を縮める。長距離でも跳ね返りを抑える。
+	// 進行方向に伸ばし、長い列の上端が上下に跳ねないよう直交方向の寸法を保つ。
 	const alongX = Math.abs(dx) > Math.abs(dy);
 	const strength = Math.min(stretchLimit, distance / stretchDistance);
 	const bounce = Math.min(bounceLimit, bouncePixels / Math.max(distance, 1));
@@ -49,11 +49,9 @@ export function settle({ element, from, to }: SettleOptions) {
 	const frame = ({ offset, remaining, stretch }: FrameOptions) => {
 		const factor = 1 + strength * stretch;
 		const scaleX =
-			(1 + (from.width / to.width - 1) * remaining) *
-			(alongX ? factor : 1 / factor);
+			(1 + (from.width / to.width - 1) * remaining) * (alongX ? factor : 1);
 		const scaleY =
-			(1 + (from.height / to.height - 1) * remaining) *
-			(alongX ? 1 / factor : factor);
+			(1 + (from.height / to.height - 1) * remaining) * (alongX ? 1 : factor);
 		const x = dx + (from.width - to.width) / 2;
 		const y = dy + (from.height - to.height) / 2;
 

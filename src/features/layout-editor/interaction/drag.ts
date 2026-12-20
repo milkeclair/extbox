@@ -4,6 +4,7 @@ import { type Box, geometry } from "../layout/geometry";
 import { neighbor } from "../layout/neighbor";
 import { place } from "../layout/place";
 import { destination } from "./drop";
+import { position } from "./position";
 
 interface DragOptions {
 	items: HTMLElement[];
@@ -50,11 +51,7 @@ interface Changes {
 }
 
 function prepare({ view, initial, boxes }: Changes) {
-	return function apply(targets: Map<HTMLElement, Box>, isFinal: boolean) {
-		if (!isFinal) {
-			return initial;
-		}
-
+	return function apply(targets: Map<HTMLElement, Box>) {
 		const layout = new Map(initial);
 
 		for (const [node, to] of targets) {
@@ -97,7 +94,7 @@ function resizeDrag(options: DragOptions, measured: Measured) {
 			? neighbor({ edge, item: items[0], layout: initial, box: area })
 			: undefined;
 
-	function move(event: PointerEvent, isFinal = false): Preview {
+	function move(event: PointerEvent): Preview {
 		const delta = {
 			dx: event.clientX - start.clientX,
 			dy: event.clientY - start.clientY,
@@ -128,7 +125,7 @@ function resizeDrag(options: DragOptions, measured: Measured) {
 		}
 
 		return {
-			result: apply(targets, isFinal),
+			result: apply(targets),
 			target: current,
 			label: "サイズ変更",
 		};
@@ -149,14 +146,40 @@ export function drag(options: DragOptions) {
 	const { initial } = measured;
 	const locate = destination.drop({ ...options, initial });
 
+	const cache: {
+		preview?: Preview;
+		contains?: (event: PointerEvent) => boolean;
+	} = {};
+
 	function move(event: PointerEvent): Preview {
+		if (cache.preview && cache.contains?.(event)) {
+			return cache.preview;
+		}
+
+		// 入れ替えた要素が再び移動先にならないよう、判定はドラッグ開始時の配置で行う。
+		if (view.layout !== initial) {
+			view.apply(initial);
+		}
+
+		const next = locate(event);
+		cache.preview = next;
+		cache.contains = next && zoneCheck(next.zone, event);
+
 		return (
-			locate(event) ?? {
-				result: initial,
-				label: "移動先のブロックを選んでください",
-			}
+			next ?? { result: initial, label: "移動先のブロックを選んでください" }
 		);
 	}
 
 	return { move };
+}
+
+function zoneCheck(box: Box, event: PointerEvent) {
+	const side = position(box, { x: event.clientX, y: event.clientY });
+
+	return ({ clientX: x, clientY: y }: PointerEvent) =>
+		x >= box.x &&
+		y >= box.y &&
+		x < box.x + box.width &&
+		y < box.y + box.height &&
+		side === position(box, { x, y });
 }

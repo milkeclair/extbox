@@ -94,7 +94,9 @@ function drop({ host, items, initial }: DropOptions) {
 			return;
 		}
 
-		const ctx = region(initial, [...items, ...tracks.members(host, node)]);
+		const group = tracks.members(host, node);
+		const zone = tracks.measure(group).box;
+		const ctx = region(initial, [...items, ...group]);
 
 		if (!ctx) {
 			return;
@@ -109,11 +111,7 @@ function drop({ host, items, initial }: DropOptions) {
 
 			const preview = plan({ ...ctx, items }, change.tile);
 
-			if (preview) {
-				return { ...preview, label: labels[change.side] };
-			}
-
-			return;
+			return preview && { ...preview, zone, label: labels[change.side] };
 		}
 
 		return blockDrop(ctx, { node, items, x, y });
@@ -141,7 +139,11 @@ function blockDrop(ctx: Region, options: BlockTarget) {
 		next === undefined ? undefined : plan({ ...ctx, items }, next);
 
 	if (preview) {
-		return { ...preview, label: labels[side] };
+		return {
+			...preview,
+			zone: node.getBoundingClientRect(),
+			label: labels[side],
+		};
 	}
 }
 

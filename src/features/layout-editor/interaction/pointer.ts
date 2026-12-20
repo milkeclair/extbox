@@ -2,15 +2,14 @@ import { outline } from "../editor/outline";
 import type { Surface } from "../editor/surface";
 import type { canvas, Layout } from "../layout/canvas";
 import { choose } from "../selection/choose";
-import { drawRange } from "../selection/drawRange";
-import { highlight } from "../selection/highlight";
 import { hoverSelection } from "../selection/hover";
-import { drag } from "./drag";
+import type { drag } from "./drag";
 
-const dragThreshold = 5;
+import { update } from "./update";
 
 interface Controls {
 	ui: Surface;
+	hasMotion: boolean;
 	view: ReturnType<typeof canvas>;
 	selection: HTMLElement[];
 	select: (items: HTMLElement[]) => void;
@@ -25,7 +24,7 @@ interface Gesture {
 	frame?: number;
 }
 
-type Session = Controls & {
+export type Session = Controls & {
 	gesture: Gesture;
 	hover: ReturnType<typeof hoverSelection>;
 };
@@ -82,45 +81,6 @@ function begin(session: Session, event: PointerEvent) {
 
 	gesture.start = event;
 	layer.setPointerCapture(event.pointerId);
-}
-
-function update(session: Session, event: PointerEvent) {
-	const { ui, gesture, selection, view, select } = session;
-	const { start, edge } = gesture;
-
-	if (!start) {
-		return highlight(session, event);
-	}
-
-	if (
-		!gesture.move &&
-		Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) <
-			dragThreshold
-	) {
-		return;
-	}
-
-	if (edge === "range") {
-		drawRange({ ui, selection, select, start, event });
-
-		return;
-	}
-
-	if (!selection.length) {
-		return;
-	}
-
-	ui.layer.classList.add("drag");
-	gesture.move ??= drag({
-		items: [...selection],
-		start,
-		edge,
-		view,
-		host: ui.host,
-	}).move;
-	const preview = gesture.move(event, event.type === "pointerup");
-	gesture.result = preview.result;
-	outline({ ui, items: selection, ...preview });
 }
 
 function finish(session: Session, mode: "commit" | "cancel") {

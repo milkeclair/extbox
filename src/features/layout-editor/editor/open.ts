@@ -128,6 +128,7 @@ export function openEditor({
 	const actions = changes(editor, refresh);
 	const controls = pointer({
 		...editor,
+		hasMotion,
 		selection: items,
 		select,
 		commit: actions.commit,
@@ -142,7 +143,10 @@ export function openEditor({
 	}
 
 	function refresh() {
-		view.apply(edits.current, { shouldAnimate: hasMotion });
+		if (view.layout !== edits.current) {
+			view.apply(edits.current, { shouldAnimate: hasMotion });
+		}
+
 		tools.undo.disabled = !edits.canUndo;
 		tools.redo.disabled = !edits.canRedo;
 		select([...items]);
