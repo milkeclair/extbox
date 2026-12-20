@@ -16,7 +16,7 @@ interface Target {
 	y: number;
 }
 
-// 同じ親のセルを一度行・列にまとめ、入れ替え後にセルの番号へ戻す。
+// 共通の領域にあるセルを一度行・列にまとめ、入れ替え後にセルの番号へ戻す。
 function group(items: HTMLElement[], nodes: HTMLElement[]) {
 	const cells = items.map((item) => ({
 		tile: nodes.indexOf(item),
@@ -48,32 +48,16 @@ function direction({ axis, x, y }: Target, box: Branch["box"]): Position {
 }
 
 function collect(ctx: Region, axis: Target["axis"]) {
-	const node = ctx.items[0];
-	const parent = node.parentElement;
-
-	if (!parent) {
-		return;
-	}
-
 	const cells = arrange.leaves(ctx.tile).map((index) => ctx.nodes[index]);
-	const groups = tracks
-		.groups(parent, axis)
-		.filter((line) => line.items.some((item) => cells.includes(item)));
+	const groups = tracks.groupCells(cells, axis);
 
-	if (
-		groups.length < 2 ||
-		groups.flatMap((line) => line.items).length !== cells.length
-	) {
+	if (groups.length < 2) {
 		return;
 	}
 
 	const lines: Branch[] = [];
 
 	for (const line of groups) {
-		if (!line.items.every((item) => cells.includes(item))) {
-			return;
-		}
-
 		const branch = group(line.items, ctx.nodes);
 
 		if (!branch) {
@@ -128,13 +112,16 @@ interface Divider {
 	edge: string;
 }
 
-function divider({ items, axis, layout, edge }: Divider) {
-	const parent = items[0].parentElement;
-	const side = [...edge].find((key) =>
-		(axis === "column" ? "we" : "ns").includes(key),
-	);
+function adjacentArea({ items, axis, layout }: Divider, side: string) {
+	const current = region(layout, [items[0]]);
 
-	if (!parent || !side) {
+	if (current) {
+		return current;
+	}
+
+	const parent = items[0].parentElement;
+
+	if (!parent) {
 		return;
 	}
 
@@ -142,11 +129,22 @@ function divider({ items, axis, layout, edge }: Divider) {
 	const index = lines.findIndex((line) => line.items.includes(items[0]));
 	const adjacent = lines[index + ("wn".includes(side) ? -1 : 1)];
 
-	if (!adjacent || items.some((item) => !lines[index]?.items.includes(item))) {
+	if (adjacent && items.every((item) => lines[index]?.items.includes(item))) {
+		return region(layout, [...items, ...adjacent.items]);
+	}
+}
+
+function divider(options: Divider) {
+	const { items, axis, edge } = options;
+	const side = [...edge].find((key) =>
+		(axis === "column" ? "we" : "ns").includes(key),
+	);
+
+	if (!side) {
 		return;
 	}
 
-	const area = region(layout, [...items, ...adjacent.items]);
+	const area = adjacentArea(options, side);
 
 	if (!area) {
 		return;

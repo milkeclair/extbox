@@ -81,7 +81,7 @@ function drop({ host, items, initial }: DropOptions) {
 		const axis = tracks.mode(host);
 		const hit = detect({ x, y, host, ignore: items });
 		const node = axis
-			? hit.path.find((item) => item.parentElement === items[0].parentElement)
+			? hit.path[hit.index]
 			: (hit.path
 					.slice(0, hit.index + 1)
 					.find((item) => managed.includes(item)) ??
@@ -159,11 +159,13 @@ function divider({ host, items, layout, edge }: ResizeOptions) {
 	if (axis) {
 		const adjust = trackDrop.divider({ items, axis, layout, edge });
 
-		return (delta: { dx: number; dy: number }) => {
-			const change = adjust?.(delta);
+		if (adjust) {
+			return (delta: { dx: number; dy: number }) => {
+				const change = adjust(delta);
 
-			return change && plan(change.ctx, change.tile);
-		};
+				return plan(change.ctx, change.tile);
+			};
+		}
 	}
 
 	if (!members(layout).includes(item)) {

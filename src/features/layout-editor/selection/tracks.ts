@@ -23,9 +23,13 @@ function measure(items: HTMLElement[]): Track {
 
 // Grid や折り返す Flex では同じ行・列に複数の子が並ぶ。DOM 順ではなく表示位置でまとめる。
 function groups(parent: HTMLElement, axis: Mode) {
+	return groupCells(visible(parent), axis);
+}
+
+function groupCells(cells: HTMLElement[], axis: Mode) {
 	const start = axis === "column" ? "x" : "y";
 	const length = axis === "column" ? "width" : "height";
-	const lines = Map.groupBy(visible(parent), (item) => {
+	const lines = Map.groupBy(cells, (item) => {
 		const box = item.getBoundingClientRect();
 
 		return [Math.round(box[start]), Math.round(box[length])].join("/");
@@ -92,4 +96,11 @@ function members(host: HTMLElement, node: HTMLElement) {
 	);
 }
 
-export const tracks = { mode, candidates, members, groups, measure };
+export const tracks = {
+	mode,
+	candidates,
+	members,
+	groups,
+	groupCells,
+	measure,
+};
