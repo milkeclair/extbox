@@ -103,6 +103,7 @@ if (values.content) {
 }
 if (values.settings) {
 	writeTemplate("Settings.tsx");
+	if (values.popup) writeTemplate("Popup.tsx");
 	writeTemplate("Settings.module.css");
 }
 

@@ -1,5 +1,6 @@
 .card,
 .button,
+.field,
 .search {
 	background: var(--surface);
 	border: 1px solid var(--line);
@@ -9,10 +10,10 @@
 	padding: 0 20px;
 }
 .button,
+.field,
 .search {
 	padding: 9px 14px;
 	font-size: 14px;
-	border-radius: 9px;
 }
 .button {
 	color: var(--accent);
@@ -63,4 +64,8 @@
 }
 .toggle:checked:before {
 	transform: translateX(16px);
+}
+.field {
+	width: min(48%, 16rem);
+	min-width: 0;
 }

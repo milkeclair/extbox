@@ -1,12 +1,11 @@
-import { Fragment } from "react";
 import { requestPermissions } from "../../core/permissions/requestPermissions";
 import { setLocallyDisabled } from "../../core/storage/setLocallyDisabled";
 import { panels } from "../../settingsRegistry";
 import { Button } from "../../ui/components/Button";
 import { SettingRow } from "../../ui/components/SettingRow";
 import { Switch } from "../../ui/components/Switch";
+import { FeatureContext } from "../../ui/settings/FeatureContext";
 import type { FeatureCardProps } from "./FeatureCard";
-import { SyncedSwitch } from "./SyncedSwitch";
 
 export function FeatureSettings({
 	feature,
@@ -16,22 +15,7 @@ export function FeatureSettings({
 	run,
 }: FeatureCardProps) {
 	const { id, name, permissions = [], matches = [] } = feature;
-	const Panel = panels[id] ?? Fragment;
-
-	const rows = Object.entries(feature.settings ?? {}).map(([key, value]) => {
-		if (typeof value !== "boolean") return null;
-		const settingName = `${id}.${key}`;
-
-		return (
-			<SyncedSwitch
-				key={settingName}
-				name={settingName}
-				label={key}
-				checked={settings[settingName] === true}
-				run={run}
-			/>
-		);
-	});
+	const Panel = panels[id];
 
 	return (
 		<>
@@ -44,7 +28,11 @@ export function FeatureSettings({
 				</SettingRow>
 			)}
 
-			<Panel>{rows}</Panel>
+			{Panel && (
+				<FeatureContext value={{ feature, settings, run }}>
+					<Panel />
+				</FeatureContext>
+			)}
 
 			<SettingRow label="この端末でのみ停止">
 				<Switch
