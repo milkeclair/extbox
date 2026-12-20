@@ -1,0 +1,72 @@
+import { expect, test } from "bun:test";
+import {
+	cpSync,
+	mkdtempSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+
+test("生成した React UI とページ用 CSS だけの機能を一緒にビルドできる", async () => {
+	// 機能が未登録でも実際のテンプレートを検証し、作業中のレジストリには触れない。
+	const dir = mkdtempSync(join(tmpdir(), "extbox-"));
+
+	function run(...args: string[]) {
+		const result = Bun.spawnSync([process.execPath, ...args], { cwd: dir });
+		if (result.exitCode) throw Error(result.stderr.toString());
+	}
+
+	try {
+		for (const file of [
+			"scripts",
+			"src",
+			"public",
+			"package.json",
+			"tsconfig.json",
+			"biome.json",
+			"LICENSE",
+			"THIRD_PARTY_NOTICES.txt",
+		]) {
+			cpSync(file, join(dir, file), { recursive: true });
+		}
+		symlinkSync(resolve("node_modules"), join(dir, "node_modules"), "dir");
+
+		for (const id of ["sample-ui", "sample-style"]) {
+			run(
+				"scripts/create-feature.ts",
+				id,
+				"--content",
+				"--matches",
+				"https://example.com/*",
+			);
+		}
+
+		writeFileSync(
+			join(dir, "src/features/sample-ui/content.module.css"),
+			".container { --sample-ui: 1; }",
+		);
+
+		const style = join(dir, "src/features/sample-style");
+		rmSync(join(style, "content.tsx"));
+		writeFileSync(join(style, "page.css"), ".site-title { color: purple; }");
+		writeFileSync(
+			join(style, "content.ts"),
+			`
+      import { defineContent } from "../../core/feature/defineContent";
+      import css from "./page.css" with { type: "text" };
+      export default defineContent({ css });
+    `,
+		);
+
+		run("scripts/build.ts");
+
+		const output = (file: string) => Bun.file(join(dir, "dist", file)).text();
+		expect(await output("sample-ui.content.js")).toContain("sample-ui");
+		expect(await output("sample-ui.content.css")).toContain("--sample-ui");
+		expect(await output("sample-style.content.js")).toContain(".site-title");
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
