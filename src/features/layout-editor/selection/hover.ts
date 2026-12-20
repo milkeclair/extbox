@@ -1,4 +1,3 @@
-import { outline } from "../editor/outline";
 import type { Surface } from "../editor/surface";
 import { destination } from "../interaction/drop";
 import type { Layout } from "../layout/canvas";
@@ -7,10 +6,13 @@ import { scroll } from "./scroll";
 
 const visibleLevels = 4;
 
-export function hoverSelection(
-	ui: Surface,
-	controls: { busy: () => boolean; layout: () => Layout },
-) {
+interface Controls {
+	busy: () => boolean;
+	layout: () => Layout;
+	select: (items: HTMLElement[]) => void;
+}
+
+export function hoverSelection(ui: Surface, controls: Controls) {
 	const { layer, host } = ui;
 	const hover: ReturnType<typeof detect> & { chosen?: HTMLElement } = {
 		path: [],
@@ -65,7 +67,7 @@ export function hoverSelection(
 		}
 
 		hover.chosen = node;
-		outline({ ui, items: [node], isHovered: true });
+		controls.select([node]);
 		ui.say(
 			hover.path
 				.slice(hover.index, hover.index + visibleLevels)

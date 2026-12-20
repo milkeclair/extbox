@@ -120,8 +120,7 @@ function update(session: Session, event: PointerEvent) {
 	}).move;
 	const preview = gesture.move(event, event.type === "pointerup");
 	gesture.result = preview.result;
-	outline({ ui, items: selection, target: preview.target });
-	ui.say(preview.label);
+	outline({ ui, items: selection, ...preview });
 }
 
 function finish(session: Session, mode: "commit" | "cancel") {
@@ -170,6 +169,7 @@ export function pointer(controls: Controls) {
 	const { layer } = controls.ui;
 	const hover = hoverSelection(controls.ui, {
 		busy: () => Boolean(gesture.start),
+		select: controls.select,
 		layout: () => controls.view.layout,
 	});
 	const session = { ...controls, gesture, hover };

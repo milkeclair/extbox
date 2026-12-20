@@ -19,7 +19,7 @@ export function choose({ event, selection, layout, node }: Choice) {
 		);
 	});
 
-	const item = node ?? under;
+	const item = event.shiftKey ? node : (under ?? node);
 
 	if (event.ctrlKey || event.metaKey || !item) {
 		return { range: true };

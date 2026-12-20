@@ -87,7 +87,10 @@ function addHandles(frame: HTMLElement) {
 		const handle = document.createElement("i");
 		handle.dataset.edge = edge;
 		handle.style.left = position({ edge, start: "w", end: "e" });
-		handle.style.top = position({ edge, start: "n", end: "s" });
+		handle.style.top =
+			edge === "e" || edge === "w"
+				? "var(--middle)"
+				: position({ edge, start: "n", end: "s" });
 		handle.style.cursor = `${edge}-resize`;
 		frame.append(handle);
 	}

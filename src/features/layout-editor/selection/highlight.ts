@@ -22,7 +22,10 @@ export function highlight(
 
 	if (!selection.length) {
 		outline({ ui, items: node ? [node] : [], isHovered: true });
-	} else if (node && !selection.includes(node)) {
+	} else if (
+		node &&
+		!selection.some((item) => item.contains(node) || node.contains(item))
+	) {
 		outline({
 			ui,
 			items: selection,
