@@ -1,4 +1,4 @@
-import type { Feature } from "@core/feature/defineFeature";
+import type { Feature } from "@core/feature/define";
 
 export function requiredPermissions(feature: Feature) {
 	return {

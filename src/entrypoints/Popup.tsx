@@ -1,5 +1,5 @@
-import type { Feature } from "@core/feature/defineFeature";
-import { executeAction } from "@core/feature/executeAction";
+import type { Feature } from "@core/feature/define";
+import { executeAction } from "@core/feature/execute";
 import { matchesSite } from "@core/feature/matches";
 import { features } from "@generated/features";
 import { popups } from "@generated/panels";

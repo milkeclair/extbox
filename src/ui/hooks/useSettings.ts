@@ -1,4 +1,4 @@
-import { hasPermissions } from "@core/permissions/hasPermissions";
+import { hasPermissions } from "@core/permission/has";
 import { getLocallyDisabledIds } from "@core/settings/device/disabled";
 import { readSyncedSettings } from "@core/settings/sync/read";
 import { currentTheme } from "@core/theme/current";

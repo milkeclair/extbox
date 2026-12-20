@@ -1,8 +1,8 @@
-import { requiredPermissions } from "@core/permissions/requiredPermissions";
+import { requiredPermissions } from "@core/permission/required";
 import type { Preferences } from "@core/settings/feature/values";
 import { saveSetting } from "@core/settings/sync/save";
 import { features } from "@generated/features";
-import type { Feature } from "./defineFeature";
+import type { Feature } from "./define";
 
 export async function disableFeature(feature: Feature, settings: Preferences) {
 	await saveSetting(feature.id, false);

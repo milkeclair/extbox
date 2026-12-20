@@ -1,7 +1,7 @@
-import { hasPermissions } from "@core/permissions/hasPermissions";
+import { hasPermissions } from "@core/permission/has";
 import { readEffectiveSettings } from "@core/settings/effective";
 import { featureValues } from "@core/settings/feature/values";
-import type { Feature } from "./defineFeature";
+import type { Feature } from "./define";
 import { matchesSite } from "./matches";
 
 export async function executeAction(

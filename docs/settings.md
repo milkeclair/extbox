@@ -7,7 +7,7 @@ bun run create-feature reader --settings --popup --command
 `src/features/reader` に生成された `feature.ts` の `settings` に初期値を置きます。真偽値・文字列・有限の数値を使えます。選択肢は文字列で保存し、範囲や選択肢の制約は機能側で扱います。
 
 ```ts
-import { defineFeature } from "@core/feature/defineFeature";
+import { defineFeature } from "@core/feature/define";
 
 export default defineFeature({
   name: "ページを開く",
@@ -87,7 +87,7 @@ Extbox の設定を起動時と同期時にブラウザへ反映します。割�
 `content.ts` の `setup` で同じ設定名を指定します。入力欄や変換中のイベントは除外され、機能を停止すると監視が解除されます。
 
 ```ts
-import { defineContent } from "@core/feature/defineContent";
+import { defineContent } from "@core/page/define";
 
 export default defineContent({
   setup({ onShortcut }) {

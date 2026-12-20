@@ -1,9 +1,9 @@
 import { applyShortcuts } from "@core/commands/applyShortcuts";
 import { listenCommands } from "@core/commands/listenCommands";
-import type { Feature } from "@core/feature/defineFeature";
-import { listenMenus } from "@core/menus/listenMenus";
-import { registerMenu } from "@core/menus/registerMenu";
-import { hasPermissions } from "@core/permissions/hasPermissions";
+import type { Feature } from "@core/feature/define";
+import { listenMenus } from "@core/menu/listen";
+import { registerMenu } from "@core/menu/register";
+import { hasPermissions } from "@core/permission/has";
 import { readEffectiveSettings } from "@core/settings/effective";
 import { features } from "@generated/features";
 

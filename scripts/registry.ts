@@ -42,7 +42,7 @@ export function generate() {
 	writeFileSync(
 		"src/generated/features.ts",
 		[
-			'import type { Feature } from "@core/feature/defineFeature";',
+			'import type { Feature } from "@core/feature/define";',
 			...imports,
 			`export const features: Feature[] = [${entries.join(",")}];`,
 			"",

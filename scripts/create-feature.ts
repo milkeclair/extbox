@@ -62,9 +62,7 @@ function actionSource() {
 }
 
 function featureSource() {
-	const lines = [
-		'import { defineFeature } from "@core/feature/defineFeature";',
-	];
+	const lines = ['import { defineFeature } from "@core/feature/define";'];
 	if (values.background)
 		lines.push('import { background } from "./background";');
 
