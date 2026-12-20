@@ -1,4 +1,4 @@
 export function parseTheme(value: unknown) {
-	if (value === "light" || value === "dark" || value === "system") return value;
+	if (value === "light" || value === "dark") return value;
 	throw Error("テーマが不正です");
 }
