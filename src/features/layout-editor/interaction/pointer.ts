@@ -65,12 +65,10 @@ function begin(session: Session, event: PointerEvent) {
 
 	event.preventDefault();
 	layer.focus({ preventScroll: true });
-	const edge =
+	gesture.edge =
 		event.target instanceof HTMLElement ? event.target.dataset.edge : undefined;
 
-	gesture.edge = edge;
-
-	if (!edge && !selectTarget(session, event)) {
+	if (!gesture.edge && !selectTarget(session, event)) {
 		return;
 	}
 
@@ -79,7 +77,6 @@ function begin(session: Session, event: PointerEvent) {
 		.find(Boolean);
 
 	if (gesture.edge !== "range" && message) {
-		gesture.edge = undefined;
 		ui.say(message);
 
 		return;
@@ -149,6 +146,7 @@ function finish(session: Session, mode: "commit" | "cancel") {
 		move: undefined,
 		result: undefined,
 		edge: undefined,
+		frame: undefined,
 	});
 
 	if (layer.hasPointerCapture(start.pointerId)) {
@@ -156,7 +154,10 @@ function finish(session: Session, mode: "commit" | "cancel") {
 	}
 
 	layer.classList.remove("drag");
-	hover.clear();
+
+	if (result || mode === "cancel") {
+		hover.clear();
+	}
 
 	if (mode === "commit" && result) {
 		commit(result);

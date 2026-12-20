@@ -2,21 +2,23 @@ import { outline } from "../editor/outline";
 import type { Surface } from "../editor/surface";
 import { detect } from "./detect";
 
-const hoverSlop = 3;
 const visibleLevels = 4;
-const resetPosition = -100;
 
 export function hoverSelection(ui: Surface, busy: () => boolean) {
 	const { layer, host } = ui;
-	const hover: ReturnType<typeof detect> & { x: number; y: number } = {
+	const hover: ReturnType<typeof detect> & { chosen?: HTMLElement } = {
 		path: [],
 		index: 0,
-		x: -1,
-		y: -1,
 	};
 	function pick(x: number, y: number) {
-		if (Math.abs(hover.x - x) + Math.abs(hover.y - y) > hoverSlop) {
-			Object.assign(hover, detect({ x, y, host }), { x, y });
+		const hit = detect({ x, y, host });
+		const index = hover.chosen ? hit.path.indexOf(hover.chosen) : -1;
+		Object.assign(hover, hit);
+
+		if (index >= 0) {
+			hover.index = index;
+		} else {
+			hover.chosen = undefined;
 		}
 
 		return hover.path[hover.index];
@@ -46,6 +48,7 @@ export function hoverSelection(ui: Surface, busy: () => boolean) {
 			return;
 		}
 
+		hover.chosen = node;
 		outline({ ui, items: [node], isHovered: true });
 		ui.say(
 			hover.path
@@ -59,7 +62,7 @@ export function hoverSelection(ui: Surface, busy: () => boolean) {
 	return {
 		pick,
 		clear() {
-			hover.x = resetPosition;
+			hover.chosen = undefined;
 		},
 	};
 }

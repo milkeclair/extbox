@@ -135,7 +135,12 @@ export function dock(options: Options) {
 	const { side, parent, sidebar } = pair;
 	const isDocked = layout.get(item)?.docked;
 
-	if (layout.get(side)?.inset && !isDocked) {
+	// 列の先頭にあるプレーヤーやチャットは、下から横へ移す対象に含めない。
+	if (
+		!isDocked &&
+		(layout.get(side)?.inset ||
+			item.getBoundingClientRect().top < parent.y + minHeight)
+	) {
 		return;
 	}
 
@@ -158,6 +163,10 @@ export function dock(options: Options) {
 		}
 
 		const overMain = x >= parent.x && x <= parent.x + parent.width;
+
+		if (!isDocked && (x < sidebar.x || x > sidebar.x + sidebar.width)) {
+			return;
+		}
 
 		if (isDocked && overMain) {
 			return placePanel({ isLeft: !isLeft });

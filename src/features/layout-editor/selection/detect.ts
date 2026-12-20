@@ -55,7 +55,7 @@ function score(node: HTMLElement) {
 
 	const sideBySide = column(node, box);
 	const discussion =
-		node.matches("#comments, #chat, [role=log], [data-testid=comments]") &&
+		node.matches("#comments, [data-testid=comments]") &&
 		box.width >= chatWidth &&
 		box.height >= chatHeight;
 	const semantic = node.matches(
