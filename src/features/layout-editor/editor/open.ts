@@ -14,11 +14,13 @@ interface Editor {
 	motion: boolean;
 }
 
-function updateSelection(
-	editor: Editor,
-	tools: ReturnType<typeof toolbar>,
-	nodes: HTMLElement[],
-) {
+interface SelectionOptions {
+	editor: Editor;
+	tools: ReturnType<typeof toolbar>;
+	nodes: HTMLElement[];
+}
+
+function updateSelection({ editor, tools, nodes }: SelectionOptions) {
 	const { ui, items, edits } = editor;
 	const { group, details } = tools;
 	items.splice(
@@ -31,22 +33,24 @@ function updateSelection(
 	group.disabled = items.length < 2;
 	group.textContent =
 		items[0] && edits.current.get(items[0])?.group ? "解除" : "まとめる";
-	outline(ui, items);
+	outline({ ui, items });
 	details();
 }
 
-function rendering(
-	editor: Editor,
-	signal: AbortSignal,
-	controls: ReturnType<typeof pointer>,
-) {
+interface RenderingOptions {
+	editor: Editor;
+	signal: AbortSignal;
+	controls: ReturnType<typeof pointer>;
+}
+
+function rendering({ editor, signal, controls }: RenderingOptions) {
 	const { ui, view, items } = editor;
 	const tracking = { frame: 0 };
 	function track() {
 		if (signal.aborted || controls.busy) {
 			return;
 		}
-		outline(ui, items);
+		outline({ ui, items });
 		if (view.moving) {
 			tracking.frame = requestAnimationFrame(track);
 		}
@@ -90,15 +94,22 @@ function changes({ items, edits }: Editor, refresh: () => void) {
 	return { commit, modify, toggleGroup };
 }
 
-export function openEditor(
-	view: ReturnType<typeof canvas>,
-	motion: boolean,
-	onClose: (last?: HTMLElement) => void,
+interface EditorOptions {
+	view: ReturnType<typeof canvas>;
+	hasMotion: boolean;
+	onClose: (last?: HTMLElement) => void;
 	showPresets: (
 		ui: ReturnType<typeof surface>,
 		apply: (layout: Layout) => void,
-	) => void,
-) {
+	) => void;
+}
+
+export function openEditor({
+	view,
+	hasMotion,
+	onClose,
+	showPresets,
+}: EditorOptions) {
 	const previous = document.activeElement;
 	const initial = view.layout;
 	const edits = history(initial);
@@ -108,7 +119,7 @@ export function openEditor(
 	const controller = new AbortController();
 	const { signal } = controller;
 
-	const editor = { view, edits, items, ui, motion };
+	const editor = { view, edits, items, ui, motion: hasMotion };
 	const actions = changes(editor, refresh);
 	const controls = pointer({
 		...editor,
@@ -116,16 +127,16 @@ export function openEditor(
 		select,
 		commit: actions.commit,
 	});
-	const track = rendering(editor, signal, controls);
+	const track = rendering({ editor, signal, controls });
 	const bindings = { ...editor, ...actions, select, finish };
 	const tools = toolbar({ ...bindings, refresh, showPresets });
 
 	function select(nodes: HTMLElement[]) {
-		updateSelection(editor, tools, nodes);
+		updateSelection({ editor, tools, nodes });
 	}
 
 	function refresh() {
-		view.apply(edits.current, motion);
+		view.apply(edits.current, { shouldAnimate: hasMotion });
 		tools.undo.disabled = !edits.canUndo;
 		tools.redo.disabled = !edits.canRedo;
 		select([...items]);
@@ -144,17 +155,17 @@ export function openEditor(
 		return true;
 	}
 
-	function finish(cancel: boolean) {
+	function finish(shouldCancel: boolean) {
 		cancelDrag();
 		controller.abort();
 		ui.host.remove();
-		if (cancel) {
-			view.apply(initial, motion);
+		if (shouldCancel) {
+			view.apply(initial, { shouldAnimate: hasMotion });
 		}
 		if (previous instanceof HTMLElement && previous.isConnected) {
 			previous.focus({ preventScroll: true });
 		}
-		onClose(cancel ? undefined : items[0]);
+		onClose(shouldCancel ? undefined : items[0]);
 	}
 
 	events({ ...bindings, controls, tools, signal, cancelDrag });

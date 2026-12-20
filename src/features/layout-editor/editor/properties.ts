@@ -41,65 +41,90 @@ export function properties({ ui, items, layout, commit }: Properties) {
 	if (items.length === 1) {
 		const fit = dock(first, layout);
 		if (fit && !current.fixed && !current.collapse && !current.locked) {
-			button("左欄に配置", () => commit(fit(true)), panel);
-			button("右欄に配置", () => commit(fit(false)), panel);
+			button({
+				label: "左欄に配置",
+				action: () => commit(fit(true)),
+				parent: panel,
+			});
+			button({
+				label: "右欄に配置",
+				action: () => commit(fit(false)),
+				parent: panel,
+			});
 		}
 	}
-	dimensions(panel, current, items.length === 1 ? box : undefined, change);
-	appearance(ui, current, change);
+	dimensions({
+		panel,
+		current,
+		box: items.length === 1 ? box : undefined,
+		change,
+	});
+	appearance({ ui, current, change });
 	if (items.length === 1) {
-		position(ui, first, current, change);
+		position({ ui, first, current, change });
 	}
-	fillGap({ ui, items, layout, commit }, current, box);
-	button("非表示", () => change({ hidden: true }), panel);
-	button(
-		"選択を初期化",
-		() => {
+	fillGap({ properties: { ui, items, layout, commit }, current, box });
+	button({
+		label: "非表示",
+		action: () => change({ hidden: true }),
+		parent: panel,
+	});
+	button({
+		label: "選択を初期化",
+		action: () => {
 			const next = new Map(layout);
 			for (const item of items) {
 				next.delete(item);
 			}
 			commit(next);
 		},
-		panel,
-	);
+		parent: panel,
+	});
 }
 
-function appearance(
-	ui: Surface,
-	current: Patch,
-	change: (patch: Patch) => void,
-) {
+interface AppearanceOptions {
+	ui: Surface;
+	current: Patch;
+	change: (patch: Patch) => void;
+}
+
+function appearance({ ui, current, change }: AppearanceOptions) {
 	const { button, panel } = ui;
-	button("前面へ", () => change({ z: 2147483000 }), panel);
-	button("背面へ", () => change({ z: 0 }), panel);
-	button(
-		current.scroll ? "スクロール解除" : "内部スクロール",
-		() => change({ scroll: !current.scroll }),
-		panel,
-	);
-	button(
-		current.locked ? "固定解除" : "移動をロック",
-		() => change({ locked: !current.locked }),
-		panel,
-	);
+	button({
+		label: "前面へ",
+		action: () => change({ z: 2147483000 }),
+		parent: panel,
+	});
+	button({ label: "背面へ", action: () => change({ z: 0 }), parent: panel });
+	button({
+		label: current.scroll ? "スクロール解除" : "内部スクロール",
+		action: () => change({ scroll: !current.scroll }),
+		parent: panel,
+	});
+	button({
+		label: current.locked ? "固定解除" : "移動をロック",
+		action: () => change({ locked: !current.locked }),
+		parent: panel,
+	});
 }
 
-function position(
-	ui: Surface,
-	first: HTMLElement,
-	current: Patch,
-	change: (patch: Patch) => void,
-) {
+interface PositionOptions {
+	ui: Surface;
+	first: HTMLElement;
+	current: Patch;
+	change: (patch: Patch) => void;
+}
+
+function position({ ui, first, current, change }: PositionOptions) {
 	const { button, panel } = ui;
 	const box = first.getBoundingClientRect();
 	for (const [key, label] of [
 		["fixed", "画面に固定"],
 		["collapse", "空白を詰める"],
 	] as const) {
-		button(
-			current[key] ? `解除・${label}` : label,
-			() => {
+		button({
+			label: current[key] ? `解除・${label}` : label,
+			action: () => {
 				const detached = { ...current, fixed: false, collapse: false };
 				if (current[key]) {
 					change({ ...detached, x: 0, y: 0 });
@@ -117,16 +142,22 @@ function position(
 					height: box.height,
 				});
 			},
-			panel,
-		);
+			parent: panel,
+		});
 	}
 }
 
-function fillGap(
-	{ ui, items, layout, commit }: Properties,
-	current: Patch,
-	box: DOMRect,
-) {
+interface GapOptions {
+	properties: Properties;
+	current: Patch;
+	box: DOMRect;
+}
+
+function fillGap({
+	properties: { ui, items, layout, commit },
+	current,
+	box,
+}: GapOptions) {
 	const { button, panel } = ui;
 	if (
 		items.length === 2 &&
@@ -134,9 +165,9 @@ function fillGap(
 		!current.fixed &&
 		!current.collapse
 	) {
-		button(
-			"元の空白を埋める",
-			() => {
+		button({
+			label: "元の空白を埋める",
+			action: () => {
 				const second = items[1];
 				const from = second.getBoundingClientRect();
 				const target = {
@@ -146,10 +177,13 @@ function fillGap(
 					height: box.height,
 				};
 				commit(
-					new Map(layout).set(second, place(layout, second, from, target)),
+					new Map(layout).set(
+						second,
+						place({ layout, node: second, from, to: target }),
+					),
 				);
 			},
-			panel,
-		).title = "最初に選んだブロックの元の位置に、次のブロックを配置";
+			parent: panel,
+		}).title = "最初に選んだブロックの元の位置に、次のブロックを配置";
 	}
 }

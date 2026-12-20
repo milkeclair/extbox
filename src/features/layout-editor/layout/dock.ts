@@ -23,19 +23,24 @@ export function dock(item: HTMLElement, layout: Layout) {
 				continue;
 			}
 
-			return (left: boolean) => {
+			return (isLeft: boolean) => {
 				const from = geometry.snapshot(item.getBoundingClientRect());
 				const top = Math.max(box.y, other.y);
 				const height = Math.max(
 					180,
 					innerHeight - Math.max(0, top + scrollY) - 24,
 				);
-				const { column, target } = geometry.docked(box, other, left, height);
+				const { column, target } = geometry.docked({
+					parent: box,
+					side: other,
+					isLeft,
+					height,
+				});
 				const next = new Map(layout);
-				next.set(main, place(layout, main, box, column));
+				next.set(main, place({ layout, node: main, from: box, to: column }));
 				next.set(side, { ...layout.get(side), reserved: true, height });
 				next.set(item, {
-					...place(layout, item, from, target),
+					...place({ layout, node: item, from, to: target }),
 					scroll: true,
 					z: 1,
 				});

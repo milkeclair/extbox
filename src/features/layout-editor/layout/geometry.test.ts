@@ -11,15 +11,26 @@ test("左右で幅が違っても外端と間隔を維持し、再度の交換�
 	expect(geometry.swap(moved, other)).toEqual([left, right]);
 });
 test("中央は交換、端なら2分割する", () => {
-	expect(geometry.zone(right, 700, 340)).toBe("swap");
-	expect(geometry.zone(right, 348, 340)).toBe("left");
-	const [moved, other] = geometry.split(left, right, "right");
+	expect(geometry.zone({ box: right, x: 700, y: 340 })).toBe("swap");
+	expect(geometry.zone({ box: right, x: 348, y: 340 })).toBe("left");
+	const [moved, other] = geometry.split({
+		source: left,
+		target: right,
+		edge: "right",
+	});
 	expect(other.x).toBe(left.x);
 	expect(moved.x + moved.width).toBe(right.x + right.width);
-	expect(geometry.split(left, right, "top")[0].height).toBe(296);
+	expect(
+		geometry.split({ source: left, target: right, edge: "top" })[0].height,
+	).toBe(296);
 });
 test("左端からの伸縮は右端を保ち、縦横比を固定できる", () => {
-	const box = geometry.resize(left, "w", { dx: -160, dy: 0 }, true);
+	const box = geometry.resize({
+		box: left,
+		edge: "w",
+		delta: { dx: -160, dy: 0 },
+		keepRatio: true,
+	});
 	expect(box.x + box.width).toBe(328);
 	expect(box.height).toBe(900);
 });
@@ -41,16 +52,33 @@ test("DOMRect の継承プロパティも交換時に残す", () => {
 
 test("画面より縦に長いカラムでも見えている中央で交換できる", () => {
 	const tall = { ...right, height: 9000 };
-	expect(geometry.zone(tall, 700, 340, 700)).toBe("swap");
-	expect(geometry.zone({ ...tall, y: -3000 }, 700, 680, 700)).toBe("bottom");
+	expect(
+		geometry.zone({ box: tall, x: 700, y: 340, viewportHeight: 700 }),
+	).toBe("swap");
+	expect(
+		geometry.zone({
+			box: { ...tall, y: -3000 },
+			x: 700,
+			y: 680,
+			viewportHeight: 700,
+		}),
+	).toBe("bottom");
 });
 
 test("左への配置では親カラムの移動量も子の位置から差し引く", () => {
 	const parent = { ...right, x: 8 };
 	const sidebar = { ...left, x: 924 };
-	const { column, target } = geometry.docked(parent, sidebar, true, 500);
+	const { column, target } = geometry.docked({
+		parent,
+		side: sidebar,
+		isLeft: true,
+		height: 500,
+	});
 	expect(column.x).toBe(344);
 	expect(target.x + column.x - parent.x).toBe(16);
 	expect(target.width).toBe(304);
-	expect(geometry.docked(parent, sidebar, false, 500).target.x).toBe(932);
+	expect(
+		geometry.docked({ parent, side: sidebar, isLeft: false, height: 500 })
+			.target.x,
+	).toBe(932);
 });

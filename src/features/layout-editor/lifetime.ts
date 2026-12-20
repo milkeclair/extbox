@@ -1,12 +1,14 @@
 const id = "layout-editor";
 const siteKey = `${id}:sites`;
 
-export function lifetime(
-	action: (name: string) => Promise<void>,
-	stop: () => void,
-	reset: () => void,
-	signal: AbortSignal,
-) {
+interface LifetimeOptions {
+	action: (name: string) => Promise<void>;
+	stop: () => void;
+	reset: () => void;
+	signal: AbortSignal;
+}
+
+export function lifetime({ action, stop, reset, signal }: LifetimeOptions) {
 	function receive(message: unknown) {
 		if (
 			!message ||

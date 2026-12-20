@@ -1,6 +1,18 @@
 import type { Box } from "../layout/geometry";
 
-export function settle(element: HTMLElement, from: Box, to: Box) {
+interface FrameOptions {
+	offset: number;
+	remaining: number;
+	stretch: number;
+}
+
+interface SettleOptions {
+	element: HTMLElement;
+	from: Box;
+	to: Box;
+}
+
+export function settle({ element, from, to }: SettleOptions) {
 	if (
 		matchMedia("(prefers-reduced-motion: reduce)").matches ||
 		!to.width ||
@@ -23,7 +35,7 @@ export function settle(element: HTMLElement, from: Box, to: Box) {
 	const alongX = Math.abs(dx) > Math.abs(dy);
 	const strength = Math.min(0.085, distance / 3600);
 	const bounce = Math.min(0.055, 18 / Math.max(distance, 1));
-	const frame = (offset: number, remaining: number, stretch: number) => {
+	const frame = ({ offset, remaining, stretch }: FrameOptions) => {
 		const factor = 1 + strength * stretch;
 		const sx =
 			(1 + (from.width / to.width - 1) * remaining) *
@@ -40,12 +52,12 @@ export function settle(element: HTMLElement, from: Box, to: Box) {
 		};
 	};
 	const frames = [
-		frame(0, 1, 0),
-		frame(0.18, 0.63, 1),
-		frame(0.45, 0.09, 0.28),
-		frame(0.62, -bounce, -0.72),
-		frame(0.81, 0.012, 0.22),
-		frame(1, 0, 0),
+		frame({ offset: 0, remaining: 1, stretch: 0 }),
+		frame({ offset: 0.18, remaining: 0.63, stretch: 1 }),
+		frame({ offset: 0.45, remaining: 0.09, stretch: 0.28 }),
+		frame({ offset: 0.62, remaining: -bounce, stretch: -0.72 }),
+		frame({ offset: 0.81, remaining: 0.012, stretch: 0.22 }),
+		frame({ offset: 1, remaining: 0, stretch: 0 }),
 	];
 	const animation = element.animate(frames, {
 		duration: Math.min(510, 330 + distance * 0.22),

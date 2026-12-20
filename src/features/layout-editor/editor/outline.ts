@@ -10,14 +10,21 @@ function fit(node: HTMLElement, rect: Box) {
 	});
 }
 
-export function outline(
-	ui: Surface,
-	items: HTMLElement[],
-	hover = false,
-	target?: Box,
-) {
+interface OutlineOptions {
+	ui: Surface;
+	items: HTMLElement[];
+	isHovered?: boolean;
+	target?: Box;
+}
+
+export function outline({
+	ui,
+	items,
+	isHovered = false,
+	target,
+}: OutlineOptions) {
 	ui.frame.hidden = !items.length;
-	ui.frame.classList.toggle("hover", hover);
+	ui.frame.classList.toggle("hover", isHovered);
 	ui.hints.replaceChildren();
 	if (!items.length) {
 		return;

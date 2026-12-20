@@ -11,7 +11,7 @@ interface Options {
 	refresh: () => void;
 	commit: (next: Layout) => void;
 	select: (nodes: HTMLElement[]) => void;
-	finish: (cancel: boolean) => void;
+	finish: (shouldCancel: boolean) => void;
 	showPresets: (ui: Surface, apply: (layout: Layout) => void) => void;
 }
 
@@ -28,36 +28,51 @@ export function toolbar(options: Options) {
 		showPresets,
 	} = options;
 	const { button, panel } = ui;
-	const undo = button("戻す", () => {
-		edits.undo();
-		refresh();
+	const undo = button({
+		label: "戻す",
+		action: () => {
+			edits.undo();
+			refresh();
+		},
 	});
-	const redo = button("やり直す", () => {
-		edits.redo();
-		refresh();
+	const redo = button({
+		label: "やり直す",
+		action: () => {
+			edits.redo();
+			refresh();
+		},
 	});
-	const group = button("まとめる", toggleGroup);
-	const adjust = button("調整", () => {
-		const visible = adjust.ariaPressed !== "true";
-		closePanel();
-		if (visible) {
-			adjust.ariaPressed = "true";
+	const group = button({ label: "まとめる", action: toggleGroup });
+	const adjust = button({
+		label: "調整",
+		action: () => {
+			const visible = adjust.ariaPressed !== "true";
+			closePanel();
+			if (visible) {
+				adjust.ariaPressed = "true";
+				panel.hidden = false;
+				details();
+			}
+		},
+	});
+	button({
+		label: "プリセット",
+		action: () => {
+			closePanel();
 			panel.hidden = false;
-			details();
-		}
+			showPresets(ui, commit);
+		},
 	});
-	button("プリセット", () => {
-		closePanel();
-		panel.hidden = false;
-		showPresets(ui, commit);
+	button({
+		label: "初期配置",
+		action: () => {
+			closePanel();
+			commit(new Map());
+			select([]);
+		},
 	});
-	button("初期配置", () => {
-		closePanel();
-		commit(new Map());
-		select([]);
-	});
-	button("キャンセル", () => finish(true));
-	button("完了", () => finish(false));
+	button({ label: "キャンセル", action: () => finish(true) });
+	button({ label: "完了", action: () => finish(false) });
 
 	function closePanel() {
 		panel.hidden = true;

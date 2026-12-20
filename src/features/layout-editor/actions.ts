@@ -3,16 +3,22 @@ import { openEditor } from "./editor/open";
 import { presets } from "./preset/panel";
 import { store } from "./preset/store";
 
-function edit(session: Session, sync: boolean, motion: boolean) {
+interface EditOptions {
+	session: Session;
+	isSynced: boolean;
+	hasMotion: boolean;
+}
+
+function edit({ session, isSynced, hasMotion }: EditOptions) {
 	const { view } = session;
 	if (session.close) {
 		return;
 	}
 	const baseline = view.layout;
-	session.close = openEditor(
+	session.close = openEditor({
 		view,
-		motion,
-		(last) => {
+		hasMotion,
+		onClose: (last) => {
 			session.close = undefined;
 			if (view.layout !== baseline) {
 				session.auto = undefined;
@@ -21,16 +27,16 @@ function edit(session: Session, sync: boolean, motion: boolean) {
 				session.last = last;
 			}
 		},
-		(ui, apply) =>
-			void presets(ui, () => view.layout, apply, sync).catch(() =>
-				ui.say("配置を読み込めません"),
+		showPresets: (ui, apply) =>
+			void presets({ ui, layout: () => view.layout, apply, isSynced }).catch(
+				() => ui.say("配置を読み込めません"),
 			),
-	);
+	});
 }
 
-async function cycle(session: Session, sync: boolean, motion: boolean) {
+async function cycle({ session, isSynced, hasMotion }: EditOptions) {
 	const { view, signal } = session;
-	const list = store.applicable(await store.list(sync));
+	const list = store.applicable(await store.list(isSynced));
 	if (!list.length) {
 		return;
 	}
@@ -42,15 +48,17 @@ async function cycle(session: Session, sync: boolean, motion: boolean) {
 	session.close?.(false);
 	session.index = index;
 	session.auto = list[index];
-	view.apply(layout, motion);
+	view.apply(layout, { shouldAnimate: hasMotion });
 }
 
-export async function action(
-	session: Session,
-	name: string,
-	syncKey: string,
-	reset: () => void,
-) {
+interface ActionOptions {
+	session: Session;
+	name: string;
+	syncKey: string;
+	reset: () => void;
+}
+
+export async function action({ session, name, syncKey, reset }: ActionOptions) {
 	const { view, signal } = session;
 	session.generation++;
 	if (name === "reset") {
@@ -77,9 +85,9 @@ export async function action(
 	}
 
 	if (name === "edit") {
-		edit(session, sync, motion);
+		edit({ session, isSynced: sync, hasMotion: motion });
 	} else if (name === "next") {
-		await cycle(session, sync, motion);
+		await cycle({ session, isSynced: sync, hasMotion: motion });
 	} else if (name === "toggle" && session.last?.isConnected && !session.close) {
 		const node = session.last;
 		const previous = view.layout.get(node);

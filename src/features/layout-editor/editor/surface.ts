@@ -1,5 +1,11 @@
 import css from "./surface.css" with { type: "text" };
 
+interface ButtonOptions {
+	label: string;
+	action: () => void;
+	parent?: HTMLElement;
+}
+
 export function surface() {
 	const host = document.createElement("div");
 	host.dataset.extbox = "layout-editor";
@@ -37,7 +43,7 @@ export function surface() {
 		status.textContent = text;
 	}
 
-	function button(label: string, action: () => void, parent = toolbar) {
+	function button({ label, action, parent = toolbar }: ButtonOptions) {
 		const control = document.createElement("button");
 		control.type = "button";
 		control.textContent = label;
@@ -51,7 +57,13 @@ export function surface() {
 }
 export type Surface = ReturnType<typeof surface>;
 
-function position(edge: string, start: string, end: string) {
+interface PositionOptions {
+	edge: string;
+	start: string;
+	end: string;
+}
+
+function position({ edge, start, end }: PositionOptions) {
 	if (edge.includes(start)) {
 		return "0";
 	}
@@ -63,8 +75,8 @@ function addHandles(frame: HTMLElement) {
 	for (const edge of ["nw", "n", "ne", "e", "se", "s", "sw", "w"]) {
 		const handle = document.createElement("i");
 		handle.dataset.edge = edge;
-		handle.style.left = position(edge, "w", "e");
-		handle.style.top = position(edge, "n", "s");
+		handle.style.left = position({ edge, start: "w", end: "e" });
+		handle.style.top = position({ edge, start: "n", end: "s" });
 		handle.style.cursor = `${edge}-resize`;
 		frame.append(handle);
 	}

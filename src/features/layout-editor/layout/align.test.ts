@@ -22,11 +22,11 @@ test("列幅を変更して隣の列の開始位置がずれても、指定し�
 	};
 	const previous = view.layout;
 	const proposed = new Map([[node, { x: -650, width: 500 }]]);
-	const next = align(
+	const next = align({
 		view,
-		proposed,
-		new Map([[node, { x: 0, y: 10, width: 500, height: 400 }]]),
-	);
+		layout: proposed,
+		targets: new Map([[node, { x: 0, y: 10, width: 500, height: 400 }]]),
+	});
 	expect(next.get(node)).toEqual({ x: -500, y: 0, width: 500 });
 	expect(view.layout).toBe(previous);
 });

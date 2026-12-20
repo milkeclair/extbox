@@ -2,20 +2,22 @@ import type { Surface } from "../editor/surface";
 import type { Layout } from "../layout/canvas";
 import { type Preset, store } from "./store";
 
-export async function presets(
-	ui: Surface,
-	layout: () => Layout,
-	apply: (layout: Layout) => void,
-	sync: boolean,
-) {
+interface PresetsOptions {
+	ui: Surface;
+	layout: () => Layout;
+	apply: (layout: Layout) => void;
+	isSynced: boolean;
+}
+
+export async function presets({ ui, layout, apply, isSynced }: PresetsOptions) {
 	const { panel, button, say } = ui;
 	panel.replaceChildren();
 	const heading = document.createElement("strong");
-	heading.textContent = sync
+	heading.textContent = isSynced
 		? "このサイトの配置 · 同期"
 		: "このサイトの配置 · 端末内";
 	panel.append(heading);
-	const all = await store.list(sync);
+	const all = await store.list(isSynced);
 	if (!panel.contains(heading)) {
 		return;
 	}
@@ -23,20 +25,24 @@ export async function presets(
 
 	async function update(next: Preset[]) {
 		try {
-			await store.write(next, sync);
+			await store.write(next, isSynced);
 			say("保存しました。自動復元はポップアップで有効にできます");
 			if (panel.contains(heading)) {
-				await presets(ui, layout, apply, sync);
+				await presets({ ui, layout, apply, isSynced });
 			}
 		} catch {
 			say("保存に失敗しました。同期容量を確認してください");
 		}
 	}
-	button(
-		"配置を保存",
-		() => {
+	button({
+		label: "配置を保存",
+		action: () => {
 			try {
-				const preset = store.capture(name.value, path.value, layout());
+				const preset = store.capture({
+					name: name.value,
+					pattern: path.value,
+					layout: layout(),
+				});
 				if (
 					all.some((entry) => entry.name === preset.name) &&
 					!confirm("同名の配置を上書きしますか？")
@@ -51,9 +57,9 @@ export async function presets(
 				say(String(error));
 			}
 		},
-		panel,
-	).className = "wide";
-	showList(ui, all, apply, update);
+		parent: panel,
+	}).className = "wide";
+	showList({ ui, all, apply, update });
 }
 
 function fields(panel: HTMLElement) {
@@ -91,17 +97,19 @@ function fields(panel: HTMLElement) {
 	return { name, path };
 }
 
-function showList(
-	ui: Surface,
-	all: Preset[],
-	apply: (layout: Layout) => void,
-	update: (next: Preset[]) => Promise<void>,
-) {
+interface ShowListOptions {
+	ui: Surface;
+	all: Preset[];
+	apply: (layout: Layout) => void;
+	update: (next: Preset[]) => Promise<void>;
+}
+
+function showList({ ui, all, apply, update }: ShowListOptions) {
 	const { panel, say, button } = ui;
 	for (const preset of all) {
-		const load = button(
-			preset.name,
-			() => {
+		const load = button({
+			label: preset.name,
+			action: () => {
 				const result = store.restore(preset);
 				if (!result) {
 					return say("一致する領域が見つかりません");
@@ -109,26 +117,26 @@ function showList(
 				apply(result);
 				say("配置を適用しました");
 			},
-			panel,
-		);
+			parent: panel,
+		});
 		load.disabled = !store.applicable([preset]).length;
 		load.title = preset.pattern;
-		button(
-			"削除",
-			() => {
+		button({
+			label: "削除",
+			action: () => {
 				if (confirm("この配置を削除しますか？")) {
 					void update(all.filter((entry) => entry !== preset));
 				}
 			},
-			panel,
-		);
+			parent: panel,
+		});
 	}
-	button(
-		"閉じる",
-		() => {
+	button({
+		label: "閉じる",
+		action: () => {
 			panel.hidden = true;
 			ui.layer.focus();
 		},
-		panel,
-	).className = "wide";
+		parent: panel,
+	}).className = "wide";
 }

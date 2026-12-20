@@ -2,16 +2,23 @@ import type { Layout } from "./canvas";
 import type { Box } from "./geometry";
 import { place } from "./place";
 
-// flex や grid は幅の変更で隣の要素も動かす。確定前に一度だけ配置を測り直す。
-export function align<ElementType extends { getBoundingClientRect(): Box }>(
+interface AlignOptions<ElementType extends { getBoundingClientRect(): Box }> {
 	view: {
 		layout: Layout<ElementType>;
 		apply: (next: Layout<ElementType>) => void;
-	},
-	layout: Layout<ElementType>,
-	targets: Map<ElementType, Box>,
-	preview = false,
-) {
+	};
+	layout: Layout<ElementType>;
+	targets: Map<ElementType, Box>;
+	isPreview?: boolean;
+}
+
+// flex や grid は幅の変更で隣の要素も動かす。確定前に一度だけ配置を測り直す。
+export function align<ElementType extends { getBoundingClientRect(): Box }>({
+	view,
+	layout,
+	targets,
+	isPreview = false,
+}: AlignOptions<ElementType>) {
 	const previous = view.layout;
 	view.apply(layout);
 	const adjusted = new Map(layout);
@@ -19,14 +26,19 @@ export function align<ElementType extends { getBoundingClientRect(): Box }>(
 		const actual = node.getBoundingClientRect();
 		adjusted.set(
 			node,
-			place(layout, node, actual, {
-				...destination,
-				width: actual.width,
-				height: actual.height,
+			place({
+				layout,
+				node,
+				from: actual,
+				to: {
+					...destination,
+					width: actual.width,
+					height: actual.height,
+				},
 			}),
 		);
 	}
-	if (!preview) {
+	if (!isPreview) {
 		view.apply(previous);
 	}
 

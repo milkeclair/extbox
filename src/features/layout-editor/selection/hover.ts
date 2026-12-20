@@ -12,7 +12,7 @@ export function hoverSelection(ui: Surface, busy: () => boolean) {
 	};
 	function pick(x: number, y: number) {
 		if (Math.abs(hover.x - x) + Math.abs(hover.y - y) > 3) {
-			Object.assign(hover, detect(x, y, host), { x, y });
+			Object.assign(hover, detect({ x, y, host }), { x, y });
 		}
 
 		return hover.path[hover.index];
@@ -38,7 +38,7 @@ export function hoverSelection(ui: Surface, busy: () => boolean) {
 		if (!node) {
 			return;
 		}
-		outline(ui, [node], true);
+		outline({ ui, items: [node], isHovered: true });
 		ui.say(
 			hover.path
 				.slice(hover.index, hover.index + 4)

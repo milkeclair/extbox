@@ -11,7 +11,13 @@ export interface Preset {
 }
 const key = () => `layout-editor:${location.origin}`;
 
-function capture(name: string, pattern: string, layout: Layout): Preset {
+interface CaptureOptions {
+	name: string;
+	pattern: string;
+	layout: Layout;
+}
+
+function capture({ name, pattern, layout }: CaptureOptions): Preset {
 	if (
 		!pattern.startsWith("/") ||
 		/[?#]/.test(pattern) ||
@@ -62,18 +68,18 @@ function restore(preset: Preset) {
 	return layout;
 }
 
-async function list(sync: boolean): Promise<Preset[]> {
-	const storage = sync ? browser.storage.sync : browser.storage.local;
+async function list(isSynced: boolean): Promise<Preset[]> {
+	const storage = isSynced ? browser.storage.sync : browser.storage.local;
 	const stored = await storage.get(key());
 	const presets: unknown = stored[key()];
 
 	return Array.isArray(presets) ? presets : [];
 }
 
-async function write(presets: Preset[], sync: boolean) {
-	const storage = sync ? browser.storage.sync : browser.storage.local;
+async function write(presets: Preset[], isSynced: boolean) {
+	const storage = isSynced ? browser.storage.sync : browser.storage.local;
 	if (
-		sync &&
+		isSynced &&
 		new TextEncoder().encode(JSON.stringify(presets) + key()).length > 8000
 	) {
 		throw Error("同期容量を超えました。プリセットを減らしてください");

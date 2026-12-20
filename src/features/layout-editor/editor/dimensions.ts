@@ -2,13 +2,15 @@ import type { Patch } from "../layout/canvas";
 
 type Change = (patch: Patch) => void;
 
+interface FieldOptions {
+	label: string;
+	value: number;
+	range: [number, number];
+	save: (amount: number) => void;
+}
+
 function numberField(panel: HTMLElement) {
-	return (
-		label: string,
-		value: number,
-		[min, max]: [number, number],
-		save: (amount: number) => void,
-	) => {
+	return ({ label, value, range: [min, max], save }: FieldOptions) => {
 		const field = document.createElement("label");
 		field.textContent = label;
 		const input = document.createElement("input");
@@ -26,12 +28,14 @@ function numberField(panel: HTMLElement) {
 	};
 }
 
-function coordinates(
-	panel: HTMLElement,
-	current: Patch,
-	box: DOMRect,
-	change: Change,
-) {
+interface CoordinatesOptions {
+	panel: HTMLElement;
+	current: Patch;
+	box: DOMRect;
+	change: Change;
+}
+
+function coordinates({ panel, current, box, change }: CoordinatesOptions) {
 	const number = numberField(panel);
 	const unit = document.createElement("select");
 	unit.className = "wide";
@@ -45,36 +49,54 @@ function coordinates(
 	const widthBasis = current.relative ? innerWidth : 1;
 	const heightBasis = current.relative ? innerHeight : 1;
 	panel.append(unit);
-	number("X 移動量", current.x ?? 0, [-50000, 50000], (x) => change({ x }));
-	number("Y 移動量", current.y ?? 0, [-50000, 50000], (y) => change({ y }));
-	number(
-		"幅",
-		((current.width ?? box.width) * factor) / widthBasis,
-		[1, 20000],
-		(value) => change({ width: (value * widthBasis) / factor }),
-	);
-	number(
-		"高さ",
-		((current.height ?? box.height) * factor) / heightBasis,
-		[1, 20000],
-		(value) => change({ height: (value * heightBasis) / factor }),
-	);
+	number({
+		label: "X 移動量",
+		value: current.x ?? 0,
+		range: [-50000, 50000],
+		save: (x) => change({ x }),
+	});
+	number({
+		label: "Y 移動量",
+		value: current.y ?? 0,
+		range: [-50000, 50000],
+		save: (y) => change({ y }),
+	});
+	number({
+		label: "幅",
+		value: ((current.width ?? box.width) * factor) / widthBasis,
+		range: [1, 20000],
+		save: (value) => change({ width: (value * widthBasis) / factor }),
+	});
+	number({
+		label: "高さ",
+		value: ((current.height ?? box.height) * factor) / heightBasis,
+		range: [1, 20000],
+		save: (value) => change({ height: (value * heightBasis) / factor }),
+	});
 }
 
-export function dimensions(
-	panel: HTMLElement,
-	current: Patch,
-	box: DOMRect | undefined,
-	change: Change,
-) {
+interface DimensionsOptions {
+	panel: HTMLElement;
+	current: Patch;
+	box: DOMRect | undefined;
+	change: Change;
+}
+
+export function dimensions({ panel, current, box, change }: DimensionsOptions) {
 	if (box) {
-		coordinates(panel, current, box, change);
+		coordinates({ panel, current, box, change });
 	}
 	const number = numberField(panel);
-	number("拡大率 %", (current.scale ?? 1) * 100, [10, 400], (value) =>
-		change({ scale: value / 100 }),
-	);
-	number("不透明度 %", (current.opacity ?? 1) * 100, [5, 100], (value) =>
-		change({ opacity: value / 100 }),
-	);
+	number({
+		label: "拡大率 %",
+		value: (current.scale ?? 1) * 100,
+		range: [10, 400],
+		save: (value) => change({ scale: value / 100 }),
+	});
+	number({
+		label: "不透明度 %",
+		value: (current.opacity ?? 1) * 100,
+		range: [5, 100],
+		save: (value) => change({ opacity: value / 100 }),
+	});
 }

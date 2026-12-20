@@ -11,11 +11,13 @@ function snapshot({ x, y, width, height }: Box): Box {
 	return { x, y, width, height };
 }
 
-function split(
-	source: Box,
-	target: Box,
-	edge: Exclude<Drop, "swap">,
-): [Box, Box] {
+interface SplitOptions {
+	source: Box;
+	target: Box;
+	edge: Exclude<Drop, "swap">;
+}
+
+function split({ source, target, edge }: SplitOptions): [Box, Box] {
 	const horizontal = edge === "left" || edge === "right";
 	const size = horizontal ? "width" : "height";
 	const start = horizontal ? "x" : "y";
@@ -72,9 +74,16 @@ function swap(source: Box, target: Box): [Box, Box] {
 	return [target, source];
 }
 
-function docked(parent: Box, side: Box, left: boolean, height: number) {
+interface DockOptions {
+	parent: Box;
+	side: Box;
+	isLeft: boolean;
+	height: number;
+}
+
+function docked({ parent, side, isLeft, height }: DockOptions) {
 	const [column, slot] =
-		side.x < parent.x === left ? [parent, side] : swap(parent, side);
+		side.x < parent.x === isLeft ? [parent, side] : swap(parent, side);
 	const target = {
 		x: slot.x - (column.x - parent.x) + 8,
 		y: Math.max(parent.y, side.y),
@@ -85,7 +94,14 @@ function docked(parent: Box, side: Box, left: boolean, height: number) {
 	return { column, target };
 }
 
-function zone(box: Box, x: number, y: number, viewportHeight = Infinity): Drop {
+interface ZoneOptions {
+	box: Box;
+	x: number;
+	y: number;
+	viewportHeight?: number;
+}
+
+function zone({ box, x, y, viewportHeight = Infinity }: ZoneOptions): Drop {
 	const horizontal = (x - box.x) / box.width;
 	// 長いコメント欄でも、見えている範囲の中央へ落とせば交換できる。
 	const top = Math.max(0, box.y);
@@ -108,7 +124,14 @@ function zone(box: Box, x: number, y: number, viewportHeight = Infinity): Drop {
 	return "swap";
 }
 
-function adjustment(edge: string, start: string, end: string, delta: number) {
+interface AdjustmentOptions {
+	edge: string;
+	start: string;
+	end: string;
+	delta: number;
+}
+
+function adjustment({ edge, start, end, delta }: AdjustmentOptions) {
 	if (edge.includes(start)) {
 		return -delta;
 	}
@@ -116,19 +139,27 @@ function adjustment(edge: string, start: string, end: string, delta: number) {
 	return edge.includes(end) ? delta : 0;
 }
 
-function resize(
-	box: Box,
-	edge: string,
-	{ dx, dy }: { dx: number; dy: number },
-	ratio: boolean,
-) {
-	const newWidth = Math.max(88, box.width + adjustment(edge, "w", "e", dx));
-	const newHeight = Math.max(60, box.height + adjustment(edge, "n", "s", dy));
+interface ResizeOptions {
+	box: Box;
+	edge: string;
+	delta: { dx: number; dy: number };
+	keepRatio: boolean;
+}
+
+function resize({ box, edge, delta: { dx, dy }, keepRatio }: ResizeOptions) {
+	const newWidth = Math.max(
+		88,
+		box.width + adjustment({ edge, start: "w", end: "e", delta: dx }),
+	);
+	const newHeight = Math.max(
+		60,
+		box.height + adjustment({ edge, start: "n", end: "s", delta: dy }),
+	);
 	const width =
-		ratio && !/[we]/.test(edge)
+		keepRatio && !/[we]/.test(edge)
 			? (newHeight * box.width) / box.height
 			: newWidth;
-	const height = ratio ? (width * box.height) / box.width : newHeight;
+	const height = keepRatio ? (width * box.height) / box.width : newHeight;
 
 	return {
 		width,

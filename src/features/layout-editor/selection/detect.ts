@@ -54,12 +54,14 @@ function score(node: HTMLElement) {
 	);
 }
 
-export function detect(
-	x: number,
-	y: number,
-	host: HTMLElement,
-	ignore: HTMLElement[] = [],
-) {
+interface DetectOptions {
+	x: number;
+	y: number;
+	host: HTMLElement;
+	ignore?: HTMLElement[];
+}
+
+export function detect({ x, y, host, ignore = [] }: DetectOptions) {
 	const first = document
 		.elementsFromPoint(x, y)
 		.find(

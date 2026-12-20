@@ -1,6 +1,12 @@
 import type { Box } from "../layout/geometry";
 
-function align(start: number, length: number, edges: number[]) {
+interface AlignOptions {
+	start: number;
+	length: number;
+	edges: number[];
+}
+
+function align({ start, length, edges }: AlignOptions) {
 	const offsets = edges.flatMap((value) => [
 		value - start,
 		value - start - length,
@@ -30,5 +36,8 @@ export function snap(box: Box, others: Box[]) {
 		]),
 	];
 
-	return { x: align(box.x, box.width, x), y: align(box.y, box.height, y) };
+	return {
+		x: align({ start: box.x, length: box.width, edges: x }),
+		y: align({ start: box.y, length: box.height, edges: y }),
+	};
 }

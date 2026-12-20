@@ -10,7 +10,13 @@ interface Candidate {
 	preview?: Patch;
 }
 
-function contains(rect: Box, x: number, y: number) {
+interface ContainsOptions {
+	rect: Box;
+	x: number;
+	y: number;
+}
+
+function contains({ rect, x, y }: ContainsOptions) {
 	return (
 		x >= rect.x &&
 		y >= rect.y &&
@@ -19,20 +25,22 @@ function contains(rect: Box, x: number, y: number) {
 	);
 }
 
+interface DropOptions {
+	host: HTMLElement;
+	items: HTMLElement[];
+	initial: Layout;
+	source: Box;
+}
+
 // 入れ替えの途中で移動した相手を見失わないよう、最初に当たった領域で判定する。
-export function drop(
-	host: HTMLElement,
-	items: HTMLElement[],
-	initial: Layout,
-	source: Box,
-) {
+export function drop({ host, items, initial, source }: DropOptions) {
 	const hover: { candidate?: Candidate } = {};
 	function find(x: number, y: number) {
 		const previous = hover.candidate;
-		if (previous && contains(previous.rect, x, y)) {
+		if (previous && contains({ rect: previous.rect, x, y })) {
 			return previous;
 		}
-		const hit = detect(x, y, host, items);
+		const hit = detect({ x, y, host, ignore: items });
 		const node = hit.path[hit.index];
 		if (!node || initial.get(node)?.locked) {
 			return;
@@ -49,15 +57,25 @@ export function drop(
 			return { changed: Boolean(previous) };
 		}
 		const { node, rect } = candidate;
-		const zone = geometry.zone(rect, x, y, innerHeight);
+		const zone = geometry.zone({
+			box: rect,
+			x,
+			y,
+			viewportHeight: innerHeight,
+		});
 		const changed = previous !== candidate || candidate.zone !== zone;
 		const [target, neighbor] =
 			zone === "swap"
 				? geometry.swap(source, rect)
-				: geometry.split(source, rect, zone);
+				: geometry.split({ source, target: rect, edge: zone });
 		candidate.zone = zone;
 		if (changed || !candidate.preview) {
-			candidate.preview = place(initial, node, rect, neighbor);
+			candidate.preview = place({
+				layout: initial,
+				node,
+				from: rect,
+				to: neighbor,
+			});
 		}
 
 		return {

@@ -29,7 +29,13 @@ type Session = DragOptions & {
 	siblings: DOMRect[];
 };
 
-function resize(session: Session, edge: string, event: PointerEvent) {
+interface ResizeOptions {
+	session: Session;
+	edge: string;
+	event: PointerEvent;
+}
+
+function resize({ session, edge, event }: ResizeOptions) {
 	const { area, items, boxes, view, initial, start } = session;
 	const next = new Map(initial);
 	const delta = {
@@ -37,7 +43,12 @@ function resize(session: Session, edge: string, event: PointerEvent) {
 		dy: event.clientY - start.clientY,
 	};
 	const targets = new Map<HTMLElement, Box>();
-	const resized = geometry.resize(area, edge, delta, event.shiftKey);
+	const resized = geometry.resize({
+		box: area,
+		edge,
+		delta,
+		keepRatio: event.shiftKey,
+	});
 	items.forEach((node, index) => {
 		const box = boxes[index];
 		const sx = resized.width / area.width;
@@ -49,22 +60,28 @@ function resize(session: Session, edge: string, event: PointerEvent) {
 			height: box.height * sy,
 		};
 		targets.set(node, to);
-		next.set(node, place(initial, node, box, to));
+		next.set(node, place({ layout: initial, node, from: box, to }));
 	});
-	const result = align(view, next, targets, true);
+	const result = align({ view, layout: next, targets, isPreview: true });
 	view.apply(result);
 
 	return { result, label: "サイズ変更　Shift で比率を固定" };
 }
 
-function movement(session: Session, event: PointerEvent, free: boolean) {
+interface MovementOptions {
+	session: Session;
+	event: PointerEvent;
+	isFree: boolean;
+}
+
+function movement({ session, event, isFree }: MovementOptions) {
 	const { start, area, siblings } = session;
 	const dx = event.clientX - start.clientX;
 	const dy = event.clientY - start.clientY;
 	const horizontal = event.shiftKey && Math.abs(dx) > Math.abs(dy);
 	const x = event.shiftKey && !horizontal ? 0 : dx;
 	const y = horizontal ? 0 : dy;
-	if (free) {
+	if (isFree) {
 		return { x, y };
 	}
 	const snapped = snap({ ...area, x: area.x + x, y: area.y + y }, siblings);
@@ -72,32 +89,46 @@ function movement(session: Session, event: PointerEvent, free: boolean) {
 	return { x: x + snapped.x, y: y + snapped.y };
 }
 
-function translate(
-	session: Session,
-	event: PointerEvent,
-	hit: ReturnType<ReturnType<typeof drop>>,
-	final: boolean,
-) {
+interface Translation {
+	session: Session;
+	event: PointerEvent;
+	hit: ReturnType<ReturnType<typeof drop>>;
+	isFinal: boolean;
+}
+
+function translate({ session, event, hit, isFinal }: Translation) {
 	const { initial, items, view, boxes, motion } = session;
 	const { changed, proposal } = hit;
-	const offset = movement(session, event, event.altKey || Boolean(proposal));
+	const offset = movement({
+		session,
+		event,
+		isFree: event.altKey || Boolean(proposal),
+	});
 	const preview = new Map(initial);
 	const result = new Map(initial);
 	items.forEach((item, index) => {
 		const box = boxes[index];
 		const position = { ...box, x: box.x + offset.x, y: box.y + offset.y };
 		preview.set(item, {
-			...place(initial, item, box, position),
+			...place({ layout: initial, node: item, from: box, to: position }),
 			z: 2147483600,
 		});
-		result.set(item, place(initial, item, box, proposal?.target ?? position));
+		result.set(
+			item,
+			place({
+				layout: initial,
+				node: item,
+				from: box,
+				to: proposal?.target ?? position,
+			}),
+		);
 	});
 
 	// 分割中に相手の幅を変えると、判定に使う領域も動いてしまう。
 	if (proposal?.zone === "swap") {
 		preview.set(proposal.node, proposal.patch);
 	}
-	view.apply(preview, changed && motion, items);
+	view.apply(preview, { shouldAnimate: changed && motion, dragging: items });
 	if (!proposal) {
 		return { result, label: "自由移動　Alt で吸着を解除" };
 	}
@@ -110,7 +141,9 @@ function translate(
 
 	return {
 		result:
-			final && zone !== "swap" ? align(view, result, destinations) : result,
+			isFinal && zone !== "swap"
+				? align({ view, layout: result, targets: destinations })
+				: result,
 		target,
 		label: labels[zone],
 	};
@@ -130,17 +163,17 @@ export function drag(options: DragOptions) {
 		.map((node) => node.getBoundingClientRect());
 
 	const session = { ...options, initial, boxes, area, siblings };
-	const locate = drop(host, items, initial, boxes[0]);
+	const locate = drop({ host, items, initial, source: boxes[0] });
 
 	function move(
 		event: PointerEvent,
-		final = false,
+		isFinal = false,
 	): { result: Layout; label: string; target?: Box } {
 		if (edge) {
-			return resize(session, edge, event);
+			return resize({ session, edge, event });
 		}
 
-		return translate(session, event, locate(event), final);
+		return translate({ session, event, hit: locate(event), isFinal });
 	}
 
 	return { move };

@@ -28,7 +28,7 @@ function paint(node: HTMLElement, patch: Patch) {
 		]);
 		node.style.setProperty(name, value, "important");
 	};
-	position(node, patch, set);
+	position({ node, patch, set });
 	dimensions(patch, set);
 	appearance(patch, set);
 
@@ -43,16 +43,24 @@ function paint(node: HTMLElement, patch: Patch) {
 	};
 }
 
+interface ApplyOptions {
+	shouldAnimate?: boolean;
+	dragging?: HTMLElement[];
+}
+
 export function canvas() {
 	const styles = new Map<HTMLElement, () => void>();
 	const animations = new Map<HTMLElement, Animation>();
 	const current: { layout: Layout } = { layout: new Map() };
 
-	function apply(next: Layout, animate = false, dragging: HTMLElement[] = []) {
+	function apply(
+		next: Layout,
+		{ shouldAnimate = false, dragging = [] }: ApplyOptions = {},
+	) {
 		const changed = [
 			...new Set([...current.layout.keys(), ...next.keys()]),
 		].filter((node) => current.layout.get(node) !== next.get(node));
-		const before = animate
+		const before = shouldAnimate
 			? changed.map((node) => node.getBoundingClientRect())
 			: [];
 		for (const node of changed) {
@@ -66,7 +74,7 @@ export function canvas() {
 			}
 		}
 		current.layout = next;
-		if (!animate) {
+		if (!shouldAnimate) {
 			return;
 		}
 		const after = changed.map((node) => node.getBoundingClientRect());
@@ -74,7 +82,11 @@ export function canvas() {
 			if (!before[index].width || dragging.includes(node)) {
 				return;
 			}
-			const animation = settle(node, before[index], after[index]);
+			const animation = settle({
+				element: node,
+				from: before[index],
+				to: after[index],
+			});
 			if (animation) {
 				animations.set(node, animation);
 				animation.onfinish = () => animations.delete(node);
@@ -101,7 +113,13 @@ export function canvas() {
 
 type SetStyle = (name: string, value: string) => void;
 
-function position(node: HTMLElement, patch: Patch, set: SetStyle) {
+interface PositionOptions {
+	node: HTMLElement;
+	patch: Patch;
+	set: SetStyle;
+}
+
+function position({ node, patch, set }: PositionOptions) {
 	const detached = patch.fixed || patch.collapse;
 	set("transition-property", "none");
 	if (detached) {

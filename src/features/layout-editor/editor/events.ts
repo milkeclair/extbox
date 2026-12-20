@@ -12,7 +12,7 @@ interface Events {
 	signal: AbortSignal;
 	cancelDrag: () => boolean;
 	select: (nodes: HTMLElement[]) => void;
-	finish: (cancel: boolean) => void;
+	finish: (shouldCancel: boolean) => void;
 	modify: (patch: Patch) => void;
 	toggleGroup: () => void;
 }
@@ -88,7 +88,7 @@ export function events(options: Events) {
 		"resize",
 		() => {
 			cancelDrag();
-			outline(ui, items);
+			outline({ ui, items });
 		},
 		{ signal },
 	);
@@ -96,7 +96,7 @@ export function events(options: Events) {
 		"scroll",
 		() => {
 			if (!controls.busy) {
-				outline(ui, items);
+				outline({ ui, items });
 			}
 		},
 		{ signal, capture: true },

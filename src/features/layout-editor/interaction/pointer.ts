@@ -77,11 +77,16 @@ function highlight({ ui, selection, hover }: Session, event: PointerEvent) {
 	}
 	const node = hover.pick(event.clientX, event.clientY);
 	if (!selection.length) {
-		outline(ui, node ? [node] : [], true);
+		outline({ ui, items: node ? [node] : [], isHovered: true });
 	} else if (node && !selection.includes(node)) {
-		outline(ui, selection, false, node.getBoundingClientRect());
+		outline({
+			ui,
+			items: selection,
+			isHovered: false,
+			target: node.getBoundingClientRect(),
+		});
 	} else {
-		outline(ui, selection);
+		outline({ ui, items: selection });
 	}
 }
 
@@ -104,11 +109,16 @@ function update(session: Session, event: PointerEvent) {
 		const right = Math.max(start.clientX, event.clientX),
 			bottom = Math.max(start.clientY, event.clientY);
 		select(range(host, { x, y, right, bottom }));
-		outline(ui, selection, false, {
-			x,
-			y,
-			width: right - x,
-			height: bottom - y,
+		outline({
+			ui,
+			items: selection,
+			isHovered: false,
+			target: {
+				x,
+				y,
+				width: right - x,
+				height: bottom - y,
+			},
 		});
 
 		return;
@@ -127,11 +137,16 @@ function update(session: Session, event: PointerEvent) {
 	}).move;
 	const preview = gesture.move(event, event.type === "pointerup");
 	gesture.result = preview.result;
-	outline(ui, selection, false, preview.target);
+	outline({ ui, items: selection, isHovered: false, target: preview.target });
 	ui.say(preview.label);
 }
 
-function finish(session: Session, cancel: boolean) {
+interface FinishOptions {
+	session: Session;
+	shouldCancel: boolean;
+}
+
+function finish({ session, shouldCancel }: FinishOptions) {
 	const { gesture, ui, selection, hover, commit } = session;
 	const { layer } = ui;
 
@@ -153,10 +168,10 @@ function finish(session: Session, cancel: boolean) {
 	}
 	layer.classList.remove("drag");
 	hover.clear();
-	if (!cancel && result) {
+	if (!shouldCancel && result) {
 		commit(result);
 	}
-	outline(ui, selection);
+	outline({ ui, items: selection });
 
 	return true;
 }
@@ -178,11 +193,11 @@ export function pointer(controls: Controls) {
 			return;
 		}
 		update(session, event);
-		finish(session, false);
+		finish({ session, shouldCancel: false });
 	};
 
 	return {
-		end: (cancel: boolean) => finish(session, cancel),
+		end: (shouldCancel: boolean) => finish({ session, shouldCancel }),
 		get busy() {
 			return Boolean(gesture.start);
 		},

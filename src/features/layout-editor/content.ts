@@ -134,12 +134,12 @@ function start() {
 		clear();
 		Reflect.deleteProperty(globalThis, marker);
 	}
-	lifetime(
-		(name) => action(session, name, syncKey, clear),
+	lifetime({
+		action: (name) => action({ session, name, syncKey, reset: clear }),
 		stop,
-		clear,
+		reset: clear,
 		signal,
-	);
+	});
 	window.addEventListener(
 		"pagehide",
 		(event) => {
