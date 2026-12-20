@@ -1,6 +1,6 @@
 import { requiredPermissions } from "@core/permissions/requiredPermissions";
-import type { Preferences } from "@core/storage/featureValues";
-import { saveSetting } from "@core/storage/saveSetting";
+import type { Preferences } from "@core/settings/feature/values";
+import { saveSetting } from "@core/settings/sync/save";
 import { features } from "@generated/features";
 import type { Feature } from "./defineFeature";
 

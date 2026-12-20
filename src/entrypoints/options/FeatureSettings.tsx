@@ -1,5 +1,5 @@
 import { requestPermissions } from "@core/permissions/requestPermissions";
-import { setLocallyDisabled } from "@core/storage/setLocallyDisabled";
+import { setLocallyDisabled } from "@core/settings/device/setDisabled";
 import { panels } from "@generated/panels";
 import { Button } from "@ui/components/Button";
 import { SettingRow } from "@ui/components/SettingRow";

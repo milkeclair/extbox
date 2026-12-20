@@ -1,5 +1,5 @@
 import { isShortcut } from "@core/commands/isShortcut";
-import type { Preferences } from "./featureValues";
+import type { Preferences } from "./feature/values";
 
 export function validateValue(
 	defaults: Preferences,

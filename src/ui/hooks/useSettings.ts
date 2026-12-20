@@ -1,7 +1,7 @@
 import { hasPermissions } from "@core/permissions/hasPermissions";
-import { currentTheme } from "@core/storage/currentTheme";
-import { getLocallyDisabledIds } from "@core/storage/getLocallyDisabledIds";
-import { readSyncedSettings } from "@core/storage/readSyncedSettings";
+import { getLocallyDisabledIds } from "@core/settings/device/disabled";
+import { readSyncedSettings } from "@core/settings/sync/read";
+import { currentTheme } from "@core/theme/current";
 import { features } from "@generated/features";
 import { useEffect, useRef, useState } from "react";
 

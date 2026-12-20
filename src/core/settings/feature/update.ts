@@ -1,5 +1,6 @@
-import type { Preferences } from "./featureValues";
-import { validateValue } from "./validateValue";
+import { validateValue } from "@core/settings/validate";
+import { featureKey } from "./key";
+import type { Preferences } from "./values";
 
 export async function updateFeatureSettings<T extends Preferences>(
 	id: string,
@@ -8,7 +9,7 @@ export async function updateFeatureSettings<T extends Preferences>(
 ) {
 	// 開いている別の画面で編集された項目を上書きしない。
 	const entries = Object.entries(changes).map(([key, value]) => [
-		`${id}.${key}`,
+		featureKey(id, key),
 		validateValue(defaults, key, value),
 	]);
 

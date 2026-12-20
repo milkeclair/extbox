@@ -1,6 +1,6 @@
 import { featureCommands } from "@core/commands/featureCommands";
 import type { Feature } from "@core/feature/defineFeature";
-import type { Preferences } from "@core/storage/featureValues";
+import type { Preferences } from "@core/settings/feature/values";
 import { ShortcutInput } from "@ui/components/ShortcutInput";
 import type { RunTask } from "@ui/hooks/useSettings";
 import styles from "./CommandSettings.module.css";

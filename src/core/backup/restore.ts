@@ -1,4 +1,4 @@
-import { parseBackup } from "./parseBackup";
+import { parseBackup } from "./parse";
 
 export async function restore(file: File) {
 	const data: unknown = JSON.parse(await file.text());

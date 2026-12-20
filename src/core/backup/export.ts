@@ -1,5 +1,5 @@
-import { currentTheme } from "./currentTheme";
-import { readSyncedSettings } from "./readSyncedSettings";
+import { readSyncedSettings } from "@core/settings/sync/read";
+import { currentTheme } from "@core/theme/current";
 
 export async function backup() {
 	const data = {

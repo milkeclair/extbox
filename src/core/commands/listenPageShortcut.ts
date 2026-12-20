@@ -1,3 +1,4 @@
+import { featureKey } from "@core/settings/feature/key";
 import { shortcutFromEvent } from "./shortcutFromEvent";
 
 export interface PageShortcut {
@@ -13,7 +14,7 @@ export function listenPageShortcut(
 	if (typeof fallback !== "string")
 		throw Error("ページのショートカットを文字列の設定として定義してください");
 	const initial = fallback;
-	const key = `${id}.${setting}`;
+	const key = featureKey(id, setting);
 	const mac = navigator.platform.startsWith("Mac");
 	const binding: { value?: string } = {};
 

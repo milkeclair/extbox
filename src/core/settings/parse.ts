@@ -1,5 +1,5 @@
-import { defaultSettings } from "./defaultSettings";
-import { validateValue } from "./validateValue";
+import { defaultSettings } from "./defaults";
+import { validateValue } from "./validate";
 
 export function parseSettings(input: unknown, defaults = defaultSettings()) {
 	if (!input || typeof input !== "object" || Array.isArray(input))
