@@ -1,4 +1,4 @@
-import s from "./controls.module.css";
+import s from "@ui/styles/controls.module.css";
 
 export function Switch({
 	label,
