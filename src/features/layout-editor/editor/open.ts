@@ -8,7 +8,7 @@ import { surface } from "./surface";
 export function openEditor(
 	view: ReturnType<typeof canvas>,
 	motion: boolean,
-	onClose: () => void,
+	onClose: (last?: HTMLElement) => void,
 	showPresets: (
 		ui: ReturnType<typeof surface>,
 		apply: (layout: Layout) => void,
@@ -82,11 +82,19 @@ export function openEditor(
 		outline(ui, items);
 		details();
 	}
+	const tracking = { frame: 0 };
+	function track() {
+		if (signal.aborted || controls.busy) return;
+		outline(ui, items);
+		if (view.moving) tracking.frame = requestAnimationFrame(track);
+	}
 	function refresh() {
 		view.apply(edits.current, motion);
 		undo.disabled = !edits.canUndo;
 		redo.disabled = !edits.canRedo;
 		select([...items]);
+		cancelAnimationFrame(tracking.frame);
+		if (view.moving) track();
 		say(
 			"ホイールで階層選択 ・ Shift で複数選択 ・ Alt で自由移動 ・ Esc で解除",
 		);
@@ -106,7 +114,7 @@ export function openEditor(
 			modify({
 				group: edits.current.get(items[0])?.group
 					? undefined
-					: crypto.randomUUID(),
+					: crypto.getRandomValues(new Uint32Array(2)).join("-"),
 			});
 	}
 	function cancelDrag() {
@@ -121,7 +129,7 @@ export function openEditor(
 		if (cancel) view.apply(initial, motion);
 		if (previous instanceof HTMLElement && previous.isConnected)
 			previous.focus({ preventScroll: true });
-		onClose();
+		onClose(cancel ? undefined : items[0]);
 	}
 	layer.onlostpointercapture = cancelDrag;
 	layer.onpointercancel = cancelDrag;

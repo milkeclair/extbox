@@ -3,6 +3,8 @@ import css from "./surface.css" with { type: "text" };
 export function surface() {
 	const host = document.createElement("div");
 	host.dataset.extbox = "layout-editor";
+	host.style.cssText =
+		"all:initial;position:fixed;inset:0;display:block;z-index:2147483647;pointer-events:none;color:#eef3ff;color-scheme:dark;font:14px/1.4 system-ui,sans-serif";
 	const shadow = host.attachShadow({ mode: "closed" });
 	const style = document.createElement("style");
 	style.textContent = css;

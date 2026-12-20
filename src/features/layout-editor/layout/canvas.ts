@@ -78,7 +78,7 @@ export function canvas() {
 	const animations = new Map<HTMLElement, Animation>();
 	const current: { layout: Layout } = { layout: new Map() };
 
-	function apply(next: Layout, animate = false) {
+	function apply(next: Layout, animate = false, dragging: HTMLElement[] = []) {
 		const changed = [
 			...new Set([...current.layout.keys(), ...next.keys()]),
 		].filter((node) => current.layout.get(node) !== next.get(node));
@@ -97,13 +97,19 @@ export function canvas() {
 		if (!animate) return;
 		const after = changed.map((node) => node.getBoundingClientRect());
 		changed.forEach((node, i) => {
-			if (!before[i].width) return;
-			const animation = settle(node, before[i], after[i], true);
-			if (animation) animations.set(node, animation);
+			if (!before[i].width || dragging.includes(node)) return;
+			const animation = settle(node, before[i], after[i]);
+			if (animation) {
+				animations.set(node, animation);
+				animation.onfinish = () => animations.delete(node);
+			}
 		});
 	}
 	return {
 		apply,
+		get moving() {
+			return animations.size > 0;
+		},
 		get layout() {
 			return current.layout;
 		},

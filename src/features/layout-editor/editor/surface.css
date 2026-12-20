@@ -1,15 +1,4 @@
 :host {
-	all: initial;
-	position: fixed;
-	inset: 0;
-	z-index: 2147483647;
-	display: block;
-	pointer-events: none;
-	color-scheme: dark;
-	font:
-		14px / 1.4 system-ui,
-		sans-serif;
-	color: #eef3ff;
 	--sky: #a9c5ff;
 	--mint: #69e7c0;
 }

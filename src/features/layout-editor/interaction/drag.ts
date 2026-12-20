@@ -125,7 +125,7 @@ export function drag({ items, start, edge, view, host, motion }: DragOptions) {
 				z: 2147483600,
 			});
 		});
-		view.apply(next, Boolean(change && motion));
+		view.apply(next, Boolean(change && motion), items);
 		const result = new Map(next);
 		items.forEach((item, i) => {
 			const { z, ...patch } = next.get(item) ?? {};
@@ -142,5 +142,5 @@ export function drag({ items, start, edge, view, host, motion }: DragOptions) {
 			label: edgeZone ? labels[edgeZone] : "自由移動　Alt で吸着を解除",
 		};
 	}
-	return { move, initial };
+	return { move };
 }

@@ -1,0 +1,21 @@
+import { defineFeature } from "@core/feature/define";
+import { dispatchPageAction } from "@core/page/dispatch";
+
+const send = (action: string) => dispatchPageAction("layout-editor", action);
+
+export default defineFeature({
+	name: "レイアウト編集",
+	description: "ページのパネルをドラッグして、位置やサイズを変更します。",
+	keywords: ["配置", "チャット", "コメント", "入れ替え"],
+	settings: { motion: true },
+	onDemand: true,
+	action: { title: "レイアウトを編集", command: true, run: () => send("edit") },
+	commands: {
+		next: { title: "次のレイアウト", run: () => send("next") },
+		reset: { title: "元の配置に戻す", run: () => send("reset") },
+		toggle: {
+			title: "最後に選んだ領域を表示・非表示",
+			run: () => send("toggle"),
+		},
+	},
+});

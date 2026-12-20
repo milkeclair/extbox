@@ -1,16 +1,7 @@
 import type { Box } from "../layout/geometry";
 
-const moving = new WeakMap<HTMLElement, Animation>();
-
-export function settle(
-	element: HTMLElement,
-	from: Box,
-	to: Box,
-	enabled: boolean,
-) {
-	moving.get(element)?.cancel();
+export function settle(element: HTMLElement, from: Box, to: Box) {
 	if (
-		!enabled ||
 		matchMedia("(prefers-reduced-motion: reduce)").matches ||
 		!to.width ||
 		!to.height
@@ -58,6 +49,6 @@ export function settle(
 		composite: "add",
 		easing: "ease-in-out",
 	});
-	moving.set(element, animation);
+
 	return animation;
 }

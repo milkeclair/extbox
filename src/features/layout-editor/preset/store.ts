@@ -1,0 +1,78 @@
+import type { Layout, Patch } from "../layout/canvas";
+import { locator } from "../selection/locator";
+import { matchesScope } from "./scope";
+
+export interface Preset {
+	name: string;
+	pattern: string;
+	width: number;
+	height: number;
+	entries: { selector: string; patch: Patch }[];
+}
+const key = () => `layout-editor:${location.origin}`;
+
+function capture(name: string, pattern: string, layout: Layout): Preset {
+	if (
+		!pattern.startsWith("/") ||
+		/[?#]/.test(pattern) ||
+		!matchesScope(pattern, location.pathname)
+	)
+		throw Error("現在のパスに一致する / から始まるパターンを入力してください");
+	if (!name.trim() || !layout.size)
+		throw Error("配置を変更し、名前を入力してください");
+	const entries = [...layout].map(([node, patch]) => ({
+		selector: locator.create(node),
+		patch,
+	}));
+	return {
+		name: name.trim(),
+		pattern,
+		width: innerWidth,
+		height: innerHeight,
+		entries,
+	};
+}
+
+function restore(preset: Preset) {
+	const layout: Layout = new Map();
+	for (const { selector, patch } of preset.entries) {
+		const target = locator.resolve(selector);
+		if (!target || layout.has(target)) return;
+		const sx = innerWidth / preset.width,
+			sy = innerHeight / preset.height;
+		layout.set(
+			target,
+			patch.relative
+				? {
+						...patch,
+						x: (patch.x ?? 0) * sx,
+						y: (patch.y ?? 0) * sy,
+						width: patch.width && patch.width * sx,
+						height: patch.height && patch.height * sy,
+					}
+				: patch,
+		);
+	}
+	return layout;
+}
+
+async function list(sync: boolean): Promise<Preset[]> {
+	const storage = sync ? browser.storage.sync : browser.storage.local;
+	const data = await storage.get(key());
+	const presets: unknown = data[key()];
+	return Array.isArray(presets) ? presets : [];
+}
+
+async function write(presets: Preset[], sync: boolean) {
+	const storage = sync ? browser.storage.sync : browser.storage.local;
+	if (
+		sync &&
+		new TextEncoder().encode(JSON.stringify(presets) + key()).length > 8000
+	)
+		throw Error("同期容量を超えました。プリセットを減らしてください");
+	await storage.set({ [key()]: presets });
+}
+function applicable(presets: Preset[]) {
+	return presets.filter((p) => matchesScope(p.pattern, location.pathname));
+}
+export const store = { capture, restore, list, write, applicable, key };
