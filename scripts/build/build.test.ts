@@ -36,7 +36,7 @@ test("生成した React UI とページ用 CSS だけの機能を一緒にビ�
 
 		for (const id of ["sample-ui", "sample-style"]) {
 			run(
-				"scripts/create-feature.ts",
+				"scripts/feature/create.ts",
 				"--settings",
 				"--popup",
 				id,
@@ -63,7 +63,7 @@ test("生成した React UI とページ用 CSS だけの機能を一緒にビ�
     `,
 		);
 
-		run("scripts/build.ts");
+		run("scripts/build/main.ts");
 		run("run", "tsc", "--noEmit");
 
 		const output = (file: string) => Bun.file(join(dir, "dist", file)).text();
