@@ -4,7 +4,13 @@ import { version } from "../../package.json";
 
 export function createManifest(features: Feature[]) {
 	const origins = [
-		...new Set(features.flatMap((feature) => feature.matches ?? [])),
+		...new Set(
+			features.flatMap((feature) =>
+				feature.onDemand
+					? ["https://*/*", "http://*/*"]
+					: (feature.matches ?? []),
+			),
+		),
 	];
 	const resources = [];
 	const commands: Record<string, { description: string }> = {};

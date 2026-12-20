@@ -15,6 +15,7 @@ export interface Feature<T extends Preferences = Preferences> {
 	keywords?: string[];
 	settings?: T;
 	matches?: string[];
+	onDemand?: boolean;
 	permissions?: browser._manifest.OptionalPermission[];
 	commands?: Record<string, Command<T>>;
 	action?: Command<T> & {

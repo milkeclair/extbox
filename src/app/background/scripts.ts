@@ -1,31 +1,32 @@
 import type { Feature } from "@core/feature/define";
+import { allowedSites } from "@core/page/sites";
 import { features } from "@generated/features";
 
-async function registeredScriptIds() {
-	if (!features.some((feature) => feature.matches?.length))
-		return new Set<string>();
-	const scripts = await browser.scripting.getRegisteredContentScripts();
-	return new Set(scripts.map((script) => script.id));
-}
-
-async function updateContentScript(
-	{ id, matches }: Feature,
-	active: boolean,
-	registered: boolean,
-) {
-	if (!matches?.length || active === registered) return;
-
-	if (active) {
-		await browser.scripting.registerContentScripts([
-			{ id, matches, js: [`${id}.content.js`] },
-		]);
-	} else {
-		await browser.scripting.unregisterContentScripts({ ids: [id] });
-	}
-}
-
 export async function contentScripts() {
-	const registered = await registeredScriptIds();
-	return (feature: Feature, active: boolean) =>
-		updateContentScript(feature, active, registered.has(feature.id));
+	const usesScripts = features.some(
+		(feature) => feature.onDemand || feature.matches?.length,
+	);
+	const registered = usesScripts
+		? await browser.scripting.getRegisteredContentScripts()
+		: [];
+
+	return async ({ id, matches, onDemand }: Feature, active: boolean) => {
+		if (!onDemand && !matches?.length) return;
+		const current = registered.find((script) => script.id === id);
+		const sites = active ? (onDemand ? await allowedSites(id) : matches) : [];
+
+		if (!sites?.length) {
+			if (current)
+				await browser.scripting.unregisterContentScripts({ ids: [id] });
+			return;
+		}
+
+		if (!current) {
+			await browser.scripting.registerContentScripts([
+				{ id, matches: sites, js: [`${id}.content.js`] },
+			]);
+		} else if (current.matches?.join() !== sites.join()) {
+			await browser.scripting.updateContentScripts([{ id, matches: sites }]);
+		}
+	};
 }
