@@ -1,7 +1,14 @@
 {
 	"files": { "includes": ["src/**", "!src/generated", "scripts/**", "*.json"] },
 	"css": { "parser": { "cssModules": true } },
-	"plugins": ["./scripts/biome/syntax.ts", "./scripts/biome/imports.ts"],
+	"plugins": [
+		"./scripts/biome/naming.ts",
+		"./scripts/biome/spacing.ts",
+		"./scripts/biome/functions.ts",
+		"./scripts/biome/types.ts",
+		"./scripts/biome/imports.ts",
+		"./scripts/biome/exports.ts"
+	],
 	"linter": {
 		"rules": {
 			"style": {
@@ -26,7 +33,9 @@
 							}
 						]
 					}
-				}
+				},
+				"noMagicNumbers": "error",
+				"noParameterAssign": "error"
 			},
 			"suspicious": { "noExplicitAny": "error", "noVar": "error" },
 			"complexity": {
@@ -40,7 +49,14 @@
 				}
 			},
 			"nursery": {
-				"noExcessiveNestedBlocks": { "level": "error", "options": { "max": 3 } }
+				"noExcessiveNestedBlocks": {
+					"level": "error",
+					"options": { "max": 3 }
+				},
+				"noExcessiveStatementsPerFunction": {
+					"level": "error",
+					"options": { "max": 20 }
+				}
 			}
 		}
 	}
