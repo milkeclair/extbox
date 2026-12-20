@@ -1,8 +1,10 @@
-export async function bundle(
-	file: string,
-	name: string,
-	files?: Record<string, string>,
-) {
+interface BundleOptions {
+	file: string;
+	name: string;
+	files?: Record<string, string>;
+}
+
+export async function bundle({ file, name, files }: BundleOptions) {
 	const result = await Bun.build({
 		entrypoints: [file],
 		files,

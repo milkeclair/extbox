@@ -13,13 +13,13 @@ const key = {
 };
 
 test("Mac の Command と他の OS の Ctrl を同じ値で保存する", () => {
-	expect(shortcutFromEvent({ ...key, metaKey: true }, true)).toBe(
-		"Ctrl+Shift+D",
-	);
-	expect(shortcutFromEvent({ ...key, ctrlKey: true }, false)).toBe(
-		"Ctrl+Shift+D",
-	);
-	expect(shortcutFromEvent(key, false)).toBeUndefined();
+	expect(
+		shortcutFromEvent({ event: { ...key, metaKey: true }, isMac: true }),
+	).toBe("Ctrl+Shift+D");
+	expect(
+		shortcutFromEvent({ event: { ...key, ctrlKey: true }, isMac: false }),
+	).toBe("Ctrl+Shift+D");
+	expect(shortcutFromEvent({ event: key, isMac: false })).toBeUndefined();
 });
 
 const feature = {
@@ -60,10 +60,25 @@ test("同期したキーを差分だけ適用し、端末別に停止しても�
 	const settings = { ...defaults, "@shortcut:reader": "Alt+J" };
 	const enabled = new Set(["reader"]);
 
-	await applyShortcuts([feature], enabled, settings, api);
+	await applyShortcuts({
+		features: [feature],
+		activeIds: enabled,
+		settings,
+		api,
+	});
 	expect(changes).toEqual(["reader"]);
-	await applyShortcuts([feature], new Set(), settings, api);
+	await applyShortcuts({
+		features: [feature],
+		activeIds: new Set(),
+		settings,
+		api,
+	});
 	expect([...registered.values()]).toEqual(["", ""]);
-	await applyShortcuts([feature], enabled, settings, api);
+	await applyShortcuts({
+		features: [feature],
+		activeIds: enabled,
+		settings,
+		api,
+	});
 	expect([...registered.values()]).toEqual(["Alt+J", "Alt+Right"]);
 });

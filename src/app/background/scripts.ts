@@ -5,21 +5,28 @@ async function registeredScriptIds() {
 	if (!features.some((feature) => feature.matches?.length)) {
 		return new Set<string>();
 	}
+
 	const scripts = await browser.scripting.getRegisteredContentScripts();
 
 	return new Set(scripts.map((script) => script.id));
 }
 
-async function updateContentScript(
-	{ id, matches }: Feature,
-	active: boolean,
-	registered: boolean,
-) {
-	if (!matches?.length || active === registered) {
+interface ScriptOptions {
+	feature: Feature;
+	isActive: boolean;
+	isRegistered: boolean;
+}
+
+async function updateContentScript({
+	feature: { id, matches },
+	isActive,
+	isRegistered,
+}: ScriptOptions) {
+	if (!matches?.length || isActive === isRegistered) {
 		return;
 	}
 
-	if (active) {
+	if (isActive) {
 		await browser.scripting.registerContentScripts([
 			{ id, matches, js: [`${id}.content.js`] },
 		]);
@@ -31,6 +38,10 @@ async function updateContentScript(
 export async function contentScripts() {
 	const registered = await registeredScriptIds();
 
-	return (feature: Feature, active: boolean) =>
-		updateContentScript(feature, active, registered.has(feature.id));
+	return (feature: Feature, isActive: boolean) =>
+		updateContentScript({
+			feature,
+			isActive,
+			isRegistered: registered.has(feature.id),
+		});
 }

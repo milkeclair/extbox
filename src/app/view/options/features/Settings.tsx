@@ -42,7 +42,9 @@ export function FeatureSettings({
 				<Switch
 					label={`${name}をこの端末でのみ停止`}
 					checked={disabledHere}
-					onChange={(value) => run(setLocallyDisabled(features, id, value))}
+					onChange={(value) =>
+						run(setLocallyDisabled({ features, id, isDisabled: value }))
+					}
 				/>
 			</SettingRow>
 		</>

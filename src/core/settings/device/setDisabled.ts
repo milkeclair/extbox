@@ -1,14 +1,20 @@
 import type { Feature } from "@core/feature/define";
 import { disabledIds } from "./disabled";
 
-export async function setLocallyDisabled(
-	features: Feature[],
-	id: string,
-	disabled: boolean,
-) {
+interface DeviceToggle {
+	features: Feature[];
+	id: string;
+	isDisabled: boolean;
+}
+
+export async function setLocallyDisabled({
+	features,
+	id,
+	isDisabled,
+}: DeviceToggle) {
 	const ids = new Set(await disabledIds(features));
 
-	if (disabled) {
+	if (isDisabled) {
 		ids.add(id);
 	} else {
 		ids.delete(id);

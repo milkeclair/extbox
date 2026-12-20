@@ -24,7 +24,7 @@ export function CommandSettings({ feature, settings, run }: Props) {
 					label={label}
 					value={typeof value === "string" ? value : ""}
 					onChange={(shortcut) =>
-						run(saveShortcut(settings, setting, shortcut))
+						run(saveShortcut({ settings, key: setting, value: shortcut }))
 					}
 				/>
 			</div>

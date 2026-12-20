@@ -17,18 +17,23 @@ export function ShortcutInput({ label, value, onChange }: Props) {
 		if (event.key === "Tab") {
 			return;
 		}
+
 		event.preventDefault();
+
 		if (event.repeat || event.nativeEvent.isComposing) {
 			return;
 		}
+
 		if (event.key === "Escape") {
 			return event.currentTarget.blur();
 		}
+
 		if (["Control", "Meta", "Alt", "Shift"].includes(event.key)) {
 			return;
 		}
 
-		const shortcut = shortcutFromEvent(event, mac);
+		const shortcut = shortcutFromEvent({ event, isMac: mac });
+
 		if (!shortcut) {
 			return setHint("修飾キーと英数字などを押してください");
 		}

@@ -5,13 +5,13 @@ import type { ContentDefinition } from "./define";
 import { insert } from "./insert";
 import { observe } from "./observe";
 
-export function mount(
-	id: string,
-	definition: ContentDefinition,
-	defaults: Preferences = {},
-) {
-	const controller = new AbortController();
-	const { signal } = controller;
+interface MountOptions {
+	id: string;
+	definition: ContentDefinition;
+	defaults?: Preferences;
+}
+
+function cleanups(signal: AbortSignal) {
 	const active = new Set<() => void>();
 
 	// 個別に解除した操作を、機能の停止時にもう一度実行しない。
@@ -20,10 +20,12 @@ export function mount(
 			if (!active.delete(remove)) {
 				return;
 			}
+
 			cleanup();
 		};
 
 		active.add(remove);
+
 		if (signal.aborted) {
 			remove();
 		}
@@ -31,10 +33,19 @@ export function mount(
 		return remove;
 	}
 
+	return { manage, active };
+}
+
+export function mount({ id, definition, defaults = {} }: MountOptions) {
+	const controller = new AbortController();
+	const { signal } = controller;
+	const { manage, active } = cleanups(signal);
+
 	function stop() {
 		if (signal.aborted) {
 			return;
 		}
+
 		browser.storage.onChanged.removeListener(changed);
 		controller.abort();
 
@@ -67,9 +78,16 @@ export function mount(
 		if (definition.css) {
 			manage(addStyle({ css: definition.css }));
 		}
+
 		const result = definition.setup?.({
 			onShortcut: (options) =>
-				manage(listenPageShortcut(id, options, defaults[options.setting])),
+				manage(
+					listenPageShortcut({
+						id,
+						options,
+						fallback: defaults[options.setting],
+					}),
+				),
 			insert: (options) => manage(insert(id, options)),
 			observe: (options) => manage(observe(options)),
 			addStyle: (options) => manage(addStyle(options)),
@@ -79,6 +97,7 @@ export function mount(
 		if (result?.cleanup) {
 			manage(result.cleanup);
 		}
+
 		browser.storage.onChanged.addListener(changed);
 
 		return stop;

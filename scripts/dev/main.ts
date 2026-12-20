@@ -7,7 +7,8 @@ function build() {
 	});
 }
 
-const scheduledBuild = setTimeout(build, 150);
+const debounceMs = 150;
+const scheduledBuild = setTimeout(build, debounceMs);
 
 for (const dir of ["src", "public", "scripts"]) {
 	watch(dir, { recursive: true }, (_event, file) => {

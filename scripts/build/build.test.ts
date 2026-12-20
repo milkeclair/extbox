@@ -15,6 +15,7 @@ test("生成した React UI とページ用 CSS だけの機能を一緒にビ�
 
 	function run(...args: string[]) {
 		const result = Bun.spawnSync([process.execPath, ...args], { cwd: dir });
+
 		if (result.exitCode) {
 			throw Error(result.stdout.toString() + result.stderr.toString());
 		}
@@ -33,6 +34,7 @@ test("生成した React UI とページ用 CSS だけの機能を一緒にビ�
 		]) {
 			cpSync(file, join(dir, file), { recursive: true });
 		}
+
 		symlinkSync(resolve("node_modules"), join(dir, "node_modules"), "dir");
 
 		for (const id of ["sample-ui", "sample-style"]) {

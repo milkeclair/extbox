@@ -4,12 +4,19 @@ import { featureValues } from "@core/settings/feature/values";
 import type { Feature } from "./define";
 import { matchesSite } from "./matches";
 
-export async function executeAction(
-	features: Feature[],
-	feature: Feature,
-	url?: string,
+interface ActionOptions {
+	features: Feature[];
+	feature: Feature;
+	url?: string;
+	action?: Feature["action"];
+}
+
+export async function executeAction({
+	features,
+	feature,
+	url,
 	action = feature.action,
-) {
+}: ActionOptions) {
 	const effectiveSettings = await readEffectiveSettings(features);
 
 	if (
@@ -19,17 +26,19 @@ export async function executeAction(
 	) {
 		throw Error("設定で機能を有効にしてください");
 	}
+
 	if (!url || !/^https?:/.test(url)) {
 		throw Error("Web ページで実行してください");
 	}
+
 	if (!matchesSite(feature.matches, url)) {
 		throw Error("対象サイトで実行してください");
 	}
 
-	const options = featureValues(
-		feature.id,
-		feature.settings ?? {},
-		effectiveSettings,
-	);
+	const options = featureValues({
+		id: feature.id,
+		defaults: feature.settings ?? {},
+		saved: effectiveSettings,
+	});
 	await action.run(url, options);
 }
