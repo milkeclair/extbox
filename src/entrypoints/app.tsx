@@ -16,15 +16,6 @@ function App() {
 
 	return (
 		<main className={isPopup ? styles.popup : styles.page}>
-			<header className={styles.header}>
-				<img src="icon.png" alt="" width={isPopup ? 32 : 48} />
-				<h1>Extbox</h1>
-				{isPopup && (
-					<Button onClick={() => run(browser.runtime.openOptionsPage())}>
-						設定
-					</Button>
-				)}
-			</header>
 			<div role="status" className={styles.status}>
 				{message}
 			</div>
@@ -32,6 +23,11 @@ function App() {
 				<Popup data={data} run={run} />
 			) : (
 				<Options data={data} run={run} />
+			)}
+			{isPopup && (
+				<Button onClick={() => run(browser.runtime.openOptionsPage())}>
+					設定
+				</Button>
 			)}
 		</main>
 	);
