@@ -1,4 +1,4 @@
-import { featureCommands } from "@core/commands/featureCommands";
+import { featureCommands } from "@core/shortcut/browser/commands";
 import { features } from "@generated/features";
 
 import type { Preferences } from "./feature/values";

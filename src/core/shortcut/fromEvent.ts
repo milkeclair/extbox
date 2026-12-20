@@ -1,4 +1,4 @@
-import { isShortcut } from "./isShortcut";
+import { isShortcut } from "./validate";
 
 type Keys = Pick<
 	KeyboardEvent,

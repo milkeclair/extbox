@@ -1,5 +1,5 @@
 import { featureKey } from "@core/settings/feature/key";
-import { shortcutFromEvent } from "./shortcutFromEvent";
+import { shortcutFromEvent } from "@core/shortcut/fromEvent";
 
 export interface PageShortcut {
 	setting: string;

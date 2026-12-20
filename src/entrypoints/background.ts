@@ -1,10 +1,10 @@
-import { applyShortcuts } from "@core/commands/applyShortcuts";
-import { listenCommands } from "@core/commands/listenCommands";
 import type { Feature } from "@core/feature/define";
 import { listenMenus } from "@core/menu/listen";
 import { registerMenu } from "@core/menu/register";
 import { hasPermissions } from "@core/permission/has";
 import { readEffectiveSettings } from "@core/settings/effective";
+import { applyShortcuts } from "@core/shortcut/browser/apply";
+import { listenCommands } from "@core/shortcut/browser/listen";
 import { features } from "@generated/features";
 
 const running = new Map<string, undefined | (() => void)>();

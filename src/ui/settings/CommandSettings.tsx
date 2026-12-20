@@ -1,6 +1,6 @@
-import { featureCommands } from "@core/commands/featureCommands";
 import type { Feature } from "@core/feature/define";
 import type { Preferences } from "@core/settings/feature/values";
+import { featureCommands } from "@core/shortcut/browser/commands";
 import { ShortcutInput } from "@ui/components/ShortcutInput";
 import type { RunTask } from "@ui/hooks/useSettings";
 import styles from "./CommandSettings.module.css";

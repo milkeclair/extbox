@@ -1,4 +1,4 @@
-import type { PageShortcut } from "@core/commands/listenPageShortcut";
+import type { PageShortcut } from "@core/shortcut/page/listen";
 import type { addStyle } from "./addStyle";
 import type { InsertOptions } from "./insert";
 import type { observe } from "./observe";
