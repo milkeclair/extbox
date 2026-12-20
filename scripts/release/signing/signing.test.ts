@@ -16,7 +16,8 @@ function installFixtures(file: (name: string) => string) {
 	for (const cli of ["gh", "bunx", "git", "find", "unzip"]) {
 		const target = file(`bin/${cli}`);
 		copyFileSync(join(import.meta.dir, "signing.test.sh"), target);
-		chmodSync(target, 0o700);
+		const ownerOnly = 0o700;
+		chmodSync(target, ownerOnly);
 	}
 }
 
@@ -25,6 +26,40 @@ function checkLogs(logs: string, exposure: string) {
 		false,
 	);
 	expect(existsSync(exposure)).toBe(false);
+}
+
+interface InvokeOptions {
+	cwd: string;
+	script: string;
+	scenario: string;
+	args?: string[];
+}
+
+function invoke({ cwd, script, scenario, args = [] }: InvokeOptions) {
+	const result = Bun.spawnSync(
+		["/bin/bash", join(import.meta.dir, script), "0.1.0", ...args],
+		{
+			cwd,
+			env: {
+				PATH: `${join(cwd, "bin")}:/usr/bin:/bin:/sbin`,
+				GH_TOKEN: "fixture-github",
+				...(script === "sign.sh" && {
+					RUNNER_TEMP: cwd,
+					GITHUB_OUTPUT: join(cwd, "output"),
+					WEB_EXT_API_KEY: "fixture-issuer",
+					WEB_EXT_API_SECRET: scenario === "missing" ? "" : "fixture-secret",
+				}),
+				SCENARIO: scenario,
+			},
+		},
+	);
+
+	checkLogs(
+		result.stdout.toString() + result.stderr.toString(),
+		join(cwd, "exposure"),
+	);
+
+	return result.exitCode;
 }
 
 function createDraft() {
@@ -36,46 +71,21 @@ function createDraft() {
 	for (const dir of ["draft", "dist", "bin"]) {
 		mkdirSync(file(dir));
 	}
+
 	write("dist/manifest.json");
 	write("dist/app.js");
 
 	installFixtures(file);
 
-	function invoke(script: string, scenario: string, args: string[] = []) {
-		const result = Bun.spawnSync(
-			["/bin/bash", join(import.meta.dir, script), "0.1.0", ...args],
-			{
-				cwd,
-				env: {
-					PATH: `${file("bin")}:/usr/bin:/bin:/sbin`,
-					GH_TOKEN: "fixture-github",
-					...(script === "sign.sh" && {
-						RUNNER_TEMP: cwd,
-						GITHUB_OUTPUT: file("output"),
-						WEB_EXT_API_KEY: "fixture-issuer",
-						WEB_EXT_API_SECRET: scenario === "missing" ? "" : "fixture-secret",
-					}),
-					SCENARIO: scenario,
-				},
-			},
-		);
-
-		checkLogs(
-			result.stdout.toString() + result.stderr.toString(),
-			file("exposure"),
-		);
-
-		return result.exitCode;
-	}
-
 	function run(step: "source" | "sign", scenario = "success") {
 		if (step === "source") {
-			return invoke("../source/archive.sh", scenario);
+			return invoke({ cwd, script: "../source/archive.sh", scenario });
 		}
 
 		writeFileSync(file("output"), "");
-		const status = invoke("sign.sh", scenario);
+		const status = invoke({ cwd, script: "sign.sh", scenario });
 		const output = readFileSync(file("output"), "utf8").trim();
+
 		if (status !== 0) {
 			expect(output).toBe("");
 
@@ -84,9 +94,12 @@ function createDraft() {
 
 		expect(output.startsWith(`signed=${cwd}/extbox.`)).toBe(true);
 
-		return invoke("verify-and-upload.sh", scenario, [
-			output.slice("signed=".length),
-		]);
+		return invoke({
+			cwd,
+			script: "verify-and-upload.sh",
+			scenario,
+			args: [output.slice("signed=".length)],
+		});
 	}
 
 	return {
