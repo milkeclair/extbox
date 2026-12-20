@@ -1,4 +1,5 @@
 import type { Feature } from "@core/feature/define";
+import { shortcutKey } from "./key";
 
 export function featureCommands({ id, action, commands }: Feature) {
 	const entries = Object.entries(commands ?? {}).map(([key, command]) => ({
@@ -11,6 +12,6 @@ export function featureCommands({ id, action, commands }: Feature) {
 	return entries.map(({ name, command }) => ({
 		name,
 		command,
-		setting: `@shortcut:${name}`,
+		setting: shortcutKey.of(name),
 	}));
 }

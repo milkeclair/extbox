@@ -1,4 +1,5 @@
-import { isShortcut } from "@core/commands/isShortcut";
+import { shortcutKey } from "@core/shortcut/browser/key";
+import { isShortcut } from "@core/shortcut/validate";
 import type { Preferences } from "./feature/values";
 
 export function validateValue(
@@ -8,7 +9,7 @@ export function validateValue(
 ) {
 	if (!Object.hasOwn(defaults, key)) throw Error("不明な設定です");
 	if (
-		key.startsWith("@shortcut:") &&
+		shortcutKey.matches(key) &&
 		typeof value === "string" &&
 		!isShortcut(value)
 	)

@@ -1,6 +1,7 @@
-import { featureCommands } from "@core/commands/featureCommands";
 import type { Feature } from "@core/feature/define";
 import type { Preferences } from "@core/settings/feature/values";
+import { featureCommands } from "@core/shortcut/browser/commands";
+import { saveShortcut } from "@core/shortcut/browser/save";
 import { ShortcutInput } from "@ui/components/ShortcutInput";
 import type { RunTask } from "@ui/hooks/useSettings";
 import styles from "./CommandSettings.module.css";
@@ -12,19 +13,6 @@ interface Props {
 }
 
 export function CommandSettings({ feature, settings, run }: Props) {
-	async function save(key: string, value: string) {
-		if (
-			value &&
-			Object.entries(settings).some(
-				([other, shortcut]) =>
-					other.startsWith("@shortcut:") && other !== key && shortcut === value,
-			)
-		)
-			throw Error("このキーは別のアクションに割り当て済みです");
-
-		await browser.storage.sync.set({ [key]: value });
-	}
-
 	return featureCommands(feature).map(({ setting, command }) => {
 		const value = settings[setting];
 		const label = `${command.title}のショートカット`;
@@ -35,7 +23,9 @@ export function CommandSettings({ feature, settings, run }: Props) {
 				<ShortcutInput
 					label={label}
 					value={typeof value === "string" ? value : ""}
-					onChange={(shortcut) => run(save(setting, shortcut))}
+					onChange={(shortcut) =>
+						run(saveShortcut(settings, setting, shortcut))
+					}
 				/>
 			</div>
 		);

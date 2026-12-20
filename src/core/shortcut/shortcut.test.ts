@@ -2,8 +2,8 @@ import { expect, test } from "bun:test";
 import { defaultSettings } from "@core/settings/defaults";
 import { parseSettings } from "@core/settings/parse";
 import { createManifest } from "../../manifest";
-import { applyShortcuts } from "./applyShortcuts";
-import { shortcutFromEvent } from "./shortcutFromEvent";
+import { applyShortcuts } from "./browser/apply";
+import { shortcutFromEvent } from "./fromEvent";
 
 const key = {
 	code: "KeyD",

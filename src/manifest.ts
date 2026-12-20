@@ -1,6 +1,6 @@
 import { version } from "../package.json";
-import { featureCommands } from "./core/commands/featureCommands";
 import type { Feature } from "./core/feature/define";
+import { featureCommands } from "./core/shortcut/browser/commands";
 
 export function createManifest(features: Feature[]) {
 	const origins = [

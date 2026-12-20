@@ -1,6 +1,6 @@
 import { executeAction } from "@core/feature/execute";
 import { features } from "@generated/features";
-import { featureCommands } from "./featureCommands";
+import { featureCommands } from "./commands";
 
 export function listenCommands() {
 	const commands = features.flatMap((feature) =>
