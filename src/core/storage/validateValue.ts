@@ -1,3 +1,4 @@
+import { isShortcut } from "../commands/isShortcut";
 import type { Preferences } from "./featureValues";
 
 export function validateValue(
@@ -6,6 +7,12 @@ export function validateValue(
 	value: unknown,
 ) {
 	if (!Object.hasOwn(defaults, key)) throw Error("不明な設定です");
+	if (
+		key.startsWith("@shortcut:") &&
+		typeof value === "string" &&
+		!isShortcut(value)
+	)
+		throw Error("無効なショートカットです");
 
 	if (
 		typeof value === typeof defaults[key] &&

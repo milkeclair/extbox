@@ -1,5 +1,11 @@
 import type { Preferences } from "../storage/featureValues";
 
+interface Command<T> {
+	title: string;
+	shortcut?: string;
+	run(url: string, options: NoInfer<T>): Promise<void>;
+}
+
 export interface Feature<T extends Preferences = Preferences> {
 	id: string;
 	name: string;
@@ -10,12 +16,11 @@ export interface Feature<T extends Preferences = Preferences> {
 	settings?: T;
 	matches?: string[];
 	permissions?: browser._manifest.OptionalPermission[];
-	action?: {
+	commands?: Record<string, Command<T>>;
+	action?: Command<T> & {
 		menu?: boolean;
 		popup?: boolean;
 		command?: boolean;
-		title: string;
-		run(url: string, options: NoInfer<T>): Promise<void>;
 	};
 }
 

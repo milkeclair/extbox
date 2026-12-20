@@ -1,4 +1,5 @@
 import { version } from "../package.json";
+import { featureCommands } from "./core/commands/featureCommands";
 import type { Feature } from "./core/feature/defineFeature";
 
 export function createManifest(features: Feature[]) {
@@ -8,11 +9,13 @@ export function createManifest(features: Feature[]) {
 	const resources = [];
 	const commands: Record<string, { description: string }> = {};
 
-	for (const { id, matches, action } of features) {
+	for (const feature of features) {
+		const { id, matches } = feature;
 		if (matches?.length)
 			resources.push({ resources: [`${id}.content.css`], matches });
 
-		if (action?.command) commands[id] = { description: action.title };
+		for (const { name, command } of featureCommands(feature))
+			commands[name] = { description: command.title };
 	}
 
 	return {
