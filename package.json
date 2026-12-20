@@ -5,11 +5,11 @@
 	"license": "MIT",
 	"type": "module",
 	"scripts": {
-		"build": "bun scripts/build.ts",
-		"dev": "bun scripts/dev.ts",
+		"build": "bun scripts/build/main.ts",
+		"dev": "bun scripts/dev/main.ts",
 		"package": "bun run build && cd dist && zip -qFSr ../extbox.zip .",
-		"create-feature": "bun scripts/create-feature.ts",
-		"check": "bun scripts/registry.ts && tsc --noEmit && biome check . && bun test"
+		"create-feature": "bun scripts/feature/create.ts",
+		"check": "bun scripts/build/registry.ts && tsc --noEmit && biome check . && bun test"
 	},
 	"dependencies": {
 		"react": "^19.3.1",

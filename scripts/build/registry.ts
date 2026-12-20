@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
-import { isValidFeatureId } from "./isValidFeatureId";
+import { isValidFeatureId } from "../feature/validateId";
 
 function panelRegistry(ids: string[], file: string, name: string) {
 	const custom = ids.filter((id) =>
