@@ -14,14 +14,20 @@ export async function applyShortcuts(
 			shortcut: activeIds.has(feature.id) ? settings[setting] : "",
 		})),
 	);
-	if (!commands.length) return;
+	if (!commands.length) {
+		return;
+	}
 
 	const registered = await api.getAll();
 
 	for (const { name, shortcut } of commands) {
 		const current = registered.find((command) => command.name === name);
-		if (typeof shortcut !== "string" || shortcut === (current?.shortcut ?? ""))
+		if (
+			typeof shortcut !== "string" ||
+			shortcut === (current?.shortcut ?? "")
+		) {
 			continue;
+		}
 
 		try {
 			await api.update({ name, shortcut });

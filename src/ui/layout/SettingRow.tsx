@@ -1,4 +1,4 @@
-import s from "@ui/styles/controls.module.css";
+import styles from "@ui/styles/controls.module.css";
 import type { ReactNode } from "react";
 
 export function SettingRow({
@@ -11,7 +11,7 @@ export function SettingRow({
 	children: ReactNode;
 }) {
 	return (
-		<div className={s.row}>
+		<div className={styles.row}>
 			<div>
 				<strong>{label}</strong>
 				{detail && <p>{detail}</p>}

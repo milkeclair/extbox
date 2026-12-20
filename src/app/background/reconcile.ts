@@ -18,9 +18,13 @@ export async function reconcile() {
 			const active =
 				settings[feature.id] === true && (await hasPermissions(feature));
 
-			if (active) activeIds.add(feature.id);
+			if (active) {
+				activeIds.add(feature.id);
+			}
 			updateBackground(feature, active);
-			if (active && settings.menus) registerMenu(feature);
+			if (active && settings.menus) {
+				registerMenu(feature);
+			}
 			await updateScript(feature, active);
 		} catch (error) {
 			console.error(feature.id, error);

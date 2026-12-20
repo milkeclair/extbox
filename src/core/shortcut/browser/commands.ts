@@ -7,7 +7,9 @@ export function featureCommands({ id, action, commands }: Feature) {
 		command,
 	}));
 
-	if (action?.command) entries.unshift({ name: id, command: action });
+	if (action?.command) {
+		entries.unshift({ name: id, command: action });
+	}
 
 	return entries.map(({ name, command }) => ({
 		name,
