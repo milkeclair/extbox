@@ -8,11 +8,15 @@ export async function bundlePage(feature: Feature) {
 	const mount = resolve("src/core/page/mount");
 	const content = resolve("src/features", feature.id, "content");
 
-	await bundle(entry, `${feature.id}.content`, {
-		[entry]: `
+	await bundle({
+		file: entry,
+		name: `${feature.id}.content`,
+		files: {
+			[entry]: `
 			import { mount } from ${JSON.stringify(mount)};
 			import definition from ${JSON.stringify(content)};
-			mount("${feature.id}", definition, ${JSON.stringify(feature.settings ?? {})});
+			mount({ id: "${feature.id}", definition, defaults: ${JSON.stringify(feature.settings ?? {})} });
 		`,
+		},
 	});
 }

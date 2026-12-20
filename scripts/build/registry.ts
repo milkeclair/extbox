@@ -1,7 +1,13 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { validFeatureId } from "../feature/validateId";
 
-function panelRegistry(ids: string[], file: string, name: string) {
+interface RegistryOptions {
+	ids: string[];
+	file: string;
+	name: string;
+}
+
+function panelRegistry({ ids, file, name }: RegistryOptions) {
 	const custom = ids.filter((id) =>
 		existsSync(`src/features/${id}/${file}.tsx`),
 	);
@@ -21,6 +27,7 @@ export function generate() {
 	const ids = readdirSync("src/features")
 		.filter((id) => existsSync(`src/features/${id}/feature.ts`))
 		.sort();
+
 	if (ids.some((id) => !validFeatureId(id))) {
 		throw Error("Invalid feature directory");
 	}
@@ -30,8 +37,8 @@ export function generate() {
 		"src/generated/panels.ts",
 		[
 			'import type { ComponentType } from "react";',
-			...panelRegistry(ids, "Settings", "panels"),
-			...panelRegistry(ids, "Popup", "popups"),
+			...panelRegistry({ ids, file: "Settings", name: "panels" }),
+			...panelRegistry({ ids, file: "Popup", name: "popups" }),
 		].join("\n"),
 	);
 

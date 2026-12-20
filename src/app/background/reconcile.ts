@@ -21,15 +21,18 @@ export async function reconcile() {
 			if (active) {
 				activeIds.add(feature.id);
 			}
+
 			updateBackground(feature, active);
+
 			if (active && settings.menus) {
 				registerMenu(feature);
 			}
+
 			await updateScript(feature, active);
 		} catch (error) {
 			console.error(feature.id, error);
 		}
 	}
 
-	await applyShortcuts(features, activeIds, settings);
+	await applyShortcuts({ features, activeIds, settings });
 }

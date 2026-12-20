@@ -1,10 +1,16 @@
 import { expect, test } from "bun:test";
 
-function publish(
-	release: { draft: boolean; immutable?: boolean | string },
+interface PublishOptions {
+	release: { draft: boolean; immutable?: boolean | string };
+	verifyStatus?: number;
+	scenario?: string;
+}
+
+function publish({
+	release,
 	verifyStatus = 0,
 	scenario = "success",
-) {
+}: PublishOptions) {
 	const result = Bun.spawnSync([
 		"bash",
 		"scripts/release/publish/publish.test.sh",
@@ -31,7 +37,7 @@ test("更新情報の XPI ハッシュと配布用チェックサムが実ファ
 });
 
 test("通常の公開は証明がなくても完了する", () => {
-	expect(publish({ draft: false, immutable: false })).toEqual({
+	expect(publish({ release: { draft: false, immutable: false } })).toEqual({
 		status: 0,
 		warning: false,
 		published: true,
@@ -40,7 +46,7 @@ test("通常の公開は証明がなくても完了する", () => {
 });
 
 test("immutable な公開物はリリース証明も検証する", () => {
-	expect(publish({ draft: false, immutable: true })).toEqual({
+	expect(publish({ release: { draft: false, immutable: true } })).toEqual({
 		status: 0,
 		warning: false,
 		published: true,
@@ -49,7 +55,9 @@ test("immutable な公開物はリリース証明も検証する", () => {
 });
 
 test("リリース証明の検証失敗を伝える", () => {
-	expect(publish({ draft: false, immutable: true }, 7)).toEqual({
+	expect(
+		publish({ release: { draft: false, immutable: true }, verifyStatus: 7 }),
+	).toEqual({
 		status: 7,
 		warning: false,
 		published: true,
@@ -58,12 +66,14 @@ test("リリース証明の検証失敗を伝える", () => {
 });
 
 test("下書きのままなら失敗する", () => {
-	expect(publish({ draft: true, immutable: false }).status).not.toBe(0);
+	expect(
+		publish({ release: { draft: true, immutable: false } }).status,
+	).not.toBe(0);
 });
 
 for (const immutable of [undefined, "false"]) {
 	test(`immutable が不明なら公開後に未検証を警告する (${immutable})`, () => {
-		expect(publish({ draft: false, immutable })).toEqual({
+		expect(publish({ release: { draft: false, immutable } })).toEqual({
 			status: 0,
 			verified: false,
 			warning: true,
@@ -74,7 +84,11 @@ for (const immutable of [undefined, "false"]) {
 
 for (const scenario of ["missing", "corrupt", "changed"]) {
 	test(`添付物の不足やハッシュ不一致は公開前に停止する (${scenario})`, () => {
-		const result = publish({ draft: false, immutable: false }, 0, scenario);
+		const result = publish({
+			release: { draft: false, immutable: false },
+			verifyStatus: 0,
+			scenario,
+		});
 		expect(result.status).not.toBe(0);
 		expect(result.published).toBe(false);
 	});

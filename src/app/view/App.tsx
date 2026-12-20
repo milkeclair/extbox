@@ -13,6 +13,7 @@ const isPopup = location.pathname === "/popup.html";
 
 function App() {
 	const { snapshot, run, message } = useSettings();
+
 	if (!snapshot) {
 		return <p>{message || "読み込み中…"}</p>;
 	}
@@ -39,6 +40,7 @@ function App() {
 }
 
 const root = document.getElementById("root");
+
 if (root) {
 	createRoot(root).render(<App />);
 }

@@ -2,18 +2,26 @@ import type { Feature } from "@core/feature/define";
 import type { Preferences } from "@core/settings/feature/values";
 import { featureCommands } from "./commands";
 
-export async function applyShortcuts(
-	features: Feature[],
-	activeIds: Set<string>,
-	settings: Preferences,
-	api: Pick<typeof browser.commands, "getAll" | "update"> = browser.commands,
-) {
+interface ShortcutOptions {
+	features: Feature[];
+	activeIds: Set<string>;
+	settings: Preferences;
+	api?: Pick<typeof browser.commands, "getAll" | "update">;
+}
+
+export async function applyShortcuts({
+	features,
+	activeIds,
+	settings,
+	api = browser.commands,
+}: ShortcutOptions) {
 	const commands = features.flatMap((feature) =>
 		featureCommands(feature).map(({ name, setting }) => ({
 			name,
 			shortcut: activeIds.has(feature.id) ? settings[setting] : "",
 		})),
 	);
+
 	if (!commands.length) {
 		return;
 	}
@@ -22,6 +30,7 @@ export async function applyShortcuts(
 
 	for (const { name, shortcut } of commands) {
 		const current = registered.find((command) => command.name === name);
+
 		if (
 			typeof shortcut !== "string" ||
 			shortcut === (current?.shortcut ?? "")
