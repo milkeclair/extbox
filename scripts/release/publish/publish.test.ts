@@ -7,7 +7,7 @@ function publish(
 ) {
 	const result = Bun.spawnSync([
 		"bash",
-		"scripts/release/publish.test.sh",
+		"scripts/release/publish/publish.test.sh",
 		scenario,
 		JSON.stringify(release),
 		String(verifyStatus),
@@ -24,7 +24,7 @@ function publish(
 test("更新情報の XPI ハッシュと配布用チェックサムが実ファイルに一致する", () => {
 	const result = Bun.spawnSync([
 		"bash",
-		"scripts/release/publish.test.sh",
+		"scripts/release/publish/publish.test.sh",
 		"updates",
 	]);
 	expect(result.exitCode).toBe(0);

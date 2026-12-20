@@ -9,6 +9,7 @@ source_zip="extbox-$version-source.zip"
 
 # 各 CLI にはその操作で使う認証情報だけを渡す。
 export -n GH_TOKEN WEB_EXT_API_KEY WEB_EXT_API_SECRET
+: "${GITHUB_OUTPUT:?Missing step output}"
 : "${GH_TOKEN:?Missing GitHub token}"
 : "${WEB_EXT_API_KEY:?Missing AMO issuer}"
 : "${WEB_EXT_API_SECRET:?Missing AMO secret}"
@@ -19,7 +20,7 @@ stop() {
 }
 
 # 署名処理の入力と出力を実行ごとに分け、管理ファイルや以前の XPI の混入を防ぐ。
-workspace=$(mktemp -d)
+workspace=$(mktemp -d "$RUNNER_TEMP/extbox.XXXXXXXX")
 trap 'rm -rf "$workspace"' EXIT
 cp -R dist "$workspace/input"
 if ! tool_version=$(bunx web-ext@10.10.0 --version 2>/dev/null) || [[ "$tool_version" != 10.10.0 ]]; then
@@ -38,5 +39,6 @@ if ! WEB_EXT_API_KEY="$WEB_EXT_API_KEY" WEB_EXT_API_SECRET="$WEB_EXT_API_SECRET"
   stop "Signing or source submission unconfirmed. Check AMO before retrying. Draft remains blocked."
 fi
 
-# 固定版の web-ext はソース提出に成功してから署名済み XPI を取得する。
-GH_TOKEN="$GH_TOKEN" bash "$(dirname "$0")/save.sh" "$version" "$workspace/signed"
+# 署名とソース提出が成功した実行だけが次のステップに出力先を渡す。
+echo "signed=$workspace/signed" >> "$GITHUB_OUTPUT"
+trap - EXIT

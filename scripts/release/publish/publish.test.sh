@@ -13,7 +13,7 @@ mkdir dist
 echo '{"version":"0.1.0","browser_specific_settings":{"gecko":{"id":"test"}}}' > dist/manifest.json
 echo fixture > extbox-0.1.0.xpi
 echo source > extbox-0.1.0-source.zip
-bash "$scripts/updates.sh" 0.1.0
+bash "$scripts/../distribution/generate.sh" 0.1.0
 
 if [[ "$scenario" == updates ]]; then
   sha256sum -c SHA256SUMS >/dev/null

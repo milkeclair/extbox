@@ -30,34 +30,42 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run build
 
-      - name: Prepare draft
+      - name: Prepare GitHub release draft
         id: draft
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash scripts/release/prepare.sh >> "$GITHUB_OUTPUT"
+        run: bash scripts/release/draft/prepare.sh >> "$GITHUB_OUTPUT"
 
-      - name: Prepare source and check draft
+      - name: Check draft and archive review source
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.draft.outputs.version }}
-        run: bash scripts/release/source.sh "$VERSION"
+        run: bash scripts/release/source/archive.sh "$VERSION"
 
-      - name: Sign and verify the package for self-distribution
+      - name: Submit source and sign unlisted XPI
+        id: signing
         timeout-minutes: 35
         env:
           GH_TOKEN: ${{ github.token }}
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
           VERSION: ${{ steps.draft.outputs.version }}
-        run: bash scripts/release/sign.sh "$VERSION"
+        run: bash scripts/release/signing/sign.sh "$VERSION"
+
+      - name: Verify signed contents and upload XPI and source to draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.draft.outputs.version }}
+          SIGNED_DIR: ${{ steps.signing.outputs.signed }}
+        run: bash scripts/release/signing/verify-and-upload.sh "$VERSION" "$SIGNED_DIR"
 
       - name: Generate Firefox updates and checksums
         env:
           VERSION: ${{ steps.draft.outputs.version }}
-        run: bash scripts/release/updates.sh "$VERSION"
+        run: bash scripts/release/distribution/generate.sh "$VERSION"
 
       - name: Verify assets and publish
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.draft.outputs.version }}
-        run: bash scripts/release/publish.sh "$VERSION"
+        run: bash scripts/release/publish/publish.sh "$VERSION"
