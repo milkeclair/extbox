@@ -16,6 +16,6 @@ export async function backup(features: Feature[]) {
 	link.href = URL.createObjectURL(file);
 	link.download = "extbox.json";
 	link.click();
-	const revokeDelay = 1000;
-	setTimeout(() => URL.revokeObjectURL(link.href), revokeDelay);
+	const revokeDelayMs = 1000;
+	setTimeout(() => URL.revokeObjectURL(link.href), revokeDelayMs);
 }

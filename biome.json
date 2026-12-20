@@ -7,7 +7,10 @@
 		"./scripts/biome/functions.ts",
 		"./scripts/biome/types.ts",
 		"./scripts/biome/imports.ts",
-		"./scripts/biome/exports.ts"
+		"./scripts/biome/exports.ts",
+		"./scripts/biome/units.ts",
+		"./scripts/biome/storageKeys.ts",
+		"./scripts/biome/components.ts"
 	],
 	"linter": {
 		"rules": {
@@ -59,5 +62,37 @@
 				}
 			}
 		}
-	}
+	},
+	"overrides": [
+		{
+			"includes": ["src/app/**", "src/features/**"],
+			"linter": {
+				"rules": {
+					"correctness": {
+						"noRestrictedElements": {
+							"level": "error",
+							"options": {
+								"elements": {
+									"button": "Button を使ってください。",
+									"input": "共通の入力コンポーネントを使ってください。",
+									"select": "Select を使ってください。",
+									"svg": "ui/icons にアイコンを定義してください。"
+								}
+							}
+						}
+					},
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"paths": {
+									"@ui/forms/Switch": "SwitchRow を使ってください。"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	]
 }
