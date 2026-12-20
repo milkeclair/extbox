@@ -2,10 +2,10 @@ import type { Feature } from "@core/feature/define";
 import { disableFeature } from "@core/feature/disable";
 import { enableFeature } from "@core/feature/enable";
 import type { Preferences } from "@core/settings/feature/values";
-import { Card } from "@ui/components/Card";
-import { SettingRow } from "@ui/components/SettingRow";
-import { Switch } from "@ui/components/Switch";
+import { Switch } from "@ui/forms/Switch";
 import type { RunTask } from "@ui/hooks/useSettings";
+import { Card } from "@ui/layout/Card";
+import { SettingRow } from "@ui/layout/SettingRow";
 import { FeatureSettings } from "./FeatureSettings";
 
 export interface FeatureCardProps {

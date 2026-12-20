@@ -1,6 +1,6 @@
-import { MoonIcon } from "./icons/MoonIcon";
-import { SunIcon } from "./icons/SunIcon";
-import styles from "./ThemeToggle.module.css";
+import { MoonIcon } from "@ui/icons/Moon";
+import { SunIcon } from "@ui/icons/Sun";
+import styles from "./Toggle.module.css";
 
 type Theme = "light" | "dark";
 

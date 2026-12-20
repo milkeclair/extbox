@@ -1,6 +1,6 @@
-import { Switch } from "@ui/components/Switch";
-import { SettingRow } from "@ui/components/SettingRow";
-import { useFeatureSettings } from "@ui/hooks/useFeatureSettings";
+import { Switch } from "@ui/forms/Switch";
+import { SettingRow } from "@ui/layout/SettingRow";
+import { useFeatureSettings } from "@ui/feature/useSettings";
 import feature from "./feature";
 import styles from "./Settings.module.css";
 

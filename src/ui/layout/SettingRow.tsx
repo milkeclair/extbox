@@ -1,5 +1,5 @@
+import s from "@ui/styles/controls.module.css";
 import type { ReactNode } from "react";
-import s from "./controls.module.css";
 
 export function SettingRow({
 	label,

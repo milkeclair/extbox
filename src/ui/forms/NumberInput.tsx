@@ -1,5 +1,5 @@
+import styles from "@ui/styles/controls.module.css";
 import { useState } from "react";
-import styles from "./controls.module.css";
 
 interface Props {
 	label: string;

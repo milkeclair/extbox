@@ -1,10 +1,10 @@
 import type { Feature } from "@core/feature/define";
 import { saveTheme } from "@core/theme/save";
 import { features } from "@generated/features";
-import { SearchInput } from "@ui/components/SearchInput";
-import { ThemeToggle } from "@ui/components/ThemeToggle";
+import { SearchInput } from "@ui/forms/SearchInput";
 import type { RunTask, SettingsSnapshot } from "@ui/hooks/useSettings";
 import { activeFeatures } from "@ui/settings/activeFeatures";
+import { ThemeToggle } from "@ui/theme/Toggle";
 import { useState } from "react";
 import styles from "../app.module.css";
 import { BackupSettings } from "./BackupSettings";

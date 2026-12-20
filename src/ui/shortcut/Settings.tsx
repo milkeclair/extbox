@@ -2,9 +2,9 @@ import type { Feature } from "@core/feature/define";
 import type { Preferences } from "@core/settings/feature/values";
 import { featureCommands } from "@core/shortcut/browser/commands";
 import { saveShortcut } from "@core/shortcut/browser/save";
-import { ShortcutInput } from "@ui/components/ShortcutInput";
 import type { RunTask } from "@ui/hooks/useSettings";
-import styles from "./CommandSettings.module.css";
+import { ShortcutInput } from "./Input";
+import styles from "./Settings.module.css";
 
 interface Props {
 	feature: Feature;

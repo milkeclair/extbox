@@ -1,11 +1,11 @@
 import { requestPermissions } from "@core/permission/request";
 import { setLocallyDisabled } from "@core/settings/device/setDisabled";
 import { panels } from "@generated/panels";
-import { Button } from "@ui/components/Button";
-import { SettingRow } from "@ui/components/SettingRow";
-import { Switch } from "@ui/components/Switch";
-import { CommandSettings } from "@ui/settings/CommandSettings";
-import { FeatureContext } from "@ui/settings/FeatureContext";
+import { Button } from "@ui/actions/Button";
+import { FeatureContext } from "@ui/feature/Context";
+import { Switch } from "@ui/forms/Switch";
+import { SettingRow } from "@ui/layout/SettingRow";
+import { CommandSettings } from "@ui/shortcut/Settings";
 import type { FeatureCardProps } from "./FeatureCard";
 
 export function FeatureSettings({

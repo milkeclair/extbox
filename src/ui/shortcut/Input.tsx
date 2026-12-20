@@ -1,8 +1,8 @@
 import { formatShortcut } from "@core/shortcut/format";
 import { shortcutFromEvent } from "@core/shortcut/fromEvent";
+import { Button } from "@ui/actions/Button";
 import { type KeyboardEvent, useState } from "react";
-import { Button } from "./Button";
-import styles from "./ShortcutInput.module.css";
+import styles from "./Input.module.css";
 
 interface Props {
 	label: string;

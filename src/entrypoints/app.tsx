@@ -1,4 +1,4 @@
-import { Button } from "@ui/components/Button";
+import { Button } from "@ui/actions/Button";
 import { useSettings } from "@ui/hooks/useSettings";
 import { createRoot } from "react-dom/client";
 import "@ui/styles/reset.css";

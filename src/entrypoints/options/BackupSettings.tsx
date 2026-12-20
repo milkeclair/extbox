@@ -1,6 +1,6 @@
 import { backup } from "@core/backup/export";
 import { restore } from "@core/backup/restore";
-import { Button } from "@ui/components/Button";
+import { Button } from "@ui/actions/Button";
 import type { RunTask } from "@ui/hooks/useSettings";
 import { type ChangeEvent, useRef } from "react";
 import styles from "../app.module.css";

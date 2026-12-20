@@ -30,10 +30,10 @@ export default defineFeature({
 `Settings.tsx` は有効な機能のカードに表示されます。`Popup.tsx` は現在のサイトで利用できる機能のポップアップに表示されます。生成時の `Popup.tsx` は設定パネルを再利用します。よく使う操作だけを出す場合は独自のコンポーネントに差し替えます。
 
 ```tsx
-import { Switch } from "@ui/components/Switch";
-import { SettingRow } from "@ui/components/SettingRow";
-import { TextInput } from "@ui/components/TextInput";
-import { useFeatureSettings } from "@ui/hooks/useFeatureSettings";
+import { Switch } from "@ui/forms/Switch";
+import { SettingRow } from "@ui/layout/SettingRow";
+import { TextInput } from "@ui/forms/TextInput";
+import { useFeatureSettings } from "@ui/feature/useSettings";
 import feature from "./feature";
 
 export default function Settings() {
