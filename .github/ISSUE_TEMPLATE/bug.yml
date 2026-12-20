@@ -5,25 +5,25 @@ body:
   - type: input
     attributes:
       label: 概要
-      placeholder: "URL をコピーすると検索条件が消える"
+      placeholder: "設定画面を開き直すとテーマが元に戻る"
     validations:
       required: true
   - type: textarea
     attributes:
       label: 再現手順
-      placeholder: "URL クリーナーを有効にし、https://example.com/?q=cat&utm_source=test を右クリックして整形した URL をコピーする"
+      placeholder: "設定画面でテーマをダークに変更し、タブを閉じて設定を開き直す"
     validations:
       required: true
   - type: textarea
     attributes:
       label: 期待する動作
-      placeholder: "q=cat が残る"
+      placeholder: "ダークが選択されている"
     validations:
       required: true
   - type: textarea
     attributes:
       label: 実際の動作
-      placeholder: "すべてのクエリが消える"
+      placeholder: "システム設定に戻っている"
     validations:
       required: true
   - type: input
