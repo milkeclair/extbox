@@ -1,10 +1,7 @@
+import { featureValues, type Preferences } from "@core/storage/featureValues";
+import { updateFeatureSettings } from "@core/storage/updateFeatureSettings";
+import { FeatureContext } from "@ui/settings/FeatureContext";
 import { useContext } from "react";
-import {
-	featureValues,
-	type Preferences,
-} from "../../core/storage/featureValues";
-import { updateFeatureSettings } from "../../core/storage/updateFeatureSettings";
-import { FeatureContext } from "../settings/FeatureContext";
 
 export function useFeatureSettings<T extends Preferences>(feature: {
 	settings: T;

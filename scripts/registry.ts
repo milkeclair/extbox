@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { isValidFeatureId } from "./isValidFeatureId";
 
 function panelRegistry(ids: string[], file: string, name: string) {
@@ -8,7 +8,7 @@ function panelRegistry(ids: string[], file: string, name: string) {
 
 	return [
 		...custom.map(
-			(id, i) => `import ${file}${i} from "./features/${id}/${file}";`,
+			(id, i) => `import ${file}${i} from "../features/${id}/${file}";`,
 		),
 		`export const ${name}: Partial<Record<string, ComponentType>> = {`,
 		...custom.map((id, i) => `"${id}": ${file}${i},`),
@@ -17,6 +17,7 @@ function panelRegistry(ids: string[], file: string, name: string) {
 }
 
 export function generate() {
+	mkdirSync("src/generated", { recursive: true });
 	const ids = readdirSync("src/features")
 		.filter((id) => existsSync(`src/features/${id}/feature.ts`))
 		.sort();
@@ -25,7 +26,7 @@ export function generate() {
 
 	// 設定画面の React と CSS がバックグラウンドにも入るのを避ける。
 	writeFileSync(
-		"src/settingsRegistry.ts",
+		"src/generated/panels.ts",
 		[
 			'import type { ComponentType } from "react";',
 			...panelRegistry(ids, "Settings", "panels"),
@@ -34,14 +35,14 @@ export function generate() {
 	);
 
 	const imports = ids.map(
-		(id, index) => `import feature${index} from "./features/${id}/feature";`,
+		(id, index) => `import feature${index} from "../features/${id}/feature";`,
 	);
 	const entries = ids.map((id, index) => `{id:"${id}", ...feature${index}}`);
 
 	writeFileSync(
-		"src/registry.ts",
+		"src/generated/features.ts",
 		[
-			'import type { Feature } from "./core/feature/defineFeature";',
+			'import type { Feature } from "@core/feature/defineFeature";',
 			...imports,
 			`export const features: Feature[] = [${entries.join(",")}];`,
 			"",

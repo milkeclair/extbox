@@ -1,4 +1,4 @@
-import type { Preferences } from "../storage/featureValues";
+import type { Preferences } from "@core/storage/featureValues";
 
 interface Command<T> {
 	title: string;

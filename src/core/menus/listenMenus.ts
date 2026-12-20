@@ -1,5 +1,5 @@
-import { features } from "../../registry";
-import { executeAction } from "../feature/executeAction";
+import { executeAction } from "@core/feature/executeAction";
+import { features } from "@generated/features";
 
 export function listenMenus() {
 	browser.menus.onClicked.addListener((info) => {

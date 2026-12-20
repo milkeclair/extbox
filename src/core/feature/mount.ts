@@ -1,5 +1,5 @@
-import { listenPageShortcut } from "../commands/listenPageShortcut";
-import type { Preferences } from "../storage/featureValues";
+import { listenPageShortcut } from "@core/commands/listenPageShortcut";
+import type { Preferences } from "@core/storage/featureValues";
 import { addStyle } from "./addStyle";
 import type { ContentDefinition } from "./defineContent";
 import { insert } from "./insert";

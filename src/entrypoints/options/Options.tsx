@@ -1,11 +1,11 @@
+import type { Feature } from "@core/feature/defineFeature";
+import { saveTheme } from "@core/storage/saveTheme";
+import { features } from "@generated/features";
+import { SearchInput } from "@ui/components/SearchInput";
+import { ThemeToggle } from "@ui/components/ThemeToggle";
+import type { RunTask, SettingsSnapshot } from "@ui/hooks/useSettings";
+import { activeFeatures } from "@ui/settings/activeFeatures";
 import { useState } from "react";
-import type { Feature } from "../../core/feature/defineFeature";
-import { saveTheme } from "../../core/storage/saveTheme";
-import { features } from "../../registry";
-import { SearchInput } from "../../ui/components/SearchInput";
-import { ThemeToggle } from "../../ui/components/ThemeToggle";
-import type { RunTask, SettingsSnapshot } from "../../ui/hooks/useSettings";
-import { activeFeatures } from "../../ui/settings/activeFeatures";
 import styles from "../app.module.css";
 import { BackupSettings } from "./BackupSettings";
 import { FeatureCard } from "./FeatureCard";

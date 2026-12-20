@@ -1,5 +1,5 @@
-import type { Feature } from "../feature/defineFeature";
-import type { Preferences } from "../storage/featureValues";
+import type { Feature } from "@core/feature/defineFeature";
+import type { Preferences } from "@core/storage/featureValues";
 import { featureCommands } from "./featureCommands";
 
 export async function applyShortcuts(

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import "../../ui/styles/tokens.css";
-import "../../ui/styles/reset.css";
+import "@ui/styles/tokens.css";
+import "@ui/styles/reset.css";
 
 export type InsertOptions = {
 	target: Element;

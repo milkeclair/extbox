@@ -2,5 +2,4 @@ node_modules/
 dist/
 *.zip
 .DS_Store
-src/registry.ts
-src/settingsRegistry.ts
+src/generated/

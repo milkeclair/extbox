@@ -1,4 +1,4 @@
-import { isShortcut } from "../commands/isShortcut";
+import { isShortcut } from "@core/commands/isShortcut";
 import type { Preferences } from "./featureValues";
 
 export function validateValue(

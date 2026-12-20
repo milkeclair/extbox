@@ -1,9 +1,9 @@
+import { Button } from "@ui/components/Button";
+import { useSettings } from "@ui/hooks/useSettings";
 import { createRoot } from "react-dom/client";
-import { Button } from "../ui/components/Button";
-import { useSettings } from "../ui/hooks/useSettings";
-import "../ui/styles/reset.css";
-import "../ui/styles/tokens.css";
-import "../ui/styles/theme.css";
+import "@ui/styles/reset.css";
+import "@ui/styles/tokens.css";
+import "@ui/styles/theme.css";
 import styles from "./app.module.css";
 import { Options } from "./options/Options";
 import { Popup } from "./Popup";

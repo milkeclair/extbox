@@ -3,6 +3,12 @@
 		"target": "ESNext",
 		"module": "Preserve",
 		"strict": true,
+		"paths": {
+			"@core/*": ["./src/core/*"],
+			"@ui/*": ["./src/ui/*"],
+			"@app/*": ["./src/app/*"],
+			"@generated/*": ["./src/generated/*"]
+		},
 		"skipLibCheck": true,
 		"jsx": "react-jsx",
 		"noEmit": true,

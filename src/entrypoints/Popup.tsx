@@ -1,13 +1,13 @@
+import type { Feature } from "@core/feature/defineFeature";
+import { executeAction } from "@core/feature/executeAction";
+import { matchesSite } from "@core/feature/matches";
+import { features } from "@generated/features";
+import { popups } from "@generated/panels";
+import { Button } from "@ui/components/Button";
+import { activeFeatures } from "@ui/settings/activeFeatures";
+import { CommandSettings } from "@ui/settings/CommandSettings";
+import { FeatureContext } from "@ui/settings/FeatureContext";
 import { useEffect, useState } from "react";
-import type { Feature } from "../core/feature/defineFeature";
-import { executeAction } from "../core/feature/executeAction";
-import { matchesSite } from "../core/feature/matches";
-import { features } from "../registry";
-import { popups } from "../settingsRegistry";
-import { Button } from "../ui/components/Button";
-import { activeFeatures } from "../ui/settings/activeFeatures";
-import { CommandSettings } from "../ui/settings/CommandSettings";
-import { FeatureContext } from "../ui/settings/FeatureContext";
 import type { SettingsProps } from "./options/Options";
 
 async function getActiveTabUrl() {

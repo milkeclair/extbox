@@ -1,4 +1,4 @@
-import { Card } from "../../ui/components/Card";
+import { Card } from "@ui/components/Card";
 import type { SettingsProps } from "./Options";
 import { SyncedSwitch } from "./SyncedSwitch";
 

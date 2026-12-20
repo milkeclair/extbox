@@ -1,5 +1,5 @@
-import { features } from "../../registry";
-import { featureCommands } from "../commands/featureCommands";
+import { featureCommands } from "@core/commands/featureCommands";
+import { features } from "@generated/features";
 
 import type { Preferences } from "./featureValues";
 

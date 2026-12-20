@@ -1,12 +1,6 @@
 {
 	"files": {
-		"includes": [
-			"src/**",
-			"!src/registry.ts",
-			"!src/settingsRegistry.ts",
-			"scripts/**",
-			"*.json"
-		]
+		"includes": ["src/**", "!src/generated", "scripts/**", "*.json"]
 	},
 	"css": { "parser": { "cssModules": true } },
 	"plugins": ["./scripts/syntax.grit"],

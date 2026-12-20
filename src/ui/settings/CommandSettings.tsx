@@ -1,8 +1,8 @@
-import { featureCommands } from "../../core/commands/featureCommands";
-import type { Feature } from "../../core/feature/defineFeature";
-import type { Preferences } from "../../core/storage/featureValues";
-import { ShortcutInput } from "../components/ShortcutInput";
-import type { RunTask } from "../hooks/useSettings";
+import { featureCommands } from "@core/commands/featureCommands";
+import type { Feature } from "@core/feature/defineFeature";
+import type { Preferences } from "@core/storage/featureValues";
+import { ShortcutInput } from "@ui/components/ShortcutInput";
+import type { RunTask } from "@ui/hooks/useSettings";
 import styles from "./CommandSettings.module.css";
 
 interface Props {
