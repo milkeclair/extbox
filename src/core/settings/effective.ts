@@ -1,5 +1,5 @@
-import { getLocallyDisabledIds } from "./getLocallyDisabledIds";
-import { readSyncedSettings } from "./readSyncedSettings";
+import { getLocallyDisabledIds } from "./device/disabled";
+import { readSyncedSettings } from "./sync/read";
 
 export async function readEffectiveSettings() {
 	const effectiveSettings = await readSyncedSettings();

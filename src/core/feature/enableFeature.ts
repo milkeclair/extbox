@@ -1,5 +1,5 @@
 import { requestPermissions } from "@core/permissions/requestPermissions";
-import { saveSetting } from "@core/storage/saveSetting";
+import { saveSetting } from "@core/settings/sync/save";
 import type { Feature } from "./defineFeature";
 
 export async function enableFeature(feature: Feature, granted: boolean) {

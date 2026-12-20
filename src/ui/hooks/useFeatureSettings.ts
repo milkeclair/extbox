@@ -1,5 +1,5 @@
-import { featureValues, type Preferences } from "@core/storage/featureValues";
-import { updateFeatureSettings } from "@core/storage/updateFeatureSettings";
+import { updateFeatureSettings } from "@core/settings/feature/update";
+import { featureValues, type Preferences } from "@core/settings/feature/values";
 import { FeatureContext } from "@ui/settings/FeatureContext";
 import { useContext } from "react";
 

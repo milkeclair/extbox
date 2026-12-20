@@ -1,7 +1,7 @@
 import type { Feature } from "@core/feature/defineFeature";
 import { disableFeature } from "@core/feature/disableFeature";
 import { enableFeature } from "@core/feature/enableFeature";
-import type { Preferences } from "@core/storage/featureValues";
+import type { Preferences } from "@core/settings/feature/values";
 import { Card } from "@ui/components/Card";
 import { SettingRow } from "@ui/components/SettingRow";
 import { Switch } from "@ui/components/Switch";

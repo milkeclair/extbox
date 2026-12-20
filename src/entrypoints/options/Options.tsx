@@ -1,5 +1,5 @@
 import type { Feature } from "@core/feature/defineFeature";
-import { saveTheme } from "@core/storage/saveTheme";
+import { saveTheme } from "@core/theme/save";
 import { features } from "@generated/features";
 import { SearchInput } from "@ui/components/SearchInput";
 import { ThemeToggle } from "@ui/components/ThemeToggle";

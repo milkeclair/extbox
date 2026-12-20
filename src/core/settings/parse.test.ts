@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { defaultSettings } from "./defaultSettings";
-import { featureValues } from "./featureValues";
-import { parseSettings } from "./parseSettings";
+import { defaultSettings } from "./defaults";
+import { featureValues } from "./feature/values";
+import { parseSettings } from "./parse";
 
 test("同期設定の既定値から変更した項目を復元する", () => {
 	const settings = { ...defaultSettings(), menus: false };

@@ -1,5 +1,5 @@
-import { parseSettings } from "./parseSettings";
-import { parseTheme } from "./parseTheme";
+import { parseSettings } from "@core/settings/parse";
+import { parseTheme } from "@core/theme/parse";
 
 export function parseBackup(data: unknown) {
 	if (

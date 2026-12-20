@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { defaultSettings } from "@core/storage/defaultSettings";
-import { parseSettings } from "@core/storage/parseSettings";
+import { defaultSettings } from "@core/settings/defaults";
+import { parseSettings } from "@core/settings/parse";
 import { createManifest } from "../../manifest";
 import { applyShortcuts } from "./applyShortcuts";
 import { shortcutFromEvent } from "./shortcutFromEvent";

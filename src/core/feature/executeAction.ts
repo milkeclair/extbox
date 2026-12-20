@@ -1,6 +1,6 @@
 import { hasPermissions } from "@core/permissions/hasPermissions";
-import { featureValues } from "@core/storage/featureValues";
-import { readEffectiveSettings } from "@core/storage/readEffectiveSettings";
+import { readEffectiveSettings } from "@core/settings/effective";
+import { featureValues } from "@core/settings/feature/values";
 import type { Feature } from "./defineFeature";
 import { matchesSite } from "./matches";
 

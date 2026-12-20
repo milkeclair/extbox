@@ -1,4 +1,4 @@
-import { getLocallyDisabledIds } from "./getLocallyDisabledIds";
+import { getLocallyDisabledIds } from "./disabled";
 
 export async function setLocallyDisabled(id: string, disabled: boolean) {
 	const ids = new Set(await getLocallyDisabledIds());

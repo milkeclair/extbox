@@ -1,5 +1,5 @@
-import type { Preferences } from "./featureValues";
-import { validateValue } from "./validateValue";
+import { validateValue } from "@core/settings/validate";
+import type { Preferences } from "./values";
 
 export async function updateFeatureSettings<T extends Preferences>(
 	id: string,

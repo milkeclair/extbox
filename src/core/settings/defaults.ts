@@ -1,7 +1,7 @@
 import { featureCommands } from "@core/commands/featureCommands";
 import { features } from "@generated/features";
 
-import type { Preferences } from "./featureValues";
+import type { Preferences } from "./feature/values";
 
 export function defaultSettings(registered = features) {
 	const settings: Preferences = { menus: true };

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { defaultSettings } from "./defaultSettings";
-import { parseBackup } from "./parseBackup";
+import { defaultSettings } from "@core/settings/defaults";
+import { parseBackup } from "./parse";
 
 test("バックアップからテーマと設定を復元する", () => {
 	const restored = parseBackup({
