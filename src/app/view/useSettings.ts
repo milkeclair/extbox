@@ -29,7 +29,7 @@ async function loadSettings() {
 	return { settings, disabled, theme, grants };
 }
 
-export type SettingsSnapshot = Awaited<ReturnType<typeof loadSettings>>;
+type SettingsSnapshot = Awaited<ReturnType<typeof loadSettings>>;
 
 function useSettingsSnapshot(onError: (message: string) => void) {
 	const [data, setData] = useState<SettingsSnapshot>();
@@ -87,3 +87,8 @@ export function useSettings() {
 }
 
 export type RunTask = ReturnType<typeof useSettings>["run"];
+
+export interface SettingsProps {
+	data: SettingsSnapshot;
+	run: RunTask;
+}

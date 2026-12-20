@@ -1,5 +1,5 @@
+import type { SettingsProps } from "@app/view/useSettings";
 import { Card } from "@ui/layout/Card";
-import type { SettingsProps } from "./Options";
 import { SyncedSwitch } from "./SyncedSwitch";
 
 export function GeneralSettings({ data, run }: SettingsProps) {

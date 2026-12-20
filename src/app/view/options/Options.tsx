@@ -1,15 +1,15 @@
+import styles from "@app/view/options/Options.module.css";
+import type { SettingsProps } from "@app/view/useSettings";
+import { activeFeatures } from "@core/feature/active";
 import type { Feature } from "@core/feature/define";
 import { saveTheme } from "@core/theme/save";
 import { features } from "@generated/features";
 import { SearchInput } from "@ui/forms/SearchInput";
-import type { RunTask, SettingsSnapshot } from "@ui/hooks/useSettings";
-import { activeFeatures } from "@ui/settings/activeFeatures";
 import { ThemeToggle } from "@ui/theme/Toggle";
 import { useState } from "react";
-import styles from "../app.module.css";
-import { BackupSettings } from "./BackupSettings";
-import { FeatureCard } from "./FeatureCard";
-import { GeneralSettings } from "./GeneralSettings";
+import { BackupSettings } from "./backup/Settings";
+import { FeatureCard } from "./features/Card";
+import { GeneralSettings } from "./general/Settings";
 
 function matchesQuery(feature: Feature, query: string) {
 	const { name, category, description, id, keywords = [] } = feature;
@@ -18,11 +18,6 @@ function matchesQuery(feature: Feature, query: string) {
 		.join(" ")
 		.toLowerCase()
 		.includes(query);
-}
-
-export interface SettingsProps {
-	data: SettingsSnapshot;
-	run: RunTask;
 }
 
 export function Options({ data, run }: SettingsProps) {
@@ -35,7 +30,7 @@ export function Options({ data, run }: SettingsProps) {
 			<div className={styles.heading}>
 				<h2>機能</h2>
 				<p>
-					{activeFeatures(data).length} / {features.length} 有効
+					{activeFeatures(features, data).length} / {features.length} 有効
 				</p>
 				<ThemeToggle
 					value={data.theme}

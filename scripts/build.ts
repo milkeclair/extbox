@@ -1,6 +1,6 @@
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
-import { createManifest } from "../src/manifest";
+import { createManifest } from "@app/manifest";
 import { generate } from "./registry";
 
 async function bundle(
@@ -35,7 +35,7 @@ copyFileSync("THIRD_PARTY_NOTICES.txt", "dist/THIRD_PARTY_NOTICES.txt");
 const manifest = createManifest(features);
 await Bun.write("dist/manifest.json", JSON.stringify(manifest, null, 2));
 
-await bundle("src/entrypoints/background.ts", "background");
+await bundle("src/app/background/main.ts", "background");
 
 for (const feature of features) {
 	if (!feature.matches?.length) continue;
@@ -54,7 +54,7 @@ for (const feature of features) {
 	});
 }
 
-await bundle("src/entrypoints/app.tsx", "app");
+await bundle("src/app/view/App.tsx", "app");
 
 const html = [
 	"<!doctype html>",

@@ -1,0 +1,13 @@
+.heading,
+.tools {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+.heading {
+	justify-content: space-between;
+}
+.heading p {
+	margin-right: auto;
+}
