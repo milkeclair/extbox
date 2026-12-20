@@ -1,7 +1,8 @@
+import type { Preferences } from "@core/settings/feature/values";
 import { parseSettings } from "@core/settings/parse";
 import { parseTheme } from "@core/theme/parse";
 
-export function parseBackup(data: unknown) {
+export function parseBackup(data: unknown, defaults: Preferences) {
 	if (
 		!data ||
 		typeof data !== "object" ||
@@ -13,7 +14,7 @@ export function parseBackup(data: unknown) {
 		throw Error("Extbox の設定ファイルを選択してください");
 
 	return {
-		settings: parseSettings(data.settings),
+		settings: parseSettings(data.settings, defaults),
 		theme: parseTheme(data.theme),
 	};
 }

@@ -1,10 +1,12 @@
+import type { Feature } from "@core/feature/define";
 import { executeAction } from "@core/feature/execute";
-import { features } from "@generated/features";
 
-export function listenMenus() {
+export function listenMenus(features: Feature[]) {
 	browser.menus.onClicked.addListener((info) => {
 		const feature = features.find((feature) => feature.id === info.menuItemId);
 		if (feature)
-			executeAction(feature, info.linkUrl ?? info.pageUrl).catch(console.error);
+			executeAction(features, feature, info.linkUrl ?? info.pageUrl).catch(
+				console.error,
+			);
 	});
 }

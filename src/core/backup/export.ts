@@ -1,11 +1,12 @@
+import type { Feature } from "@core/feature/define";
 import { readSyncedSettings } from "@core/settings/sync/read";
 import { currentTheme } from "@core/theme/current";
 
-export async function backup() {
+export async function backup(features: Feature[]) {
 	const data = {
 		version: 1,
 		theme: await currentTheme(),
-		settings: await readSyncedSettings(),
+		settings: await readSyncedSettings(features),
 	};
 
 	const json = JSON.stringify(data, null, 2);

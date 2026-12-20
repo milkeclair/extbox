@@ -1,9 +1,10 @@
+import type { Feature } from "@core/feature/define";
 import { featureCommands } from "@core/shortcut/browser/commands";
-import { features } from "@generated/features";
+import { featureKey } from "./feature/key";
 
 import type { Preferences } from "./feature/values";
 
-export function defaultSettings(registered = features) {
+export function defaultSettings(registered: Feature[]) {
 	const settings: Preferences = { menus: true };
 
 	for (const feature of registered) {
@@ -11,7 +12,7 @@ export function defaultSettings(registered = features) {
 		for (const { setting, command } of featureCommands(feature))
 			settings[setting] = command.shortcut ?? "";
 		for (const [key, value] of Object.entries(feature.settings ?? {}))
-			settings[`${feature.id}.${key}`] = value;
+			settings[featureKey(feature.id, key)] = value;
 	}
 
 	return settings;

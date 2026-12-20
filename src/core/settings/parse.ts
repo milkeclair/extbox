@@ -1,7 +1,7 @@
-import { defaultSettings } from "./defaults";
+import type { Preferences } from "./feature/values";
 import { validateValue } from "./validate";
 
-export function parseSettings(input: unknown, defaults = defaultSettings()) {
+export function parseSettings(input: unknown, defaults: Preferences) {
 	if (!input || typeof input !== "object" || Array.isArray(input))
 		throw Error("設定ファイルが不正です");
 
