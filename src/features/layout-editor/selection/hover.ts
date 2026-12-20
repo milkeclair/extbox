@@ -19,18 +19,19 @@ export function hoverSelection(ui: Surface, controls: Controls) {
 		index: 0,
 	};
 	function pick(x: number, y: number) {
-		const hit = detect({ x, y, host });
+		const columns = host.hasAttribute("data-columns");
+		const hit = detect({ x, y, host, columns });
 		const index = hover.chosen ? hit.path.indexOf(hover.chosen) : -1;
 		Object.assign(hover, hit);
 
-		if (index >= 0) {
+		if (!columns && index >= 0) {
 			hover.index = index;
 		} else {
 			hover.chosen = undefined;
 			const members = destination.members(controls.layout());
 			const managed = hit.path.findIndex((node) => members.includes(node));
 
-			if (managed >= 0) {
+			if (!columns && managed >= 0 && managed <= hit.index) {
 				hover.index = managed;
 			}
 		}
