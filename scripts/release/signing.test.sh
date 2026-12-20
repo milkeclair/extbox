@@ -51,7 +51,7 @@ esac
 if [[ " $* " != *" sign "* ]]; then
   [[ -z "${WEB_EXT_API_KEY:-}${WEB_EXT_API_SECRET:-}" ]] || { touch exposure; exit 1; }
   [[ "$SCENARIO" != unavailable ]] || exit 1
-  echo 10.10.0
+  echo "${1#web-ext@}"
   exit 0
 fi
 
@@ -70,13 +70,7 @@ done
 echo upload >> attempts
 echo "private-output-$WEB_EXT_API_KEY"
 
-case "$SCENARIO" in
-  timeout|source_failed|rejected)
-    echo "private-output-$WEB_EXT_API_SECRET" >&2
-    exit 1
-    ;;
-  no_xpi) exit 0 ;;
-esac
+if [[ "$SCENARIO" == no_xpi ]]; then exit 0; fi
 
 echo uploaded > "$input/.amo-upload-uuid"
 mkdir -p "$output" "$input/META-INF"
@@ -98,6 +92,12 @@ if [[ "$SCENARIO" == changed ]]; then
   echo changed > manifest.json
 fi
 zip -q "$output/test.xpi" *.* META-INF/*
+
+# XPI が残っていても、コマンドが失敗したら保存してはいけない。
+if [[ "$SCENARIO" == sign_failed ]]; then
+  echo "private-output-$WEB_EXT_API_SECRET" >&2
+  exit 1
+fi
 if [[ "$SCENARIO" == multiple ]]; then
   cp "$output/test.xpi" "$output/second.xpi"
 fi

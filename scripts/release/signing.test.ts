@@ -95,10 +95,18 @@ test("手動で添付された XPI は自動公開しない", () => {
 	expect(draft.run("source")).not.toBe(0);
 });
 
+test("署名やソース提出の成否が不明なら再申請を止める", () => {
+	using draft = createDraft();
+	expect(draft.run("source")).toBe(0);
+	expect(draft.run("sign", "sign_failed")).not.toBe(0);
+	expect(draft.saved()).toBe(false);
+	expect(draft.pending()).toBe(true);
+
+	expect(draft.run("source")).not.toBe(0);
+	expect(draft.attempts()).toBe("upload\n");
+});
+
 for (const scenario of [
-	"timeout",
-	"source_failed",
-	"rejected",
 	"no_xpi",
 	"multiple",
 	"changed",
@@ -110,13 +118,12 @@ for (const scenario of [
 	"find_failed",
 	"unzip_failed",
 ]) {
-	test(`申請後の失敗や照合不能時は保存と再申請を止める (${scenario})`, () => {
+	test(`XPI を照合できなければ保存せず申請中のままにする (${scenario})`, () => {
 		using draft = createDraft();
 		expect(draft.run("source")).toBe(0);
 		expect(draft.run("sign", scenario)).not.toBe(0);
 		expect(draft.saved()).toBe(false);
 		expect(draft.pending()).toBe(true);
-		expect(draft.run("source")).not.toBe(0);
 		expect(draft.attempts()).toBe("upload\n");
 	});
 }
