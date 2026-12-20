@@ -7,12 +7,13 @@ const right = { x: 344, y: 40, width: 900, height: 600 };
 test("左右で幅が違っても外端と間隔を維持し、再度の交換で元に戻る", () => {
 	const [moved, other] = geometry.swap(left, right);
 	expect(moved.x + moved.width).toBe(right.x + right.width);
-	expect(other.x).toBe(8);
+	expect(other.x).toBe(left.x);
 	expect(geometry.swap(moved, other)).toEqual([left, right]);
 });
 test("中央は交換、端なら2分割する", () => {
 	expect(geometry.zone({ box: right, x: 700, y: 340 })).toBe("swap");
 	expect(geometry.zone({ box: right, x: 348, y: 340 })).toBe("left");
+	const halfHeight = 296;
 	const [moved, other] = geometry.split({
 		source: left,
 		target: right,
@@ -22,17 +23,18 @@ test("中央は交換、端なら2分割する", () => {
 	expect(moved.x + moved.width).toBe(right.x + right.width);
 	expect(
 		geometry.split({ source: left, target: right, edge: "top" })[0].height,
-	).toBe(296);
+	).toBe(halfHeight);
 });
 test("左端からの伸縮は右端を保ち、縦横比を固定できる", () => {
+	const expectedHeight = 900;
 	const box = geometry.resize({
 		box: left,
 		edge: "w",
 		delta: { dx: -160, dy: 0 },
 		keepRatio: true,
 	});
-	expect(box.x + box.width).toBe(328);
-	expect(box.height).toBe(900);
+	expect(box.x + box.width).toBe(left.x + left.width);
+	expect(box.height).toBe(expectedHeight);
 });
 test("戻した後の新規操作でやり直し履歴を破棄する", () => {
 	const first = new Map();
@@ -74,11 +76,12 @@ test("左への配置では親カラムの移動量も子の位置から差し�
 		isLeft: true,
 		height: 500,
 	});
-	expect(column.x).toBe(344);
-	expect(target.x + column.x - parent.x).toBe(16);
-	expect(target.width).toBe(304);
+	const expected = { columnX: 344, leftX: 16, width: 304, rightX: 932 };
+	expect(column.x).toBe(expected.columnX);
+	expect(target.x + column.x - parent.x).toBe(expected.leftX);
+	expect(target.width).toBe(expected.width);
 	expect(
 		geometry.docked({ parent, side: sidebar, isLeft: false, height: 500 })
 			.target.x,
-	).toBe(932);
+	).toBe(expected.rightX);
 });

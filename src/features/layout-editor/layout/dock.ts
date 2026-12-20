@@ -3,13 +3,24 @@ import type { Layout } from "./canvas";
 import { type Box, geometry } from "./geometry";
 import { place } from "./place";
 
+const columnWidth = 320;
+const columnRatio = 0.4;
+const minHeight = 180;
+const bottomGap = 24;
+
+const sidebarRatio = 0.3;
+const topTolerance = 100;
+const sidebarWidth = 180;
+
 // 子要素を移し替えると iframe や入力状態がリセットされるため、元の親を保つ。
 export function dock(item: HTMLElement, layout: Layout) {
 	for (const main of ancestors(item.parentElement ?? undefined)) {
 		const box = geometry.snapshot(main.getBoundingClientRect());
-		if (box.width < 320 || box.height < innerHeight * 0.4) {
+
+		if (box.width < columnWidth || box.height < innerHeight * columnRatio) {
 			continue;
 		}
+
 		for (const side of [main.nextElementSibling, main.previousElementSibling]) {
 			if (
 				!(side instanceof HTMLElement) ||
@@ -18,7 +29,9 @@ export function dock(item: HTMLElement, layout: Layout) {
 			) {
 				continue;
 			}
+
 			const other = neighbor(box, side);
+
 			if (!other) {
 				continue;
 			}
@@ -27,8 +40,8 @@ export function dock(item: HTMLElement, layout: Layout) {
 				const from = geometry.snapshot(item.getBoundingClientRect());
 				const top = Math.max(box.y, other.y);
 				const height = Math.max(
-					180,
-					innerHeight - Math.max(0, top + scrollY) - 24,
+					minHeight,
+					innerHeight - Math.max(0, top + scrollY) - bottomGap,
 				);
 				const { column, target } = geometry.docked({
 					parent: box,
@@ -53,13 +66,15 @@ export function dock(item: HTMLElement, layout: Layout) {
 
 function neighbor(box: Box, side: HTMLElement) {
 	const other = geometry.snapshot(side.getBoundingClientRect());
+
 	if (
-		other.width < 180 ||
-		other.height < innerHeight * 0.3 ||
-		Math.abs(other.y - box.y) > 100
+		other.width < sidebarWidth ||
+		other.height < innerHeight * sidebarRatio ||
+		Math.abs(other.y - box.y) > topTolerance
 	) {
 		return;
 	}
+
 	if (other.x + other.width > box.x + 1 && box.x + box.width > other.x + 1) {
 		return;
 	}

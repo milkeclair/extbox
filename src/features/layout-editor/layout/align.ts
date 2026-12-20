@@ -22,6 +22,7 @@ export function align<ElementType extends { getBoundingClientRect(): Box }>({
 	const previous = view.layout;
 	view.apply(layout);
 	const adjusted = new Map(layout);
+
 	for (const [node, destination] of targets) {
 		const actual = node.getBoundingClientRect();
 		adjusted.set(
@@ -38,6 +39,7 @@ export function align<ElementType extends { getBoundingClientRect(): Box }>({
 			}),
 		);
 	}
+
 	if (!isPreview) {
 		view.apply(previous);
 	}

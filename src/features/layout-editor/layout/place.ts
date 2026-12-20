@@ -1,6 +1,8 @@
 import type { Layout, Patch } from "./canvas";
 import type { Box } from "./geometry";
 
+const sizeTolerance = 0.5;
+
 interface PlaceOptions<ElementType> {
 	layout: Layout<ElementType>;
 	node: ElementType;
@@ -21,8 +23,10 @@ export function place<ElementType>({
 		...base,
 		x: (base.x ?? 0) + to.x - from.x,
 		y: (base.y ?? 0) + to.y - from.y,
-		...(Math.abs(to.width - from.width) > 0.5 && { width: to.width / scale }),
-		...(Math.abs(to.height - from.height) > 0.5 && {
+		...(Math.abs(to.width - from.width) > sizeTolerance && {
+			width: to.width / scale,
+		}),
+		...(Math.abs(to.height - from.height) > sizeTolerance && {
 			height: to.height / scale,
 		}),
 	};

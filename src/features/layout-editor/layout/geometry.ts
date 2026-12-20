@@ -1,3 +1,13 @@
+const gap = 8;
+const adjacentLimit = 64;
+const edgeRatio = 0.18;
+const splitWidth = 200;
+const splitHeight = 150;
+
+const midpoint = 0.5;
+const minWidth = 88;
+const minHeight = 60;
+
 export interface Box {
 	x: number;
 	y: number;
@@ -22,12 +32,13 @@ function split({ source, target, edge }: SplitOptions): [Box, Box] {
 	const size = horizontal ? "width" : "height";
 	const start = horizontal ? "x" : "y";
 	const adjacent =
-		Math.abs(source[start] + source[size] - target[start]) < 64 ||
-		Math.abs(target[start] + target[size] - source[start]) < 64;
+		Math.abs(source[start] + source[size] - target[start]) < adjacentLimit ||
+		Math.abs(target[start] + target[size] - source[start]) < adjacentLimit;
+
 	const area = adjacent ? bounds([source, target]) : target;
-	const half = Math.floor((area[size] - 8) / 2);
+	const half = Math.floor((area[size] - gap) / 2);
 	const first = { ...area, [size]: half };
-	const last = { ...first, [start]: area[start] + half + 8 };
+	const last = { ...first, [start]: area[start] + half + gap };
 
 	return edge === "left" || edge === "top" ? [first, last] : [last, first];
 }
@@ -52,18 +63,21 @@ function swap(source: Box, target: Box): [Box, Box] {
 			{ ...target, x: source.x },
 		];
 	}
+
 	if (target.x + target.width <= source.x + 1) {
 		return [
 			{ ...source, x: target.x },
 			{ ...target, x: source.x + source.width - target.width },
 		];
 	}
+
 	if (source.y + source.height <= target.y + 1) {
 		return [
 			{ ...source, y: target.y + target.height - source.height },
 			{ ...target, y: source.y },
 		];
 	}
+
 	if (target.y + target.height <= source.y + 1) {
 		return [
 			{ ...source, y: target.y },
@@ -85,9 +99,9 @@ function docked({ parent, side, isLeft, height }: DockOptions) {
 	const [column, slot] =
 		side.x < parent.x === isLeft ? [parent, side] : swap(parent, side);
 	const target = {
-		x: slot.x - (column.x - parent.x) + 8,
+		x: slot.x - (column.x - parent.x) + gap,
 		y: Math.max(parent.y, side.y),
-		width: slot.width - 16,
+		width: slot.width - 2 * gap,
 		height,
 	};
 
@@ -108,17 +122,20 @@ function zone({ box, x, y, viewportHeight = Infinity }: ZoneOptions): Drop {
 	const height = Math.min(viewportHeight, box.y + box.height) - top;
 	const vertical = (y - top) / height;
 	const margin = Math.min(horizontal, 1 - horizontal, vertical, 1 - vertical);
-	if (margin > 0.18) {
+
+	if (margin > edgeRatio) {
 		return "swap";
 	}
+
 	if (
 		(margin === horizontal || margin === 1 - horizontal) &&
-		box.width >= 200
+		box.width >= splitWidth
 	) {
-		return horizontal < 0.5 ? "left" : "right";
+		return horizontal < midpoint ? "left" : "right";
 	}
-	if (box.height >= 150) {
-		return vertical < 0.5 ? "top" : "bottom";
+
+	if (box.height >= splitHeight) {
+		return vertical < midpoint ? "top" : "bottom";
 	}
 
 	return "swap";
@@ -148,11 +165,11 @@ interface ResizeOptions {
 
 function resize({ box, edge, delta: { dx, dy }, keepRatio }: ResizeOptions) {
 	const newWidth = Math.max(
-		88,
+		minWidth,
 		box.width + adjustment({ edge, start: "w", end: "e", delta: dx }),
 	);
 	const newHeight = Math.max(
-		60,
+		minHeight,
 		box.height + adjustment({ edge, start: "n", end: "s", delta: dy }),
 	);
 	const width =
