@@ -177,7 +177,10 @@ export function drag(options: DragOptions) {
 		}
 
 		const targets = destinations({ boxes, area, target: hit.target });
-		targets.set(hit.node, hit.neighbor);
+
+		for (const [node, box] of hit.moves) {
+			targets.set(node, box);
+		}
 
 		return {
 			result: apply(targets, isFinal),
