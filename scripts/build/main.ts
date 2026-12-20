@@ -1,26 +1,8 @@
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
-import { resolve } from "node:path";
 import { createManifest } from "@app/manifest";
+import { bundle } from "./bundle";
+import { bundlePage } from "./page";
 import { generate } from "./registry";
-
-async function bundle(
-	file: string,
-	name: string,
-	files?: Record<string, string>,
-) {
-	const result = await Bun.build({
-		entrypoints: [file],
-		files,
-		outdir: "dist",
-		naming: `${name}.[ext]`,
-		target: "browser",
-		format: "iife",
-		minify: true,
-		define: { "process.env.NODE_ENV": '"production"' },
-	});
-
-	if (!result.success) throw new AggregateError(result.logs);
-}
 
 // 静的 import では初回ビルド時に未生成のレジストリを解決してしまう。
 generate();
@@ -38,20 +20,7 @@ await Bun.write("dist/manifest.json", JSON.stringify(manifest, null, 2));
 await bundle("src/app/background/main.ts", "background");
 
 for (const feature of features) {
-	if (!feature.matches?.length) continue;
-
-	// エントリーはメモリ上で作り、機能側で ID を重複して宣言しなくて済むようにする。
-	const entry = "./content-entry.ts";
-	const mount = resolve("src/core/page/mount");
-	const content = resolve("src/features", feature.id, "content");
-
-	await bundle(entry, `${feature.id}.content`, {
-		[entry]: `
-			import { mount } from ${JSON.stringify(mount)};
-			import definition from ${JSON.stringify(content)};
-			mount("${feature.id}", definition, ${JSON.stringify(feature.settings ?? {})});
-		`,
-	});
+	if (feature.matches?.length) await bundlePage(feature);
 }
 
 await bundle("src/app/view/App.tsx", "app");
