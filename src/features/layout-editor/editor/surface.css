@@ -142,8 +142,27 @@ select:focus-visible {
 	position: absolute;
 	transform: translate(-50%, -50%);
 	pointer-events: auto;
-	width: 13px;
-	height: 13px;
+	width: 14px;
+	height: 14px;
+	z-index: 1;
+}
+#frame i:is([data-edge="e"], [data-edge="w"]) {
+	height: 100%;
+	z-index: 0;
+	--marker: var(--middle);
+}
+#frame i:is([data-edge="n"], [data-edge="s"]) {
+	width: 100%;
+	z-index: 0;
+}
+#frame i::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: var(--marker, 50%);
+	transform: translate(-50%, -50%);
+	width: 9px;
+	height: 9px;
 	border-radius: 50%;
 	border: 2px solid #132038;
 	background: var(--sky);
