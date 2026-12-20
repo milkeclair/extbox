@@ -27,22 +27,17 @@ function createDraft() {
 		chmodSync(target, 0o700);
 	}
 
-	function run(step: "source" | "sign", scenario = "success") {
+	function invoke(script: string, scenario: string, args: string[] = []) {
 		const result = Bun.spawnSync(
-			[
-				"/bin/bash",
-				join(
-					import.meta.dir,
-					step === "source" ? "../source/archive.sh" : "sign.sh",
-				),
-				"0.1.0",
-			],
+			["/bin/bash", join(import.meta.dir, script), "0.1.0", ...args],
 			{
 				cwd,
 				env: {
 					PATH: `${file("bin")}:/usr/bin:/bin:/sbin`,
 					GH_TOKEN: "fixture-github",
-					...(step === "sign" && {
+					...(script === "sign.sh" && {
+						RUNNER_TEMP: cwd,
+						GITHUB_OUTPUT: file("output"),
 						WEB_EXT_API_KEY: "fixture-issuer",
 						WEB_EXT_API_SECRET: scenario === "missing" ? "" : "fixture-secret",
 					}),
@@ -59,6 +54,23 @@ function createDraft() {
 		expect(existsSync(file("exposure"))).toBe(false);
 
 		return result.exitCode;
+	}
+
+	function run(step: "source" | "sign", scenario = "success") {
+		if (step === "source") return invoke("../source/archive.sh", scenario);
+
+		writeFileSync(file("output"), "");
+		const status = invoke("sign.sh", scenario);
+		const output = readFileSync(file("output"), "utf8").trim();
+		if (status !== 0) {
+			expect(output).toBe("");
+			return status;
+		}
+
+		expect(output.startsWith(`signed=${cwd}/extbox.`)).toBe(true);
+		return invoke("verify-and-upload.sh", scenario, [
+			output.slice("signed=".length),
+		]);
 	}
 
 	return {
