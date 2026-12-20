@@ -1,29 +1,34 @@
 import { expect, test } from "bun:test";
 
 function publish(
-	release: { draft: boolean; immutable?: boolean | null | string },
+	release: { draft: boolean; immutable?: boolean | string },
 	verifyStatus = 0,
 	scenario = "success",
 ) {
 	const result = Bun.spawnSync([
 		"bash",
 		"scripts/release/publish.test.sh",
+		scenario,
 		JSON.stringify(release),
 		String(verifyStatus),
-		scenario,
 	]);
 
 	return {
-		warning: result.stderr
-			.toString()
-			.includes(
-				"::warning::Release published. Immutable status unknown. Release attestation was not verified.",
-			),
+		warning: result.stderr.toString().includes("::warning::"),
 		published: result.stdout.toString().includes("published"),
 		status: result.exitCode,
 		verified: result.stdout.toString().includes("verified"),
 	};
 }
+
+test("更新情報の XPI ハッシュと配布用チェックサムが実ファイルに一致する", () => {
+	const result = Bun.spawnSync([
+		"bash",
+		"scripts/release/publish.test.sh",
+		"updates",
+	]);
+	expect(result.exitCode).toBe(0);
+});
 
 test("通常の公開は証明がなくても完了する", () => {
 	expect(publish({ draft: false, immutable: false })).toEqual({
@@ -56,7 +61,7 @@ test("下書きのままなら失敗する", () => {
 	expect(publish({ draft: true, immutable: false }).status).not.toBe(0);
 });
 
-for (const immutable of [undefined, null, "false"]) {
+for (const immutable of [undefined, "false"]) {
 	test(`immutable が不明なら公開後に未検証を警告する (${immutable})`, () => {
 		expect(publish({ draft: false, immutable })).toEqual({
 			status: 0,

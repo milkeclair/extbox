@@ -2,10 +2,7 @@
 
 set -euo pipefail
 
-published_release=$1
-verify_status=$2
-published=false
-scenario=$3
+scenario=$1
 
 scripts=$(cd "$(dirname "$0")" && pwd)
 workspace=$(mktemp -d)
@@ -17,9 +14,17 @@ echo '{"version":"0.1.0","browser_specific_settings":{"gecko":{"id":"test"}}}' >
 echo fixture > extbox-0.1.0.xpi
 echo source > extbox-0.1.0-source.zip
 bash "$scripts/updates.sh" 0.1.0
-sha256sum -c SHA256SUMS >/dev/null
-hash=$(sha256sum extbox-0.1.0.xpi | cut -d' ' -f1)
-jq -e --arg hash "sha256:$hash" '.addons.test.updates[0].update_hash == $hash' updates.json >/dev/null
+
+if [[ "$scenario" == updates ]]; then
+  sha256sum -c SHA256SUMS >/dev/null
+  hash=$(sha256sum extbox-0.1.0.xpi | cut -d' ' -f1)
+  jq -e --arg hash "sha256:$hash" '.addons.test.updates[0].update_hash == $hash' updates.json >/dev/null
+  exit 0
+fi
+
+published_release=$2
+verify_status=$3
+published=false
 
 if [[ "$scenario" == changed ]]; then
   echo changed >> updates.json
