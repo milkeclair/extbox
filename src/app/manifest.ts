@@ -17,6 +17,7 @@ export function createManifest(features: Feature[]) {
 
 	for (const feature of features) {
 		const { id, matches } = feature;
+
 		if (matches?.length) {
 			resources.push({ resources: [`${id}.content.css`], matches });
 		}

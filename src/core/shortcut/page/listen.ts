@@ -6,14 +6,21 @@ export interface PageShortcut {
 	onPress: (event: KeyboardEvent) => void;
 }
 
-export function listenPageShortcut(
-	id: string,
-	{ setting, onPress }: PageShortcut,
-	fallback: unknown,
-) {
+interface ShortcutOptions {
+	id: string;
+	options: PageShortcut;
+	fallback: unknown;
+}
+
+export function listenPageShortcut({
+	id,
+	options: { setting, onPress },
+	fallback,
+}: ShortcutOptions) {
 	if (typeof fallback !== "string") {
 		throw Error("ページのショートカットを文字列の設定として定義してください");
 	}
+
 	const initial = fallback;
 	const key = featureKey(id, setting);
 	const mac = navigator.platform.startsWith("Mac");
@@ -28,6 +35,7 @@ export function listenPageShortcut(
 		) {
 			return;
 		}
+
 		if (
 			event.target instanceof HTMLElement &&
 			(event.target.isContentEditable ||
@@ -36,7 +44,7 @@ export function listenPageShortcut(
 			return;
 		}
 
-		if (shortcutFromEvent(event, mac) === binding.value) {
+		if (shortcutFromEvent({ event, isMac: mac }) === binding.value) {
 			onPress(event);
 		}
 	}
@@ -45,6 +53,7 @@ export function listenPageShortcut(
 		if (!Object.hasOwn(changes, key)) {
 			return;
 		}
+
 		const value = changes[key]?.newValue;
 		binding.value = typeof value === "string" ? value : initial;
 	}

@@ -43,6 +43,7 @@ function useSettingsSnapshot(onError: (message: string) => void) {
 
 			try {
 				const result = await request;
+
 				if (latestRequest.current === request) {
 					setSnapshot(result);
 				}
@@ -62,10 +63,12 @@ function useSettingsSnapshot(onError: (message: string) => void) {
 		for (const event of events) {
 			event.addListener(refresh);
 		}
+
 		void refresh();
 
 		return () => {
 			latestRequest.current = null;
+
 			for (const event of events) {
 				event.removeListener(refresh);
 			}

@@ -1,11 +1,17 @@
 import { featureKey } from "./key";
 export type Preferences = Record<string, boolean | string | number>;
 
-export function featureValues<T extends Preferences>(
-	id: string,
-	defaults: T,
-	saved: Preferences,
-): T {
+interface ValueOptions<T extends Preferences> {
+	id: string;
+	defaults: T;
+	saved: Preferences;
+}
+
+export function featureValues<T extends Preferences>({
+	id,
+	defaults,
+	saved,
+}: ValueOptions<T>): T {
 	const values: Preferences = {};
 
 	for (const [key, fallback] of Object.entries(defaults)) {

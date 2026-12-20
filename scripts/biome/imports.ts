@@ -7,12 +7,15 @@ import {
 
 function destination(file: string, path: string) {
 	const parts = file.split("/").slice(0, -1);
+
 	if (path.startsWith("@")) {
 		return path.slice(1).split("/");
 	}
+
 	if (!path.startsWith(".")) {
 		return [];
 	}
+
 	for (const part of path.split("/")) {
 		if (part === "..") {
 			parts.pop();
@@ -34,6 +37,7 @@ const allowed: Record<string, string[]> = {
 function dependency(node: JsAstNode, filePath: string) {
 	const file = filePath.replaceAll("\\", "/").split("/src/").at(-1);
 	const path = node.text.slice(1, -1);
+
 	if (
 		!file ||
 		path === "@ui/styles/tokens.css" ||
@@ -41,16 +45,22 @@ function dependency(node: JsAstNode, filePath: string) {
 	) {
 		return;
 	}
+
 	const [layer, feature, view] = file.split("/");
+
 	if (!allowed[layer]) {
 		return;
 	}
+
 	const [target, other, page] = destination(file, path);
+
 	if (!allowed[target] && target !== "generated") {
 		return;
 	}
+
 	const crossFeature =
 		layer === "features" && target === "features" && feature !== other;
+
 	if (crossFeature || !allowed[layer]?.includes(target)) {
 		registerDiagnostic(
 			node,
@@ -58,7 +68,9 @@ function dependency(node: JsAstNode, filePath: string) {
 			"モジュールの依存方向を確認してください。",
 		);
 	}
+
 	const screens = ["popup", "options"];
+
 	if (
 		layer === "app" &&
 		feature === "view" &&
@@ -83,11 +95,13 @@ export const imports = defineRule({
 			dependency(node, context.filePath);
 		} else if (node.kind === "TS_IMPORT_TYPE") {
 			const argument = node.arguments?.argument;
+
 			if (argument) {
 				dependency(argument, context.filePath);
 			}
 		} else {
 			const target = node.arguments?.args[0];
+
 			if (target?.kind === "JS_STRING_LITERAL_EXPRESSION") {
 				dependency(target, context.filePath);
 			}

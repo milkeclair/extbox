@@ -16,7 +16,7 @@ export function SyncedSwitch({ name, label, checked, run }: Props) {
 			<Switch
 				label={label}
 				checked={checked}
-				onChange={(value) => run(saveSetting(name, value))}
+				onChange={(value) => run(saveSetting({ key: name, isEnabled: value }))}
 			/>
 		</SettingRow>
 	);

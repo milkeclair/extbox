@@ -14,13 +14,15 @@ export async function contentScripts() {
 		? await browser.scripting.getRegisteredContentScripts()
 		: [];
 
-	return async (feature: Feature, active: boolean) => {
+	return async (feature: Feature, isActive: boolean) => {
 		const { id, matches, onDemand } = feature;
+
 		if (!onDemand && !matches?.length) {
 			return;
 		}
+
 		const current = registered.find((script) => script.id === id);
-		const sites = active ? await scriptSites(feature) : [];
+		const sites = isActive ? await scriptSites(feature) : [];
 
 		if (!sites?.length) {
 			if (current) {

@@ -9,6 +9,7 @@ export function isShortcut(value: string) {
 
 	const parts = value.split("+");
 	const last = parts.pop();
+
 	if (!last || !(key.test(last) || functionKey.test(last))) {
 		return false;
 	}

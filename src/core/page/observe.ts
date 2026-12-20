@@ -33,9 +33,11 @@ export function observe({ selector, onMatch }: ObserveOptions) {
 		if (!(node instanceof Element) || !node.isConnected) {
 			return;
 		}
+
 		if (node.matches(selector)) {
 			apply(node);
 		}
+
 		node.querySelectorAll(selector).forEach(apply);
 	}
 
@@ -59,6 +61,7 @@ export function observe({ selector, onMatch }: ObserveOptions) {
 
 	function disconnect() {
 		observer.disconnect();
+
 		for (const element of matched.keys()) {
 			remove(element);
 		}

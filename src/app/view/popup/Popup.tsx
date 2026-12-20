@@ -19,7 +19,7 @@ async function activeTabUrl() {
 async function invoke(feature: Feature) {
 	// 表示時の URL を使い回すと、ページ内遷移の前の URL をコピーしてしまう。
 	const url = await activeTabUrl();
-	await executeAction(features, feature, url);
+	await executeAction({ features, feature, url });
 }
 
 export function Popup({ snapshot, run }: SettingsProps) {

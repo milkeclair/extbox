@@ -1,14 +1,12 @@
 import styles from "@ui/styles/controls.module.css";
 
-export function Switch({
-	label,
-	checked,
-	onChange,
-}: {
+interface Props {
 	label: string;
 	checked: boolean;
-	onChange: (enabled: boolean) => void;
-}) {
+	onChange: (isEnabled: boolean) => void;
+}
+
+export function Switch({ label, checked, onChange }: Props) {
 	return (
 		<input
 			type="checkbox"

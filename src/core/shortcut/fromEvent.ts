@@ -5,13 +5,18 @@ type Keys = Pick<
 	"code" | "ctrlKey" | "metaKey" | "shiftKey" | "altKey"
 >;
 
-export function shortcutFromEvent(event: Keys, mac: boolean) {
+interface ShortcutInput {
+	event: Keys;
+	isMac: boolean;
+}
+
+export function shortcutFromEvent({ event, isMac }: ShortcutInput) {
 	// Firefox は Mac 上で Ctrl を Command に割り当てる。
-	if (mac ? event.ctrlKey : event.metaKey) {
+	if (isMac ? event.ctrlKey : event.metaKey) {
 		return;
 	}
 
-	const primary = mac ? event.metaKey : event.ctrlKey;
+	const primary = isMac ? event.metaKey : event.ctrlKey;
 	const key = event.code.replace(/^(Key|Digit|Arrow)/, "");
 	const shortcut = [
 		primary && "Ctrl",

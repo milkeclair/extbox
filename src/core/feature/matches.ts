@@ -2,6 +2,7 @@ function matchesHost(pattern: string, hostname: string) {
 	if (pattern === "*" || pattern === hostname) {
 		return true;
 	}
+
 	if (!pattern.startsWith("*.")) {
 		return false;
 	}
@@ -24,6 +25,7 @@ export function matchesSite(patterns: string[] | undefined, url?: string) {
 	if (!patterns?.length) {
 		return true;
 	}
+
 	if (!url || !/^https?:/.test(url)) {
 		return false;
 	}
@@ -32,6 +34,7 @@ export function matchesSite(patterns: string[] | undefined, url?: string) {
 
 	return patterns.some((pattern) => {
 		const [scheme, host, ...parts] = pattern.split(/:\/\/|\//);
+
 		if (!host || (scheme !== "*" && `${scheme}:` !== page.protocol)) {
 			return false;
 		}
