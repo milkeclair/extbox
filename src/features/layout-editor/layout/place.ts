@@ -1,14 +1,15 @@
 import type { Layout, Patch } from "./canvas";
 import type { Box } from "./geometry";
 
-export function place(
-	layout: Layout,
-	node: HTMLElement,
+export function place<ElementType>(
+	layout: Layout<ElementType>,
+	node: ElementType,
 	from: Box,
 	to: Box,
 ): Patch {
 	const base = layout.get(node) ?? {};
 	const scale = base.scale ?? 1;
+
 	return {
 		...base,
 		x: (base.x ?? 0) + to.x - from.x,

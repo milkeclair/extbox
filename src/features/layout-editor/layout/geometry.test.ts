@@ -5,21 +5,21 @@ import { history } from "./history";
 const left = { x: 8, y: 40, width: 320, height: 600 };
 const right = { x: 344, y: 40, width: 900, height: 600 };
 test("左右で幅が違っても外端と間隔を維持し、再度の交換で元に戻る", () => {
-	const [a, b] = geometry.swap(left, right);
-	expect(a.x + a.width).toBe(right.x + right.width);
-	expect(b.x).toBe(8);
-	expect(geometry.swap(a, b)).toEqual([left, right]);
+	const [moved, other] = geometry.swap(left, right);
+	expect(moved.x + moved.width).toBe(right.x + right.width);
+	expect(other.x).toBe(8);
+	expect(geometry.swap(moved, other)).toEqual([left, right]);
 });
 test("中央は交換、端なら2分割する", () => {
 	expect(geometry.zone(right, 700, 340)).toBe("swap");
 	expect(geometry.zone(right, 348, 340)).toBe("left");
-	const [a, b] = geometry.split(left, right, "right");
-	expect(b.x).toBe(left.x);
-	expect(a.x + a.width).toBe(right.x + right.width);
+	const [moved, other] = geometry.split(left, right, "right");
+	expect(other.x).toBe(left.x);
+	expect(moved.x + moved.width).toBe(right.x + right.width);
 	expect(geometry.split(left, right, "top")[0].height).toBe(296);
 });
 test("左端からの伸縮は右端を保ち、縦横比を固定できる", () => {
-	const box = geometry.resize(left, "w", -160, 0, true);
+	const box = geometry.resize(left, "w", { dx: -160, dy: 0 }, true);
 	expect(box.x + box.width).toBe(328);
 	expect(box.height).toBe(900);
 });

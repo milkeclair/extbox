@@ -4,15 +4,21 @@ import type { Layout } from "./canvas";
 
 test("列幅を変更して隣の列の開始位置がずれても、指定した左端へ合わせる", () => {
 	const node = {
-		getBoundingClientRect: () => ({ x: -150, y: 10, width: 500, height: 400 }),
-	} as HTMLElement;
-	const view = {
-		layout: new Map() as Layout,
-		apply(next: Layout) {
+		getBoundingClientRect: () => ({
+			x: -150,
+			y: 10,
+			width: 500,
+			height: 400,
+		}),
+	};
+	const view: {
+		layout: Layout<typeof node>;
+		apply: (next: Layout<typeof node>) => void;
+	} = {
+		layout: new Map(),
+		apply(next: Layout<typeof node>) {
 			this.layout = next;
 		},
-		stop() {},
-		moving: false,
 	};
 	const previous = view.layout;
 	const proposed = new Map([[node, { x: -650, width: 500 }]]);

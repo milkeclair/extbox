@@ -1,10 +1,7 @@
 import { detect } from "./detect";
 export function range(
 	host: HTMLElement,
-	x: number,
-	y: number,
-	right: number,
-	bottom: number,
+	{ x, y, right, bottom }: Pick<DOMRect, "x" | "y" | "right" | "bottom">,
 ) {
 	const candidates = new Set<HTMLElement>();
 	for (const dx of [0.15, 0.5, 0.85]) {
@@ -19,5 +16,6 @@ export function range(
 			}
 		}
 	}
+
 	return [...candidates];
 }

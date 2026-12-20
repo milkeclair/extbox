@@ -3,10 +3,11 @@ import type { Layout } from "./canvas";
 export function history(initial: Layout) {
 	const past: Layout[] = [];
 	const future: Layout[] = [];
-	const state = { current: initial };
+	const timeline = { current: initial };
+
 	return {
 		get current() {
-			return state.current;
+			return timeline.current;
 		},
 		get canUndo() {
 			return past.length > 0;
@@ -15,31 +16,31 @@ export function history(initial: Layout) {
 			return future.length > 0;
 		},
 		commit(next: Layout) {
-			if (next === state.current) {
+			if (next === timeline.current) {
 				return;
 			}
-			past.push(state.current);
+			past.push(timeline.current);
 			if (past.length > 50) {
 				past.shift();
 			}
 			future.length = 0;
-			state.current = next;
+			timeline.current = next;
 		},
 		undo() {
 			const previous = past.pop();
 			if (!previous) {
 				return;
 			}
-			future.push(state.current);
-			state.current = previous;
+			future.push(timeline.current);
+			timeline.current = previous;
 		},
 		redo() {
 			const next = future.pop();
 			if (!next) {
 				return;
 			}
-			past.push(state.current);
-			state.current = next;
+			past.push(timeline.current);
+			timeline.current = next;
 		},
 	};
 }
