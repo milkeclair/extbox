@@ -10,7 +10,7 @@ export function GeneralSettings({ data, run }: SettingsProps) {
 				<SyncedSwitch
 					name="menus"
 					label="対応するアクションを右クリックメニューに表示"
-					checked={data.settings.menus}
+					checked={data.settings.menus === true}
 					run={run}
 				/>
 			</Card>

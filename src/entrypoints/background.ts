@@ -50,7 +50,8 @@ async function reconcile() {
 
 	for (const feature of features) {
 		try {
-			const active = settings[feature.id] && (await hasPermissions(feature));
+			const active =
+				settings[feature.id] === true && (await hasPermissions(feature));
 
 			updateBackground(feature, active);
 			if (active && settings.menus) registerMenu(feature);

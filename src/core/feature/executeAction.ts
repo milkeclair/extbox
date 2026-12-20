@@ -1,4 +1,5 @@
 import { hasPermissions } from "../permissions/hasPermissions";
+import { featureValues } from "../storage/featureValues";
 import { readEffectiveSettings } from "../storage/readEffectiveSettings";
 import type { Feature } from "./defineFeature";
 import { matchesSite } from "./matches";
@@ -17,12 +18,10 @@ export async function executeAction(feature: Feature, url?: string) {
 	if (!matchesSite(feature.matches, url))
 		throw Error("対象サイトで実行してください");
 
-	const options = Object.fromEntries(
-		Object.keys(feature.settings ?? {}).map((key) => [
-			key,
-			effectiveSettings[`${feature.id}.${key}`],
-		]),
+	const options = featureValues(
+		feature.id,
+		feature.settings ?? {},
+		effectiveSettings,
 	);
-
 	await feature.action.run(url, options);
 }

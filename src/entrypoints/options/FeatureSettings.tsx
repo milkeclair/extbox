@@ -18,15 +18,16 @@ export function FeatureSettings({
 	const { id, name, permissions = [], matches = [] } = feature;
 	const Panel = panels[id] ?? Fragment;
 
-	const rows = Object.entries(feature.settings ?? {}).map(([key, label]) => {
+	const rows = Object.entries(feature.settings ?? {}).map(([key, value]) => {
+		if (typeof value !== "boolean") return null;
 		const settingName = `${id}.${key}`;
 
 		return (
 			<SyncedSwitch
 				key={settingName}
 				name={settingName}
-				label={label}
-				checked={settings[settingName]}
+				label={key}
+				checked={settings[settingName] === true}
 				run={run}
 			/>
 		);

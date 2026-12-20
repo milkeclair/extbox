@@ -1,7 +1,7 @@
 import type { Feature } from "../../core/feature/defineFeature";
 import { disableFeature } from "../../core/feature/disableFeature";
 import { enableFeature } from "../../core/feature/enableFeature";
-import type { Preferences } from "../../core/storage/defaultSettings";
+import type { Preferences } from "../../core/storage/featureValues";
 import { Card } from "../../ui/components/Card";
 import { SettingRow } from "../../ui/components/SettingRow";
 import { Switch } from "../../ui/components/Switch";
@@ -18,7 +18,7 @@ export interface FeatureCardProps {
 
 export function FeatureCard(props: FeatureCardProps) {
 	const { feature, settings, granted, run } = props;
-	const enabled = settings[feature.id];
+	const enabled = settings[feature.id] === true;
 
 	function handleToggle(checked: boolean) {
 		run(

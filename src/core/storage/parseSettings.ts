@@ -1,16 +1,14 @@
 import { defaultSettings } from "./defaultSettings";
+import { validateValue } from "./validateValue";
 
-export function parseSettings(input: unknown) {
+export function parseSettings(input: unknown, defaults = defaultSettings()) {
 	if (!input || typeof input !== "object" || Array.isArray(input))
 		throw Error("設定ファイルが不正です");
 
-	const settings = defaultSettings();
+	const settings = { ...defaults };
 
 	for (const [key, value] of Object.entries(input)) {
-		if (!Object.hasOwn(settings, key) || typeof value !== "boolean")
-			throw Error("不明な設定です");
-
-		settings[key] = value;
+		settings[key] = validateValue(defaults, key, value);
 	}
 
 	return settings;
