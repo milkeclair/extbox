@@ -40,3 +40,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/release/prepare.sh >> "$GITHUB_OUTPUT"
+
+      - name: Prepare source and check draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.draft.outputs.version }}
+        run: bash scripts/release/source.sh "$VERSION"
+
+      - name: Sign and verify the package for self-distribution
+        timeout-minutes: 35
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          VERSION: ${{ steps.draft.outputs.version }}
+        run: bash scripts/release/sign.sh "$VERSION"
