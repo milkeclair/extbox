@@ -81,16 +81,11 @@ function keyboard(options: Events) {
 }
 
 export function events(options: Events) {
-	const { ui, items, controls, cancelDrag, modify, signal } = options;
+	const { ui, items, controls, cancelDrag, signal } = options;
 	const { layer } = ui;
 	keyboard(options);
 	layer.onlostpointercapture = cancelDrag;
 	layer.onpointercancel = cancelDrag;
-	layer.ondblclick = (event) => {
-		if (event.target instanceof HTMLElement && event.target.dataset.edge) {
-			modify({ width: undefined, height: undefined });
-		}
-	};
 	window.addEventListener("blur", cancelDrag, { signal });
 	window.addEventListener(
 		"resize",

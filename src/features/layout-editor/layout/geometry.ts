@@ -1,10 +1,4 @@
 const gap = 8;
-const adjacentLimit = 64;
-const edgeRatio = 0.18;
-const splitWidth = 200;
-const splitHeight = 150;
-
-const midpoint = 0.5;
 const minWidth = 88;
 const minHeight = 60;
 
@@ -14,33 +8,9 @@ export interface Box {
 	width: number;
 	height: number;
 }
-export type Drop = "left" | "right" | "top" | "bottom" | "swap";
-
 // DOMRect の座標はプロトタイプ上にあるので、展開の前に値を取り出す。
 function snapshot({ x, y, width, height }: Box): Box {
 	return { x, y, width, height };
-}
-
-interface SplitOptions {
-	source: Box;
-	target: Box;
-	edge: Exclude<Drop, "swap">;
-}
-
-function split({ source, target, edge }: SplitOptions): [Box, Box] {
-	const horizontal = edge === "left" || edge === "right";
-	const size = horizontal ? "width" : "height";
-	const start = horizontal ? "x" : "y";
-	const adjacent =
-		Math.abs(source[start] + source[size] - target[start]) < adjacentLimit ||
-		Math.abs(target[start] + target[size] - source[start]) < adjacentLimit;
-
-	const area = adjacent ? bounds([source, target]) : target;
-	const half = Math.floor((area[size] - gap) / 2);
-	const first = { ...area, [size]: half };
-	const last = { ...first, [start]: area[start] + half + gap };
-
-	return edge === "left" || edge === "top" ? [first, last] : [last, first];
 }
 
 function bounds(boxes: Box[]): Box {
@@ -89,56 +59,35 @@ function swap(source: Box, target: Box): [Box, Box] {
 }
 
 interface DockOptions {
+	width?: number;
 	parent: Box;
 	side: Box;
 	isLeft: boolean;
 	height: number;
 }
 
-function docked({ parent, side, isLeft, height }: DockOptions) {
-	const [column, slot] =
-		side.x < parent.x === isLeft ? [parent, side] : swap(parent, side);
-	const target = {
-		x: slot.x - (column.x - parent.x) + gap,
-		y: Math.max(parent.y, side.y),
-		width: slot.width - 2 * gap,
-		height,
+function docked({
+	parent,
+	side,
+	isLeft,
+	height,
+	width = side.width,
+}: DockOptions) {
+	const left = Math.min(parent.x, side.x);
+	const right = Math.max(parent.x + parent.width, side.x + side.width);
+	const columnWidth = parent.width + side.width - width;
+	const column = {
+		...parent,
+		x: isLeft ? right - columnWidth : left,
+		width: columnWidth,
 	};
 
-	return { column, target };
-}
+	const slotX = isLeft ? left : right - width;
+	const top = Math.max(parent.y, side.y);
+	const target = { x: slotX + gap, y: top, width: width - 2 * gap, height };
+	const suggestions = { ...side, x: slotX, y: top + height + gap, width };
 
-interface ZoneOptions {
-	box: Box;
-	x: number;
-	y: number;
-	viewportHeight?: number;
-}
-
-function zone({ box, x, y, viewportHeight = Infinity }: ZoneOptions): Drop {
-	const horizontal = (x - box.x) / box.width;
-	// 長いコメント欄でも、見えている範囲の中央へ落とせば交換できる。
-	const top = Math.max(0, box.y);
-	const height = Math.min(viewportHeight, box.y + box.height) - top;
-	const vertical = (y - top) / height;
-	const margin = Math.min(horizontal, 1 - horizontal, vertical, 1 - vertical);
-
-	if (margin > edgeRatio) {
-		return "swap";
-	}
-
-	if (
-		(margin === horizontal || margin === 1 - horizontal) &&
-		box.width >= splitWidth
-	) {
-		return horizontal < midpoint ? "left" : "right";
-	}
-
-	if (box.height >= splitHeight) {
-		return vertical < midpoint ? "top" : "bottom";
-	}
-
-	return "swap";
+	return { column, target, suggestions };
 }
 
 interface AdjustmentOptions {
@@ -186,4 +135,4 @@ function resize({ box, edge, delta: { dx, dy }, keepRatio }: ResizeOptions) {
 	};
 }
 
-export const geometry = { docked, snapshot, bounds, swap, split, zone, resize };
+export const geometry = { docked, snapshot, bounds, swap, resize };

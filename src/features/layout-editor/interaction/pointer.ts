@@ -6,13 +6,13 @@ import { drawRange } from "../selection/drawRange";
 import { highlight } from "../selection/highlight";
 import { hoverSelection } from "../selection/hover";
 import { drag } from "./drag";
+import { restriction } from "./restriction";
 
 const dragThreshold = 5;
 
 interface Controls {
 	ui: Surface;
 	view: ReturnType<typeof canvas>;
-	motion: boolean;
 	selection: HTMLElement[];
 	select: (items: HTMLElement[]) => void;
 	commit: (layout: Layout) => void;
@@ -74,12 +74,13 @@ function begin(session: Session, event: PointerEvent) {
 		return;
 	}
 
-	if (
-		gesture.edge !== "range" &&
-		selection.some((node) => view.layout.get(node)?.locked)
-	) {
+	const message = selection
+		.map((node) => restriction(view.layout.get(node), selection.length))
+		.find(Boolean);
+
+	if (gesture.edge !== "range" && message) {
 		gesture.edge = undefined;
-		ui.say("位置を固定中です。調整から解除できます");
+		ui.say(message);
 
 		return;
 	}
@@ -89,7 +90,7 @@ function begin(session: Session, event: PointerEvent) {
 }
 
 function update(session: Session, event: PointerEvent) {
-	const { ui, gesture, selection, view, select, motion } = session;
+	const { ui, gesture, selection, view, select } = session;
 	const { layer, host } = ui;
 	const { start, edge } = gesture;
 
@@ -122,7 +123,6 @@ function update(session: Session, event: PointerEvent) {
 		edge,
 		view,
 		host,
-		motion,
 	}).move;
 	const preview = gesture.move(event, event.type === "pointerup");
 	gesture.result = preview.result;

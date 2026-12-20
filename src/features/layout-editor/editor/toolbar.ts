@@ -1,9 +1,10 @@
-import type { Layout } from "../layout/canvas";
+import type { canvas, Layout } from "../layout/canvas";
 import type { history } from "../layout/history";
 import { properties } from "./properties";
 import type { Surface } from "./surface";
 
 interface Options {
+	view: ReturnType<typeof canvas>;
 	ui: Surface;
 	edits: ReturnType<typeof history>;
 	items: HTMLElement[];
@@ -62,7 +63,13 @@ export function toolbar(options: Options) {
 
 	function details() {
 		if (adjust.ariaPressed === "true") {
-			properties({ ui, items, layout: edits.current, commit });
+			properties({
+				ui,
+				items,
+				layout: edits.current,
+				commit,
+				view: options.view,
+			});
 		}
 	}
 

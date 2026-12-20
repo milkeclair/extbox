@@ -6,27 +6,53 @@ export interface Patch {
 	y?: number;
 	width?: number;
 	height?: number;
-	scale?: number;
 	hidden?: boolean;
-	reserved?: boolean;
-	fixed?: boolean;
-	collapse?: boolean;
+	docked?: boolean;
+	inset?: number;
+	column?: boolean;
 	scroll?: boolean;
 	group?: string;
 	locked?: boolean;
-	relative?: boolean;
 }
 export type Layout<ElementType = HTMLElement> = Map<ElementType, Patch>;
 
 interface Transition {
 	changed: HTMLElement[];
 	before: DOMRect[];
-	dragging: HTMLElement[];
+	animations: Map<HTMLElement, Animation>;
 }
 
 interface ApplyOptions {
 	shouldAnimate?: boolean;
-	dragging?: HTMLElement[];
+}
+
+function animate({ changed, before, animations }: Transition) {
+	const after = changed.map((node) => node.getBoundingClientRect());
+
+	const moving = changed.filter(
+		(_node, index) =>
+			before[index].x !== after[index].x || before[index].y !== after[index].y,
+	);
+
+	for (const [index, node] of changed.entries()) {
+		if (
+			!before[index].width ||
+			moving.some((parent) => parent !== node && parent.contains(node))
+		) {
+			continue;
+		}
+
+		const animation = settle({
+			element: node,
+			from: before[index],
+			to: after[index],
+		});
+
+		if (animation) {
+			animations.set(node, animation);
+			animation.onfinish = () => animations.delete(node);
+		}
+	}
 }
 
 export function canvas() {
@@ -34,10 +60,7 @@ export function canvas() {
 	const animations = new Map<HTMLElement, Animation>();
 	const current: { layout: Layout } = { layout: new Map() };
 
-	function apply(
-		next: Layout,
-		{ shouldAnimate = false, dragging = [] }: ApplyOptions = {},
-	) {
+	function apply(next: Layout, { shouldAnimate = false }: ApplyOptions = {}) {
 		const changed = [
 			...new Set([...current.layout.keys(), ...next.keys()]),
 		].filter((node) => current.layout.get(node) !== next.get(node));
@@ -63,28 +86,7 @@ export function canvas() {
 			return;
 		}
 
-		animate({ changed, before, dragging });
-	}
-
-	function animate({ changed, before, dragging }: Transition) {
-		const after = changed.map((node) => node.getBoundingClientRect());
-
-		for (const [index, node] of changed.entries()) {
-			if (!before[index].width || dragging.includes(node)) {
-				continue;
-			}
-
-			const animation = settle({
-				element: node,
-				from: before[index],
-				to: after[index],
-			});
-
-			if (animation) {
-				animations.set(node, animation);
-				animation.onfinish = () => animations.delete(node);
-			}
-		}
+		animate({ changed, before, animations });
 	}
 
 	return {

@@ -1,11 +1,10 @@
 import { align } from "../layout/align";
 import type { canvas, Layout } from "../layout/canvas";
+import { dock } from "../layout/dock";
 import { type Box, geometry } from "../layout/geometry";
+import { neighbor } from "../layout/neighbor";
 import { place } from "../layout/place";
-import { type DropResult, drop } from "./drop";
-import { snap } from "./snap";
-
-const snapLimit = 80;
+import { drop } from "./drop";
 
 interface DragOptions {
 	items: HTMLElement[];
@@ -13,22 +12,6 @@ interface DragOptions {
 	edge?: string;
 	view: ReturnType<typeof canvas>;
 	host: HTMLElement;
-	motion: boolean;
-}
-
-const labels = {
-	left: "左に分割",
-	right: "右に分割",
-	top: "上に分割",
-	bottom: "下に分割",
-	swap: "入れ替え",
-};
-
-interface Session extends DragOptions {
-	initial: Layout;
-	boxes: Box[];
-	area: Box;
-	siblings: DOMRect[];
 }
 
 interface Preview {
@@ -37,157 +20,170 @@ interface Preview {
 	target?: Box;
 }
 
-interface ResizeOptions {
-	session: Session;
-	edge: string;
-	event: PointerEvent;
+interface Placement {
+	boxes: Map<HTMLElement, Box>;
+	area: Box;
+	target: Box;
 }
 
-function resize({ session, edge, event }: ResizeOptions) {
-	const { area, items, boxes, view, initial, start } = session;
-	const next = new Map(initial);
-	const delta = {
-		dx: event.clientX - start.clientX,
-		dy: event.clientY - start.clientY,
-	};
-
+// 複数選択はブロック間の比率を保ったまま配置先に収める。
+function destinations({ boxes, area, target }: Placement) {
+	const scaleX = target.width / area.width;
+	const scaleY = target.height / area.height;
 	const targets = new Map<HTMLElement, Box>();
-	const resized = geometry.resize({
-		box: area,
-		edge,
-		delta,
-		keepRatio: event.shiftKey,
-	});
-	const scaleX = resized.width / area.width;
-	const scaleY = resized.height / area.height;
 
-	items.forEach((node, index) => {
-		const box = boxes[index];
-		const to = {
-			x: resized.x + (box.x - area.x) * scaleX,
-			y: resized.y + (box.y - area.y) * scaleY,
+	for (const [node, box] of boxes) {
+		targets.set(node, {
+			x: target.x + (box.x - area.x) * scaleX,
+			y: target.y + (box.y - area.y) * scaleY,
 			width: box.width * scaleX,
 			height: box.height * scaleY,
-		};
-		targets.set(node, to);
-		next.set(node, place({ layout: initial, node, from: box, to }));
-	});
-
-	const result = align({ view, layout: next, targets, isPreview: true });
-	view.apply(result);
-
-	return { result, label: "サイズ変更　Shift で比率を固定" };
-}
-
-interface MovementOptions {
-	session: Session;
-	event: PointerEvent;
-	isFree: boolean;
-}
-
-function movement({ session, event, isFree }: MovementOptions) {
-	const { start, area, siblings } = session;
-	const dx = event.clientX - start.clientX;
-	const dy = event.clientY - start.clientY;
-
-	const horizontal = event.shiftKey && Math.abs(dx) > Math.abs(dy);
-	const x = event.shiftKey && !horizontal ? 0 : dx;
-	const y = horizontal ? 0 : dy;
-
-	if (isFree) {
-		return { x, y };
+		});
 	}
 
-	const snapped = snap({ ...area, x: area.x + x, y: area.y + y }, siblings);
-
-	return { x: x + snapped.x, y: y + snapped.y };
+	return targets;
 }
 
-interface Translation {
-	session: Session;
-	event: PointerEvent;
-	hit: DropResult;
-	isFinal: boolean;
+interface Changes {
+	view: DragOptions["view"];
+	initial: Layout;
+	boxes: Map<HTMLElement, Box>;
 }
 
-function translate({ session, event, hit, isFinal }: Translation) {
-	const { initial, items, view, boxes, motion } = session;
-	const { changed, proposal } = hit;
-	const offset = movement({
-		session,
-		event,
-		isFree: event.altKey || Boolean(proposal),
-	});
-	const preview = new Map(initial);
-	const result = new Map(initial);
-	items.forEach((item, index) => {
-		const box = boxes[index];
-		const position = { ...box, x: box.x + offset.x, y: box.y + offset.y };
-		preview.set(
-			item,
-			place({ layout: initial, node: item, from: box, to: position }),
-		);
-		result.set(
-			item,
-			place({
-				layout: initial,
-				node: item,
-				from: box,
-				to: proposal?.target ?? position,
-			}),
-		);
-	});
+function prepare({ view, initial, boxes }: Changes) {
+	return function apply(targets: Map<HTMLElement, Box>, isFinal: boolean) {
+		if (!isFinal) {
+			return initial;
+		}
 
-	// 分割中に相手の幅を変えると、判定に使う領域も動いてしまう。
-	if (proposal?.zone === "swap") {
-		preview.set(proposal.node, proposal.patch);
-	}
+		const layout = new Map(initial);
 
-	view.apply(preview, { shouldAnimate: changed && motion, dragging: items });
+		for (const [node, to] of targets) {
+			const from =
+				boxes.get(node) ?? geometry.snapshot(node.getBoundingClientRect());
+			layout.set(node, place({ layout: initial, node, from, to }));
+		}
 
-	if (!proposal) {
-		return { result, label: "自由移動　Alt で吸着を解除" };
-	}
-
-	const { target, node, neighbor, patch, zone } = proposal;
-	result.set(node, patch);
-	const destinations = new Map([
-		[items[0], target],
-		[node, neighbor],
-	]);
-
-	return {
-		result:
-			isFinal && zone !== "swap"
-				? align({ view, layout: result, targets: destinations })
-				: result,
-		target,
-		label: labels[zone],
+		return align({ view, layout, targets });
 	};
+}
+
+function measure({ items, view, host }: DragOptions) {
+	const initial = view.layout;
+	const boxes = new Map(
+		items.map((node) => [
+			node,
+			geometry.snapshot(node.getBoundingClientRect()),
+		]),
+	);
+	const area = geometry.bounds([...boxes.values()]);
+	const locate = drop({ host, items, initial, source: area });
+	const slot =
+		items.length === 1
+			? dock({ item: items[0], layout: initial, view })
+			: undefined;
+
+	const isDocked = items.some((item) => initial.get(item)?.docked);
+
+	return { initial, boxes, area, locate, slot, isDocked };
+}
+
+type Measured = ReturnType<typeof measure>;
+
+function resizeDrag(options: DragOptions, measured: Measured) {
+	const { start, edge = "", view, items } = options;
+	const { area, slot, boxes, isDocked, initial } = measured;
+	const apply = prepare({ view, initial, boxes });
+	const resizeNeighbor =
+		items.length === 1
+			? neighbor({ item: items[0], layout: initial, box: area })
+			: undefined;
+
+	function move(event: PointerEvent, isFinal = false): Preview {
+		const delta = {
+			dx: event.clientX - start.clientX,
+			dy: event.clientY - start.clientY,
+		};
+		const target = geometry.resize({
+			box: area,
+			edge,
+			delta,
+			keepRatio: event.shiftKey,
+		});
+
+		if (slot && isDocked) {
+			const plan = slot.arrange({
+				isLeft: slot.isLeft,
+				height: target.height,
+				widthDelta: target.width - area.width,
+			});
+
+			return {
+				target: plan.target,
+				label: "サイズ変更",
+				result: isFinal ? plan.commit() : initial,
+			};
+		}
+
+		const pair = resizeNeighbor?.(target);
+		const current = pair?.current ?? target;
+		const targets = destinations({ boxes, area, target: current });
+
+		if (pair && current.width !== area.width) {
+			targets.set(pair.node, pair.adjacent);
+		}
+
+		return {
+			result: apply(targets, isFinal),
+			target: current,
+			label: "サイズ変更",
+		};
+	}
+
+	return { move };
 }
 
 export function drag(options: DragOptions) {
-	const { items, view, host, edge } = options;
+	const { view, edge } = options;
 	view.stop();
-	const initial = view.layout;
-	const boxes = items.map((node) =>
-		geometry.snapshot(node.getBoundingClientRect()),
-	);
-	const area = geometry.bounds(boxes);
-	const siblings = Array.from(items[0].parentElement?.children ?? [])
-		.filter((node) => node instanceof HTMLElement && !items.includes(node))
-		.slice(0, snapLimit)
-		.map((node) => node.getBoundingClientRect());
+	const measured = measure(options);
+	const { initial, boxes, area, locate, slot, isDocked } = measured;
 
-	const session = { ...options, initial, boxes, area, siblings };
-	const locate = drop({ host, items, initial, source: boxes[0] });
+	if (edge) {
+		return resizeDrag(options, measured);
+	}
+
+	const apply = prepare({ view, initial, boxes });
+	const unchanged = {
+		result: initial,
+		label: "移動先のブロックを選んでください",
+	};
 
 	function move(event: PointerEvent, isFinal = false): Preview {
-		if (edge) {
-			return resize({ session, edge, event });
+		const placement = slot?.preview(event);
+
+		if (placement) {
+			return {
+				target: placement.target,
+				label: placement.label,
+				result: isFinal ? placement.commit() : initial,
+			};
 		}
 
-		return translate({ session, event, hit: locate(event), isFinal });
+		const hit = locate(event);
+
+		if (!hit || isDocked) {
+			return unchanged;
+		}
+
+		const targets = destinations({ boxes, area, target: hit.target });
+		targets.set(hit.node, hit.neighbor);
+
+		return {
+			result: apply(targets, isFinal),
+			target: hit.target,
+			label: hit.label,
+		};
 	}
 
 	return { move };

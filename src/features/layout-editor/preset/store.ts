@@ -7,8 +7,6 @@ const presetBudget = 8000;
 export interface Preset {
 	name: string;
 	pattern: string;
-	width: number;
-	height: number;
 	entries: { selector: string; patch: Patch }[];
 }
 const key = () => `layout-editor:${location.origin}`;
@@ -40,8 +38,6 @@ function capture({ name, pattern, layout }: CaptureOptions): Preset {
 	return {
 		name: name.trim(),
 		pattern,
-		width: innerWidth,
-		height: innerHeight,
 		entries,
 	};
 }
@@ -56,20 +52,7 @@ function restore(preset: Preset) {
 			return;
 		}
 
-		const sx = innerWidth / preset.width,
-			sy = innerHeight / preset.height;
-		layout.set(
-			target,
-			patch.relative
-				? {
-						...patch,
-						x: (patch.x ?? 0) * sx,
-						y: (patch.y ?? 0) * sy,
-						width: patch.width && patch.width * sx,
-						height: patch.height && patch.height * sy,
-					}
-				: patch,
-		);
+		layout.set(target, patch);
 	}
 
 	return layout;

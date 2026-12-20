@@ -27,22 +27,9 @@ export function paint(node: HTMLElement, patch: Patch) {
 type SetStyle = (name: string, value: string) => void;
 
 function position(patch: Patch, set: SetStyle) {
-	const detached = patch.fixed || patch.collapse;
 	set("transition-property", "none");
 
-	if (detached) {
-		set("position", patch.fixed ? "fixed" : "absolute");
-		set("right", "auto");
-		set("bottom", "auto");
-		set("top", "0");
-		set("left", "0");
-
-		for (const side of ["top", "right", "bottom", "left"]) {
-			set(`margin-${side}`, "0");
-		}
-	}
-
-	if (patch.x || patch.y || detached) {
+	if (patch.x || patch.y) {
 		set("translate", `${patch.x ?? 0}px ${patch.y ?? 0}px`);
 	}
 }
@@ -67,22 +54,12 @@ function dimensions(patch: Patch, set: SetStyle) {
 		set("flex-shrink", "0");
 		set("flex-basis", "auto");
 	}
-
-	if (patch.scale) {
-		set("transform-origin", "top left");
-		set("scale", String(patch.scale));
-	}
 }
 
 function appearance(patch: Patch, set: SetStyle) {
-	if (patch.scroll) {
+	if (patch.scroll || patch.docked) {
 		set("overflow-x", "auto");
 		set("overflow-y", "auto");
-	}
-
-	if (patch.reserved) {
-		set("visibility", "hidden");
-		set("overflow", "hidden");
 	}
 
 	if (patch.hidden) {

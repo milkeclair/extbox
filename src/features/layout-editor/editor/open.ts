@@ -11,7 +11,6 @@ interface Editor {
 	view: ReturnType<typeof canvas>;
 	edits: ReturnType<typeof history>;
 	items: HTMLElement[];
-	motion: boolean;
 }
 
 interface SelectionOptions {
@@ -125,7 +124,7 @@ export function openEditor({
 	const controller = new AbortController();
 	const { signal } = controller;
 
-	const editor = { view, edits, items, ui, motion: hasMotion };
+	const editor = { view, edits, items, ui };
 	const actions = changes(editor, refresh);
 	const controls = pointer({
 		...editor,
@@ -149,7 +148,7 @@ export function openEditor({
 		select([...items]);
 		track();
 		ui.say(
-			"ホイールで階層選択 ・ Shift で複数選択 ・ Alt で自由移動 ・ Esc で解除",
+			"ホイールで階層選択 ・ Shift で複数選択 ・ ドラッグで入れ替え ・ Esc で解除",
 		);
 	}
 
