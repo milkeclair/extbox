@@ -72,11 +72,17 @@ function drop({ host, items, initial }: DropOptions) {
 	const managed = members(initial);
 
 	return ({ clientX: x, clientY: y }: PointerEvent) => {
-		const hit = detect({ x, y, host, ignore: items });
-		const node =
-			hit.path.find((item) => managed.includes(item)) ??
-			hit.path.find((item) => item.parentElement === items[0].parentElement) ??
-			hit.path[hit.index];
+		const columns = host.hasAttribute("data-columns");
+		const hit = detect({ x, y, host, ignore: items, columns });
+		const node = columns
+			? hit.path[hit.index]
+			: (hit.path
+					.slice(0, hit.index + 1)
+					.find((item) => managed.includes(item)) ??
+				hit.path.find(
+					(item) => item.parentElement === items[0].parentElement,
+				) ??
+				hit.path[hit.index]);
 
 		if (!node) {
 			return;
@@ -94,6 +100,7 @@ function drop({ host, items, initial }: DropOptions) {
 			selected: items.map((item) => ctx.nodes.indexOf(item)),
 			target: ctx.nodes.indexOf(node),
 			position: side,
+			heights: (index) => ctx.nodes[index].getBoundingClientRect().height,
 		});
 		const preview = next === undefined ? undefined : plan(ctx, next);
 

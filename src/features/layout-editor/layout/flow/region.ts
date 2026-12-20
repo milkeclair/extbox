@@ -116,7 +116,7 @@ export function region(layout: Layout, items: HTMLElement[]) {
 
 	if (
 		!items.every((item) => members.includes(nodes.indexOf(item))) ||
-		conflict(ctx, members)
+		!replaceable(ctx, members)
 	) {
 		return;
 	}
@@ -153,24 +153,36 @@ function span(parent: HTMLElement, items: HTMLElement[]) {
 	});
 }
 
-function conflict({ nodes, layout }: Context, members: number[]) {
+// 既に並べ替えた列の中を編集するときは、列の配置を子の配置へ引き継ぐ。
+// プリセット内の番号を変えないよう、元の列は Map に残す。
+function replaceable({ nodes, layout }: Context, members: number[]) {
 	const selected = members.map((index) => nodes[index]);
 
-	const intersects = (index: number) =>
-		selected.some(
-			(node) => node.contains(nodes[index]) || nodes[index].contains(node),
+	for (const { flow } of layout.values()) {
+		if (flow === undefined) {
+			continue;
+		}
+
+		const previous = arrange.leaves(flow).map((index) => nodes[index]);
+		const touches = previous.some((old) =>
+			selected.some((node) => node.contains(old) || old.contains(node)),
 		);
 
-	return [...layout.values()].some(({ flow }) => {
-		if (flow === undefined) {
+		if (!touches) {
+			continue;
+		}
+
+		if (!previous.every((old) => selected.some((node) => old.contains(node)))) {
 			return false;
 		}
 
-		const others = arrange.leaves(flow);
+		for (const old of previous) {
+			if (!selected.includes(old)) {
+				const patch = layout.get(old);
+				layout.set(old, { ...patch, flow: undefined, scroll: undefined });
+			}
+		}
+	}
 
-		return (
-			!others.every((index) => members.includes(index)) &&
-			others.some(intersects)
-		);
-	});
+	return true;
 }

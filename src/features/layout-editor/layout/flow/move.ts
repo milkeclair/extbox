@@ -1,14 +1,14 @@
 import { arrange, type Strip, type Tile } from "./arrange";
+import { insert } from "./insert";
 
 export type Position = "left" | "right" | "top" | "bottom" | "center";
-interface Move {
+export interface Move {
+	heights?: (index: number) => number;
 	selected?: number[];
 	source: number;
 	target: number;
 	position: Position;
 }
-
-const gap = 8;
 
 function replace(
 	tile: Tile,
@@ -92,16 +92,6 @@ function reorder(tree: Tile, change: Move): Strip | undefined {
 	}
 }
 
-function insert({ source, target, position }: Move): Strip {
-	const axis = direction(position);
-	const order =
-		position === "left" || position === "top"
-			? [source, target]
-			: [target, source];
-
-	return { axis, gap, parts: order.map((tile) => ({ tile, weight: 1 })) };
-}
-
 function single(tree: Tile, change: Move) {
 	const { source, target, position } = change;
 	const members = arrange.leaves(tree);
@@ -118,16 +108,21 @@ function single(tree: Tile, change: Move) {
 		return exchange(tree, change);
 	}
 
-	return (
-		reorder(tree, change) ??
-		replace(tree, (index) => {
-			if (index === source) {
-				return;
-			}
+	const ordered = reorder(tree, change);
 
-			return index === target ? insert(change) : index;
-		})
-	);
+	if (ordered) {
+		return ordered;
+	}
+
+	const insertion = insert(tree, change);
+
+	return replace(tree, (index) => {
+		if (index === source) {
+			return;
+		}
+
+		return index === insertion.target ? insertion.strip : index;
+	});
 }
 
 // 複数選択を一つの枝にまとめて移動し、その中の並びとサイズ比を保つ。

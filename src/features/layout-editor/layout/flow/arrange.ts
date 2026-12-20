@@ -2,10 +2,16 @@ import type { Box } from "../geometry";
 
 export type Axis = "width" | "height";
 export type Tile = number | Strip;
+interface Part {
+	tile: Tile;
+	weight: number;
+	heightRatio?: number;
+}
+
 export interface Strip {
 	axis: Axis;
 	gap: number;
-	parts: { tile: Tile; weight: number }[];
+	parts: Part[];
 }
 
 function leaves(tile: Tile): number[] {
@@ -21,9 +27,14 @@ function divide(strip: Strip, box: Box) {
 	const sum = parts.reduce((total, part) => total + part.weight, 0);
 	const cursor = { offset: box[start] };
 
-	return parts.map(({ tile, weight }) => {
+	return parts.map(({ tile, weight, heightRatio }) => {
 		const length = (available * weight) / sum;
 		const area = { ...box, [start]: cursor.offset, [axis]: length };
+
+		if (heightRatio !== undefined) {
+			area.height = box.height * heightRatio;
+		}
+
 		cursor.offset += length + gap;
 
 		return { tile, area };

@@ -27,6 +27,11 @@ function strip(branches: Branch[], axis: Axis): Branch | undefined {
 	const parts = ordered.map((child) => ({
 		tile: child.tile,
 		weight: child.box[axis],
+		// 短い列を隣の列の高さまで引き伸ばすと、交換対象外の下段まで動く。
+		heightRatio:
+			axis === "width" && child.box.height < box.height
+				? child.box.height / box.height
+				: undefined,
 	}));
 
 	return { box, tile: { axis, gap, parts } };
