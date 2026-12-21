@@ -1,0 +1,19 @@
+{
+	"typescript": {
+		"engines": ["biome", "compiler"],
+		"entries": [
+			"scripts/biome/{components,imports,storageKeys}.ts",
+			"scripts/build/main.ts",
+			"scripts/dev/main.ts",
+			"scripts/feature/create.ts",
+			"src/app/background/main.ts",
+			"src/app/view/App.tsx",
+			"src/features/*/content.{ts,tsx}",
+			"src/core/page/mount.ts",
+			"src/core/page/define.ts",
+			"src/core/feature/define.ts",
+			"src/ui/feature/useSettings.ts",
+			"src/ui/forms/{NumberInput,Select,TextInput}.tsx"
+		]
+	}
+}
