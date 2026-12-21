@@ -1,12 +1,8 @@
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { createManifest } from "@app/manifest";
+import { features } from "@generated/features";
 import { bundle } from "./bundle";
 import { bundlePage } from "./page";
-import { generate } from "./registry";
-
-// 静的 import では初回ビルド時に未生成のレジストリを解決してしまう。
-generate();
-const { features } = await import("@generated/features");
 
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist");
@@ -20,12 +16,12 @@ await Bun.write("dist/manifest.json", JSON.stringify(manifest, null, 2));
 await bundle({ file: "src/app/background/main.ts", name: "background" });
 
 for (const feature of features) {
-	if (feature.onDemand) {
+	if (feature.access?.onDemand) {
 		await bundle({
 			file: `src/features/${feature.id}/content.ts`,
 			name: `${feature.id}.content`,
 		});
-	} else if (feature.matches?.length) {
+	} else if (feature.access?.matches?.length) {
 		await bundlePage(feature);
 	}
 }

@@ -62,7 +62,7 @@ function invoke({ cwd, script, scenario, args = [] }: InvokeOptions) {
 	return result.exitCode;
 }
 
-function createDraft() {
+function createDraft(existing?: string) {
 	const cwd = mkdtempSync(join(tmpdir(), "extbox-signing-"));
 	const file = (name: string) => join(cwd, name);
 
@@ -74,6 +74,10 @@ function createDraft() {
 
 	write("dist/manifest.json");
 	write("dist/app.js");
+
+	if (existing) {
+		write(existing);
+	}
 
 	installFixtures(file);
 
@@ -104,7 +108,6 @@ function createDraft() {
 
 	return {
 		run,
-		write,
 		pending: () => existsSync(file("draft/signing-pending.txt")),
 		saved: () => existsSync(file("draft/extbox-0.1.0.xpi")),
 		attempts: () =>
@@ -138,8 +141,7 @@ for (const scenario of ["missing", "unavailable", "reserve_failed"]) {
 }
 
 test("手動で添付された XPI は自動公開しない", () => {
-	using draft = createDraft();
-	draft.write("draft/extbox-0.1.0.xpi");
+	using draft = createDraft("draft/extbox-0.1.0.xpi");
 	expect(draft.run("source")).not.toBe(0);
 });
 

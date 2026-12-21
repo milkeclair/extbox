@@ -1,5 +1,5 @@
 import { listenMenus } from "@core/menu/listen";
-import { shortcutKey } from "@core/shortcut/browser/key";
+import { shortcutPrefix } from "@core/shortcut/browser/key";
 import { listenCommands } from "@core/shortcut/browser/listen";
 import { features } from "@generated/features";
 import { reconcile } from "./reconcile";
@@ -18,7 +18,7 @@ browser.storage.sync.onChanged.addListener((changes) => {
 		Object.keys(changes).some(
 			(key) =>
 				key === "menus" ||
-				shortcutKey.matches(key) ||
+				key.startsWith(shortcutPrefix) ||
 				features.some(({ id }) => id === key),
 		)
 	) {

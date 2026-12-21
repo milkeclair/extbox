@@ -1,13 +1,15 @@
 import { type ChangeEvent, useRef } from "react";
 import { Button } from "./Button";
 
-interface Props {
+export function FileButton({
+	label,
+	accept,
+	onSelect,
+}: {
 	label: string;
 	accept: string;
 	onSelect: (file: File) => void;
-}
-
-export function FileButton({ label, accept, onSelect }: Props) {
+}) {
 	const fileInput = useRef<HTMLInputElement>(null);
 
 	function handleImport(event: ChangeEvent<HTMLInputElement>) {

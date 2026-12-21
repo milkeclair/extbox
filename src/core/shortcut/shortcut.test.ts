@@ -24,8 +24,7 @@ test("Mac の Command と他の OS の Ctrl を同じ値で保存する", () => 
 
 const feature = {
 	id: "reader",
-	name: "例",
-	description: "",
+	info: { name: "例", description: "" },
 	action: { title: "開く", command: true, async run() {} },
 	commands: { next: { title: "次へ", shortcut: "Alt+Right", async run() {} } },
 };

@@ -3,7 +3,7 @@ import type { Feature } from "@core/feature/define";
 const running = new Map<string, undefined | (() => void)>();
 
 export function updateBackground(
-	{ id, background }: Feature,
+	{ id, background }: Pick<Feature, "id" | "background">,
 	isActive: boolean,
 ) {
 	if (isActive) {

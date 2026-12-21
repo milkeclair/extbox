@@ -1,23 +1,27 @@
+import type { Feature } from "@core/feature/define";
 import { updateFeatureSettings } from "@core/settings/feature/update";
 import { featureValues, type Preferences } from "@core/settings/feature/values";
-import { useContext } from "react";
-import { FeatureContext } from "./Context";
 
-export function useFeatureSettings<T extends Preferences>(feature: {
-	settings: T;
-}) {
-	const context = useContext(FeatureContext);
+export interface PanelProps {
+	feature: Pick<Feature, "id" | "settings">;
+	settings: Preferences;
+	run: (task: Promise<unknown>) => void;
+}
 
-	if (!context || context.feature.settings !== feature.settings) {
+export function panelSettings<T extends Preferences>(
+	feature: { settings: T },
+	panel: PanelProps,
+) {
+	if (panel.feature.settings !== feature.settings) {
 		throw Error("このパネルの機能定義を指定してください");
 	}
 
-	const { id } = context.feature;
-	const { run } = context;
+	const { id } = panel.feature;
+	const { run } = panel;
 	const settings = featureValues({
 		id,
 		defaults: feature.settings,
-		saved: context.settings,
+		saved: panel.settings,
 	});
 
 	function update(changes: Partial<T>) {

@@ -1,8 +1,14 @@
-import type { SettingsProps } from "@app/view/useSettings";
+import type { RunTask } from "@app/view/useSettings";
 import { Card } from "@ui/layout/Card";
 import { SyncedSwitch } from "./SyncedSwitch";
 
-export function GeneralSettings({ snapshot, run }: SettingsProps) {
+export function GeneralSettings({
+	hasMenus,
+	run,
+}: {
+	hasMenus: boolean;
+	run: RunTask;
+}) {
 	return (
 		<>
 			<h2>共通設定</h2>
@@ -10,7 +16,7 @@ export function GeneralSettings({ snapshot, run }: SettingsProps) {
 				<SyncedSwitch
 					name="menus"
 					label="対応するアクションを右クリックメニューに表示"
-					checked={snapshot.settings.menus === true}
+					checked={hasMenus}
 					run={run}
 				/>
 			</Card>

@@ -3,7 +3,11 @@ import { createManifest } from "@app/manifest";
 
 test("手動起動用のサイト権限は任意で、常時注入の対象には含めない", () => {
 	const manifest = createManifest([
-		{ id: "editor", name: "Editor", description: "", onDemand: true },
+		{
+			id: "editor",
+			info: { name: "Editor", description: "" },
+			access: { onDemand: true },
+		},
 	]);
 	expect(manifest.permissions).toContain("scripting");
 	expect(manifest.optional_host_permissions).toEqual([
@@ -16,15 +20,28 @@ test("手動起動用のサイト権限は任意で、常時注入の対象に�
 
 const feature = {
 	id: "reader",
-	name: "例",
-	description: "",
+	info: { name: "例", description: "" },
 	action: { title: "開く", command: true, async run() {} },
 	commands: { next: { title: "次へ", shortcut: "Alt+Right", async run() {} } },
 };
 
 test("複数のコマンドを manifest に登録する", () => {
-	expect(Object.keys(createManifest([feature]).commands)).toEqual([
+	expect(Object.keys(createManifest([feature]).commands ?? {})).toEqual([
 		"reader",
 		"reader.next",
+	]);
+});
+
+test("対象サイトと追加権限を機能定義から登録する", () => {
+	const matches = ["https://example.com/*"];
+	const manifest = createManifest([
+		{ ...feature, access: { matches, permissions: ["tabs"] } },
+	]);
+
+	expect(manifest.optional_host_permissions).toEqual(matches);
+	expect(manifest.optional_permissions).toEqual(["tabs"]);
+	expect(manifest.permissions).toContain("scripting");
+	expect(manifest.web_accessible_resources).toEqual([
+		{ resources: ["reader.content.css"], matches },
 	]);
 });

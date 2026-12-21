@@ -1,10 +1,10 @@
 import { SwitchRow } from "@ui/layout/SwitchRow";
-import { useFeatureSettings } from "@ui/feature/useSettings";
+import { type PanelProps, panelSettings } from "@ui/feature/panel";
 import feature from "./feature";
 import styles from "./Settings.module.css";
 
-export default function Settings() {
-	const { settings, update } = useFeatureSettings(feature);
+export default function Settings(props: PanelProps) {
+	const { settings, update } = panelSettings(feature, props);
 
 	return (
 		<div className={styles.settings}>

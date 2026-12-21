@@ -12,17 +12,23 @@ interface Action<T> extends Command<T> {
 	command?: boolean;
 }
 
-export interface Feature<T extends Preferences = Preferences> {
-	id: string;
+interface FeatureInfo {
 	name: string;
 	category?: string;
-	background?: () => undefined | (() => void);
 	description: string;
 	keywords?: string[];
+}
+
+export interface Feature<T extends Preferences = Preferences> {
+	id: string;
+	info: FeatureInfo;
+	access?: {
+		onDemand?: boolean;
+		matches?: string[];
+		permissions?: browser._manifest.OptionalPermission[];
+	};
+	background?: () => undefined | (() => void);
 	settings?: T;
-	matches?: string[];
-	onDemand?: boolean;
-	permissions?: browser._manifest.OptionalPermission[];
 	commands?: Record<string, Command<T>>;
 	action?: Action<T>;
 }

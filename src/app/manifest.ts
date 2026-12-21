@@ -2,13 +2,15 @@ import type { Feature } from "@core/feature/define";
 import { featureCommands } from "@core/shortcut/browser/commands";
 import { version } from "../../package.json";
 
-export function createManifest(features: Feature[]) {
+export function createManifest(
+	features: Feature[],
+): browser._manifest.WebExtensionManifest {
 	const origins = [
 		...new Set(
-			features.flatMap((feature) =>
-				feature.onDemand
+			features.flatMap(({ access }) =>
+				access?.onDemand
 					? ["https://*/*", "http://*/*"]
-					: (feature.matches ?? []),
+					: (access?.matches ?? []),
 			),
 		),
 	];
@@ -16,7 +18,7 @@ export function createManifest(features: Feature[]) {
 	const commands: Record<string, { description: string }> = {};
 
 	for (const feature of features) {
-		const { id, matches } = feature;
+		const { id, access: { matches } = {} } = feature;
 
 		if (matches?.length) {
 			resources.push({ resources: [`${id}.content.css`], matches });
@@ -49,10 +51,12 @@ export function createManifest(features: Feature[]) {
 			"storage",
 			"activeTab",
 			"menus",
-			...(origins.length ? ["scripting"] : []),
+			...(origins.length ? ["scripting" as const] : []),
 		],
 		optional_permissions: [
-			...new Set(features.flatMap((feature) => feature.permissions ?? [])),
+			...new Set(
+				features.flatMap((feature) => feature.access?.permissions ?? []),
+			),
 		],
 		optional_host_permissions: origins,
 		background: { scripts: ["background.js"] },
