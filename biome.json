@@ -24,7 +24,7 @@
 								"elements": {
 									"button": "Button を使ってください。",
 									"input": "共通の入力コンポーネントを使ってください。",
-									"select": "Select を使ってください。",
+									"select": "選択欄は src/ui に共通部品として定義してください。",
 									"svg": "ui/icons にアイコンを定義してください。"
 								}
 							}
