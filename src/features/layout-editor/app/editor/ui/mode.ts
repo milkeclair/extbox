@@ -1,7 +1,16 @@
 export type Mode = "column" | "row";
 
-export function trackMode(host: HTMLElement) {
-	const axis = host.dataset.axis;
+export interface Scope {
+	element: HTMLElement;
+	mode: Mode | undefined;
+}
+export function trackMode(element: HTMLElement): Scope {
+	return {
+		element,
+		get mode() {
+			const axis = element.dataset.axis;
 
-	return axis === "column" || axis === "row" ? axis : undefined;
+			return axis === "column" || axis === "row" ? axis : undefined;
+		},
+	};
 }

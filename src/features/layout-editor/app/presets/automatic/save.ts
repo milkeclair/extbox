@@ -4,18 +4,25 @@ import { capturePreset } from "../capture";
 import { key } from "./key";
 
 // 自動保存は端末内に限定し、名前付きプリセットの順序と同期先を変えない。
-export async function saveLayout(layout: Layout) {
+export async function saveLayout(layout: Layout, valid = () => true) {
+	const url = location.href;
+	const target = key();
 	const pattern = `${location.protocol}//${location.hostname}/*`;
 	const sites = (await browser.storage.local.get(layoutKeys.sites))[
 		layoutKeys.sites
 	];
 
-	if (!Array.isArray(sites) || !sites.includes(pattern)) {
+	if (
+		!valid() ||
+		location.href !== url ||
+		!Array.isArray(sites) ||
+		!sites.includes(pattern)
+	) {
 		return;
 	}
 
 	if (!layout.size) {
-		await browser.storage.local.remove(key());
+		await browser.storage.local.remove(target);
 
 		return;
 	}
@@ -25,5 +32,5 @@ export async function saveLayout(layout: Layout) {
 		pattern: location.pathname,
 		layout,
 	});
-	await browser.storage.local.set({ [key()]: preset });
+	await browser.storage.local.set({ [target]: preset });
 }

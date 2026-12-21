@@ -1,3 +1,4 @@
+import type { Scope } from "../editor/ui/mode";
 import type { canvas, Layout } from "./canvas";
 import { flowMembers } from "./compute/members";
 import { findDrop } from "./compute/move/drop";
@@ -9,20 +10,24 @@ import type { Box } from "./snapshot";
 
 interface DragOptions {
 	items: HTMLElement[];
-	start: PointerEvent;
+	start: Pick<PointerEvent, "clientX" | "clientY">;
 	edge?: string;
-	view: ReturnType<typeof canvas>;
-	host: HTMLElement;
+	display: { view: ReturnType<typeof canvas>; hasMotion: boolean };
+	host: Scope;
 }
 
 interface Preview {
 	result: Layout;
 	label: string;
 	target?: Box;
+	targets?: Map<HTMLElement, Box>;
 }
 
-export function drag(options: DragOptions) {
-	const { view, edge } = options;
+function prepare(options: DragOptions) {
+	const {
+		display: { view },
+		edge,
+	} = options;
 	view.stop();
 
 	if (edge) {
@@ -30,7 +35,7 @@ export function drag(options: DragOptions) {
 			items: options.items,
 			start: options.start,
 			edge,
-			view,
+			initial: view.layout,
 			tracks: tracksFor(options.host),
 		});
 	}
@@ -67,7 +72,13 @@ export function drag(options: DragOptions) {
 		);
 	}
 
-	return { move };
+	return {
+		move,
+		invalidate() {
+			cache.preview = undefined;
+			cache.contains = undefined;
+		},
+	};
 }
 
 function zoneCheck(box: Box, event: PointerEvent) {
@@ -79,4 +90,45 @@ function zoneCheck(box: Box, event: PointerEvent) {
 		x < box.x + box.width &&
 		y < box.y + box.height &&
 		side === position(box, { x, y });
+}
+
+export function drag(options: DragOptions) {
+	const operation = prepare(options);
+	const {
+		display: { view, hasMotion },
+		items,
+	} = options;
+	const initial = view.layout;
+	function invalidate() {
+		if ("invalidate" in operation) {
+			operation.invalidate();
+		}
+	}
+
+	function move(event: PointerEvent): Preview {
+		if (items.some((node) => !node.isConnected)) {
+			return { result: initial, label: "対象が見つかりません" };
+		}
+
+		const preview: Preview = operation.move(event);
+
+		if (view.layout === preview.result) {
+			return preview;
+		}
+
+		const result = view.apply(preview.result, {
+			shouldAnimate: !options.edge && hasMotion,
+			targets: preview.targets,
+		});
+
+		if (result) {
+			return { ...preview, result };
+		}
+
+		view.apply(initial);
+
+		return { result: initial, label: "この位置には配置できません" };
+	}
+
+	return { move, invalidate };
 }

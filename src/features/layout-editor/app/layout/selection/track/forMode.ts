@@ -1,8 +1,8 @@
-import { trackMode } from "../../../editor/ui/mode";
+import type { Scope } from "../../../editor/ui/mode";
 import { groupCells } from "./groupCells";
 
-export function tracksFor(host: HTMLElement) {
-	const axis = trackMode(host);
+export function tracksFor(host: Scope) {
+	const axis = host.mode;
 
 	if (!axis) {
 		return;

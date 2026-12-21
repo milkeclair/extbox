@@ -1,148 +1,54 @@
-import type { canvas, Layout } from "../../../layout/canvas";
+import type { Layout } from "../../../layout/canvas";
 import type { drag } from "../../../layout/drag";
-import { hoverSelection } from "../../../layout/hover";
-import { choose } from "../../../layout/selection/choose";
-import { bindPointer } from "../../input/pointer";
-import { scroll } from "../../input/scroll";
-import { bindWheel } from "../../input/wheel";
-import { outline } from "../../ui/components/outline";
-import type { Surface } from "../../ui/surface";
-import { update } from "./update";
+import type { choose } from "../../../layout/selection/choose";
 
-interface Controls {
-	ui: Surface;
-	preview: { hasMotion: boolean; view: ReturnType<typeof canvas> };
-	selection: HTMLElement[];
-	select: (items: HTMLElement[]) => void;
-	commit: (layout: Layout) => void;
+type Point = Pick<PointerEvent, "clientX" | "clientY">;
+type Intent =
+	{ kind: "resize"; edge: string } | { kind: "move" } | { kind: "range" };
+interface Origin {
+	start: Point;
+	items: HTMLElement[];
 }
+export type Gesture =
+	| { kind: "idle" }
+	| (Origin & { kind: "pending"; intent: Intent })
+	| (Origin & {
+			kind: "range";
+			box: Pick<DOMRect, "x" | "y" | "right" | "bottom">;
+	  })
+	| (Origin & {
+			kind: "move" | "resize";
+			operation: ReturnType<typeof drag>;
+			result?: Layout;
+	  });
 
-interface Gesture {
-	start?: PointerEvent;
-	move?: ReturnType<typeof drag>["move"];
-	result?: Layout;
+interface BeginOptions {
+	start: Point;
 	edge?: string;
+	items: HTMLElement[];
+	choice: ReturnType<typeof choose>;
+	locked: boolean;
 }
-
-export interface Session {
-	controls: Controls;
-	gesture: Gesture;
-	hover: ReturnType<typeof hoverSelection>;
-}
-
-function selectTarget(session: Session, event: PointerEvent) {
-	const {
-		gesture,
-		hover,
-		controls: {
-			selection,
-			preview: { view },
-			select,
-			ui,
-		},
-	} = session;
-	const choice = choose({
-		host: ui.host,
-		event,
-		selection,
-		layout: view.layout,
-		node: hover.pick(event.clientX, event.clientY),
-	});
-
-	if (choice.items) {
-		select(choice.items);
-	}
-
+export function begin({
+	start,
+	edge,
+	items,
+	choice,
+	locked,
+}: BeginOptions): Gesture {
 	if (choice.toggle) {
-		return false;
+		return { kind: "idle" };
 	}
 
 	if (choice.range) {
-		gesture.edge = "range";
+		return { kind: "pending", items, start, intent: { kind: "range" } };
 	}
 
-	return true;
-}
+	const intent: Intent = edge ? { kind: "resize", edge } : { kind: "move" };
 
-function begin(session: Session, event: PointerEvent) {
-	const {
-		gesture,
-		controls: {
-			ui,
-			selection,
-			preview: { view },
-		},
-	} = session;
-	gesture.edge =
-		event.target instanceof HTMLElement ? event.target.dataset.edge : undefined;
-
-	if (!gesture.edge && !selectTarget(session, event)) {
-		return false;
+	if (locked || !items.length) {
+		return { kind: "idle" };
 	}
 
-	const locked = selection.some((node) => view.layout.get(node)?.locked);
-
-	if (gesture.edge !== "range" && locked) {
-		ui.say("位置を固定中です。調整から解除できます");
-
-		return false;
-	}
-
-	gesture.start = event;
-
-	return true;
-}
-
-function finish(session: Session, mode: "commit" | "cancel") {
-	const {
-		gesture,
-		hover,
-		controls: { ui, selection, commit },
-	} = session;
-	const { layer } = ui.overlay;
-
-	const { result } = gesture;
-	session.gesture = {};
-
-	layer.classList.remove("drag");
-
-	if (result || mode === "cancel") {
-		hover.clear();
-	}
-
-	if (mode === "commit" && result) {
-		commit(result);
-	}
-
-	outline({ ui, items: selection });
-}
-
-export function pointer(controls: Controls) {
-	const { ui, select, preview } = controls;
-	const { layer } = ui.overlay;
-	const hover = hoverSelection(ui.host, () => preview.view.layout);
-	const session: Session = { controls, gesture: {}, hover };
-	const input = bindPointer(layer, {
-		start: (event) => begin(session, event),
-		move: (event) => update(session, event),
-		finish: (mode) => finish(session, mode),
-	});
-
-	bindWheel(layer, {
-		scroll: (event) => scroll(event, ui.host),
-		step: (event) => {
-			if (input.busy) {
-				return;
-			}
-
-			const next = hover.step(event);
-
-			if (next) {
-				select(next.items);
-				ui.say(next.label);
-			}
-		},
-	});
-
-	return input;
+	return { kind: "pending", intent, items, start };
 }

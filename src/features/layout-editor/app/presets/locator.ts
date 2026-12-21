@@ -1,4 +1,11 @@
-import { ancestors } from "../layout/selection/element/ancestors";
+function* ancestors(node: HTMLElement | null): Generator<HTMLElement> {
+	if (!node || node === document.body || node === document.documentElement) {
+		return;
+	}
+
+	yield node;
+	yield* ancestors(node.parentElement);
+}
 
 const maxDepth = 9;
 

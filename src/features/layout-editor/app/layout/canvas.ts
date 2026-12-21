@@ -1,5 +1,6 @@
 import type { Tile } from "./compute/flow/arrange";
 import { positions } from "./compute/positions";
+import { align } from "./render/align";
 import { render } from "./render/apply";
 import { settle } from "./render/settle";
 import type { Box } from "./snapshot";
@@ -22,6 +23,7 @@ interface Transition {
 
 interface ApplyOptions {
 	shouldAnimate?: boolean;
+	targets?: Map<HTMLElement, Box>;
 }
 
 function animate({ changed, before, animations }: Transition) {
@@ -59,45 +61,62 @@ export function canvas() {
 		layout: new Map(),
 	};
 
-	function apply(next: Layout, { shouldAnimate = false }: ApplyOptions = {}) {
-		const changed = [
-			...new Set([...current.layout.keys(), ...next.keys()]),
-		].filter((node) => current.layout.get(node) !== next.get(node));
-		const before = shouldAnimate
-			? changed.map((node) => node.getBoundingClientRect())
-			: [];
-
+	function stop() {
 		for (const animation of animations.values()) {
 			animation.cancel();
 		}
 
 		animations.clear();
+	}
+
+	function paint(layout: Layout) {
 		current.restore?.();
-		current.restore = render(next, positions(next));
+		current.restore = undefined;
+		current.restore = render(layout, positions(layout));
+	}
 
-		current.layout = next;
+	function apply(
+		next: Layout,
+		{ shouldAnimate = false, targets }: ApplyOptions = {},
+	) {
+		const changed = shouldAnimate
+			? [...new Set([...current.layout.keys(), ...next.keys()])].filter(
+					(node) => current.layout.get(node) !== next.get(node),
+				)
+			: [];
+		const before = changed.map((node) => node.getBoundingClientRect());
+		stop();
+		try {
+			paint(next);
+			const result = targets ? align(next, targets) : next;
 
-		if (!shouldAnimate) {
+			if (result !== next) {
+				paint(result);
+			}
+
+			if (shouldAnimate) {
+				animate({ changed, before, animations });
+			}
+
+			current.layout = result;
+
+			return result;
+		} catch {
+			stop();
+			paint(current.layout);
+
 			return;
 		}
-
-		animate({ changed, before, animations });
 	}
 
 	return {
 		apply,
+		stop,
 		get moving() {
 			return animations.size > 0;
 		},
 		get layout() {
 			return current.layout;
-		},
-		stop() {
-			for (const animation of animations.values()) {
-				animation.cancel();
-			}
-
-			animations.clear();
 		},
 	};
 }

@@ -1,6 +1,6 @@
 import { boxBounds } from "../../bounds";
-import type { canvas, Layout } from "../../canvas";
-import { align } from "../../render/align";
+import type { Layout } from "../../canvas";
+
 import { type Box, snapshot } from "../../snapshot";
 import type { Tracks } from "../collect";
 import { divider } from "./divider";
@@ -33,16 +33,12 @@ function destinations({ boxes, area, target }: Placement) {
 }
 
 interface Changes {
-	view: ReturnType<typeof canvas>;
 	initial: Layout;
 	boxes: Map<HTMLElement, Box>;
 }
 
-function prepare({ view, initial, boxes }: Changes) {
-	return function apply(
-		targets: Map<HTMLElement, Box>,
-		{ isManaged = false } = {},
-	) {
+function prepare({ initial, boxes }: Changes) {
+	return function apply(targets: Map<HTMLElement, Box>) {
 		const layout = new Map(initial);
 
 		for (const [node, to] of targets) {
@@ -50,7 +46,7 @@ function prepare({ view, initial, boxes }: Changes) {
 			place({ layout, node, from, to });
 		}
 
-		return isManaged ? layout : align({ view, layout, targets });
+		return layout;
 	};
 }
 
@@ -65,9 +61,9 @@ function measure(items: HTMLElement[], initial: Layout) {
 
 interface ResizeOptions {
 	items: HTMLElement[];
-	start: PointerEvent;
+	start: Pick<PointerEvent, "clientX" | "clientY">;
 	edge: string;
-	view: ReturnType<typeof canvas>;
+	initial: Layout;
 	tracks?: Tracks;
 }
 
@@ -75,11 +71,11 @@ export function resizeDrag({
 	items,
 	start,
 	edge,
-	view,
+	initial,
 	tracks,
 }: ResizeOptions) {
-	const { area, boxes, initial } = measure(items, view.layout);
-	const apply = prepare({ view, initial, boxes });
+	const { area, boxes } = measure(items, initial);
+	const apply = prepare({ initial, boxes });
 	const boundary = divider({
 		tracks,
 		items,
@@ -110,9 +106,7 @@ export function resizeDrag({
 				return { ...preview, label: "サイズ変更" };
 			}
 
-			const result = apply(destinations({ boxes, area, target }), {
-				isManaged: true,
-			});
+			const result = apply(destinations({ boxes, area, target }));
 
 			return { result, target, label: "サイズ変更" };
 		}
@@ -128,6 +122,7 @@ export function resizeDrag({
 		return {
 			result: apply(targets),
 			target: current,
+			targets,
 			label: "サイズ変更",
 		};
 	}

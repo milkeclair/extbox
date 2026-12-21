@@ -40,10 +40,12 @@ export function resizeBox({
 		minHeight,
 		box.height + adjustment({ edge, start: "n", end: "s", delta: dy }),
 	);
-	const width =
-		keepRatio && !/[we]/.test(edge)
-			? (newHeight * box.width) / box.height
-			: newWidth;
+	const scale = /[we]/.test(edge)
+		? newWidth / box.width
+		: newHeight / box.height;
+	const width = keepRatio
+		? box.width * Math.max(scale, minWidth / box.width, minHeight / box.height)
+		: newWidth;
 	const height = keepRatio ? (width * box.height) / box.width : newHeight;
 
 	return {

@@ -17,7 +17,16 @@ export function bindKeyboard(host: HTMLElement, actions: KeyActions) {
 			return;
 		}
 
-		if (actions.busy() || event.composedPath()[0] instanceof HTMLInputElement) {
+		const field = event.composedPath()[0];
+
+		if (
+			actions.busy() ||
+			event.isComposing ||
+			field instanceof HTMLInputElement ||
+			field instanceof HTMLSelectElement ||
+			field instanceof HTMLTextAreaElement ||
+			(field instanceof HTMLElement && field.isContentEditable)
+		) {
 			return;
 		}
 

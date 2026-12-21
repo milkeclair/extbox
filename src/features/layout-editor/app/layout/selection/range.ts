@@ -1,3 +1,4 @@
+import type { Scope } from "../../editor/ui/mode";
 import { detect } from "./detect";
 import { trackMembers } from "./track/members";
 
@@ -7,7 +8,7 @@ const farEdge = 0.85;
 const samples = [inset, center, farEdge];
 
 export function range(
-	host: HTMLElement,
+	host: Scope,
 	{ x, y, right, bottom }: Pick<DOMRect, "x" | "y" | "right" | "bottom">,
 ) {
 	const candidates = new Set<HTMLElement>();

@@ -21,17 +21,17 @@ export function bindPointer(layer: HTMLElement, handlers: Handlers) {
 
 		capture.id = undefined;
 
+		handlers.finish(shouldCancel ? "cancel" : "commit");
+
 		if (layer.hasPointerCapture(id)) {
 			layer.releasePointerCapture(id);
 		}
-
-		handlers.finish(shouldCancel ? "cancel" : "commit");
 
 		return true;
 	}
 
 	layer.onpointerdown = (event) => {
-		if (event.button !== 0 || capture.id !== undefined) {
+		if (!event.isPrimary || event.button !== 0 || capture.id !== undefined) {
 			return;
 		}
 
@@ -44,6 +44,13 @@ export function bindPointer(layer: HTMLElement, handlers: Handlers) {
 		}
 	};
 	layer.onpointermove = (event) => {
+		if (
+			!event.isPrimary ||
+			(capture.id !== undefined && capture.id !== event.pointerId)
+		) {
+			return;
+		}
+
 		if (capture.frame !== undefined) {
 			cancelAnimationFrame(capture.frame);
 		}

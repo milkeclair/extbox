@@ -1,10 +1,11 @@
+import type { Scope } from "../../editor/ui/mode";
 import { detect } from "./detect";
 import { tracksFor } from "./track/forMode";
 import { measureTrack } from "./track/measure";
 import { trackMembers } from "./track/members";
 
 interface TargetOptions {
-	host: HTMLElement;
+	host: Scope;
 	items: HTMLElement[];
 	managed: HTMLElement[];
 }

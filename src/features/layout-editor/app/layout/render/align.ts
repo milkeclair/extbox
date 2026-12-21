@@ -1,42 +1,21 @@
 import type { Layout } from "../canvas";
-import { place } from "../compute/resize/place";
 import type { Box } from "../snapshot";
 
-interface AlignOptions<ElementType extends { getBoundingClientRect(): Box }> {
-	view: {
-		layout: Layout<ElementType>;
-		apply: (next: Layout<ElementType>) => void;
-	};
-	layout: Layout<ElementType>;
-	targets: Map<ElementType, Box>;
-}
-
-// flex や grid は幅の変更で隣の要素も動かす。確定前に一度だけ配置を測り直す。
-export function align<ElementType extends { getBoundingClientRect(): Box }>({
-	view,
-	layout,
-	targets,
-}: AlignOptions<ElementType>) {
-	const previous = view.layout;
-	view.apply(layout);
+// Flex や Grid の再配置後に残ったずれだけを補正する。
+export function align<T extends { getBoundingClientRect(): Box }>(
+	layout: Layout<T>,
+	targets: Map<T, Box>,
+) {
 	const adjusted = new Map(layout);
 
-	for (const [node, destination] of targets) {
+	for (const [node, target] of targets) {
 		const actual = node.getBoundingClientRect();
-		place({
-			layout: adjusted,
-			node,
-			from: actual,
-			to: {
-				x: destination.x,
-				y: destination.y,
-				width: actual.width,
-				height: actual.height,
-			},
-		});
+		const patch = layout.get(node);
+		const box = patch?.box;
+		const x = (box?.x ?? 0) + target.x - actual.x;
+		const y = (box?.y ?? 0) + target.y - actual.y;
+		adjusted.set(node, { ...patch, box: { ...box, x, y } });
 	}
-
-	view.apply(previous);
 
 	return adjusted;
 }

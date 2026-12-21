@@ -1,124 +1,43 @@
-import { drag } from "../../../layout/drag";
-import type { hoverSelection } from "../../../layout/hover";
-import { range } from "../../../layout/selection/range";
-import { measureTrack } from "../../../layout/selection/track/measure";
-import { trackMembers } from "../../../layout/selection/track/members";
-import { outline } from "../../ui/components/outline";
-import type { Surface } from "../../ui/surface";
-import type { Session } from "./begin";
+import type { drag } from "../../../layout/drag";
+import type { Gesture } from "./begin";
 
-const dragThreshold = 5;
-
-export function update(session: Session, event: PointerEvent) {
-	const {
-		gesture,
-		controls: {
-			ui,
-			selection,
-			preview: { view, hasMotion },
-			select,
-		},
-	} = session;
-	const { start, edge } = gesture;
-
-	if (!start) {
-		return highlight({ ui, selection, hover: session.hover }, event);
+const threshold = 5;
+interface Options {
+	point: Pick<PointerEvent, "clientX" | "clientY">;
+	create: (edge?: string) => ReturnType<typeof drag>;
+}
+export function update(gesture: Gesture, { point, create }: Options): Gesture {
+	if (gesture.kind === "range") {
+		return { ...gesture, box: rectangle(gesture.start, point) };
 	}
+
+	if (gesture.kind !== "pending") {
+		return gesture;
+	}
+
+	const { start, items, intent } = gesture;
 
 	if (
-		!gesture.move &&
-		Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) <
-			dragThreshold
+		Math.hypot(point.clientX - start.clientX, point.clientY - start.clientY) <
+		threshold
 	) {
-		return;
+		return gesture;
 	}
 
-	if (edge === "range") {
-		drawRange({ ui, selection, select, start, event });
-
-		return;
+	if (intent.kind === "range") {
+		return { kind: "range", items, start, box: rectangle(start, point) };
 	}
 
-	if (!selection.length) {
-		return;
-	}
+	const operation = create(intent.kind === "resize" ? intent.edge : undefined);
 
-	ui.overlay.layer.classList.add("drag");
-	gesture.move ??= drag({
-		items: [...selection],
-		start,
-		edge,
-		view,
-		host: ui.host,
-	}).move;
-	const preview = gesture.move(event);
-	gesture.result = preview.result;
-
-	if (view.layout !== preview.result) {
-		view.apply(preview.result, { shouldAnimate: !edge && hasMotion });
-	}
-
-	outline({ ui, items: selection, ...preview });
+	return { kind: intent.kind, items, start, operation };
 }
 
-interface SelectionRange {
-	ui: Surface;
-	selection: HTMLElement[];
-	select: (items: HTMLElement[]) => void;
-	start: PointerEvent;
-	event: PointerEvent;
-}
-
-function drawRange({ ui, selection, select, start, event }: SelectionRange) {
-	const { host } = ui;
-	const x = Math.min(start.clientX, event.clientX),
-		y = Math.min(start.clientY, event.clientY);
-	const right = Math.max(start.clientX, event.clientX),
-		bottom = Math.max(start.clientY, event.clientY);
-	select(range(host, { x, y, right, bottom }));
-	outline({
-		ui,
-		items: selection,
-		target: {
-			x,
-			y,
-			width: right - x,
-			height: bottom - y,
-		},
-	});
-}
-
-interface Highlight {
-	ui: Surface;
-	selection: HTMLElement[];
-	hover: ReturnType<typeof hoverSelection>;
-}
-
-function highlight({ ui, selection, hover }: Highlight, event: PointerEvent) {
-	const { layer } = ui.overlay;
-
-	if (event.target !== layer) {
-		return;
-	}
-
-	const node = hover.pick(event.clientX, event.clientY);
-
-	if (!selection.length) {
-		outline({
-			ui,
-			items: node ? trackMembers(ui.host, node) : [],
-			isHovered: true,
-		});
-	} else if (
-		node &&
-		!selection.some((item) => item.contains(node) || node.contains(item))
-	) {
-		outline({
-			ui,
-			items: selection,
-			target: measureTrack(trackMembers(ui.host, node)).box,
-		});
-	} else {
-		outline({ ui, items: selection });
-	}
+function rectangle(start: Options["point"], point: Options["point"]) {
+	return {
+		x: Math.min(point.clientX, start.clientX),
+		y: Math.min(point.clientY, start.clientY),
+		right: Math.max(point.clientX, start.clientX),
+		bottom: Math.max(point.clientY, start.clientY),
+	};
 }

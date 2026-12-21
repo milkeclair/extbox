@@ -1,12 +1,13 @@
-import { trackMode } from "../editor/ui/mode";
+import type { Scope } from "../editor/ui/mode";
 import type { Layout } from "./canvas";
 import { flowMembers } from "./compute/members";
 import { detect } from "./selection/detect";
+import { measureTrack } from "./selection/track/measure";
 import { trackMembers } from "./selection/track/members";
 
 const visibleLevels = 4;
 
-export function hoverSelection(host: HTMLElement, layout: () => Layout) {
+export function hoverSelection(host: Scope, layout: () => Layout) {
 	const hover: ReturnType<typeof detect> & {
 		chosen?: HTMLElement;
 		axis?: string;
@@ -15,7 +16,7 @@ export function hoverSelection(host: HTMLElement, layout: () => Layout) {
 		index: 0,
 	};
 	function pick(x: number, y: number) {
-		const axis = trackMode(host);
+		const axis = host.mode;
 		const hit = detect({ x, y, host });
 		const index = hover.chosen ? hit.path.indexOf(hover.chosen) : -1;
 		Object.assign(hover, hit);
@@ -27,7 +28,12 @@ export function hoverSelection(host: HTMLElement, layout: () => Layout) {
 			const members = flowMembers(layout());
 			const managed = hit.path.findIndex((node) => members.includes(node));
 
-			if (!axis && managed >= 0 && managed <= hit.index) {
+			if (
+				!axis &&
+				managed >= 0 &&
+				managed <= hit.index &&
+				hit.index - managed < visibleLevels
+			) {
 				hover.index = managed;
 			}
 		}
@@ -48,7 +54,7 @@ export function hoverSelection(host: HTMLElement, layout: () => Layout) {
 		}
 
 		hover.chosen = node;
-		hover.axis = trackMode(host);
+		hover.axis = host.mode;
 
 		return {
 			items: trackMembers(host, node),
@@ -61,10 +67,37 @@ export function hoverSelection(host: HTMLElement, layout: () => Layout) {
 	}
 
 	return {
+		highlight: (
+			items: HTMLElement[],
+			event: Pick<PointerEvent, "clientX" | "clientY">,
+		) => highlight({ host, items, node: pick(event.clientX, event.clientY) }),
 		pick,
 		step,
 		clear() {
 			hover.chosen = undefined;
 		},
 	};
+}
+
+function highlight({
+	host,
+	items,
+	node,
+}: {
+	host: Scope;
+	items: HTMLElement[];
+	node?: HTMLElement;
+}) {
+	if (!items.length) {
+		return { items: node ? trackMembers(host, node) : [], isHovered: true };
+	}
+
+	if (
+		!node ||
+		items.some((item) => item.contains(node) || node.contains(item))
+	) {
+		return { items };
+	}
+
+	return { items, target: measureTrack(trackMembers(host, node)).box };
 }

@@ -1,160 +1,179 @@
-import { keys } from "@core/settings/keys";
-import { layoutKeys } from "../storageKeys";
 import { action } from "./actions";
 import type { openEditor } from "./editor/open";
 import { canvas, type Layout } from "./layout/canvas";
 import { lifetime } from "./lifetime";
-import { readLayout } from "./presets/automatic/read";
 import type { Preset } from "./presets/capture";
-import { matchingPresets } from "./presets/manual/applicable";
-import { listPresets } from "./presets/manual/list";
 import { restorePreset } from "./presets/restore";
+import { restore } from "./restore";
 import { watch } from "./watch";
 
-const intervalMs = 750;
-
-const { id, sites: siteKey } = layoutKeys;
-const syncKey = layoutKeys.sync(location.origin);
+type Phase =
+	| { kind: "viewing" | "stopped" }
+	| { kind: "editing" | "saving"; close: ReturnType<typeof openEditor> }
+	| { kind: "fullscreen"; paused: Layout };
 
 export interface Session {
+	phase: Phase;
 	view: ReturnType<typeof canvas>;
-	signal: AbortSignal;
-
-	editor: {
-		close?: ReturnType<typeof openEditor>;
-		last?: HTMLElement;
-		paused?: Layout;
+	last?: HTMLElement;
+	preset?: Preset;
+	requests: {
+		request: () => () => boolean;
+		invalidate: () => void;
+		reset: () => void;
 	};
-	presets: {
-		auto?: Preset;
+}
 
-		index: number;
-		generation: number;
+function resolve(session: Pick<Session, "phase" | "view" | "preset">) {
+	if (session.phase.kind !== "viewing" || !session.preset) {
+		return;
+	}
+
+	const result = restorePreset(session.preset);
+
+	if (result) {
+		session.view.apply(result);
+	}
+}
+
+async function load(session: Session) {
+	const valid = session.requests.request();
+	const preset = await restore(valid);
+
+	if (!valid()) {
+		return;
+	}
+
+	session.preset = preset;
+	resolve(session);
+}
+
+function fullscreen(session: Session) {
+	const { phase, view } = session;
+	session.requests.invalidate();
+
+	if (document.fullscreenElement) {
+		if (phase.kind === "fullscreen") {
+			return;
+		}
+
+		if ("close" in phase) {
+			phase.close(false);
+		}
+
+		session.phase = { kind: "fullscreen", paused: view.layout };
+		view.apply(new Map());
+	} else if (phase.kind === "fullscreen") {
+		session.phase = { kind: "viewing" };
+
+		if ([...phase.paused.keys()].every((node) => node.isConnected)) {
+			view.apply(phase.paused);
+		} else {
+			resolve(session);
+		}
+	}
+}
+
+function createSession(signal: AbortSignal) {
+	const view = canvas();
+	const requestState = { generation: 0, url: location.href };
+	function invalidate() {
+		requestState.generation++;
+	}
+
+	function request() {
+		invalidate();
+		const { generation, url } = requestState;
+
+		return () =>
+			!signal.aborted &&
+			generation === requestState.generation &&
+			url === location.href;
+	}
+
+	function reset() {
+		invalidate();
+
+		if ("close" in session.phase) {
+			session.phase.close(true);
+		}
+
+		session.preset = undefined;
+		session.last = undefined;
+		session.phase = document.fullscreenElement
+			? { kind: "fullscreen", paused: new Map() }
+			: { kind: "viewing" };
+		view.apply(new Map());
+	}
+	const session: Session = {
+		phase: { kind: "viewing" },
+		view,
+		requests: { request, invalidate, reset },
 	};
-	navigation: { path: string; timer?: number };
-}
 
-function reset(session: Session) {
-	const { view } = session;
-	session.presets.generation++;
-	session.editor.close?.(true);
-	session.presets.auto = undefined;
-	session.editor.last = undefined;
-	session.editor.paused = undefined;
-	session.presets.index = -1;
-	view.apply(new Map());
-}
-
-function resolve(session: Session) {
-	const { view } = session;
-
-	if (
-		!session.presets.auto ||
-		session.editor.close ||
-		document.fullscreenElement
-	) {
-		return;
-	}
-
-	const layout = restorePreset(session.presets.auto);
-
-	if (layout) {
-		view.apply(layout);
-	}
-}
-
-async function restore(session: Session) {
-	const { signal } = session;
-	const generation = ++session.presets.generation;
-	const local = await browser.storage.local.get([
-		syncKey,
-		siteKey,
-		keys.disabled,
-	]);
-	const settings = await browser.storage.sync.get(id);
-	const sites = local[siteKey];
-
-	if (
-		!settings[id] ||
-		local[keys.disabled]?.includes(id) ||
-		!Array.isArray(sites) ||
-		!sites.includes(`${location.protocol}//${location.hostname}/*`)
-	) {
-		return;
-	}
-
-	const saved = await readLayout();
-	const list = await listPresets(local[syncKey] === true);
-
-	if (
-		signal.aborted ||
-		generation !== session.presets.generation ||
-		session.editor.close
-	) {
-		return;
-	}
-
-	session.presets.auto = saved ?? matchingPresets(list)[0];
-
-	if (session.presets.auto) {
-		session.presets.index = saved ? -1 : 0;
-		resolve(session);
-	}
-}
-
-// URL だけの遷移にも対応し、チャットの更新ごとに DOM を検索しない。
-function check(session: Session) {
-	const { view } = session;
-
-	if (session.navigation.path !== location.href) {
-		session.navigation.path = location.href;
-		reset(session);
-		void restore(session);
-	} else if (
-		session.presets.auto &&
-		!session.editor.close &&
-		(!view.layout.size || [...view.layout.keys()].some((el) => !el.isConnected))
-	) {
-		resolve(session);
-	}
+	return { session, requestState };
 }
 
 export function start(marker: symbol) {
 	const controller = new AbortController();
 	const { signal } = controller;
-	const session: Session = {
-		view: canvas(),
-		signal,
-		editor: {},
-		navigation: { path: location.href },
-		presets: { index: -1, generation: 0 },
-	};
-	const interval = window.setInterval(() => check(session), intervalMs);
-	watch(session, resolve);
-	const clear = () => reset(session);
-
+	const { session, requestState } = createSession(signal);
+	const {
+		view,
+		requests: { reset, invalidate },
+	} = session;
 	function stop() {
-		controller.abort();
-		clearInterval(interval);
-		clearTimeout(session.navigation.timer);
+		if (signal.aborted) {
+			return;
+		}
 
-		clear();
+		controller.abort();
+		reset();
+		session.phase = { kind: "stopped" };
 		Reflect.deleteProperty(globalThis, marker);
 	}
-	lifetime({
-		action: (name) => action({ session, name, syncKey, reset: clear }),
-		stop,
-		reset: clear,
+
+	function reload() {
+		requestState.url = location.href;
+		reset();
+		void load(session).catch(() => undefined);
+	}
+
+	function check() {
+		if (location.href !== requestState.url) {
+			return reload();
+		}
+
+		if (
+			!view.layout.size ||
+			[...view.layout.keys()].some((node) => !node.isConnected)
+		) {
+			resolve(session);
+		}
+	}
+	lifetime({ action: (name) => action(session, name), stop, reset, signal });
+	watch({
 		signal,
-	});
-	window.addEventListener(
-		"pagehide",
-		(event) => {
-			if (!event.persisted) {
-				stop();
+		check,
+		fullscreen: () => fullscreen(session),
+		resize: () => {
+			if (session.phase.kind === "viewing" && session.preset) {
+				resolve(session);
+			} else if (view.layout.size) {
+				view.apply(view.layout);
 			}
 		},
-		{ signal },
-	);
-	void restore(session);
+		hide: (isPersisted) => {
+			if (!isPersisted) {
+				return stop();
+			}
+
+			invalidate();
+
+			if ("close" in session.phase) {
+				session.phase.close(false);
+			}
+		},
+	});
+	reload();
 }

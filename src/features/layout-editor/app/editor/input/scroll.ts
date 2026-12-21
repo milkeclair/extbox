@@ -1,4 +1,14 @@
-import { ancestors } from "../../layout/selection/element/ancestors";
+function* ancestors(node?: Element): Generator<HTMLElement> {
+	if (!node || node === document.body || node === document.documentElement) {
+		return;
+	}
+
+	if (node instanceof HTMLElement) {
+		yield node;
+	}
+
+	yield* ancestors(node.parentElement ?? undefined);
+}
 
 const linePixels = 16;
 

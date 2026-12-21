@@ -1,8 +1,8 @@
-import { trackMode } from "../../../editor/ui/mode";
+import type { Scope } from "../../../editor/ui/mode";
 import { trackGroups } from "./groups";
 
-export function trackMembers(host: HTMLElement, node: HTMLElement) {
-	const axis = trackMode(host);
+export function trackMembers(host: Scope, node: HTMLElement) {
+	const axis = host.mode;
 
 	if (!axis || !node.parentElement) {
 		return [node];

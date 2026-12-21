@@ -1,12 +1,15 @@
-import { trackMode } from "../../editor/ui/mode";
+import type { Scope } from "../../editor/ui/mode";
 import { trackMembers } from "./track/members";
 
 interface Choice {
-	event: PointerEvent;
+	event: Pick<
+		PointerEvent,
+		"clientX" | "clientY" | "metaKey" | "ctrlKey" | "shiftKey"
+	>;
 	selection: HTMLElement[];
-	layout: ReadonlyMap<HTMLElement, { group?: string }>;
+	layout: ReadonlyMap<HTMLElement, { group?: string; hidden?: boolean }>;
 	node?: HTMLElement;
-	host: HTMLElement;
+	host: Scope;
 }
 
 export function choose({ event, selection, layout, node, host }: Choice) {
@@ -23,7 +26,7 @@ export function choose({ event, selection, layout, node, host }: Choice) {
 
 	const item = event.shiftKey ? node : (under ?? node);
 
-	if (!item && trackMode(host) && !event.ctrlKey && !event.metaKey) {
+	if (!item && host.mode && !event.ctrlKey && !event.metaKey) {
 		return { items: [], toggle: true };
 	}
 
@@ -33,9 +36,12 @@ export function choose({ event, selection, layout, node, host }: Choice) {
 
 	const group = layout.get(item)?.group;
 	const members =
-		!trackMode(host) && group
+		!host.mode && group
 			? [...layout.keys()].filter(
-					(member) => layout.get(member)?.group === group,
+					(member) =>
+						member.isConnected &&
+						!layout.get(member)?.hidden &&
+						layout.get(member)?.group === group,
 				)
 			: trackMembers(host, item);
 

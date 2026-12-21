@@ -1,4 +1,4 @@
-import { trackMode } from "../../editor/ui/mode";
+import type { Scope } from "../../editor/ui/mode";
 import { ancestors } from "./element/ancestors";
 import { elementCandidates } from "./element/candidates";
 import { trackCandidates } from "./track/candidates";
@@ -8,7 +8,7 @@ const minHeight = 20;
 interface DetectOptions {
 	x: number;
 	y: number;
-	host: HTMLElement;
+	host: Scope;
 	ignore?: HTMLElement[];
 }
 
@@ -16,7 +16,8 @@ export function detect({ x, y, host, ignore = [] }: DetectOptions) {
 	const first = document
 		.elementsFromPoint(x, y)
 		.find(
-			(el) => el !== host && !ignore.some((ignored) => ignored.contains(el)),
+			(el) =>
+				el !== host.element && !ignore.some((ignored) => ignored.contains(el)),
 		);
 	const path: HTMLElement[] = [];
 
@@ -38,7 +39,7 @@ export function detect({ x, y, host, ignore = [] }: DetectOptions) {
 		path.push(node);
 	}
 
-	const axis = trackMode(host);
+	const axis = host.mode;
 
 	if (axis) {
 		return trackCandidates(path, axis);

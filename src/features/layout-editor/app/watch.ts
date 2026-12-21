@@ -1,36 +1,39 @@
-import type { Session } from "./start";
-
+const intervalMs = 750;
 const restoreDelayMs = 180;
 
-export function watch(session: Session, resolve: (session: Session) => void) {
-	const { signal, view } = session;
-
+interface Listeners {
+	signal: AbortSignal;
+	check: () => void;
+	fullscreen: () => void;
+	resize: () => void;
+	hide: (isPersisted: boolean) => void;
+}
+export function watch({ signal, check, fullscreen, resize, hide }: Listeners) {
+	const interval = window.setInterval(check, intervalMs);
+	const pending: { timer?: number } = {};
 	window.addEventListener(
 		"resize",
 		() => {
-			clearTimeout(session.navigation.timer);
-			session.navigation.timer = window.setTimeout(() => {
-				if (session.presets.auto && !session.editor.close) {
-					resolve(session);
-				} else if (view.layout.size) {
-					view.apply(view.layout);
-				}
-			}, restoreDelayMs);
+			clearTimeout(pending.timer);
+			pending.timer = window.setTimeout(resize, restoreDelayMs);
 		},
 		{ signal },
 	);
-	document.addEventListener(
-		"fullscreenchange",
-		() => {
-			if (document.fullscreenElement) {
-				session.editor.close?.(false);
-				session.editor.paused = view.layout;
-				view.apply(new Map());
-			} else if (session.editor.paused) {
-				view.apply(session.editor.paused);
-				session.editor.paused = undefined;
+	document.addEventListener("fullscreenchange", fullscreen, { signal });
+	window.addEventListener("pagehide", (event) => hide(event.persisted), {
+		signal,
+	});
+	window.addEventListener(
+		"pageshow",
+		(event) => {
+			if (event.persisted) {
+				check();
 			}
 		},
 		{ signal },
 	);
+	signal.addEventListener("abort", () => {
+		clearInterval(interval);
+		clearTimeout(pending.timer);
+	});
 }
