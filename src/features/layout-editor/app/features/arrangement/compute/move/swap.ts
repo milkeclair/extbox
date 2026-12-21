@@ -1,4 +1,4 @@
-import type { Tile } from "../flow/arrange";
+import type { Tile } from "../../../geometry/flow/arrange";
 
 export function swap(
 	tile: Tile,

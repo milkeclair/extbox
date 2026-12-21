@@ -1,4 +1,4 @@
-import type { Box } from "../../geometry/snapshot";
+import type { Box } from "../../../geometry/snapshot";
 import type { Position } from "./move";
 
 const edgeRatio = 0.22;

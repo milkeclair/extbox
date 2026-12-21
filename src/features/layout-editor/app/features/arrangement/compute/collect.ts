@@ -1,6 +1,6 @@
-import type { Region } from "../plan";
-import { tileLeaves } from "./arrange";
-import { type Branch, compose } from "./compose";
+import { tileLeaves } from "../../geometry/flow/arrange";
+import { type Branch, compose } from "../../geometry/flow/compose";
+import type { Region } from "./plan";
 
 export interface Tracks {
 	axis: "row" | "column";

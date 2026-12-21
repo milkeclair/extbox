@@ -1,8 +1,8 @@
-import { visible } from "../../dom/visible";
-import type { Layout } from "../canvas";
-import { collect, type Tracks } from "../flow/collect";
-import { expand } from "../flow/expand";
-import { region } from "../flow/region";
+import { visible } from "../../../dom/visible";
+import { expand } from "../../../geometry/flow/expand";
+import type { Layout } from "../../canvas";
+import { collect, type Tracks } from "../collect";
+import { region } from "../region";
 import { resize } from "./resize";
 
 interface Divider {

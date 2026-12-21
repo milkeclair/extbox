@@ -1,9 +1,9 @@
 import { visible } from "../../dom/visible";
 import { boxBounds } from "../../geometry/bounds";
+import { tileLeaves } from "../../geometry/flow/arrange";
+import { type Branch, compose } from "../../geometry/flow/compose";
 import { snapshot } from "../../geometry/snapshot";
 import type { Layout } from "../canvas";
-import { tileLeaves } from "./arrange";
-import { type Branch, compose } from "./compose";
 
 interface Context {
 	layout: Layout;

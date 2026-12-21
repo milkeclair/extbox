@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { type Branch, compose } from "../flow/compose";
-import { rectangles } from "../flow/rectangles";
+import { type Branch, compose } from "../../../geometry/flow/compose";
+import { rectangles } from "../../../geometry/flow/rectangles";
 import { move, type Position } from "./move";
 
 const boxes = [

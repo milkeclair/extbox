@@ -1,7 +1,7 @@
-import { boxBounds } from "../../geometry/bounds";
-import { type Box, snapshot } from "../../geometry/snapshot";
-import type { canvas, Layout } from "../canvas";
-import type { Tracks } from "../flow/collect";
+import { boxBounds } from "../../../geometry/bounds";
+import { type Box, snapshot } from "../../../geometry/snapshot";
+import type { canvas, Layout } from "../../canvas";
+import type { Tracks } from "../collect";
 import { align } from "./align";
 import { divider } from "./divider";
 import { resizeBox } from "./edge";

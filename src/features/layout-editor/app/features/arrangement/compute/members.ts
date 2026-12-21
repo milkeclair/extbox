@@ -1,5 +1,5 @@
-import type { Layout } from "./canvas";
-import { tileLeaves } from "./flow/arrange";
+import { tileLeaves } from "../../geometry/flow/arrange";
+import type { Layout } from "../canvas";
 
 export function flowMembers(layout: Layout) {
 	const nodes = [...layout.keys()];

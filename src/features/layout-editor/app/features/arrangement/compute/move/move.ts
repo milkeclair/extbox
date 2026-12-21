@@ -1,4 +1,8 @@
-import { type Strip, type Tile, tileLeaves } from "../flow/arrange";
+import {
+	type Strip,
+	type Tile,
+	tileLeaves,
+} from "../../../geometry/flow/arrange";
 import { insert } from "./insert";
 import { swap } from "./swap";
 

@@ -1,6 +1,6 @@
-import { collect, type Tracks } from "../flow/collect";
-import type { Branch } from "../flow/compose";
-import { expand } from "../flow/expand";
+import type { Branch } from "../../../geometry/flow/compose";
+import { expand } from "../../../geometry/flow/expand";
+import { collect, type Tracks } from "../collect";
 import type { Region } from "../plan";
 import { move, type Position } from "./move";
 import { position } from "./position";

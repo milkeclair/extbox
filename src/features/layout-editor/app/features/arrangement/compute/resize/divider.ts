@@ -1,8 +1,8 @@
-import type { Layout } from "../canvas";
-import type { Tracks } from "../flow/collect";
-import { region } from "../flow/region";
+import type { Layout } from "../../canvas";
+import type { Tracks } from "../collect";
 import { flowMembers } from "../members";
 import { plan } from "../plan";
+import { region } from "../region";
 import { resize } from "./resize";
 import { trackDivider } from "./track";
 

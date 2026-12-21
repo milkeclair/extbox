@@ -1,8 +1,8 @@
 import type { canvas, Layout } from "./arrangement/canvas";
-import { flowMembers } from "./arrangement/members";
-import { findDrop } from "./arrangement/move/drop";
-import { position } from "./arrangement/move/position";
-import { resizeDrag } from "./arrangement/resize/drag";
+import { flowMembers } from "./arrangement/compute/members";
+import { findDrop } from "./arrangement/compute/move/drop";
+import { position } from "./arrangement/compute/move/position";
+import { resizeDrag } from "./arrangement/compute/resize/drag";
 import type { Box } from "./geometry/snapshot";
 import { dropTarget } from "./selection/target";
 import { tracksFor } from "./selection/track/forHost";

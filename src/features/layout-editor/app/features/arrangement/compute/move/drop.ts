@@ -1,8 +1,8 @@
-import type { Box } from "../../geometry/snapshot";
-import type { Layout } from "../canvas";
-import type { Tracks } from "../flow/collect";
-import { region } from "../flow/region";
+import type { Box } from "../../../geometry/snapshot";
+import type { Layout } from "../../canvas";
+import type { Tracks } from "../collect";
 import { plan, type Region } from "../plan";
+import { region } from "../region";
 import { move } from "./move";
 import { position } from "./position";
 import { trackDrop } from "./track";

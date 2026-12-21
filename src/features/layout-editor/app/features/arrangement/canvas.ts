@@ -1,5 +1,6 @@
+import type { Tile } from "../geometry/flow/arrange";
 import type { Box } from "../geometry/snapshot";
-import type { Tile } from "./flow/arrange";
+import { positions } from "./compute/positions";
 import { render } from "./render/apply";
 import { settle } from "./render/settle";
 
@@ -72,7 +73,7 @@ export function canvas() {
 
 		animations.clear();
 		current.restore?.();
-		current.restore = render(next);
+		current.restore = render(next, positions(next));
 
 		current.layout = next;
 

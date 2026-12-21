@@ -1,4 +1,4 @@
-import type { Strip, Tile } from "../flow/arrange";
+import type { Strip, Tile } from "../../../geometry/flow/arrange";
 import type { Move } from "./move";
 
 const gap = 8;

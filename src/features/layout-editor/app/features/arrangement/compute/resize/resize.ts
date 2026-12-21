@@ -1,7 +1,7 @@
-import type { Box } from "../../geometry/snapshot";
-import { type Tile, tileLeaves } from "../flow/arrange";
-import { divide } from "../flow/divide";
-import { minimum } from "../flow/minimum";
+import { type Tile, tileLeaves } from "../../../geometry/flow/arrange";
+import { divide } from "../../../geometry/flow/divide";
+import { minimum } from "../../../geometry/flow/minimum";
+import type { Box } from "../../../geometry/snapshot";
 
 interface Resize {
 	index: number;

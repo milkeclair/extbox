@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { type Strip, tileLeaves } from "../flow/arrange";
-import { compose } from "../flow/compose";
-import { rectangles } from "../flow/rectangles";
+import { type Strip, tileLeaves } from "../../../geometry/flow/arrange";
+import { compose } from "../../../geometry/flow/compose";
+import { rectangles } from "../../../geometry/flow/rectangles";
 import { resize } from "../resize/resize";
 import { move, type Position } from "./move";
 import { position } from "./position";

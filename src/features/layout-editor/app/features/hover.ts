@@ -1,5 +1,5 @@
 import type { Layout } from "./arrangement/canvas";
-import { flowMembers } from "./arrangement/members";
+import { flowMembers } from "./arrangement/compute/members";
 import { detect } from "./selection/detect";
 import { trackMembers } from "./selection/track/members";
 import { trackMode } from "./selection/track/mode";
