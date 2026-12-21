@@ -7,6 +7,7 @@ import { bindScroll } from "@web/scroll/listen";
 import type { canvas, Layout } from "../layout/canvas";
 import { changeWidth } from "../layout/similarity/change";
 import { bindDrag, type Drag } from "./input/bindDrag";
+import { bindWheel } from "./input/wheel";
 import type { Surface } from "./ui/surface";
 
 interface Options {
@@ -74,6 +75,8 @@ export function similarTool(options: Options) {
 		{ signal, capture: true },
 	);
 	signal.addEventListener("abort", close);
+
+	return button;
 }
 
 function start(options: Options, group: Group & { close: () => void }) {
@@ -85,11 +88,7 @@ function start(options: Options, group: Group & { close: () => void }) {
 	const { root, selector, close } = group;
 	const { surface, hit, draw, remove } = peerFrames(ui.overlay.layer);
 
-	surface.onwheel = (event) => {
-		if (!event.ctrlKey && !event.metaKey) {
-			scroll(event, ui.host);
-		}
-	};
+	bindWheel(surface, { scroll: (event) => scroll(event, ui.host) });
 
 	const anchor = locator(root);
 	const scope = anchor ? { selector: anchor, page: location.href } : undefined;

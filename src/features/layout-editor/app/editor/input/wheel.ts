@@ -1,6 +1,6 @@
 interface WheelActions {
 	scroll: (event: WheelEvent) => void;
-	step: (event: WheelEvent) => void;
+	step?: (event: WheelEvent) => void;
 }
 
 export function bindWheel(layer: HTMLElement, actions: WheelActions) {
@@ -16,6 +16,7 @@ export function bindWheel(layer: HTMLElement, actions: WheelActions) {
 		}
 
 		event.preventDefault();
-		actions.step(event);
+		event.stopPropagation();
+		actions.step?.(event);
 	};
 }

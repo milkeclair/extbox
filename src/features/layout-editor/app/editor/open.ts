@@ -133,7 +133,6 @@ export function openEditor(options: EditorOptions) {
 	const track = rendering({ editor, signal: controller.signal, controls });
 
 	const cancelDrag = () => controls.end(true);
-	similarTool({ editor, commit: actions.commit, signal: controller.signal });
 	const tools = connectToolbar({
 		input: { controls, signal: controller.signal },
 		editor,
@@ -141,6 +140,10 @@ export function openEditor(options: EditorOptions) {
 		display: { select, refresh },
 		session: { ...callbacks, finish, cancelDrag },
 	});
+
+	tools.group.after(
+		similarTool({ editor, commit: actions.commit, signal: controller.signal }),
+	);
 
 	function select(nodes: HTMLElement[]) {
 		updateSelection({ editor, tools, nodes });
