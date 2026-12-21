@@ -1,10 +1,10 @@
 import { settle } from "@ui/interactions/motion/settle";
 import type { Box } from "@web/geometry/snapshot";
 import type { Tile } from "./compute/flow/arrange";
-import { positions } from "./compute/positions";
 import { align } from "./render/align";
-import { render } from "./render/apply";
 import { fits } from "./render/fits";
+import { overlaps } from "./render/overlaps";
+import { viewport } from "./render/viewport";
 import type { WidthRule } from "./similarity/apply";
 
 export interface Patch {
@@ -58,30 +58,33 @@ function animate({ changed, before, animations }: Transition) {
 	}
 }
 
+function cancelAnimations(animations: Map<HTMLElement, Animation>) {
+	for (const animation of animations.values()) {
+		animation.cancel();
+	}
+
+	animations.clear();
+}
+
 export function canvas() {
 	const animations = new Map<HTMLElement, Animation>();
-	const current: { layout: Layout; restore?: () => void } = {
+	const current: { layout: Layout; restore?: () => void; width: number } = {
+		width: window.innerWidth,
 		layout: new Map(),
 	};
 
-	function stop() {
-		for (const animation of animations.values()) {
-			animation.cancel();
-		}
+	const stop = () => cancelAnimations(animations);
 
-		animations.clear();
-	}
-
-	function paint(layout: Layout) {
+	function paint(layout: Layout, mode: "preview" | "restore" = "restore") {
 		current.restore?.();
 		current.restore = undefined;
-		const boxes = new Map(
-			[...layout.keys()]
-				.filter((node) => node.isConnected)
-				.map((node) => [node, node.getBoundingClientRect()]),
-		);
-		const targets = positions(layout, boxes);
-		current.restore = render(layout, targets);
+
+		if (!layout.size || mode === "preview" || !current.layout.size) {
+			current.width = window.innerWidth;
+		}
+
+		const { restore, targets } = viewport(layout, current.width);
+		current.restore = restore;
 
 		return targets;
 	}
@@ -98,11 +101,11 @@ export function canvas() {
 		const before = changed.map((node) => node.getBoundingClientRect());
 		stop();
 		try {
-			const planned = paint(next);
+			const planned = paint(next, targets ? "preview" : "restore");
 			const result = targets ? align(next, targets) : next;
 
 			if (result !== next) {
-				paint(result);
+				paint(result, "preview");
 			}
 
 			if (!matches(result, { targets, planned })) {
@@ -174,15 +177,4 @@ function matches(
 	}
 
 	return true;
-}
-
-function overlaps(first: Box, second: Box) {
-	return (
-		Math.min(first.x + first.width, second.x + second.width) -
-			Math.max(first.x, second.x) >
-			1 &&
-		Math.min(first.y + first.height, second.y + second.height) -
-			Math.max(first.y, second.y) >
-			1
-	);
 }
