@@ -1,8 +1,8 @@
-import { locator } from "@web/dom/identification/locator";
 import type { Box } from "@web/geometry/snapshot";
 import { matchesScope } from "@web/navigation/path";
 import type { Layout, Patch } from "../layout/canvas";
 import { savedEntries } from "./entries";
+import { identify } from "./identify";
 
 export interface Preset {
 	name: string;
@@ -36,7 +36,7 @@ export function capturePreset({
 		throw Error("配置を変更し、名前を入力してください");
 	}
 
-	const entries = savedEntries(layout, locator);
+	const entries = savedEntries(layout, (node) => identify(layout, node));
 	const skipped = layout.size - entries.length;
 
 	if (

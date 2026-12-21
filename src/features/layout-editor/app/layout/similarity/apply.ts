@@ -2,6 +2,7 @@ import { inline } from "@web/dom/style/inline";
 
 export interface WidthRule {
 	selector: string;
+	scope?: { selector: string; page: string };
 	width: number;
 	excluded?: ReadonlySet<HTMLElement>;
 }

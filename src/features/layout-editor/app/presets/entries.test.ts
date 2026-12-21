@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import type { Layout, Patch } from "../layout/canvas";
+import { replaceSizes } from "../layout/similarity/replaceSizes";
 import { savedEntries } from "./entries";
 
 const flow = {
@@ -20,7 +21,12 @@ function example(): Layout<string> {
 			"feed",
 			{
 				widths: [
-					{ selector: "article > figure", width: 320, excluded: new Set() },
+					{
+						selector: "article > figure",
+						width: 320,
+						scope: { selector: "main", page: "https://example.com/" },
+						excluded: new Set(),
+					},
 				],
 			},
 		],
@@ -55,4 +61,29 @@ test("連動する一方が失われたとき、その分割だけを保存か�
 	);
 
 	expect(entries.map((entry) => entry.selector)).toEqual(["post", "feed"]);
+});
+
+test("幅を揃えた個別寸法だけを外し、移動・分割・対象外の寸法は保持する", () => {
+	const layout = new Map(example());
+	layout.set("right", { box: { width: 240 } });
+	layout.set("moved", { box: { x: 20, width: 320 } });
+	layout.set("outside", { box: { width: 480 } });
+
+	const result = replaceSizes(layout, (node) => node !== "outside");
+
+	expect([...result.keys()]).toEqual([
+		"left",
+		"right",
+		"feed",
+		"moved",
+		"outside",
+	]);
+	expect(result.get("left")?.flow).toEqual({
+		...flow,
+		parts: [
+			{ tile: 0, weight: 1 },
+			{ tile: 1, weight: 1 },
+		],
+	});
+	expect(layout.has("post")).toBe(true);
 });

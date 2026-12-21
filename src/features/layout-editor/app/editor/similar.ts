@@ -1,5 +1,6 @@
 import { similarIcon } from "@ui/components/icons/similar";
 import { peerFrames } from "@ui/layouts/overlay/peers";
+import { locator } from "@web/dom/identification/locator";
 import { findSimilar } from "@web/dom/similarity/find";
 import { scroll } from "@web/scroll/forward";
 import { bindScroll } from "@web/scroll/listen";
@@ -90,6 +91,8 @@ function start(options: Options, group: Group & { close: () => void }) {
 		}
 	};
 
+	const anchor = locator(root);
+	const scope = anchor ? { selector: anchor, page: location.href } : undefined;
 	const saved = view.layout
 		.get(root)
 		?.widths?.find((item) => item.selector === selector);
@@ -110,7 +113,7 @@ function start(options: Options, group: Group & { close: () => void }) {
 
 		return changeWidth(view.layout, {
 			root,
-			rule: { selector, width, excluded: new Set(excluded) },
+			rule: { selector, scope, width, excluded: new Set(excluded) },
 		});
 	}
 

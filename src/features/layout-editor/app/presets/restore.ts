@@ -25,21 +25,6 @@ export function restorePreset(preset: Preset) {
 
 		const { x, y, width, height, free, ...options } = patch;
 
-		if (
-			options.widths &&
-			(!Array.isArray(options.widths) ||
-				options.widths.some(
-					(rule) =>
-						typeof rule.selector !== "string" ||
-						!rule.selector ||
-						!Number.isFinite(rule.width) ||
-						rule.width <= 0 ||
-						rule.excluded !== undefined,
-				))
-		) {
-			throw Error("類似要素の設定が不正です");
-		}
-
 		if (!validBox(patch)) {
 			throw Error("保存した寸法が不正です");
 		}
@@ -48,10 +33,37 @@ export function restorePreset(preset: Preset) {
 			validate(patch.flow, { indices, length: preset.entries.length });
 		}
 
-		layout.set(target, { ...options, box: { x, y, width, height, free } });
+		const widths = restoreWidths(options.widths, selector);
+		const box = [x, y, width, height, free].some((value) => value !== undefined)
+			? { x, y, width, height, free }
+			: undefined;
+		layout.set(target, { ...options, widths, box });
 	}
 
 	return layout;
+}
+
+function restoreWidths(widths: Patch["widths"], selector: string) {
+	if (
+		widths &&
+		(!Array.isArray(widths) ||
+			widths.some(
+				(rule) =>
+					typeof rule.selector !== "string" ||
+					!rule.selector ||
+					!Number.isFinite(rule.width) ||
+					rule.width <= 0 ||
+					rule.excluded !== undefined,
+			))
+	) {
+		throw Error("類似要素の設定が不正です");
+	}
+
+	return widths?.map((rule) => ({
+		selector: rule.selector,
+		width: rule.width,
+		scope: { selector, page: location.href },
+	}));
 }
 
 function validBox(
