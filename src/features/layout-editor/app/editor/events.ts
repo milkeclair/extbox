@@ -1,8 +1,8 @@
-import type { Patch } from "./features/arrangement/canvas";
+import type { Patch } from "../features/arrangement/canvas";
+import { bindKeyboard } from "../input/keyboard";
+import { outline } from "../ui/components/outline";
+import type { Surface } from "../ui/surface";
 import type { pointer } from "./gestures";
-import { bindKeyboard } from "./input/keyboard";
-import { outline } from "./ui/components/outline";
-import type { Surface } from "./ui/surface";
 
 interface EscapeActions {
 	items: HTMLElement[];

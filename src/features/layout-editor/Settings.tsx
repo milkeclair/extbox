@@ -4,7 +4,7 @@ import { type PanelProps, panelSettings } from "@ui/feature/panel";
 import { SettingRow } from "@ui/layout/SettingRow";
 import { SwitchRow } from "@ui/layout/SwitchRow";
 import { useEffect, useState } from "react";
-import { layoutKeys } from "./app/features/keys";
+import { layoutKeys } from "./app/features/storageKeys";
 
 import feature from "./feature";
 

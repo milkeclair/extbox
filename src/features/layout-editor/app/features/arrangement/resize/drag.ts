@@ -1,5 +1,5 @@
-import { boxBounds } from "../../bounds";
-import { type Box, snapshot } from "../../snapshot";
+import { boxBounds } from "../../geometry/bounds";
+import { type Box, snapshot } from "../../geometry/snapshot";
 import type { canvas, Layout } from "../canvas";
 import type { Tracks } from "../flow/collect";
 import { align } from "./align";

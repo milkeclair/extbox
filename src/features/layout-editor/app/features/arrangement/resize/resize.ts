@@ -1,4 +1,4 @@
-import type { Box } from "../../snapshot";
+import type { Box } from "../../geometry/snapshot";
 import { type Tile, tileLeaves } from "../flow/arrange";
 import { divide } from "../flow/divide";
 import { minimum } from "../flow/minimum";

@@ -1,11 +1,11 @@
-import { drag } from "./features/drag";
-import type { hoverSelection } from "./features/hover";
-import { range } from "./features/selection/range";
-import { measureTrack } from "./features/selection/track/measure";
-import { trackMembers } from "./features/selection/track/members";
+import { drag } from "../features/drag";
+import type { hoverSelection } from "../features/hover";
+import { range } from "../features/selection/range";
+import { measureTrack } from "../features/selection/track/measure";
+import { trackMembers } from "../features/selection/track/members";
+import { outline } from "../ui/components/outline";
+import type { Surface } from "../ui/surface";
 import type { Session } from "./gestures";
-import { outline } from "./ui/components/outline";
-import type { Surface } from "./ui/surface";
 
 const dragThreshold = 5;
 

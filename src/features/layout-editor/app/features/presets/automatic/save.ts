@@ -1,5 +1,5 @@
 import type { Layout } from "../../arrangement/canvas";
-import { layoutKeys } from "../../keys";
+import { layoutKeys } from "../../storageKeys";
 import { capturePreset } from "../capture";
 import { key } from "./key";
 

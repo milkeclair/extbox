@@ -1,12 +1,12 @@
-import type { canvas, Layout } from "./features/arrangement/canvas";
-import type { drag } from "./features/drag";
-import { hoverSelection } from "./features/hover";
-import { choose } from "./features/selection/choose";
-import { scroll } from "./features/selection/element/scroll";
-import { bindPointer } from "./input/pointer";
-import { bindWheel } from "./input/wheel";
-import { outline } from "./ui/components/outline";
-import type { Surface } from "./ui/surface";
+import type { canvas, Layout } from "../features/arrangement/canvas";
+import type { drag } from "../features/drag";
+import { hoverSelection } from "../features/hover";
+import { choose } from "../features/selection/choose";
+import { scroll } from "../features/selection/element/scroll";
+import { bindPointer } from "../input/pointer";
+import { bindWheel } from "../input/wheel";
+import { outline } from "../ui/components/outline";
+import type { Surface } from "../ui/surface";
 import { update } from "./update";
 
 interface Controls {

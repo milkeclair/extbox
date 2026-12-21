@@ -1,4 +1,4 @@
-import type { Layout } from "./arrangement/canvas";
+import type { Layout } from "../arrangement/canvas";
 
 const historyLimit = 50;
 

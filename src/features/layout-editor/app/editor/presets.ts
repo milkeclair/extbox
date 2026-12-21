@@ -1,11 +1,11 @@
-import type { Layout } from "./features/arrangement/canvas";
-import { capturePreset, type Preset } from "./features/presets/capture";
-import { matchingPresets } from "./features/presets/manual/applicable";
-import { listPresets } from "./features/presets/manual/list";
-import { writePresets } from "./features/presets/manual/save";
-import { restorePreset } from "./features/presets/restore";
-import { presetPanel } from "./ui/presets";
-import type { Surface } from "./ui/surface";
+import type { Layout } from "../features/arrangement/canvas";
+import { capturePreset, type Preset } from "../features/presets/capture";
+import { matchingPresets } from "../features/presets/manual/applicable";
+import { listPresets } from "../features/presets/manual/list";
+import { writePresets } from "../features/presets/manual/save";
+import { restorePreset } from "../features/presets/restore";
+import { presetPanel } from "../ui/presets";
+import type { Surface } from "../ui/surface";
 
 interface PresetsOptions {
 	ui: Surface;

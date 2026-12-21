@@ -1,5 +1,5 @@
 import type { Layout, Patch } from "../arrangement/canvas";
-import type { Box } from "../snapshot";
+import type { Box } from "../geometry/snapshot";
 import { locator } from "./locator";
 import { matchesScope } from "./scope";
 

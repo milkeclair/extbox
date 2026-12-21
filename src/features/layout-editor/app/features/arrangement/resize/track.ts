@@ -1,4 +1,4 @@
-import { visible } from "../../visible";
+import { visible } from "../../dom/visible";
 import type { Layout } from "../canvas";
 import { collect, type Tracks } from "../flow/collect";
 import { expand } from "../flow/expand";

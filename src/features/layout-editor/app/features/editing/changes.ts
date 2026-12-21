@@ -1,4 +1,4 @@
-import type { Layout, Patch } from "./arrangement/canvas";
+import type { Layout, Patch } from "../arrangement/canvas";
 import type { history } from "./history";
 
 interface ChangeOptions {

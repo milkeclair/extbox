@@ -1,6 +1,6 @@
-import { boxBounds } from "../../bounds";
-import { snapshot } from "../../snapshot";
-import { visible } from "../../visible";
+import { visible } from "../../dom/visible";
+import { boxBounds } from "../../geometry/bounds";
+import { snapshot } from "../../geometry/snapshot";
 import type { Layout } from "../canvas";
 import { tileLeaves } from "./arrange";
 import { type Branch, compose } from "./compose";

@@ -1,5 +1,5 @@
 import { keys } from "@core/settings/keys";
-import { layoutKeys } from "./features/keys";
+import { layoutKeys } from "../features/storageKeys";
 
 const { id, sites: siteKey } = layoutKeys;
 

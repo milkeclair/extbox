@@ -1,13 +1,13 @@
 import { keys } from "@core/settings/keys";
+import type { openEditor } from "../editor/open";
+import { canvas, type Layout } from "../features/arrangement/canvas";
+import { readLayout } from "../features/presets/automatic/read";
+import type { Preset } from "../features/presets/capture";
+import { matchingPresets } from "../features/presets/manual/applicable";
+import { listPresets } from "../features/presets/manual/list";
+import { restorePreset } from "../features/presets/restore";
+import { layoutKeys } from "../features/storageKeys";
 import { action } from "./actions";
-import type { openEditor } from "./editor";
-import { canvas, type Layout } from "./features/arrangement/canvas";
-import { layoutKeys } from "./features/keys";
-import { readLayout } from "./features/presets/automatic/read";
-import type { Preset } from "./features/presets/capture";
-import { matchingPresets } from "./features/presets/manual/applicable";
-import { listPresets } from "./features/presets/manual/list";
-import { restorePreset } from "./features/presets/restore";
 import { lifetime } from "./lifetime";
 import { watch } from "./watch";
 

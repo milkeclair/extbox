@@ -1,4 +1,4 @@
-import { visible } from "../../visible";
+import { visible } from "../../dom/visible";
 import { groupCells } from "./groupCells";
 import type { Mode } from "./mode";
 

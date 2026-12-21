@@ -1,4 +1,4 @@
-import { ancestors } from "../ancestors";
+import { ancestors } from "../dom/ancestors";
 import { elementCandidates } from "./element/candidates";
 import { trackCandidates } from "./track/candidates";
 import { trackMode } from "./track/mode";

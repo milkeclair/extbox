@@ -1,11 +1,11 @@
-import { openEditor } from "./editor";
-import type { Layout } from "./features/arrangement/canvas";
-import { layoutKeys } from "./features/keys";
-import { saveLayout } from "./features/presets/automatic/save";
-import { matchingPresets } from "./features/presets/manual/applicable";
-import { listPresets } from "./features/presets/manual/list";
-import { restorePreset } from "./features/presets/restore";
-import { presets } from "./presets";
+import { openEditor } from "../editor/open";
+import { presets } from "../editor/presets";
+import type { Layout } from "../features/arrangement/canvas";
+import { saveLayout } from "../features/presets/automatic/save";
+import { matchingPresets } from "../features/presets/manual/applicable";
+import { listPresets } from "../features/presets/manual/list";
+import { restorePreset } from "../features/presets/restore";
+import { layoutKeys } from "../features/storageKeys";
 import type { Session } from "./start";
 
 interface EditOptions {

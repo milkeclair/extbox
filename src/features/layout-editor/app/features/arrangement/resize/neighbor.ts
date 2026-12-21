@@ -1,4 +1,4 @@
-import { type Box, snapshot } from "../../snapshot";
+import { type Box, snapshot } from "../../geometry/snapshot";
 import type { Layout } from "../canvas";
 
 const minimumWidth = 88;

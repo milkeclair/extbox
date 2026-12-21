@@ -1,4 +1,4 @@
-import type { Box } from "../../snapshot";
+import type { Box } from "../../geometry/snapshot";
 import type { Strip } from "./arrange";
 
 export function divide(strip: Strip, box: Box) {
