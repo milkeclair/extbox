@@ -40,7 +40,9 @@ function createControls() {
 	return { toolbar, panel, status };
 }
 
-export function surface() {
+export function surface(
+	bounds: (boxes: DOMRect[]) => Pick<DOMRect, "x" | "y" | "width" | "height">,
+) {
 	const host = document.createElement("div");
 	host.dataset.extbox = "layout-editor";
 	host.style.cssText =
@@ -66,7 +68,7 @@ export function surface() {
 		return control;
 	}
 
-	return { host, overlay, panel, say, button };
+	return { host, overlay: { ...overlay, bounds }, panel, say, button };
 }
 export type Surface = ReturnType<typeof surface>;
 

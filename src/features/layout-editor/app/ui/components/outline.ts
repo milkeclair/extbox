@@ -1,7 +1,6 @@
-import { boxBounds } from "../../features/arrangement/geometry/bounds";
-import type { Box } from "../../features/arrangement/geometry/snapshot";
-
 import type { Surface } from "../surface";
+
+type Box = Pick<DOMRect, "x" | "y" | "width" | "height">;
 
 function fit(node: HTMLElement, rect: Box) {
 	Object.assign(node.style, {
@@ -44,7 +43,9 @@ export function outline({
 	}
 
 	const [first] = items;
-	const box = boxBounds(items.map((item) => item.getBoundingClientRect()));
+	const box = ui.overlay.bounds(
+		items.map((item) => item.getBoundingClientRect()),
+	);
 	fit(ui.overlay.frame, box);
 	placeHandles(ui.overlay.frame, box);
 	const name = first.localName + (first.id ? `#${first.id}` : "");

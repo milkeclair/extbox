@@ -1,16 +1,20 @@
-import type { Layout, Patch } from "../../features/arrangement/canvas";
-
 import type { Surface } from "../surface";
 
-interface Properties {
+interface Appearance {
+	hidden?: boolean;
+	scroll?: boolean;
+	locked?: boolean;
+}
+
+export interface Properties {
 	ui: Pick<Surface, "panel" | "button">;
 	items: HTMLElement[];
-	layout: Layout;
-	commit: (layout: Layout) => void;
+	current: Appearance;
+	change: (patch: Appearance) => void;
 }
 
 export function properties(options: Properties) {
-	const { ui, items, layout, commit } = options;
+	const { ui, items, current, change } = options;
 	const { panel, button } = ui;
 	panel.replaceChildren();
 	const first = items[0];
@@ -21,16 +25,6 @@ export function properties(options: Properties) {
 		return;
 	}
 
-	const current = layout.get(first) ?? {};
-	function change(patch: Pick<Patch, "hidden" | "scroll" | "locked">) {
-		const next = new Map(layout);
-
-		for (const node of items) {
-			next.set(node, { ...layout.get(node), ...patch });
-		}
-
-		commit(next);
-	}
 	const box = first.getBoundingClientRect();
 	panel.append(selectionTitle(items, box));
 
@@ -45,8 +39,8 @@ export function properties(options: Properties) {
 
 interface AppearanceOptions {
 	ui: Pick<Surface, "panel" | "button">;
-	current: Pick<Patch, "scroll" | "locked">;
-	change: (patch: Patch) => void;
+	current: Pick<Appearance, "scroll" | "locked">;
+	change: Properties["change"];
 }
 
 function appearance({ ui, current, change }: AppearanceOptions) {

@@ -12,7 +12,9 @@ export function changes({ items, edits }: ChangeOptions, refresh: () => void) {
 		refresh();
 	}
 
-	function modify(patch: Pick<Patch, "hidden" | "group">) {
+	function modify(
+		patch: Pick<Patch, "hidden" | "group" | "scroll" | "locked">,
+	) {
 		if (!items.length) {
 			return;
 		}

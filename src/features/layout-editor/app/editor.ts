@@ -1,11 +1,16 @@
+import { connectToolbar } from "./connectToolbar";
 import { events } from "./events";
 import type { canvas, Layout } from "./features/arrangement/canvas";
+import { boxBounds } from "./features/arrangement/geometry/bounds";
 import { changes } from "./features/changes";
 import { history } from "./features/history";
 import { pointer } from "./gestures";
 import { outline } from "./ui/components/outline";
 import { surface } from "./ui/surface";
-import { toolbar } from "./ui/toolbar";
+import type { toolbar } from "./ui/toolbar";
+
+const instructions =
+	"Alt＋ホイールで階層選択 ・ Shift で複数選択 ・ 中央で交換・端に挿入 ・ Esc で解除";
 
 interface Editor {
 	ui: ReturnType<typeof surface>;
@@ -92,7 +97,7 @@ function focusReturn() {
 	};
 }
 
-interface EditorOptions {
+export interface EditorOptions {
 	view: ReturnType<typeof canvas>;
 	hasMotion: boolean;
 	save?: (layout: Layout) => Promise<void>;
@@ -113,29 +118,31 @@ export function openEditor({
 	const restoreFocus = focusReturn();
 	const initial = view.layout;
 	const edits = history(initial);
-	const ui = surface();
+	const ui = surface(boxBounds);
 
 	const items: HTMLElement[] = [];
 	const controller = new AbortController();
-	const { signal } = controller;
 
 	const editor = { view, edits, items, ui };
-	const { commit, modify, toggleGroup } = changes({ items, edits }, refresh);
+	const actions = changes({ items, edits }, refresh);
+	const { modify, toggleGroup } = actions;
+
 	const controls = pointer({
 		ui,
 		preview: { view, hasMotion },
 		selection: items,
 		select,
-		commit,
+		commit: actions.commit,
 	});
-	const track = rendering({ editor, signal, controls });
+	const track = rendering({ editor, signal: controller.signal, controls });
 
 	const cancelDrag = cancelGesture(controls, refresh);
-	const tools = toolbar({
-		ui,
-		selection: { items, select, toggleGroup },
-		history: { edits, refresh, commit },
-		session: { save, finish, showPresets },
+	const tools = connectToolbar({
+		editor,
+		actions,
+		select,
+		refresh,
+		session: { finish, save, showPresets },
 	});
 
 	function select(nodes: HTMLElement[]) {
@@ -151,9 +158,7 @@ export function openEditor({
 		tools.redo.disabled = !edits.available.redo;
 		select([...items]);
 		track();
-		ui.say(
-			"Alt＋ホイールで階層選択 ・ Shift で複数選択 ・ 中央で交換・端に挿入 ・ Esc で解除",
-		);
+		ui.say(instructions);
 	}
 
 	function finish(shouldCancel: boolean) {
@@ -172,7 +177,7 @@ export function openEditor({
 	events({
 		ui,
 		controls,
-		signal,
+		signal: controller.signal,
 		escape: { items, cancelDrag, closePanel: tools.closePanel, select, finish },
 		shortcuts: { undo: tools.undo, redo: tools.redo, modify, toggleGroup },
 	});

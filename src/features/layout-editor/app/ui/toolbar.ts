@@ -1,33 +1,28 @@
-import type { Layout } from "../features/arrangement/canvas";
-import type { history } from "../features/history";
-import { properties } from "./components/properties";
+import { type Properties, properties } from "./components/properties";
 import type { Surface } from "./surface";
 
 interface Options {
 	ui: Surface;
 	selection: {
-		items: HTMLElement[];
 		select: (nodes: HTMLElement[]) => void;
 		toggleGroup: () => void;
+		details: () => Omit<Properties, "ui">;
 	};
-	history: {
-		edits: ReturnType<typeof history>;
-		refresh: () => void;
-		commit: (next: Layout) => void;
-	};
+	history: { undo: () => void; redo: () => void };
 	session: {
 		finish: (shouldCancel: boolean) => void;
-		save?: (layout: Layout) => Promise<void>;
-		showPresets: (ui: Surface, apply: (layout: Layout) => void) => void;
+		reset: () => void;
+		save: () => Promise<void>;
+		showPresets: () => void;
 	};
 }
-
 export function toolbar({ ui, selection, history, session }: Options) {
-	const { items, select, toggleGroup } = selection;
-	const { edits, commit } = history;
+	const { select, toggleGroup } = selection;
+
 	const { showPresets, finish } = session;
 	const { button, panel } = ui;
-	const { undo, redo } = historyButtons(button, history);
+	const undo = button({ label: "戻す", action: history.undo });
+	const redo = button({ label: "やり直す", action: history.redo });
 
 	selectionMode(ui, select);
 	const group = button({ label: "まとめる", action: toggleGroup });
@@ -49,22 +44,21 @@ export function toolbar({ ui, selection, history, session }: Options) {
 		action: () => {
 			closePanel();
 			panel.hidden = false;
-			showPresets(ui, commit);
+			showPresets();
 		},
 	});
 	button({
 		label: "初期配置",
 		action: () => {
 			closePanel();
-			commit(new Map());
+			session.reset();
 			select([]);
 		},
 	});
 	button({ label: "キャンセル", action: () => finish(true) });
 	button({
 		label: "完了",
-		action: () =>
-			void complete({ save: session.save, finish, ui, layout: edits.current }),
+		action: () => void complete(ui, session),
 	});
 
 	function closePanel() {
@@ -75,44 +69,11 @@ export function toolbar({ ui, selection, history, session }: Options) {
 
 	function details() {
 		if (adjust.ariaPressed === "true") {
-			properties({
-				ui,
-				items,
-				layout: edits.current,
-				commit,
-			});
+			properties({ ui, ...selection.details() });
 		}
 	}
 
 	return { undo, redo, group, details, closePanel };
-}
-
-function historyButtons(
-	button: Surface["button"],
-	{
-		edits,
-		refresh,
-	}: {
-		edits: Pick<ReturnType<typeof history>, "undo" | "redo">;
-		refresh: () => void;
-	},
-) {
-	const undo = button({
-		label: "戻す",
-		action: () => {
-			edits.undo();
-			refresh();
-		},
-	});
-	const redo = button({
-		label: "やり直す",
-		action: () => {
-			edits.redo();
-			refresh();
-		},
-	});
-
-	return { undo, redo };
 }
 
 function selectionMode(
@@ -142,18 +103,12 @@ function selectionMode(
 	}
 }
 
-interface Completion {
-	save: Options["session"]["save"];
-	finish: Options["session"]["finish"];
-	ui: Pick<Surface, "host" | "say">;
-	layout: Layout;
-}
-
-async function complete({ save, layout, finish, ui }: Completion) {
+async function complete(
+	ui: Pick<Surface, "host" | "say">,
+	{ save, finish }: Pick<Options["session"], "save" | "finish">,
+) {
 	try {
-		if (save) {
-			await save(layout);
-		}
+		await save();
 
 		if (ui.host.isConnected) {
 			finish(false);
