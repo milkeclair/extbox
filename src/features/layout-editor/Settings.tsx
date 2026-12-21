@@ -1,10 +1,10 @@
-import { useFeatureSettings } from "@ui/feature/useSettings";
+import { type PanelProps, panelSettings } from "@ui/feature/panel";
 import { SwitchRow } from "@ui/layout/SwitchRow";
 import feature from "./feature";
 import { Sites } from "./Sites";
 
-export default function Settings() {
-	const { settings, update } = useFeatureSettings(feature);
+export default function Settings(props: PanelProps) {
+	const { settings, update } = panelSettings(feature, props);
 
 	return (
 		<>

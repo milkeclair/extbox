@@ -1,6 +1,8 @@
 import type { Feature } from "@core/feature/define";
 
-export function registerMenu(feature: Feature) {
+export function registerMenu(
+	feature: Pick<Feature, "id" | "access" | "action">,
+) {
 	if (!feature.action || feature.action.menu === false) {
 		return;
 	}
@@ -9,6 +11,9 @@ export function registerMenu(feature: Feature) {
 		id: feature.id,
 		title: feature.action.title,
 		contexts: ["page", "link"],
-		documentUrlPatterns: feature.matches ?? ["http://*/*", "https://*/*"],
+		documentUrlPatterns: feature.access?.matches ?? [
+			"http://*/*",
+			"https://*/*",
+		],
 	});
 }

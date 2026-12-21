@@ -1,0 +1,24 @@
+{
+	"typescript": {
+		"engines": ["biome", "compiler"],
+		"entries": [
+			"scripts/build/main.ts",
+			"scripts/dev/main.ts",
+			"scripts/feature/create.ts",
+			"src/app/background/main.ts",
+			"src/app/view/App.tsx"
+		],
+		"publicEntries": [
+			"src/features/*/content.{ts,tsx}",
+			"scripts/biome/{components,imports,storageKeys}.ts",
+			"src/core/page/mount.ts",
+			"src/core/page/define.ts",
+			"src/core/page/dispatch.ts",
+			"src/core/feature/define.ts",
+			"src/ui/feature/panel.ts"
+		],
+		"modules": {
+			"groups": ["src/features", "src/ui"]
+		}
+	}
+}

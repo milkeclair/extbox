@@ -1,68 +1,17 @@
 {
+	"extends": ["@milkeclair/forme/biome"],
+	"linter": {
+		"rules": {
+			"suspicious": { "noReactStringRefs": "error" }
+		}
+	},
 	"files": { "includes": ["src/**", "!src/generated", "scripts/**", "*.json"] },
 	"css": { "parser": { "cssModules": true } },
 	"plugins": [
-		"./scripts/biome/naming.ts",
-		"./scripts/biome/spacing.ts",
-		"./scripts/biome/functions.ts",
-		"./scripts/biome/types.ts",
 		"./scripts/biome/imports.ts",
-		"./scripts/biome/exports.ts",
-		"./scripts/biome/units.ts",
 		"./scripts/biome/storageKeys.ts",
 		"./scripts/biome/components.ts"
 	],
-	"linter": {
-		"rules": {
-			"style": {
-				"noExcessiveLinesPerFile": {
-					"level": "error",
-					"options": { "maxLines": 200 }
-				},
-				"noNestedTernary": "error",
-				"useBlockStatements": "error",
-				"useNamingConvention": {
-					"level": "error",
-					"options": {
-						"conventions": [
-							{
-								"selector": { "kind": "objectLiteralProperty" },
-								"formats": [
-									"camelCase",
-									"PascalCase",
-									"CONSTANT_CASE",
-									"snake_case"
-								]
-							}
-						]
-					}
-				},
-				"noMagicNumbers": "error",
-				"noParameterAssign": "error"
-			},
-			"suspicious": { "noExplicitAny": "error", "noVar": "error" },
-			"complexity": {
-				"noExcessiveCognitiveComplexity": {
-					"level": "error",
-					"options": { "maxAllowedComplexity": 15 }
-				},
-				"noExcessiveLinesPerFunction": {
-					"level": "error",
-					"options": { "maxLines": 50, "skipBlankLines": true }
-				}
-			},
-			"nursery": {
-				"noExcessiveNestedBlocks": {
-					"level": "error",
-					"options": { "max": 3 }
-				},
-				"noExcessiveStatementsPerFunction": {
-					"level": "error",
-					"options": { "max": 20 }
-				}
-			}
-		}
-	},
 	"overrides": [
 		{
 			"includes": ["src/app/**", "src/features/**"],
@@ -75,7 +24,7 @@
 								"elements": {
 									"button": "Button を使ってください。",
 									"input": "共通の入力コンポーネントを使ってください。",
-									"select": "Select を使ってください。",
+									"select": "選択欄は src/ui に共通部品として定義してください。",
 									"svg": "ui/icons にアイコンを定義してください。"
 								}
 							}
@@ -85,9 +34,7 @@
 						"noRestrictedImports": {
 							"level": "error",
 							"options": {
-								"paths": {
-									"@ui/forms/Switch": "SwitchRow を使ってください。"
-								}
+								"paths": { "@ui/forms/Switch": "SwitchRow を使ってください。" }
 							}
 						}
 					}

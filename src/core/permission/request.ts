@@ -1,7 +1,7 @@
 import type { Feature } from "@core/feature/define";
 import { requiredPermissions } from "./required";
 
-export async function requestPermissions(feature: Feature) {
+export async function requestPermissions(feature: Pick<Feature, "access">) {
 	const granted = await browser.permissions.request(
 		requiredPermissions(feature),
 	);

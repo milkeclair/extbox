@@ -1,5 +1,5 @@
 import type { Preferences } from "@core/settings/feature/values";
-import { shortcutKey } from "./key";
+import { shortcutPrefix } from "./key";
 
 interface ShortcutUpdate {
 	settings: Preferences;
@@ -12,7 +12,7 @@ export async function saveShortcut({ settings, key, value }: ShortcutUpdate) {
 		value &&
 		Object.entries(settings).some(
 			([other, shortcut]) =>
-				shortcutKey.matches(other) && other !== key && shortcut === value,
+				other.startsWith(shortcutPrefix) && other !== key && shortcut === value,
 		)
 	) {
 		throw Error("このキーは別のアクションに割り当て済みです");

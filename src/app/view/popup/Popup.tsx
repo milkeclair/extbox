@@ -6,9 +6,8 @@ import { matchesSite } from "@core/feature/matches";
 import { features } from "@generated/features";
 import { popups } from "@generated/panels";
 import { Button } from "@ui/actions/Button";
-import { FeatureContext } from "@ui/feature/Context";
 import { CommandSettings } from "@ui/shortcut/Settings";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 
 async function activeTabUrl() {
 	const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
@@ -16,7 +15,9 @@ async function activeTabUrl() {
 	return tab?.url;
 }
 
-async function invoke(feature: Feature) {
+async function invoke(
+	feature: Pick<Feature, "id" | "action" | "access" | "settings">,
+) {
 	// 表示時の URL を使い回すと、ページ内遷移の前の URL をコピーしてしまう。
 	const url = await activeTabUrl();
 	await executeAction({ features, feature, url });
@@ -40,11 +41,11 @@ export function Popup({ snapshot, run }: SettingsProps) {
 	}, []);
 
 	const visible = activeFeatures(features, snapshot).filter(
-		({ id, action, matches, commands }) =>
+		({ id, action, access, commands }) =>
 			(popups[id] ||
 				(action && action.popup !== false) ||
 				(commands && Object.keys(commands).length > 0)) &&
-			matchesSite(matches, url),
+			matchesSite(access?.matches, url),
 	);
 
 	return (
@@ -54,22 +55,21 @@ export function Popup({ snapshot, run }: SettingsProps) {
 				const Panel = popups[feature.id];
 
 				return (
-					<FeatureContext
-						key={feature.id}
-						value={{ feature, settings: snapshot.settings, run }}
-					>
+					<Fragment key={feature.id}>
 						{feature.action && feature.action.popup !== false && (
 							<Button onClick={() => run(invoke(feature), "実行しました")}>
 								{feature.action.title}
 							</Button>
 						)}
-						{Panel && <Panel />}
+						{Panel && (
+							<Panel feature={feature} settings={snapshot.settings} run={run} />
+						)}
 						<CommandSettings
 							feature={feature}
 							settings={snapshot.settings}
 							run={run}
 						/>
-					</FeatureContext>
+					</Fragment>
 				);
 			})}
 			{!visible.length && (

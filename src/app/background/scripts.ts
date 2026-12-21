@@ -2,27 +2,30 @@ import type { Feature } from "@core/feature/define";
 import { allowedSites } from "@core/page/sites";
 import { features } from "@generated/features";
 
-async function scriptSites({ id, onDemand, matches }: Feature) {
-	return onDemand ? allowedSites(id) : matches;
+async function scriptSites({ id, access }: Pick<Feature, "id" | "access">) {
+	return access?.onDemand ? allowedSites(id) : access?.matches;
 }
 
 export async function contentScripts() {
 	const usesScripts = features.some(
-		(feature) => feature.onDemand || feature.matches?.length,
+		({ access }) => access?.onDemand || access?.matches?.length,
 	);
 	const registered = usesScripts
 		? await browser.scripting.getRegisteredContentScripts()
 		: [];
 
-	return async (feature: Feature, isActive: boolean) => {
-		const { id, matches, onDemand } = feature;
+	return async (
+		{ id, access }: Pick<Feature, "id" | "access">,
+		isActive: boolean,
+	) => {
+		const { matches, onDemand } = access ?? {};
 
 		if (!onDemand && !matches?.length) {
 			return;
 		}
 
 		const current = registered.find((script) => script.id === id);
-		const sites = isActive ? await scriptSites(feature) : [];
+		const sites = isActive ? await scriptSites({ id, access }) : [];
 
 		if (!sites?.length) {
 			if (current) {
