@@ -1,12 +1,8 @@
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
 import { createManifest } from "@app/manifest";
+import { features } from "@generated/features";
 import { bundle } from "./bundle";
 import { bundlePage } from "./page";
-import { generate } from "./registry";
-
-// 静的 import では初回ビルド時に未生成のレジストリを解決してしまう。
-generate();
-const { features } = await import("@generated/features");
 
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist");
