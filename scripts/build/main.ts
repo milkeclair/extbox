@@ -16,7 +16,7 @@ await Bun.write("dist/manifest.json", JSON.stringify(manifest, null, 2));
 await bundle({ file: "src/app/background/main.ts", name: "background" });
 
 for (const feature of features) {
-	if (feature.matches?.length) {
+	if (feature.access?.matches?.length) {
 		await bundlePage(feature);
 	}
 }

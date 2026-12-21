@@ -11,8 +11,11 @@ import { BackupSettings } from "./backup/Settings";
 import { FeatureCard } from "./features/Card";
 import { GeneralSettings } from "./general/Settings";
 
-function matchesQuery(feature: Feature, query: string) {
-	const { name, category, description, id, keywords = [] } = feature;
+function matchesQuery(feature: Pick<Feature, "id" | "info">, query: string) {
+	const {
+		id,
+		info: { name, category, description, keywords = [] },
+	} = feature;
 
 	return [name, category, description, id, ...keywords]
 		.join(" ")
@@ -63,7 +66,7 @@ export function Options({ snapshot, run }: SettingsProps) {
 				/>
 			))}
 
-			<GeneralSettings snapshot={snapshot} run={run} />
+			<GeneralSettings hasMenus={snapshot.settings.menus === true} run={run} />
 			<BackupSettings run={run} />
 		</>
 	);

@@ -1,7 +1,11 @@
 import type { Feature } from "@core/feature/define";
-import { shortcutKey } from "./key";
+import { shortcutPrefix } from "./key";
 
-export function featureCommands({ id, action, commands }: Feature) {
+export function featureCommands({
+	id,
+	action,
+	commands,
+}: Pick<Feature, "id" | "action" | "commands">) {
 	const entries = Object.entries(commands ?? {}).map(([key, command]) => ({
 		name: `${id}.${key}`,
 		command,
@@ -14,6 +18,6 @@ export function featureCommands({ id, action, commands }: Feature) {
 	return entries.map(({ name, command }) => ({
 		name,
 		command,
-		setting: shortcutKey.of(name),
+		setting: shortcutPrefix + name,
 	}));
 }

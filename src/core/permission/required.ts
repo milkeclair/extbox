@@ -1,8 +1,8 @@
 import type { Feature } from "@core/feature/define";
 
-export function requiredPermissions(feature: Feature) {
+export function requiredPermissions(feature: Pick<Feature, "access">) {
 	return {
-		origins: feature.matches ?? [],
-		permissions: feature.permissions ?? [],
+		origins: feature.access?.matches ?? [],
+		permissions: feature.access?.permissions ?? [],
 	};
 }

@@ -31,8 +31,8 @@ export function FeatureCard(props: FeatureCardProps) {
 	return (
 		<Card>
 			<SwitchRow
-				label={feature.name}
-				detail={feature.description}
+				label={feature.info.name}
+				detail={feature.info.description}
 				checked={enabled}
 				onChange={handleToggle}
 			/>

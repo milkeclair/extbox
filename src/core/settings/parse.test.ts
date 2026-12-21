@@ -16,7 +16,7 @@ test("不正なインポートを拒否する", () => {
 
 const values = { word: "検索", limit: 10, enabled: true };
 const defaults = defaultSettings([
-	{ id: "sample", name: "例", description: "", settings: values },
+	{ id: "sample", info: { name: "例", description: "" }, settings: values },
 ]);
 
 test("機能の初期値と変更した項目を組み合わせ、ほかの機能の値を含めない", () => {

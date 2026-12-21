@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 import type { Feature } from "@core/feature/define";
 import { bundle } from "./bundle";
 
-export async function bundlePage(feature: Feature) {
+export async function bundlePage(feature: Pick<Feature, "id" | "settings">) {
 	// エントリーはメモリ上で作り、機能側で ID を重複して宣言しなくて済むようにする。
 	const entry = "./content-entry.ts";
 	const mount = resolve("src/core/page/mount");
