@@ -1,5 +1,6 @@
 import type { Patch } from "./features/arrangement/canvas";
 import type { pointer } from "./gestures";
+import { bindKeyboard } from "./input/keyboard";
 import { outline } from "./ui/components/outline";
 import type { Surface } from "./ui/surface";
 
@@ -53,48 +54,6 @@ function dismiss(
 	}
 }
 
-function shortcut(
-	event: KeyboardEvent,
-	{ undo, redo, toggleGroup, modify }: Shortcuts,
-) {
-	const key = event.key.toLowerCase();
-
-	if (event.ctrlKey || event.metaKey) {
-		if (key === "z") {
-			event.preventDefault();
-			(event.shiftKey ? redo : undo).click();
-		}
-
-		if (key === "g") {
-			event.preventDefault();
-			toggleGroup();
-		}
-	} else if (key === "delete" || key === "backspace") {
-		event.preventDefault();
-		modify({ hidden: true });
-	}
-}
-
-function keyboard(options: Events) {
-	const { ui, controls } = options;
-	ui.host.addEventListener("keydown", (event) => {
-		event.stopPropagation();
-
-		if (event.key === "Escape") {
-			event.preventDefault();
-			dismiss(ui, options.escape);
-
-			return;
-		}
-
-		if (controls.busy || event.composedPath()[0] instanceof HTMLInputElement) {
-			return;
-		}
-
-		shortcut(event, options.shortcuts);
-	});
-}
-
 export function events(options: Events) {
 	const {
 		ui,
@@ -103,7 +62,14 @@ export function events(options: Events) {
 		escape: { items, cancelDrag },
 	} = options;
 	const { layer } = ui.overlay;
-	keyboard(options);
+	const { shortcuts } = options;
+	bindKeyboard(ui.host, {
+		busy: () => controls.busy,
+		escape: () => dismiss(ui, options.escape),
+		history: (direction) => shortcuts[direction].click(),
+		group: shortcuts.toggleGroup,
+		hide: () => shortcuts.modify({ hidden: true }),
+	});
 	layer.onlostpointercapture = cancelDrag;
 	layer.onpointercancel = cancelDrag;
 	window.addEventListener("blur", cancelDrag, { signal });

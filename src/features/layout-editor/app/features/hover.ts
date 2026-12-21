@@ -1,5 +1,3 @@
-import { scroll } from "../input/wheel/scroll";
-import type { Surface } from "../ui/surface";
 import type { Layout } from "./arrangement/canvas";
 import { flowMembers } from "./arrangement/members";
 import { detect } from "./selection/detect";
@@ -8,17 +6,7 @@ import { trackMode } from "./selection/track/mode";
 
 const visibleLevels = 4;
 
-interface Controls {
-	busy: () => boolean;
-	layout: () => Layout;
-	select: (items: HTMLElement[]) => void;
-}
-
-export function hoverSelection(
-	ui: Pick<Surface, "host" | "overlay" | "say">,
-	controls: Controls,
-) {
-	const { host } = ui;
+export function hoverSelection(host: HTMLElement, layout: () => Layout) {
 	const hover: ReturnType<typeof detect> & {
 		chosen?: HTMLElement;
 		axis?: string;
@@ -36,7 +24,7 @@ export function hoverSelection(
 			hover.index = index;
 		} else {
 			hover.chosen = undefined;
-			const members = flowMembers(controls.layout());
+			const members = flowMembers(layout());
 			const managed = hit.path.findIndex((node) => members.includes(node));
 
 			if (!axis && managed >= 0 && managed <= hit.index) {
@@ -47,23 +35,7 @@ export function hoverSelection(
 		return hover.path[hover.index];
 	}
 
-	ui.overlay.layer.onwheel = (event) => {
-		if (event.ctrlKey || event.metaKey) {
-			return;
-		}
-
-		if (!event.altKey) {
-			scroll(event, host);
-
-			return;
-		}
-
-		event.preventDefault();
-
-		if (controls.busy()) {
-			return;
-		}
-
+	function step(event: Pick<WheelEvent, "clientX" | "clientY" | "deltaY">) {
 		pick(event.clientX, event.clientY);
 		hover.index = Math.max(
 			0,
@@ -77,18 +49,20 @@ export function hoverSelection(
 
 		hover.chosen = node;
 		hover.axis = trackMode(host);
-		controls.select(trackMembers(host, node));
-		ui.say(
-			hover.path
+
+		return {
+			items: trackMembers(host, node),
+			label: hover.path
 				.slice(hover.index, hover.index + visibleLevels)
 				.reverse()
 				.map((el) => el.localName + (el.id ? `#${el.id}` : ""))
 				.join(" › "),
-		);
-	};
+		};
+	}
 
 	return {
 		pick,
+		step,
 		clear() {
 			hover.chosen = undefined;
 		},

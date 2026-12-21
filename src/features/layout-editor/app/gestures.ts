@@ -2,6 +2,9 @@ import type { canvas, Layout } from "./features/arrangement/canvas";
 import type { drag } from "./features/drag";
 import { hoverSelection } from "./features/hover";
 import { choose } from "./features/selection/choose";
+import { scroll } from "./features/selection/element/scroll";
+import { bindPointer } from "./input/pointer";
+import { bindWheel } from "./input/wheel";
 import { outline } from "./ui/components/outline";
 import type { Surface } from "./ui/surface";
 
@@ -20,7 +23,6 @@ interface Gesture {
 	move?: ReturnType<typeof drag>["move"];
 	result?: Layout;
 	edge?: string;
-	frame?: number;
 }
 
 export interface Session {
@@ -72,19 +74,11 @@ function begin(session: Session, event: PointerEvent) {
 			preview: { view },
 		},
 	} = session;
-	const { layer } = ui.overlay;
-
-	if (event.button !== 0 || gesture.start) {
-		return;
-	}
-
-	event.preventDefault();
-	layer.focus({ preventScroll: true });
 	gesture.edge =
 		event.target instanceof HTMLElement ? event.target.dataset.edge : undefined;
 
 	if (!gesture.edge && !selectTarget(session, event)) {
-		return;
+		return false;
 	}
 
 	const locked = selection.some((node) => view.layout.get(node)?.locked);
@@ -92,11 +86,12 @@ function begin(session: Session, event: PointerEvent) {
 	if (gesture.edge !== "range" && locked) {
 		ui.say("位置を固定中です。調整から解除できます");
 
-		return;
+		return false;
 	}
 
 	gesture.start = event;
-	layer.setPointerCapture(event.pointerId);
+
+	return true;
 }
 
 function finish(session: Session, mode: "commit" | "cancel") {
@@ -107,27 +102,8 @@ function finish(session: Session, mode: "commit" | "cancel") {
 	} = session;
 	const { layer } = ui.overlay;
 
-	if (gesture.frame) {
-		cancelAnimationFrame(gesture.frame);
-	}
-
-	const { start, result } = gesture;
-
-	if (!start) {
-		return false;
-	}
-
-	Object.assign(gesture, {
-		start: undefined,
-		move: undefined,
-		result: undefined,
-		edge: undefined,
-		frame: undefined,
-	});
-
-	if (layer.hasPointerCapture(start.pointerId)) {
-		layer.releasePointerCapture(start.pointerId);
-	}
+	const { result } = gesture;
+	session.gesture = {};
 
 	layer.classList.remove("drag");
 
@@ -140,41 +116,34 @@ function finish(session: Session, mode: "commit" | "cancel") {
 	}
 
 	outline({ ui, items: selection });
-
-	return true;
 }
 
 export function pointer(controls: Controls) {
-	const gesture: Gesture = {};
-	const { layer } = controls.ui.overlay;
-	const hover = hoverSelection(controls.ui, {
-		busy: () => Boolean(gesture.start),
-		select: controls.select,
-		layout: () => controls.preview.view.layout,
+	const { ui, select, preview } = controls;
+	const { layer } = ui.overlay;
+	const hover = hoverSelection(ui.host, () => preview.view.layout);
+	const session: Session = { controls, gesture: {}, hover };
+	const input = bindPointer(layer, {
+		start: (event) => begin(session, event),
+		move: (event) => update(session, event),
+		finish: (mode) => finish(session, mode),
 	});
-	const session = { controls, gesture, hover };
-	layer.onpointerdown = (event) => begin(session, event);
-	layer.onpointermove = (event) => {
-		if (gesture.frame) {
-			cancelAnimationFrame(gesture.frame);
-		}
 
-		gesture.frame = requestAnimationFrame(() => update(session, event));
-	};
-	layer.onpointerup = (event) => {
-		if (event.pointerId !== gesture.start?.pointerId) {
-			return;
-		}
+	bindWheel(layer, {
+		scroll: (event) => scroll(event, ui.host),
+		step: (event) => {
+			if (input.busy) {
+				return;
+			}
 
-		update(session, event);
-		finish(session, "commit");
-	};
+			const next = hover.step(event);
 
-	return {
-		end: (shouldCancel: boolean) =>
-			finish(session, shouldCancel ? "cancel" : "commit"),
-		get busy() {
-			return Boolean(gesture.start);
+			if (next) {
+				select(next.items);
+				ui.say(next.label);
+			}
 		},
-	};
+	});
+
+	return input;
 }

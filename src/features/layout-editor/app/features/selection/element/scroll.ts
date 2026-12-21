@@ -1,4 +1,4 @@
-import { ancestors } from "../../features/selection/element/ancestors";
+import { ancestors } from "./ancestors";
 
 const linePixels = 16;
 
