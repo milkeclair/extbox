@@ -1,10 +1,10 @@
 import type { Layout } from "../../canvas";
-import type { Measurement } from "../../selection/target";
-import type { Box } from "../../snapshot";
+import type { DropTarget } from "../../selection/target";
 import type { Tracks } from "../collect";
 import { plan, type Region } from "../plan";
 import { region } from "../region";
-import { move } from "./move";
+import { inset } from "./inset";
+import { move, type Position } from "./move";
 import { position } from "./position";
 import { trackDrop } from "./track";
 
@@ -16,76 +16,120 @@ const labels = {
 	center: "入れ替え",
 };
 
-interface DropTarget {
-	node: HTMLElement;
-	group: HTMLElement[];
-	zone: Box;
-	tracks?: Tracks;
-	measurement: Measurement;
-}
 interface DropOptions {
 	target: DropTarget;
 	items: HTMLElement[];
 	initial: Layout;
-	point: { x: number; y: number };
 }
 
-interface BlockTarget {
-	node: HTMLElement;
-	items: HTMLElement[];
-	x: number;
-	y: number;
-}
-
-function blockDrop(ctx: Region, options: BlockTarget) {
-	const { items, node, x, y } = options;
-	const side = position(ctx.boxOf(node), { x, y });
-	const next = move(ctx.tree.tile, {
-		source: ctx.nodes.indexOf(items[0]),
-		selected: items.map((item) => ctx.nodes.indexOf(item)),
-		target: ctx.nodes.indexOf(node),
-		position: side,
-		heights: (index) => ctx.boxOf(ctx.nodes[index]).height,
-	});
-	const preview =
-		next === undefined ? undefined : plan({ ...ctx, items }, next);
-
-	if (preview) {
-		return {
-			...preview,
-			zone: ctx.boxOf(node),
-			label: labels[side],
-		};
+function blockDrop(ctx: Region, node: HTMLElement) {
+	const { items, nodes } = ctx;
+	function place(side: Position) {
+		return move(ctx.tree.tile, {
+			source: nodes.indexOf(items[0]),
+			selected: items.map((item) => nodes.indexOf(item)),
+			target: nodes.indexOf(node),
+			position: side,
+			heights: (index) => ctx.boxOf(nodes[index]).height,
+		});
 	}
+
+	return { box: ctx.boxOf(node), place };
 }
 
-export function findDrop({
-	target,
-	items,
-	initial,
-	point: { x, y },
-}: DropOptions) {
-	const { node, group, zone, tracks } = target;
-	const ctx = region(initial, {
+function directions(axis?: Tracks["axis"]): Position[] {
+	if (axis === "column") {
+		return ["center", "left", "right"];
+	}
+
+	return axis === "row"
+		? ["center", "top", "bottom"]
+		: ["center", "left", "right", "top", "bottom"];
+}
+
+export function findDrop({ target, items, initial }: DropOptions) {
+	const { node, group, tracks } = target;
+	const base = region(initial, {
 		items: [...items, ...group],
 		measurement: target.measurement,
 	});
 
-	if (!ctx) {
+	if (!base) {
 		return;
 	}
 
-	if (tracks) {
-		const change = trackDrop({ ...ctx, items }, { tracks, node, x, y });
+	const ctx = { ...base, items };
+	const operation = tracks
+		? trackDrop(ctx, { tracks, node })
+		: blockDrop(ctx, node);
 
-		if (!change) {
-			return;
-		}
-
-		const preview = plan({ ...ctx, items }, change.tile);
-
-		return preview && { ...preview, zone, label: labels[change.side] };
+	if (!operation) {
+		return;
 	}
 
-	return blockDrop(ctx, { node, items, x, y });
+	return zones(ctx, { ...operation, axis: tracks?.axis });
 }
+
+function zones(
+	ctx: Region,
+	{
+		box,
+		place,
+		axis,
+	}: ReturnType<typeof blockDrop> & { axis?: Tracks["axis"] },
+) {
+	const sides = directions(axis);
+	const plans = new Map<Position, NonNullable<ReturnType<typeof plan>>>();
+
+	for (const side of sides) {
+		const tile = place(side);
+		const preview = tile === undefined ? undefined : plan(ctx, tile);
+
+		if (preview) {
+			plans.set(side, preview);
+		}
+	}
+
+	if (!plans.size) {
+		return;
+	}
+
+	const guide = {
+		box,
+		inset: inset(box),
+		axis,
+		available: [...plans.keys()],
+	};
+
+	function locate(point: { x: number; y: number }) {
+		const side = position(box, point);
+
+		return sides.includes(side) ? side : "center";
+	}
+
+	function resolve(point: { x: number; y: number }) {
+		const side = locate(point);
+		const result = plans.get(side);
+
+		if (result) {
+			return {
+				preview: {
+					...result,
+					label: labels[side],
+					guide: { ...guide, active: side },
+				},
+				contains: ({ x, y }: { x: number; y: number }) =>
+					x >= box.x &&
+					y >= box.y &&
+					x < box.x + box.width &&
+					y < box.y + box.height &&
+					locate({ x, y }) === side,
+			};
+		}
+	}
+
+	return { guide, resolve };
+}
+export type Guide = NonNullable<ReturnType<typeof findDrop>>["guide"] & {
+	active?: Position;
+};

@@ -14,7 +14,7 @@ import { surface } from "./ui/surface";
 import type { toolbar } from "./ui/toolbar";
 
 const instructions =
-	"Alt＋ホイールで階層選択 ・ Shift で複数選択 ・ 中央で交換・端に挿入 ・ Esc で解除";
+	"Alt＋ホイールで階層選択 ・ Shift で複数選択 ・ 青で交換・緑で挿入（1秒） ・ Esc で解除";
 interface SelectionTools {
 	choose: typeof choose;
 	range: typeof range;
@@ -83,21 +83,6 @@ function rendering({ editor, signal, controls }: RenderingOptions) {
 	};
 }
 
-function cancelGesture(
-	controls: ReturnType<typeof pointer>,
-	refresh: () => void,
-) {
-	return () => {
-		if (!controls.end(true)) {
-			return false;
-		}
-
-		refresh();
-
-		return true;
-	};
-}
-
 export interface EditorOptions {
 	selection: SelectionTools;
 	placement: {
@@ -137,11 +122,11 @@ export function openEditor(options: EditorOptions) {
 		options,
 		signal: controller.signal,
 		items,
-		actions: { select, commit: actions.commit },
+		actions: { select, commit: actions.commit, refresh },
 	});
 	const track = rendering({ editor, signal: controller.signal, controls });
 
-	const cancelDrag = cancelGesture(controls, refresh);
+	const cancelDrag = () => controls.end(true);
 	const tools = connectToolbar({
 		input: { controls, signal: controller.signal },
 		editor,

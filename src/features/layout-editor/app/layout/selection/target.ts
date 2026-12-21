@@ -3,7 +3,6 @@ import { type Box, snapshot } from "../snapshot";
 import { detect } from "./detect";
 import { visible } from "./element/visible";
 import { tracksFor } from "./track/forMode";
-import { measureTrack } from "./track/measure";
 import { trackMembers } from "./track/members";
 
 interface TargetOptions {
@@ -31,12 +30,10 @@ export function dropTarget({ host, items, managed }: TargetOptions) {
 		}
 
 		const group = trackMembers(host, node);
-		const zone = measureTrack(group).box;
 
 		return {
 			node,
 			group,
-			zone,
 			tracks,
 			measurement: measure([...items, ...group], managed),
 		};
@@ -123,3 +120,6 @@ function measure(items: HTMLElement[], managed: HTMLElement[]) {
 	return { box, contains, branches, adjacent: { lines, siblings }, root };
 }
 export type Measurement = ReturnType<typeof measure>;
+
+type PickTarget = ReturnType<typeof dropTarget>["pick"];
+export type DropTarget = NonNullable<ReturnType<PickTarget>>;

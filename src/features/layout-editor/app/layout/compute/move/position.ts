@@ -1,12 +1,9 @@
 import type { Box } from "../../snapshot";
+import { inset } from "./inset";
 import type { Position } from "./move";
 
-const edgeRatio = 0.22;
-const edgeLimit = 72;
-
 export function position(box: Box, point: { x: number; y: number }): Position {
-	const width = Math.min(edgeLimit, box.width * edgeRatio);
-	const height = Math.min(edgeLimit, box.height * edgeRatio);
+	const { width, height } = inset(box);
 	const distances: [Position, number][] = [
 		["left", (point.x - box.x) / width],
 		["right", (box.x + box.width - point.x) / width],

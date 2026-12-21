@@ -1,4 +1,5 @@
 import { createButton } from "@ui/dom/button";
+import { guides } from "./components/guides";
 import css from "./surface.css" with { type: "text" };
 
 interface ButtonOptions {
@@ -21,7 +22,7 @@ function createLayer() {
 	addHandles(frame);
 	layer.append(hints, frame);
 
-	return { layer, hints, frame, tag };
+	return { layer, hints, frame, tag, guides: guides(layer) };
 }
 
 function createControls() {

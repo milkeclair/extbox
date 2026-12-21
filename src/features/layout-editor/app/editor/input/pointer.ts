@@ -62,6 +62,11 @@ export function bindPointer(layer: HTMLElement, handlers: Handlers) {
 			handlers.move(event);
 		});
 	};
+	layer.onpointercancel = layer.onlostpointercapture = (event) => {
+		if (event.pointerId === capture.id) {
+			end(true);
+		}
+	};
 	layer.onpointerup = (event) => {
 		if (event.pointerId !== capture.id) {
 			return;

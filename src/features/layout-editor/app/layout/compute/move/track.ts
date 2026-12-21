@@ -1,29 +1,13 @@
 import { collect, type Tracks } from "../collect";
-import type { Branch } from "../flow/compose";
 import { expand } from "../flow/expand";
 import type { Region } from "../plan";
 import { move, type Position } from "./move";
-import { position } from "./position";
 
-interface Target {
-	tracks: Tracks;
-	node: HTMLElement;
-	x: number;
-	y: number;
-}
-
-function direction(
-	{ tracks: { axis }, x, y }: Target,
-	box: Branch["box"],
-): Position {
-	const side = position(box, { x, y });
-	const valid = axis === "column" ? ["left", "right"] : ["top", "bottom"];
-
-	return valid.includes(side) ? side : "center";
-}
-
-export function trackDrop(ctx: Region, target: Target) {
-	const result = collect(ctx, target.tracks);
+export function trackDrop(
+	ctx: Region,
+	{ tracks, node }: { tracks: Tracks; node: HTMLElement },
+) {
+	const result = collect(ctx, tracks);
 
 	if (!result) {
 		return;
@@ -31,21 +15,19 @@ export function trackDrop(ctx: Region, target: Target) {
 
 	const { groups, lines, root, selected } = result;
 	const source = selected[0];
-	const index = groups.findIndex((line) => line.items.includes(target.node));
+	const index = groups.findIndex((line) => line.items.includes(node));
 
 	if (index < 0 || selected.includes(index)) {
 		return;
 	}
 
-	const side = direction(target, lines[index].box);
-	const next = move(root.tile, {
-		source,
-		selected,
-		target: index,
-		position: side,
-	});
+	function place(position: Position) {
+		const next = move(root.tile, { source, selected, target: index, position });
 
-	if (next !== undefined) {
-		return { tile: expand(next, lines), side };
+		if (next !== undefined) {
+			return expand(next, lines);
+		}
 	}
+
+	return { box: lines[index].box, place };
 }

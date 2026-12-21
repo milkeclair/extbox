@@ -10,6 +10,10 @@ export function finish(
 	gesture: Gesture,
 	{ commit, select, cancel }: Completion,
 ) {
+	if (gesture.kind === "move") {
+		gesture.operation.invalidate();
+	}
+
 	if (cancel) {
 		if (gesture.kind === "range") {
 			select(gesture.items);

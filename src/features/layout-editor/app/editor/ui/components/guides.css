@@ -1,0 +1,55 @@
+.zone {
+	--swap: #347bf336;
+	--insert: #0dac8952;
+	--active-swap: #347bf398;
+	--active-insert: #20e5a9a6;
+	position: absolute;
+	pointer-events: none;
+	outline: 2px dashed #699dff;
+	outline-offset: -2px;
+	border-style: solid;
+	border-color: var(--top, transparent) var(--right, transparent)
+		var(--bottom, transparent) var(--left, transparent);
+	background: var(--center, transparent) padding-box;
+}
+.zone[data-axis="row"] {
+	--left: var(--center);
+	--right: var(--center);
+}
+.zone[data-axis="column"] {
+	--top: var(--center);
+	--bottom: var(--center);
+}
+.zone span {
+	position: absolute;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	background: #12264fea;
+	color: white;
+	font-size: 12px;
+	padding: 4px 9px;
+	border-radius: 10px;
+	white-space: nowrap;
+}
+#spinner {
+	position: absolute;
+	pointer-events: none;
+	border: 3px solid #233951;
+	border-top-color: var(--mint);
+	border-right-color: var(--mint);
+	border-radius: 50%;
+	width: 26px;
+	height: 26px;
+	box-shadow: 0 0 0 2px #fff;
+	animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	#spinner {
+		animation: none;
+	}
+}

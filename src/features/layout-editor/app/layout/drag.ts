@@ -1,9 +1,9 @@
 import type { Scope } from "../editor/ui/mode";
 import type { canvas, Layout } from "./canvas";
 import { flowMembers } from "./compute/members";
-import { findDrop } from "./compute/move/drop";
-import { position } from "./compute/move/position";
+import { findDrop, type Guide } from "./compute/move/drop";
 import { resizeDrag } from "./compute/resize/preview";
+import { dwell } from "./dwell";
 import { dropTarget } from "./selection/target";
 import { tracksFor } from "./selection/track/forMode";
 import type { Box } from "./snapshot";
@@ -12,13 +12,18 @@ interface DragOptions {
 	items: HTMLElement[];
 	start: Pick<PointerEvent, "clientX" | "clientY">;
 	edge?: string;
-	display: { view: ReturnType<typeof canvas>; hasMotion: boolean };
+	display: {
+		view: ReturnType<typeof canvas>;
+		hasMotion: boolean;
+		wake: () => void;
+	};
 	host: Scope;
 }
 
 interface Preview {
 	result: Layout;
 	label: string;
+	guide?: Guide;
 	target?: Box;
 	targets?: Map<HTMLElement, Box>;
 }
@@ -56,51 +61,53 @@ function prepare(options: DragOptions) {
 
 	const initial = view.layout;
 
-	const cache: {
-		preview?: Preview;
-		contains?: (event: PointerEvent) => boolean;
-	} = {};
-
-	function move(event: PointerEvent): Preview {
-		if (cache.preview && cache.contains?.(event)) {
-			return cache.preview;
-		}
-
-		// 入れ替えた要素が再び移動先にならないよう、判定はドラッグ開始時の配置で行う。
+	const countdown = dwell((point) => {
+		// 判定は交換後の見た目に追従させず、掴んだ時点の配置で行う。
 		if (view.layout !== initial) {
 			view.apply(initial);
 		}
 
-		const point = { x: event.clientX, y: event.clientY };
 		const target = pick(point);
-		const next =
-			target && findDrop({ items: options.items, initial, target, point });
-		cache.preview = next;
-		cache.contains = next && zoneCheck(next.zone, event);
+		const drop = target && findDrop({ target, items: options.items, initial });
 
-		return (
-			next ?? { result: initial, label: "移動先のブロックを選んでください" }
-		);
+		if (!drop || !target) {
+			return;
+		}
+
+		const zone = drop.resolve(point);
+
+		if (zone) {
+			return {
+				preview: zone.preview,
+				contains: (next) => target.node.isConnected && zone.contains(next),
+			};
+		}
+	}, options.display.wake);
+
+	function move(event: PointerEvent): Preview {
+		const next = countdown.move({ x: event.clientX, y: event.clientY });
+
+		if (!next) {
+			return {
+				result: initial,
+				label: "移動先の中央で入れ替え・端で挿入（1秒）",
+			};
+		}
+
+		const { preview, ready } = next;
+
+		if (ready) {
+			return preview;
+		}
+
+		return {
+			result: initial,
+			guide: preview.guide,
+			label: `1秒で${preview.label}`,
+		};
 	}
 
-	return {
-		move,
-		invalidate() {
-			cache.preview = undefined;
-			cache.contains = undefined;
-		},
-	};
-}
-
-function zoneCheck(box: Box, event: PointerEvent) {
-	const side = position(box, { x: event.clientX, y: event.clientY });
-
-	return ({ clientX: x, clientY: y }: PointerEvent) =>
-		x >= box.x &&
-		y >= box.y &&
-		x < box.x + box.width &&
-		y < box.y + box.height &&
-		side === position(box, { x, y });
+	return { move, invalidate: countdown.invalidate };
 }
 
 export function drag(options: DragOptions) {
@@ -116,6 +123,7 @@ export function drag(options: DragOptions) {
 
 	function move(event: PointerEvent): Preview {
 		if (items.some((node) => !node.isConnected)) {
+			invalidate();
 			view.apply(initial);
 
 			return { result: initial, label: "対象が見つかりません" };

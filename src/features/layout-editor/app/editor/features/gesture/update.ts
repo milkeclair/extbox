@@ -34,10 +34,10 @@ export function update(gesture: Gesture, { point, create }: Options): Gesture {
 }
 
 function rectangle(start: Options["point"], point: Options["point"]) {
-	return {
-		x: Math.min(point.clientX, start.clientX),
-		y: Math.min(point.clientY, start.clientY),
-		right: Math.max(point.clientX, start.clientX),
-		bottom: Math.max(point.clientY, start.clientY),
-	};
+	return new DOMRect(
+		Math.min(start.clientX, point.clientX),
+		Math.min(start.clientY, point.clientY),
+		Math.abs(start.clientX - point.clientX),
+		Math.abs(start.clientY - point.clientY),
+	);
 }

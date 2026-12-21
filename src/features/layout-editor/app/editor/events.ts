@@ -2,6 +2,7 @@ import type { Layout } from "../layout/canvas";
 import { begin, type Gesture } from "./features/gesture/begin";
 import { finish } from "./features/gesture/finish";
 import { update } from "./features/gesture/update";
+import { bindScroll } from "./input/bindScroll";
 import { bindPointer } from "./input/pointer";
 import { scroll } from "./input/scroll";
 import { bindWheel } from "./input/wheel";
@@ -17,23 +18,20 @@ interface Controls {
 	actions: {
 		select: (items: HTMLElement[]) => void;
 		commit: (layout: Layout) => void;
+		refresh: () => void;
 	};
 	signal: AbortSignal;
 }
 
-interface Handlers {
+interface Handlers<K extends keyof Hover = keyof Hover> {
 	controls: Controls;
 	host: Scope;
-	hover: ReturnType<EditorOptions["selection"]["hoverSelection"]>;
+	hover: Pick<Hover, K>;
 	active: { gesture: Gesture; last?: PointerEvent };
 }
+type Hover = ReturnType<EditorOptions["selection"]["hoverSelection"]>;
 function press(
-	{
-		controls,
-		host,
-		hover,
-		active,
-	}: Omit<Handlers, "hover"> & { hover: Pick<Handlers["hover"], "pick"> },
+	{ controls, host, hover, active }: Handlers<"pick" | "guides">,
 	event: PointerEvent,
 ) {
 	const { ui, options, items, actions } = controls;
@@ -68,6 +66,12 @@ function press(
 		ui.say("位置を固定中です。調整から解除できます");
 	}
 
+	const gesture = active.gesture;
+
+	if (gesture.kind === "pending" && gesture.intent.kind === "move") {
+		ui.overlay.guides.list(hover.guides(items));
+	}
+
 	active.last = event;
 
 	return active.gesture.kind !== "idle";
@@ -96,52 +100,54 @@ function move(handlers: Handlers, event: PointerEvent) {
 				start: previous.start,
 				items: previous.items,
 				edge,
-				display: { view: options.view, hasMotion: options.placement.hasMotion },
+				display: {
+					view: options.view,
+					hasMotion: options.placement.hasMotion,
+					wake: () => move(handlers, active.last ?? event),
+				},
 				host,
 			}),
 	});
 	active.gesture = gesture;
 
 	if (gesture.kind === "range") {
-		const { x, y, right, bottom } = gesture.box;
 		actions.select(options.selection.range(host, gesture.box));
 
-		return outline({
-			ui,
-			items,
-			target: { x, y, width: right - x, height: bottom - y },
-		});
+		return outline({ ui, items, target: gesture.box });
 	}
 
 	if (gesture.kind !== "move" && gesture.kind !== "resize") {
 		return;
 	}
 
-	ui.overlay.layer.classList.add("drag");
 	const preview = gesture.operation.move(event);
 	gesture.result = preview.result;
+	ui.overlay.guides.show(preview.guide, {
+		event,
+		waiting: !!preview.guide && !preview.target,
+	});
 	outline({ ui, items, label: preview.label, target: preview.target });
 }
 
 function end(
-	{
-		controls: { ui, actions, items },
-		active,
-		hover,
-	}: Omit<Handlers, "hover"> & { hover: Pick<Handlers["hover"], "clear"> },
+	{ controls: { ui, actions, items }, active, hover }: Handlers<"clear">,
 	mode: "commit" | "cancel",
 ) {
-	const { layer } = ui.overlay;
 	const { gesture } = active;
 	active.gesture = { kind: "idle" };
-	layer.classList.remove("drag");
+	ui.overlay.guides.clear();
 
 	if (gesture.kind !== "pending" || mode === "cancel") {
 		hover.clear();
 	}
 
 	finish(gesture, { ...actions, cancel: mode === "cancel" });
-	outline({ ui, items });
+
+	if (mode === "cancel") {
+		actions.refresh();
+	} else {
+		outline({ ui, items });
+	}
 }
 
 export function pointer(controls: Controls) {
@@ -152,9 +158,7 @@ export function pointer(controls: Controls) {
 	const host = trackMode(ui.host);
 	const hover = selection.hoverSelection(host, () => view.layout);
 
-	const active: { gesture: Gesture; last?: PointerEvent } = {
-		gesture: { kind: "idle" },
-	};
+	const active: Handlers["active"] = { gesture: { kind: "idle" } };
 
 	const handlers = { controls, host, hover, active };
 
@@ -178,18 +182,17 @@ export function pointer(controls: Controls) {
 			}
 		},
 	});
-	function scrolled() {
+	bindScroll(signal, () => {
 		const { gesture, last } = active;
 
 		if (gesture.kind === "move" && last) {
 			gesture.operation.invalidate();
+			ui.overlay.guides.list([]);
 			move(handlers, last);
 		} else if (!input.busy) {
 			outline({ ui, items });
 		}
-	}
-
-	window.addEventListener("scroll", scrolled, { signal, capture: true });
+	});
 
 	return input;
 }

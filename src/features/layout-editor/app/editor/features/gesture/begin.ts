@@ -14,7 +14,7 @@ export type Gesture =
 	| (Origin & { kind: "pending"; intent: Intent })
 	| (Origin & {
 			kind: "range";
-			box: Pick<DOMRect, "x" | "y" | "right" | "bottom">;
+			box: DOMRect;
 	  })
 	| (Origin & {
 			kind: "move" | "resize";

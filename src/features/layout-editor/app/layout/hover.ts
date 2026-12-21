@@ -1,11 +1,20 @@
 import type { Scope } from "../editor/ui/mode";
 import type { Layout } from "./canvas";
 import { flowMembers } from "./compute/members";
+import { nearby } from "./nearby";
 import { detect } from "./selection/detect";
 import { measureTrack } from "./selection/track/measure";
 import { trackMembers } from "./selection/track/members";
 
 const visibleLevels = 4;
+
+function pathLabel({ path, index }: ReturnType<typeof detect>) {
+	return path
+		.slice(index, index + visibleLevels)
+		.reverse()
+		.map((el) => el.localName + (el.id ? `#${el.id}` : ""))
+		.join(" › ");
+}
 
 export function hoverSelection(host: Scope, layout: () => Layout) {
 	const hover: ReturnType<typeof detect> & {
@@ -58,15 +67,13 @@ export function hoverSelection(host: Scope, layout: () => Layout) {
 
 		return {
 			items: trackMembers(host, node),
-			label: hover.path
-				.slice(hover.index, hover.index + visibleLevels)
-				.reverse()
-				.map((el) => el.localName + (el.id ? `#${el.id}` : ""))
-				.join(" › "),
+			label: pathLabel(hover),
 		};
 	}
 
 	return {
+		guides: (items: HTMLElement[]) =>
+			nearby({ host, items, initial: layout() }),
 		highlight: (
 			items: HTMLElement[],
 			event: Pick<PointerEvent, "clientX" | "clientY">,
