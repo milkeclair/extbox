@@ -20,10 +20,15 @@ function reserve(node: HTMLElement, box: Box) {
 
 export function render(layout: Layout, targets: Map<HTMLElement, Box>) {
 	const cleanups: (() => void)[] = [];
+	const restoreScroll = scrollPosition();
 	function restore() {
+		const previous = scrollPosition();
+
 		for (const undo of cleanups.reverse()) {
 			undo();
 		}
+
+		previous();
 	}
 	try {
 		const spaces = new Map(
@@ -48,6 +53,7 @@ export function render(layout: Layout, targets: Map<HTMLElement, Box>) {
 		}
 
 		// flex/grid が寸法を反映した後に実測し、DOM を付け替えずに差分だけ移動する。
+		restoreScroll();
 		const shifts = [...targets].map(([node, box]) => {
 			const { x, y } = node.getBoundingClientRect();
 
@@ -58,9 +64,22 @@ export function render(layout: Layout, targets: Map<HTMLElement, Box>) {
 			cleanups.push(paint(node, { box: { x, y } }));
 		}
 
+		restoreScroll();
+
 		return restore;
 	} catch (error) {
 		restore();
 		throw error;
 	}
+}
+
+// translate に追従するブラウザのスクロール補正だけを同期描画中に戻す。
+function scrollPosition() {
+	const { scrollX: left, scrollY: top } = window;
+
+	return () => {
+		if (window.scrollX !== left || window.scrollY !== top) {
+			window.scrollTo({ left, top, behavior: "instant" });
+		}
+	};
 }
