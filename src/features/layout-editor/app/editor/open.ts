@@ -10,6 +10,7 @@ import { changes } from "./features/editing/changes";
 import { history } from "./features/editing/history";
 
 import { outline } from "./ui/components/outline";
+import { toolIcon } from "./ui/components/toolIcon";
 import { surface } from "./ui/surface";
 import type { toolbar } from "./ui/toolbar";
 
@@ -44,8 +45,8 @@ function updateSelection({ editor, tools, nodes }: SelectionOptions) {
 		),
 	);
 	group.disabled = items.length < 2;
-	group.ariaLabel = group.title =
-		items[0] && edits.current.get(items[0])?.group ? "解除" : "まとめる";
+	const groupId = items[0] && edits.current.get(items[0])?.group;
+	toolIcon(group, groupId ? "解除" : "まとめる");
 	outline({ ui, items });
 	details();
 }
