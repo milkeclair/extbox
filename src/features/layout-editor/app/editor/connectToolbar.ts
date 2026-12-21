@@ -1,8 +1,8 @@
-import type { changes } from "../features/editing/changes";
-import type { history } from "../features/editing/history";
-import type { Surface } from "../ui/surface";
-import { toolbar } from "../ui/toolbar";
+import type { changes } from "./features/editing/changes";
+import type { history } from "./features/editing/history";
 import type { EditorOptions } from "./open";
+import type { Surface } from "./ui/surface";
+import { toolbar } from "./ui/toolbar";
 
 interface Options {
 	editor: {

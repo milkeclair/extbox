@@ -1,4 +1,4 @@
-import { start } from "./app/session/start";
+import { start } from "./app/start";
 
 const marker = Symbol.for("extbox.layout-editor");
 

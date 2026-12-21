@@ -1,13 +1,13 @@
-import type { canvas, Layout } from "../features/arrangement/canvas";
-import { changes } from "../features/editing/changes";
-import { history } from "../features/editing/history";
-import { boxBounds } from "../features/geometry/bounds";
-import { outline } from "../ui/components/outline";
-import { surface } from "../ui/surface";
-import type { toolbar } from "../ui/toolbar";
+import { boxBounds } from "../layout/bounds";
+import type { canvas, Layout } from "../layout/canvas";
 import { connectToolbar } from "./connectToolbar";
 import { events } from "./events";
-import { pointer } from "./gestures";
+import { changes } from "./features/editing/changes";
+import { history } from "./features/editing/history";
+import { pointer } from "./features/gesture/begin";
+import { outline } from "./ui/components/outline";
+import { surface } from "./ui/surface";
+import type { toolbar } from "./ui/toolbar";
 
 const instructions =
 	"Alt＋ホイールで階層選択 ・ Shift で複数選択 ・ 中央で交換・端に挿入 ・ Esc で解除";
