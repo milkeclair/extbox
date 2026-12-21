@@ -42,14 +42,13 @@ export function outline({
 		return;
 	}
 
-	const [first] = items;
 	const box = ui.overlay.bounds(
 		items.map((item) => item.getBoundingClientRect()),
 	);
 	fit(ui.overlay.frame, box);
 	placeHandles(ui.overlay.frame, box);
-	const name = first.localName + (first.id ? `#${first.id}` : "");
-	ui.overlay.tag.textContent = `${items.length > 1 ? `${items.length} 件` : name}　${Math.round(box.width)} × ${Math.round(box.height)}`;
+
+	ui.overlay.tag.textContent = `${items.length > 1 ? `${items.length} 件　` : ""}${Math.round(box.width)} × ${Math.round(box.height)}`;
 
 	for (const node of items.length > 1 ? items : []) {
 		const hint = document.createElement("div");

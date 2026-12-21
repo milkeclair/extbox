@@ -14,7 +14,7 @@ import { surface } from "./ui/surface";
 import type { toolbar } from "./ui/toolbar";
 
 const instructions =
-	"Alt＋ホイールで階層選択 ・ Shift で複数選択 ・ 青で交換・緑で挿入（1秒） ・ Esc で解除";
+	"Alt＋ホイールで階層選択 ・ Shift で複数選択 ・ ⇄ で交換・緑の辺で挿入（1秒） ・ Esc で解除";
 interface SelectionTools {
 	choose: typeof choose;
 	range: typeof range;

@@ -1,5 +1,7 @@
 import { createButton } from "@ui/dom/button";
+import tokens from "@ui/styles/tokens.css" with { type: "text" };
 import { guides } from "./components/guides";
+import outline from "./components/outline.css" with { type: "text" };
 import css from "./surface.css" with { type: "text" };
 
 interface ButtonOptions {
@@ -46,10 +48,10 @@ export function surface(
 	const host = document.createElement("div");
 	host.dataset.extbox = "layout-editor";
 	host.style.cssText =
-		"all:initial;position:fixed;inset:0;display:block;z-index:2147483647;pointer-events:none;color:#eef3ff;color-scheme:dark;font:14px/1.4 system-ui,sans-serif";
+		"all:initial;position:fixed;inset:0;display:block;z-index:2147483647;pointer-events:none;color:var(--text);color-scheme:dark;font:14px/1.4 system-ui,sans-serif";
 	const shadow = host.attachShadow({ mode: "closed" });
 	const style = document.createElement("style");
-	style.textContent = css;
+	style.textContent = tokens + css + outline;
 
 	const overlay = createLayer();
 	const { layer } = overlay;

@@ -1,16 +1,20 @@
 .zone {
-	--swap: #347bf336;
-	--insert: #0dac8952;
-	--active-swap: #347bf398;
-	--active-insert: #20e5a9a6;
+	--swap: #729aff0c;
+	--insert: #44cda114;
+	--active-swap: #729aff42;
+	--active-insert: #44cda163;
 	position: absolute;
 	pointer-events: none;
-	outline: 2px dashed #699dff;
+	border-radius: var(--radius);
+	outline: 1px solid #91b5ffad;
 	outline-offset: -2px;
 	border-style: solid;
 	border-color: var(--top, transparent) var(--right, transparent)
 		var(--bottom, transparent) var(--left, transparent);
 	background: var(--center, transparent) padding-box;
+}
+.zone.active {
+	outline: 2px solid var(--accent);
 }
 .zone[data-axis="row"] {
 	--left: var(--center);
@@ -20,27 +24,74 @@
 	--top: var(--center);
 	--bottom: var(--center);
 }
-.zone span {
+.zone i {
 	position: absolute;
-	left: 50%;
-	transform: translate(-50%, -50%);
-	background: #12264fea;
-	color: white;
-	font-size: 12px;
-	padding: 4px 9px;
-	border-radius: 10px;
-	white-space: nowrap;
+	background: var(--mint);
+	border-radius: var(--radius);
+	box-shadow:
+		0 0 0 1px #123d3466,
+		0 1px 5px #0002;
 }
+.zone .top,
+.zone .bottom {
+	width: min(32px, 50%);
+	height: 3px;
+	left: 50%;
+	transform: translateX(-50%);
+}
+.zone .left,
+.zone .right {
+	width: 3px;
+	height: min(32px, 50%);
+	top: 50%;
+	transform: translateY(-50%);
+}
+.zone .top {
+	top: calc(5px - var(--dy));
+}
+.zone .bottom {
+	bottom: calc(5px - var(--dy));
+}
+.zone .left {
+	left: calc(5px - var(--dx));
+}
+.zone .right {
+	right: calc(5px - var(--dx));
+}
+.zone span,
 #spinner {
 	position: absolute;
+	color: var(--accent);
+	background: var(--surface);
+	border: 1px solid var(--line);
+	box-shadow: var(--shadow);
+	border-radius: var(--radius);
+	text-align: center;
+}
+.zone span {
+	transform: translate(-50%, -50%);
+	width: 34px;
+	font:
+		20px / 27px system-ui,
+		sans-serif;
+}
+#spinner {
 	pointer-events: none;
-	border: 3px solid #233951;
-	border-top-color: var(--mint);
-	border-right-color: var(--mint);
+	width: 32px;
+	height: 32px;
 	border-radius: 50%;
-	width: 26px;
-	height: 26px;
-	box-shadow: 0 0 0 2px #fff;
+	padding: 6px;
+}
+#spinner::after {
+	content: "";
+	display: block;
+	width: 100%;
+	height: 100%;
+	box-sizing: border-box;
+	border: 2px solid var(--line);
+	border-top-color: var(--accent);
+	border-right-color: var(--accent);
+	border-radius: 50%;
 	animation: spin 0.7s linear infinite;
 }
 @keyframes spin {
@@ -49,7 +100,7 @@
 	}
 }
 @media (prefers-reduced-motion: reduce) {
-	#spinner {
+	#spinner::after {
 		animation: none;
 	}
 }

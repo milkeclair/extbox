@@ -1,15 +1,15 @@
 import type { Guide } from "../../../layout/compute/move/drop";
 import css from "./guides.css" with { type: "text" };
 
-const labelWidth = 90;
+const labelWidth = 56;
 const labelHeight = 40;
 const offset = 16;
-const diameter = 26;
+const diameter = 32;
 
 function region(guide: Guide) {
 	const { box, inset, active, axis, available } = guide;
 	const node = document.createElement("div");
-	node.className = "zone";
+	node.className = active ? "zone active" : "zone";
 	const style = node.style;
 	Object.assign(style, {
 		left: `${box.x}px`,
@@ -19,8 +19,18 @@ function region(guide: Guide) {
 		borderWidth: `${inset.height}px ${inset.width}px`,
 	});
 
+	style.setProperty("--dx", `${inset.width}px`);
+	style.setProperty("--dy", `${inset.height}px`);
+
 	for (const side of available) {
 		const color = side === "center" ? "swap" : "insert";
+
+		if (!active && side !== "center") {
+			const mark = document.createElement("i");
+			mark.className = side;
+			node.append(mark);
+		}
+
 		style.setProperty(
 			`--${side}`,
 			active === side ? `var(--active-${color})` : `var(--${color})`,
@@ -31,22 +41,30 @@ function region(guide: Guide) {
 		node.dataset.axis = axis;
 	}
 
+	if (!active && available.includes("center")) {
+		addSwap(node, { box, inset });
+	}
+
+	return node;
+}
+
+function addSwap(
+	node: HTMLElement,
+	{ box, inset }: Pick<Guide, "box" | "inset">,
+) {
+	const left = Math.max(0, box.x + inset.width);
+	const right = Math.min(innerWidth, box.x + box.width - inset.width);
 	const height =
 		Math.min(innerHeight, box.y + box.height - inset.height) -
 		Math.max(0, box.y + inset.height);
 
-	if (
-		available.includes("center") &&
-		box.width >= labelWidth &&
-		height >= labelHeight
-	) {
+	if (right - left >= labelWidth && height >= labelHeight) {
 		const label = document.createElement("span");
-		label.textContent = "入れ替え";
+		label.textContent = "⇄";
+		label.style.left = `${(left + right) / 2 - box.x - inset.width}px`;
 		label.style.top = `${Math.max(0, -box.y - inset.height) + height / 2}px`;
 		node.append(label);
 	}
-
-	return node;
 }
 
 export function guides(layer: HTMLElement) {
@@ -60,12 +78,16 @@ export function guides(layer: HTMLElement) {
 	layer.append(style, candidates, focus, spinner);
 	const displayed: { guide?: Guide } = {};
 
+	function list(zones: Guide[]) {
+		candidates.replaceChildren(...zones.map(region));
+	}
+
 	function show(
 		guide?: Guide,
 		pointer?: { event: PointerEvent; waiting: boolean },
 	) {
 		layer.classList.toggle("drag", Boolean(pointer));
-		candidates.hidden = Boolean(guide);
+
 		spinner.hidden = !pointer?.waiting;
 
 		if (pointer?.waiting) {
@@ -81,7 +103,7 @@ export function guides(layer: HTMLElement) {
 	}
 
 	return {
-		list: (zones: Guide[]) => candidates.replaceChildren(...zones.map(region)),
+		list,
 		show,
 		clear() {
 			show();

@@ -24,6 +24,7 @@ export function toolbar({ ui, selection, history, session }: Options) {
 	const undo = button({ label: "戻す", action: history.undo });
 	const redo = button({ label: "やり直す", action: history.redo });
 
+	divider(redo);
 	selectionMode(ui, select);
 	const group = button({ label: "まとめる", action: toggleGroup });
 	const adjust = button({
@@ -47,14 +48,16 @@ export function toolbar({ ui, selection, history, session }: Options) {
 			showPresets();
 		},
 	});
-	button({
-		label: "初期配置",
-		action: () => {
-			closePanel();
-			session.reset();
-			select([]);
-		},
-	});
+	divider(
+		button({
+			label: "初期配置",
+			action: () => {
+				closePanel();
+				session.reset();
+				select([]);
+			},
+		}),
+	);
 	button({ label: "キャンセル", action: () => finish(true) });
 	button({
 		label: "完了",
@@ -74,6 +77,12 @@ export function toolbar({ ui, selection, history, session }: Options) {
 	}
 
 	return { undo, redo, group, details, closePanel };
+}
+
+function divider(after: HTMLButtonElement) {
+	const line = document.createElement("span");
+	line.className = "divider";
+	after.after(line);
 }
 
 function selectionMode(

@@ -1,5 +1,5 @@
 :host {
-	--sky: #a9c5ff;
+	--shadow: 0 4px 16px #090f2226, 0 1px 3px #090f221c;
 	--mint: #69e7c0;
 }
 * {
@@ -25,10 +25,10 @@
 #panel,
 #status {
 	position: absolute;
-	border-radius: 18px;
-	border: 1px solid #ffffff30;
-	background: #151a27f5;
-	box-shadow: 0 10px 36px #0004;
+	border-radius: var(--radius);
+	border: 1px solid var(--line);
+	background: var(--surface);
+	box-shadow: var(--shadow);
 	pointer-events: auto;
 }
 #bar,
@@ -42,16 +42,17 @@
 	top: 16px;
 	display: flex;
 	align-items: center;
-	gap: 5px;
+	gap: 2px;
+	font-size: var(--small);
+	justify-content: center;
 	padding: 7px;
 	flex-wrap: wrap;
 }
-#bar::before {
-	content: "Extbox";
-	font-weight: 700;
-	letter-spacing: 0.4px;
-	margin: 0 10px;
-	color: var(--sky);
+#bar .divider {
+	width: 1px;
+	height: 18px;
+	margin: 0 5px;
+	background: var(--line);
 }
 #panel {
 	right: 16px;
@@ -71,13 +72,13 @@
 #panel label {
 	display: grid;
 	gap: 4px;
-	color: #c0cae2;
+	color: var(--muted);
 }
 #status {
 	bottom: 18px;
 	padding: 9px 17px;
 	pointer-events: none;
-	font-size: 13px;
+	font-size: var(--small);
 }
 button,
 input,
@@ -85,9 +86,9 @@ select {
 	font: inherit;
 	color: inherit;
 	padding: 8px 11px;
-	border: 1px solid #ffffff20;
-	background: #252d41;
-	border-radius: 14px;
+	border: 1px solid var(--line);
+	background: var(--background);
+	border-radius: var(--radius);
 	min-width: 0;
 }
 button,
@@ -96,7 +97,7 @@ select {
 }
 button:hover,
 button[aria-pressed="true"] {
-	background: #414e6b;
+	border-color: var(--accent);
 }
 button:disabled {
 	opacity: 0.44;
@@ -105,81 +106,29 @@ button:disabled {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-	outline: 2px solid var(--sky);
+	outline: 2px solid var(--accent);
+}
+#bar button {
+	background: transparent;
+	border-color: transparent;
+	font-weight: 550;
+}
+#bar button:where(:hover:enabled),
+#bar button[aria-pressed="true"] {
+	background: var(--background);
+	color: var(--accent);
+}
+#bar button[aria-pressed="true"] {
+	border-color: var(--line);
 }
 #bar button:last-child {
-	background: var(--sky);
+	background: var(--accent);
 	font-weight: bold;
-	color: #172035;
-}
-#frame,
-#hints div {
-	position: absolute;
-	pointer-events: none;
-	border-radius: 12px;
-	outline: 2px solid var(--sky);
-	background: #8ab5ff12;
-}
-#hints div.drop {
-	background: #63f5c732;
-	outline: 2px dashed var(--mint);
-}
-#frame span {
-	position: absolute;
-	top: 9px;
-	left: 9px;
-	background: #101626ed;
-	color: #f6f8ff;
-	border-radius: 10px;
-	padding: 5px 10px;
-	white-space: nowrap;
-	max-width: 80vw;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	font-size: 12px;
-}
-#frame i {
-	position: absolute;
-	transform: translate(-50%, -50%);
-	pointer-events: auto;
-	width: 14px;
-	height: 14px;
-	z-index: 1;
-}
-#frame i:is([data-edge="e"], [data-edge="w"]) {
-	height: 100%;
-	z-index: 0;
-	--marker: var(--middle);
-}
-#frame i:is([data-edge="n"], [data-edge="s"]) {
-	width: 100%;
-	z-index: 0;
-}
-#frame i::after {
-	content: "";
-	position: absolute;
-	left: 50%;
-	top: var(--marker, 50%);
-	transform: translate(-50%, -50%);
-	width: 9px;
-	height: 9px;
-	border-radius: 50%;
-	border: 2px solid #132038;
-	background: var(--sky);
-}
-#frame.hover i,
-#layer.drag #frame i {
-	display: none;
-}
-#frame.hover {
-	outline-style: dashed;
-}
-#layer.drag #frame {
-	outline-color: var(--mint);
-	border-radius: 21px;
+	color: var(--background);
+	padding-inline: 18px;
 }
 @media (max-width: 680px) {
-	#bar::before {
+	#bar .divider {
 		display: none;
 	}
 	button {
