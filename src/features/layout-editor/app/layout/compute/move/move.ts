@@ -4,7 +4,7 @@ import { swap } from "./swap";
 
 export type Position = "left" | "right" | "top" | "bottom" | "center";
 export interface Move {
-	heights?: (index: number) => number;
+	measure?: (index: number) => { width: number; height: number };
 	selected?: number[];
 	source: number;
 	target: number;

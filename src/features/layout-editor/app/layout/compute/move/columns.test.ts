@@ -26,7 +26,7 @@ function place(source: number, position: Position) {
 	const next = move(columns.tile, {
 		source,
 		target: chat.tile,
-		heights: (index) => boxes[index].height,
+		measure: (index) => boxes[index],
 		position,
 	});
 
@@ -59,4 +59,30 @@ test("隣の列の上段直下への挿入で、上段を保ったまま下段�
 	expect(inserted.x).toBe(chat.box.x);
 	expect(inserted.y).toBe(chat.box.height);
 	expect(rest.y).toBeGreaterThanOrEqual(inserted.y + inserted.height);
+});
+
+test("長い列の上に挿入しても小さなブロックを半分まで引き伸ばさない", () => {
+	const result = place(summary.tile, "top");
+
+	expect(result.get(summary.tile)?.height).toBe(summary.box.height);
+});
+
+test("下段が狭ければ下段を潰さず指定した枠を分割する", () => {
+	const short = { ...list, box: { ...list.box, height: 180 } };
+	const columns = group([group([video, summary]), group([chat, short])]);
+	const next = move(columns.tile, {
+		source: 0,
+		target: chat.tile,
+		position: "bottom",
+		measure: (index) => (index === short.tile ? short.box : boxes[index]),
+	});
+
+	if (next === undefined) {
+		throw Error("挿入できません");
+	}
+
+	const result = new Map(rectangles(next, columns.box));
+
+	expect(result.get(short.tile)).toEqual(short.box);
+	expect(result.get(video.tile)?.height).toBeGreaterThan(short.box.height);
 });

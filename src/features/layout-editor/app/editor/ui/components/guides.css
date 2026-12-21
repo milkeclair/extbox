@@ -127,3 +127,12 @@
 .zone[data-active] span {
 	visibility: hidden;
 }
+
+.zone[data-active="top"] .top,
+.zone[data-active="bottom"] .bottom {
+	width: 100%;
+}
+.zone[data-active="left"] .left,
+.zone[data-active="right"] .right {
+	height: 100%;
+}

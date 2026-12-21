@@ -30,7 +30,7 @@ function blockDrop(ctx: Region, node: HTMLElement) {
 			selected: items.map((item) => nodes.indexOf(item)),
 			target: nodes.indexOf(node),
 			position: side,
-			heights: (index) => ctx.boxOf(nodes[index]).height,
+			measure: (index) => ctx.boxOf(nodes[index]),
 		});
 	}
 
