@@ -1,5 +1,5 @@
 import { boxBounds } from "../bounds";
-import type { Layout } from "../canvas";
+import type { Layout, Patch } from "../canvas";
 import type { Measurement } from "../selection/target";
 
 import { tileLeaves } from "./flow/arrange";
@@ -7,7 +7,7 @@ import { type Branch, compose } from "./flow/compose";
 
 interface Context {
 	measurement: Measurement;
-	layout: Layout;
+	layout: Map<HTMLElement, Patch>;
 	nodes: HTMLElement[];
 	items: HTMLElement[];
 }

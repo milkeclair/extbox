@@ -1,10 +1,10 @@
-import type { Layout } from "../layout/canvas";
+import type { Patch } from "../layout/canvas";
 import type { Tile } from "../layout/compute/flow/arrange";
 import type { Preset } from "./capture";
 import { resolve } from "./resolve";
 
 export function restorePreset(preset: Preset) {
-	const layout: Layout = new Map();
+	const layout = new Map<HTMLElement, Patch>();
 
 	if (!Array.isArray(preset.entries) || !preset.entries.length) {
 		throw Error("保存した配置が空です");

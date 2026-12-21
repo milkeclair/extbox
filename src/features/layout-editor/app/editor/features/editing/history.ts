@@ -63,7 +63,6 @@ function sameLayout<T>(next: Layout<T>, current: Layout<T>) {
 	}
 
 	// フローの葉はMapの順番で要素を参照する。
-
 	const entries = current.entries();
 
 	for (const [node, patch] of next) {

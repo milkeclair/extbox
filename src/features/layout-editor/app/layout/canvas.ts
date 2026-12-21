@@ -13,7 +13,7 @@ export interface Patch {
 	group?: string;
 	locked?: boolean;
 }
-export type Layout<ElementType = HTMLElement> = Map<ElementType, Patch>;
+export type Layout<ElementType = HTMLElement> = ReadonlyMap<ElementType, Patch>;
 
 interface Transition {
 	changed: HTMLElement[];

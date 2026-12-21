@@ -1,10 +1,10 @@
-import type { Layout } from "../../canvas";
+import type { Patch } from "../../canvas";
 import type { Box } from "../../snapshot";
 
 const sizeTolerance = 0.5;
 
 interface PlaceOptions<ElementType> {
-	layout: Layout<ElementType>;
+	layout: Map<ElementType, Patch>;
 	node: ElementType;
 	from: Box;
 	to: Box;
