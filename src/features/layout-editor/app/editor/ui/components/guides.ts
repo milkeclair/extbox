@@ -1,3 +1,4 @@
+import { progress } from "@ui/dom/progress";
 import type { Guide } from "../../../layout/compute/move/drop";
 import css from "./guides.css" with { type: "text" };
 
@@ -7,9 +8,9 @@ const offset = 16;
 const diameter = 32;
 
 function region(guide: Guide) {
-	const { box, inset, active, axis, available } = guide;
+	const { box, inset, axis, available } = guide;
 	const node = document.createElement("div");
-	node.className = active ? "zone active" : "zone";
+	node.className = "zone";
 	const style = node.style;
 	Object.assign(style, {
 		left: `${box.x}px`,
@@ -25,23 +26,20 @@ function region(guide: Guide) {
 	for (const side of available) {
 		const color = side === "center" ? "swap" : "insert";
 
-		if (!active && side !== "center") {
+		if (side !== "center") {
 			const mark = document.createElement("i");
 			mark.className = side;
 			node.append(mark);
 		}
 
-		style.setProperty(
-			`--${side}`,
-			active === side ? `var(--active-${color})` : `var(--${color})`,
-		);
+		style.setProperty(`--${side}`, `var(--${color})`);
 	}
 
 	if (axis) {
 		node.dataset.axis = axis;
 	}
 
-	if (!active && available.includes("center")) {
+	if (available.includes("center")) {
 		addSwap(node, { box, inset });
 	}
 
@@ -71,15 +69,21 @@ export function guides(layer: HTMLElement) {
 	const style = document.createElement("style");
 	style.textContent = css;
 	const candidates = document.createElement("div");
-	const focus = document.createElement("div");
 	const spinner = document.createElement("div");
 	spinner.id = "spinner";
 	spinner.hidden = true;
-	layer.append(style, candidates, focus, spinner);
-	const displayed: { guide?: Guide } = {};
+	layer.append(style, candidates, spinner);
+	const displayed: { guide?: Guide; node?: HTMLElement } = {};
+	const nodes = new Map<Guide["box"], HTMLElement>();
 
 	function list(zones: Guide[]) {
-		candidates.replaceChildren(...zones.map(region));
+		nodes.clear();
+
+		for (const zone of zones) {
+			nodes.set(zone.box, region(zone));
+		}
+
+		candidates.replaceChildren(...nodes.values());
 	}
 
 	function show(
@@ -89,6 +93,7 @@ export function guides(layer: HTMLElement) {
 		layer.classList.toggle("drag", Boolean(pointer));
 
 		spinner.hidden = !pointer?.waiting;
+		candidates.hidden = Boolean(guide && !pointer?.waiting);
 
 		if (pointer?.waiting) {
 			const point = pointer.event;
@@ -98,7 +103,13 @@ export function guides(layer: HTMLElement) {
 
 		if (guide !== displayed.guide) {
 			displayed.guide = guide;
-			focus.replaceChildren(...(guide ? [region(guide)] : []));
+			displayed.node?.removeAttribute("data-active");
+			displayed.node = guide && nodes.get(guide.box);
+
+			if (displayed.node && guide?.active) {
+				displayed.node.dataset.active = guide.active;
+				spinner.replaceChildren(progress());
+			}
 		}
 	}
 
@@ -107,7 +118,7 @@ export function guides(layer: HTMLElement) {
 		show,
 		clear() {
 			show();
-			candidates.replaceChildren();
+			list([]);
 		},
 	};
 }

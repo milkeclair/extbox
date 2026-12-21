@@ -1,9 +1,11 @@
 import type { Scope } from "../editor/ui/mode";
 import type { canvas, Layout } from "./canvas";
 import { flowMembers } from "./compute/members";
-import { findDrop, type Guide } from "./compute/move/drop";
+import type { Guide } from "./compute/move/drop";
 import { resizeDrag } from "./compute/resize/preview";
+import type { destinations } from "./destinations";
 import { dwell } from "./dwell";
+import { freeDrag } from "./free";
 import { dropTarget } from "./selection/target";
 import { tracksFor } from "./selection/track/forMode";
 import type { Box } from "./snapshot";
@@ -16,6 +18,7 @@ interface DragOptions {
 		view: ReturnType<typeof canvas>;
 		hasMotion: boolean;
 		wake: () => void;
+		resolve: ReturnType<typeof destinations>["resolve"];
 	};
 	host: Scope;
 }
@@ -34,7 +37,12 @@ function prepare(options: DragOptions) {
 		edge,
 	} = options;
 	view.stop();
-	const { pick, resize } = dropTarget({
+
+	if (options.host.free) {
+		return freeDrag({ ...options, initial: view.layout });
+	}
+
+	const { resize } = dropTarget({
 		host: options.host,
 		items: options.items,
 		managed: flowMembers(view.layout),
@@ -61,28 +69,7 @@ function prepare(options: DragOptions) {
 
 	const initial = view.layout;
 
-	const countdown = dwell((point) => {
-		// 判定は交換後の見た目に追従させず、掴んだ時点の配置で行う。
-		if (view.layout !== initial) {
-			view.apply(initial);
-		}
-
-		const target = pick(point);
-		const drop = target && findDrop({ target, items: options.items, initial });
-
-		if (!drop || !target) {
-			return;
-		}
-
-		const zone = drop.resolve(point);
-
-		if (zone) {
-			return {
-				preview: zone.preview,
-				contains: (next) => target.node.isConnected && zone.contains(next),
-			};
-		}
-	}, options.display.wake);
+	const countdown = dwell(options.display.resolve, options.display.wake);
 
 	function move(event: PointerEvent): Preview {
 		const next = countdown.move({ x: event.clientX, y: event.clientY });
@@ -107,7 +94,15 @@ function prepare(options: DragOptions) {
 		};
 	}
 
-	return { move, invalidate: countdown.invalidate };
+	function invalidate(reason?: "scroll") {
+		countdown.invalidate();
+
+		if (reason === "scroll" && view.layout !== initial) {
+			view.apply(initial);
+		}
+	}
+
+	return { move, invalidate };
 }
 
 export function drag(options: DragOptions) {
@@ -117,8 +112,10 @@ export function drag(options: DragOptions) {
 		items,
 	} = options;
 	const initial = view.layout;
-	function invalidate() {
-		operation.invalidate?.();
+	function invalidate(reason?: "scroll") {
+		if ("invalidate" in operation) {
+			operation.invalidate?.(reason);
+		}
 	}
 
 	function move(event: PointerEvent): Preview {
@@ -136,7 +133,7 @@ export function drag(options: DragOptions) {
 		}
 
 		const result = view.apply(preview.result, {
-			shouldAnimate: !options.edge && hasMotion,
+			shouldAnimate: !options.edge && !options.host.free && hasMotion,
 			targets: preview.targets,
 		});
 

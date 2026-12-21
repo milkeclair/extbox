@@ -1,12 +1,17 @@
 import type { Scope } from "../editor/ui/mode";
 import type { Layout } from "./canvas";
 import { flowMembers } from "./compute/members";
+import { destinations } from "./destinations";
 import { nearby } from "./nearby";
 import { detect } from "./selection/detect";
 import { measureTrack } from "./selection/track/measure";
 import { trackMembers } from "./selection/track/members";
 
 const visibleLevels = 4;
+type Hover = ReturnType<typeof detect> & {
+	chosen?: HTMLElement;
+	axis?: string;
+};
 
 function pathLabel({ path, index }: ReturnType<typeof detect>) {
 	return path
@@ -17,13 +22,8 @@ function pathLabel({ path, index }: ReturnType<typeof detect>) {
 }
 
 export function hoverSelection(host: Scope, layout: () => Layout) {
-	const hover: ReturnType<typeof detect> & {
-		chosen?: HTMLElement;
-		axis?: string;
-	} = {
-		path: [],
-		index: 0,
-	};
+	const zones = destinations();
+	const hover: Hover = { path: [], index: 0 };
 	function pick(x: number, y: number) {
 		const axis = host.mode;
 		const hit = detect({ x, y, host });
@@ -72,8 +72,11 @@ export function hoverSelection(host: Scope, layout: () => Layout) {
 	}
 
 	return {
-		guides: (items: HTMLElement[]) =>
-			nearby({ host, items, initial: layout() }),
+		guides: {
+			list: (items: HTMLElement[]) =>
+				zones.list(host.free ? [] : nearby({ host, items, initial: layout() })),
+			resolve: zones.resolve,
+		},
 		highlight: (
 			items: HTMLElement[],
 			event: Pick<PointerEvent, "clientX" | "clientY">,
@@ -81,6 +84,7 @@ export function hoverSelection(host: Scope, layout: () => Layout) {
 		pick,
 		step,
 		clear() {
+			zones.clear();
 			hover.chosen = undefined;
 		},
 	};

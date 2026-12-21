@@ -69,7 +69,7 @@ function press(
 	const gesture = active.gesture;
 
 	if (gesture.kind === "pending" && gesture.intent.kind === "move") {
-		ui.overlay.guides.list(hover.guides(items));
+		ui.overlay.guides.list(hover.guides.list(items));
 	}
 
 	active.last = event;
@@ -80,7 +80,6 @@ function press(
 function move(handlers: Handlers, event: PointerEvent) {
 	const { controls, active, host, hover } = handlers;
 	const { ui, options, items, actions } = controls;
-
 	const previous = active.gesture;
 
 	if (previous.kind === "idle") {
@@ -103,6 +102,7 @@ function move(handlers: Handlers, event: PointerEvent) {
 				display: {
 					view: options.view,
 					hasMotion: options.placement.hasMotion,
+					resolve: hover.guides.resolve,
 					wake: () => move(handlers, active.last ?? event),
 				},
 				host,
@@ -126,7 +126,7 @@ function move(handlers: Handlers, event: PointerEvent) {
 		event,
 		waiting: !!preview.guide && !preview.target,
 	});
-	outline({ ui, items, label: preview.label, target: preview.target });
+	outline({ ui, items, label: preview.label });
 }
 
 function end(
@@ -154,7 +154,6 @@ export function pointer(controls: Controls) {
 	const { ui, options, items, actions, signal } = controls;
 	const { view, selection } = options;
 	const { layer } = ui.overlay;
-
 	const host = trackMode(ui.host);
 	const hover = selection.hoverSelection(host, () => view.layout);
 
@@ -186,11 +185,11 @@ export function pointer(controls: Controls) {
 		const { gesture, last } = active;
 
 		if (gesture.kind === "move" && last) {
-			gesture.operation.invalidate();
+			gesture.operation.invalidate("scroll");
+			ui.overlay.guides.list(hover.guides.list(items));
 			move(handlers, last);
-			ui.overlay.guides.list(hover.guides(items));
 		} else if (gesture.kind === "pending" && gesture.intent.kind === "move") {
-			ui.overlay.guides.list(hover.guides(items));
+			ui.overlay.guides.list(hover.guides.list(items));
 		} else if (!input.busy) {
 			outline({ ui, items });
 		}

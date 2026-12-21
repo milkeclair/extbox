@@ -13,7 +13,7 @@
 		var(--bottom, transparent) var(--left, transparent);
 	background: var(--center, transparent) padding-box;
 }
-.zone.active {
+.zone[data-active] {
 	outline: 2px solid var(--accent);
 }
 .zone[data-axis="row"] {
@@ -82,25 +82,48 @@
 	border-radius: 50%;
 	padding: 6px;
 }
-#spinner::after {
-	content: "";
+
+#spinner svg {
 	display: block;
-	width: 100%;
-	height: 100%;
-	box-sizing: border-box;
-	border: 2px solid var(--line);
-	border-top-color: var(--accent);
-	border-right-color: var(--accent);
+	transform: rotate(-90deg);
 	border-radius: 50%;
-	animation: spin 0.7s linear infinite;
+	background: radial-gradient(
+		closest-side,
+		transparent 69%,
+		var(--line) 70% 96%,
+		transparent 97%
+	);
 }
-@keyframes spin {
+#spinner circle {
+	fill: none;
+	stroke: var(--accent);
+	stroke-width: 3;
+	stroke-dasharray: 1;
+	stroke-dashoffset: 1;
+	animation: fill-ring 1s linear forwards;
+}
+@keyframes fill-ring {
 	to {
-		transform: rotate(360deg);
+		stroke-dashoffset: 0;
 	}
 }
-@media (prefers-reduced-motion: reduce) {
-	#spinner::after {
-		animation: none;
-	}
+
+.zone[data-active="center"] {
+	--swap: var(--active-swap);
+}
+.zone[data-active="left"] {
+	border-left-color: var(--active-insert);
+}
+.zone[data-active="right"] {
+	border-right-color: var(--active-insert);
+}
+.zone[data-active="top"] {
+	border-top-color: var(--active-insert);
+}
+.zone[data-active="bottom"] {
+	border-bottom-color: var(--active-insert);
+}
+
+.zone[data-active] span {
+	visibility: hidden;
 }

@@ -1,7 +1,7 @@
 import type { Scope } from "../editor/ui/mode";
 import type { Layout } from "./canvas";
 import { flowMembers } from "./compute/members";
-import { findDrop, type Guide } from "./compute/move/drop";
+import { findDrop } from "./compute/move/drop";
 import { selectable } from "./selection/element/selectable";
 import { dropTarget } from "./selection/target";
 
@@ -52,7 +52,7 @@ function midpoint(node: HTMLElement) {
 export function nearby({ host, items, initial }: Options) {
 	const { pick } = dropTarget({ host, items, managed: flowMembers(initial) });
 	const seen = new Set(items);
-	const guides: Guide[] = [];
+	const guides = [];
 
 	for (const point of visibleBlocks(items)) {
 		const target = pick(point, seen);
@@ -68,7 +68,7 @@ export function nearby({ host, items, initial }: Options) {
 		const drop = findDrop({ target, items, initial });
 
 		if (drop) {
-			guides.push(drop.guide);
+			guides.push({ ...drop, node: target.node });
 		}
 	}
 
