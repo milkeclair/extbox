@@ -75,7 +75,7 @@
 	color: var(--muted);
 }
 #status {
-	bottom: 18px;
+	top: 84px;
 	padding: 9px 17px;
 	pointer-events: none;
 	font-size: var(--small);
@@ -109,6 +109,10 @@ select:focus-visible {
 	outline: 2px solid var(--accent);
 }
 #bar button {
+	display: grid;
+	place-items: center;
+	padding: 8px;
+
 	background: transparent;
 	border-color: transparent;
 	font-weight: 550;
@@ -125,7 +129,7 @@ select:focus-visible {
 	background: var(--accent);
 	font-weight: bold;
 	color: var(--background);
-	padding-inline: 18px;
+	border-radius: 50%;
 }
 @media (max-width: 680px) {
 	#bar .divider {
@@ -138,4 +142,24 @@ select:focus-visible {
 		top: 126px;
 		max-height: calc(100% - 170px);
 	}
+}
+
+#status:empty {
+	display: none;
+}
+#status.silent {
+	clip-path: inset(50%);
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	overflow: hidden;
+}
+#bar svg {
+	width: 19px;
+	height: 19px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
 }

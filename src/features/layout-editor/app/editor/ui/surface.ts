@@ -2,6 +2,7 @@ import { createButton } from "@ui/dom/button";
 import tokens from "@ui/styles/tokens.css" with { type: "text" };
 import { guides } from "./components/guides";
 import outline from "./components/outline.css" with { type: "text" };
+import { toolIcon } from "./components/toolIcon";
 import css from "./surface.css" with { type: "text" };
 
 interface ButtonOptions {
@@ -59,12 +60,18 @@ export function surface(
 	shadow.append(style, layer, toolbar, panel, status);
 	document.documentElement.append(host);
 	layer.focus({ preventScroll: true });
-	function say(text: string) {
+	function say(text: string, mode?: "silent") {
+		status.classList.toggle("silent", mode === "silent");
 		status.textContent = text;
 	}
 
 	function button({ label, action, parent = toolbar }: ButtonOptions) {
 		const control = createButton({ label, action });
+
+		if (parent === toolbar) {
+			toolIcon(control, label);
+		}
+
 		parent.append(control);
 
 		return control;

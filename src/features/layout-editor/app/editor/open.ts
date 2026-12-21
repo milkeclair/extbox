@@ -13,8 +13,6 @@ import { outline } from "./ui/components/outline";
 import { surface } from "./ui/surface";
 import type { toolbar } from "./ui/toolbar";
 
-const instructions =
-	"Alt＋ホイールで階層選択 ・ Shift で複数選択 ・ ⇄ で交換・緑の辺で挿入（1秒） ・ Esc で解除";
 interface SelectionTools {
 	choose: typeof choose;
 	range: typeof range;
@@ -46,7 +44,7 @@ function updateSelection({ editor, tools, nodes }: SelectionOptions) {
 		),
 	);
 	group.disabled = items.length < 2;
-	group.textContent =
+	group.ariaLabel = group.title =
 		items[0] && edits.current.get(items[0])?.group ? "解除" : "まとめる";
 	outline({ ui, items });
 	details();
@@ -152,7 +150,7 @@ export function openEditor(options: EditorOptions) {
 		tools.redo.disabled = !edits.available.redo;
 		select([...items]);
 		track();
-		ui.say(instructions);
+		ui.say("");
 	}
 
 	function finish(shouldCancel: boolean) {

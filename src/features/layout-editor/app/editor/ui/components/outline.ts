@@ -69,11 +69,7 @@ function preview({
 	target?: Box;
 }) {
 	if (label) {
-		ui.say(
-			target
-				? `${label}　${Math.round(target.width)} × ${Math.round(target.height)}`
-				: label,
-		);
+		ui.say(label, "silent");
 	}
 
 	if (target) {

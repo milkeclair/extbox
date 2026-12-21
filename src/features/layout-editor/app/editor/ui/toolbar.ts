@@ -86,13 +86,22 @@ function divider(after: HTMLButtonElement) {
 }
 
 function selectionMode(
-	ui: Pick<Surface, "button" | "host" | "say">,
+	ui: Pick<Surface, "button" | "host">,
 	select: Options["selection"]["select"],
 ) {
 	const column = ui.button({ label: "列ごと", action: () => choose("column") });
 	const row = ui.button({ label: "行ごと", action: () => choose("row") });
-	column.ariaLabel = "列ごと選択";
-	row.ariaLabel = "行ごと選択";
+	const free = ui.button({
+		label: "自由配置",
+		action: () => {
+			const enabled = free.ariaPressed !== "true";
+			free.ariaPressed = String(enabled);
+			ui.host.dataset.free = String(enabled);
+		},
+	});
+	free.ariaPressed = "false";
+	column.title = column.ariaLabel = "列ごと選択";
+	row.title = row.ariaLabel = "行ごと選択";
 	column.ariaPressed = "false";
 	row.ariaPressed = "false";
 
@@ -102,13 +111,6 @@ function selectionMode(
 		column.ariaPressed = String(mode === "column");
 		row.ariaPressed = String(mode === "row");
 		select([]);
-		ui.say(
-			{
-				block: "ブロック単位で選択します",
-				column: "列全体を左右に移動します",
-				row: "行全体を上下に移動します",
-			}[mode],
-		);
 	}
 }
 
