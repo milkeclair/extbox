@@ -154,7 +154,8 @@ select:focus-visible {
 	padding: 0;
 	overflow: hidden;
 }
-#bar svg {
+#bar svg,
+#panel .layerRow svg {
 	width: 19px;
 	height: 19px;
 	fill: none;
@@ -162,4 +163,31 @@ select:focus-visible {
 	stroke-width: 1.8;
 	stroke-linecap: round;
 	stroke-linejoin: round;
+}
+
+#panel .layerRow {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 4px;
+}
+#panel .layerRow button:first-child {
+	text-align: left;
+}
+#panel .layerRow small {
+	display: block;
+	color: var(--muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+#panel .layerRow button:last-child {
+	display: grid;
+	place-items: center;
+	background: transparent;
+	border-color: transparent;
+	color: var(--muted);
+}
+#panel .layerRow button:last-child:hover {
+	color: var(--text);
+	background: var(--background);
 }

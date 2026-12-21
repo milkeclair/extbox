@@ -56,6 +56,7 @@ export function connectToolbar({
 				change: modify,
 			}),
 		},
+		layers: () => ({ current: edits.current, select, commit }),
 		history: { undo: () => navigate("undo"), redo: () => navigate("redo") },
 		session: {
 			finish: session.finish,

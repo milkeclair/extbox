@@ -1,4 +1,3 @@
-import { bookmarkIcon } from "@ui/components/icons/bookmark";
 import { checkIcon } from "@ui/components/icons/check";
 import { closeIcon } from "@ui/components/icons/close";
 import { columnsIcon } from "@ui/components/icons/columns";
@@ -7,10 +6,11 @@ import { moveIcon } from "@ui/components/icons/move";
 import { redoIcon } from "@ui/components/icons/redo";
 import { resetIcon } from "@ui/components/icons/reset";
 import { rowsIcon } from "@ui/components/icons/rows";
-import { slidersIcon } from "@ui/components/icons/sliders";
 import { undoIcon } from "@ui/components/icons/undo";
 import { divider } from "@ui/layouts/toolbar/divider";
-import { type Properties, properties } from "./components/properties";
+import type { Properties } from "./components/properties";
+import type { Layers } from "./layers";
+import { panels } from "./panels";
 import type { Surface } from "./surface";
 
 interface Options {
@@ -20,6 +20,7 @@ interface Options {
 		toggleGroup: () => void;
 		details: () => Omit<Properties, "ui">;
 	};
+	layers: () => Layers;
 	history: { undo: () => void; redo: () => void };
 	session: {
 		finish: (shouldCancel: boolean) => void;
@@ -28,11 +29,16 @@ interface Options {
 		showPresets: () => void;
 	};
 }
-export function toolbar({ ui, selection, history, session }: Options) {
+export function toolbar({
+	ui,
+	selection,
+	history,
+	session,
+	layers: readLayers,
+}: Options) {
 	const { select, toggleGroup } = selection;
 
-	const { showPresets, finish } = session;
-	const { button, panel } = ui;
+	const { button } = ui;
 	const { undo, redo } = historyButtons(button, history);
 	selectionMode(ui, select);
 	const group = button({
@@ -40,29 +46,12 @@ export function toolbar({ ui, selection, history, session }: Options) {
 		label: "まとめる",
 		action: toggleGroup,
 	});
-	const adjust = button({
-		icon: slidersIcon,
-		label: "調整",
-		action: () => {
-			const visible = adjust.ariaPressed !== "true";
-			closePanel();
+	const { closePanel, details } = panels(ui, {
+		details: selection.details,
+		readLayers,
+		showPresets: session.showPresets,
+	});
 
-			if (visible) {
-				adjust.ariaPressed = "true";
-				panel.hidden = false;
-				details();
-			}
-		},
-	});
-	button({
-		icon: bookmarkIcon,
-		label: "プリセット",
-		action: () => {
-			closePanel();
-			panel.hidden = false;
-			showPresets();
-		},
-	});
 	divider(
 		button({
 			icon: resetIcon,
@@ -74,24 +63,7 @@ export function toolbar({ ui, selection, history, session }: Options) {
 			},
 		}),
 	);
-	button({ icon: closeIcon, label: "キャンセル", action: () => finish(true) });
-	button({
-		icon: checkIcon,
-		label: "完了",
-		action: () => void complete(ui, session),
-	});
-
-	function closePanel() {
-		panel.hidden = true;
-		adjust.ariaPressed = "false";
-		panel.replaceChildren();
-	}
-
-	function details() {
-		if (adjust.ariaPressed === "true") {
-			properties({ ui, ...selection.details() });
-		}
-	}
+	finishButtons(ui, session);
 
 	return { undo, redo, group, details, closePanel };
 }
@@ -163,4 +135,18 @@ function historyButtons(
 	divider(redo);
 
 	return { undo, redo };
+}
+
+function finishButtons(ui: Surface, session: Options["session"]) {
+	const { button } = ui;
+	button({
+		icon: closeIcon,
+		label: "キャンセル",
+		action: () => session.finish(true),
+	});
+	button({
+		icon: checkIcon,
+		label: "完了",
+		action: () => void complete(ui, session),
+	});
 }
