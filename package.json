@@ -9,7 +9,7 @@
 		"dev": "bun scripts/dev/main.ts",
 		"package": "bun run build && cd dist && zip -qFSr ../extbox.zip .",
 		"create-feature": "bun scripts/feature/create.ts",
-		"check": "bun scripts/build/registry.ts && tsc --noEmit && biome check --error-on-warnings . && bun test"
+		"check": "bun scripts/build/registry.ts && forme check && bun test"
 	},
 	"dependencies": {
 		"react": "^19.3.1",
@@ -18,7 +18,7 @@
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.11",
 		"@biomejs/runtime": "2.6.11",
-		"@milkeclair/forme": "0.1.0",
+		"@milkeclair/forme": "0.2.0",
 		"@types/bun": "^1.5.0",
 		"@types/firefox-webext-browser": "^143.0.1",
 		"@types/react": "^19.3.4",
