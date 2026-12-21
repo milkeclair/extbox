@@ -6,7 +6,7 @@ import { matchesSite } from "./matches";
 
 interface ActionOptions {
 	features: Feature[];
-	feature: Feature;
+	feature: Pick<Feature, "id" | "action" | "access" | "settings">;
 	url?: string;
 	action?: Feature["action"];
 }
@@ -31,7 +31,7 @@ export async function executeAction({
 		throw Error("Web ページで実行してください");
 	}
 
-	if (!matchesSite(feature.matches, url)) {
+	if (!matchesSite(feature.access?.matches, url)) {
 		throw Error("対象サイトで実行してください");
 	}
 

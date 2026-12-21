@@ -16,7 +16,7 @@ function panelRegistry({ ids, file, name }: RegistryOptions) {
 		...custom.map(
 			(id, index) => `import ${file}${index} from "../features/${id}/${file}";`,
 		),
-		`export const ${name}: Partial<Record<string, ComponentType>> = {`,
+		`export const ${name}: Partial<Record<string, ComponentType<PanelProps>>> = {`,
 		...custom.map((id, index) => `"${id}": ${file}${index},`),
 		"};",
 	];
@@ -36,6 +36,7 @@ export function generate() {
 	writeFileSync(
 		"src/generated/panels.ts",
 		[
+			'import type { PanelProps } from "@ui/feature/panel";',
 			'import type { ComponentType } from "react";',
 			...panelRegistry({ ids, file: "Settings", name: "panels" }),
 			...panelRegistry({ ids, file: "Popup", name: "popups" }),

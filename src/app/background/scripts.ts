@@ -2,7 +2,7 @@ import type { Feature } from "@core/feature/define";
 import { features } from "@generated/features";
 
 async function registeredScriptIds() {
-	if (!features.some((feature) => feature.matches?.length)) {
+	if (!features.some((feature) => feature.access?.matches?.length)) {
 		return new Set<string>();
 	}
 
@@ -12,13 +12,13 @@ async function registeredScriptIds() {
 }
 
 interface ScriptOptions {
-	feature: Feature;
+	feature: Pick<Feature, "id" | "access">;
 	isActive: boolean;
 	isRegistered: boolean;
 }
 
 async function updateContentScript({
-	feature: { id, matches },
+	feature: { id, access: { matches } = {} },
 	isActive,
 	isRegistered,
 }: ScriptOptions) {
@@ -38,7 +38,7 @@ async function updateContentScript({
 export async function contentScripts() {
 	const registered = await registeredScriptIds();
 
-	return (feature: Feature, isActive: boolean) =>
+	return (feature: Pick<Feature, "id" | "access">, isActive: boolean) =>
 		updateContentScript({
 			feature,
 			isActive,

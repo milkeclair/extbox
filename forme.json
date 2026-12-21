@@ -12,7 +12,7 @@
 			"src/core/page/mount.ts",
 			"src/core/page/define.ts",
 			"src/core/feature/define.ts",
-			"src/ui/feature/useSettings.ts"
+			"src/ui/feature/panel.ts"
 		]
 	}
 }

@@ -1,4 +1,4 @@
-import { shortcutKey } from "@core/shortcut/browser/key";
+import { shortcutPrefix } from "@core/shortcut/browser/key";
 import { isShortcut } from "@core/shortcut/validate";
 import type { Preferences } from "./feature/values";
 
@@ -14,7 +14,7 @@ export function validateValue({ defaults, key, value }: Validation) {
 	}
 
 	if (
-		shortcutKey.matches(key) &&
+		key.startsWith(shortcutPrefix) &&
 		typeof value === "string" &&
 		!isShortcut(value)
 	) {

@@ -80,13 +80,15 @@ function featureSource() {
 
 	lines.push(
 		"export default defineFeature({",
+		"info: {",
 		`name: ${JSON.stringify(values.name || id)},`,
 		`category: ${JSON.stringify(values.category || "utility")},`,
 		'description: "",',
+		"},",
 	);
 
 	if (values.content) {
-		lines.push(`matches: [${JSON.stringify(values.matches)}],`);
+		lines.push(`access: { matches: [${JSON.stringify(values.matches)}] },`);
 	}
 
 	if (values.settings) {
