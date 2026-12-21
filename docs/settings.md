@@ -10,8 +10,10 @@ bun run create-feature reader --settings --popup --command
 import { defineFeature } from "@core/feature/define";
 
 export default defineFeature({
-  name: "ページを開く",
-  description: "現在のページを新しいタブで開きます。",
+  info: {
+    name: "ページを開く",
+    description: "現在のページを新しいタブで開きます。",
+  },
   settings: { background: false, pageKey: "" },
   action: {
     title: "別のタブで開く",
@@ -28,12 +30,12 @@ export default defineFeature({
 `Settings.tsx` は有効な機能のカードに表示されます。`Popup.tsx` は現在のサイトで利用できる機能のポップアップに表示されます。生成時の `Popup.tsx` は設定パネルを再利用します。よく使う操作だけを出す場合は独自のコンポーネントに差し替えます。
 
 ```tsx
-import { useFeatureSettings } from "@ui/feature/useSettings";
+import { type PanelProps, panelSettings } from "@ui/feature/panel";
 import { SwitchRow } from "@ui/layout/SwitchRow";
 import feature from "./feature";
 
-export default function Settings() {
-  const { settings, update } = useFeatureSettings(feature);
+export default function Settings(props: PanelProps) {
+  const { settings, update } = panelSettings(feature, props);
 
   return (
     <SwitchRow

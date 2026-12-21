@@ -3,7 +3,6 @@ import { setLocallyDisabled } from "@core/settings/device/setDisabled";
 import { features } from "@generated/features";
 import { panels } from "@generated/panels";
 import { Button } from "@ui/actions/Button";
-import { FeatureContext } from "@ui/feature/Context";
 import { SettingRow } from "@ui/layout/SettingRow";
 import { SwitchRow } from "@ui/layout/SwitchRow";
 import { CommandSettings } from "@ui/shortcut/Settings";
@@ -16,7 +15,11 @@ export function FeatureSettings({
 	disabledHere,
 	run,
 }: FeatureCardProps) {
-	const { id, name, permissions = [], matches = [] } = feature;
+	const {
+		id,
+		info: { name },
+		access: { permissions = [], matches = [] } = {},
+	} = feature;
 	const Panel = panels[id];
 
 	return (
@@ -30,11 +33,7 @@ export function FeatureSettings({
 				</SettingRow>
 			)}
 
-			{Panel && (
-				<FeatureContext value={{ feature, settings, run }}>
-					<Panel />
-				</FeatureContext>
-			)}
+			{Panel && <Panel feature={feature} settings={settings} run={run} />}
 
 			<CommandSettings feature={feature} settings={settings} run={run} />
 
