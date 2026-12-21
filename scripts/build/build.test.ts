@@ -9,6 +9,27 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
+function copyProject(dir: string) {
+	for (const file of [
+		"scripts",
+		"src",
+		"public",
+		"package.json",
+		"tsconfig.json",
+		"biome.json",
+		"forme.json",
+		"LICENSE",
+		"THIRD_PARTY_NOTICES.txt",
+	]) {
+		cpSync(file, join(dir, file), {
+			recursive: true,
+			filter: (source) => source !== "src/generated",
+		});
+	}
+
+	symlinkSync(resolve("node_modules"), join(dir, "node_modules"), "dir");
+}
+
 test("生成した React UI とページ用 CSS だけの機能を一緒にビルドできる", async () => {
 	// 機能が未登録でも実際のテンプレートを検証し、作業中のレジストリには触れない。
 	const dir = mkdtempSync(join(tmpdir(), "extbox-"));
@@ -22,23 +43,7 @@ test("生成した React UI とページ用 CSS だけの機能を一緒にビ�
 	}
 
 	try {
-		for (const file of [
-			"scripts",
-			"src",
-			"public",
-			"package.json",
-			"tsconfig.json",
-			"biome.json",
-			"LICENSE",
-			"THIRD_PARTY_NOTICES.txt",
-		]) {
-			cpSync(file, join(dir, file), {
-				recursive: true,
-				filter: (source) => source !== "src/generated",
-			});
-		}
-
-		symlinkSync(resolve("node_modules"), join(dir, "node_modules"), "dir");
+		copyProject(dir);
 
 		for (const id of ["sample-ui", "sample-style"]) {
 			run(
@@ -71,6 +76,7 @@ test("生成した React UI とページ用 CSS だけの機能を一緒にビ�
 
 		run("run", "build");
 		run("run", "tsc", "--noEmit");
+		run("run", "forme", "check", "typescript/compiler");
 
 		const output = (file: string) => Bun.file(join(dir, "dist", file)).text();
 		expect(await output("sample-ui.content.js")).toContain("sample-ui");
