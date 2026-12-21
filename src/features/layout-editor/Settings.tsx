@@ -1,7 +1,7 @@
 import { type PanelProps, panelSettings } from "@ui/feature/panel";
 import { SwitchRow } from "@ui/layout/SwitchRow";
+import { Sites } from "./app/ui/Sites";
 import feature from "./feature";
-import { Sites } from "./Sites";
 
 export default function Settings(props: PanelProps) {
 	const { settings, update } = panelSettings(feature, props);

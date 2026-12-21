@@ -3,7 +3,7 @@ import { allowedSites } from "@core/page/sites";
 import { Button } from "@ui/actions/Button";
 import { SwitchRow } from "@ui/layout/SwitchRow";
 import { useEffect, useState } from "react";
-import { layoutKeys } from "./keys";
+import { layoutKeys } from "./app/features/keys";
 
 async function activeSite() {
 	const [tab] = await browser.tabs.query({
