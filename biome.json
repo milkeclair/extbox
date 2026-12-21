@@ -2,13 +2,7 @@
 	"extends": ["@milkeclair/forme/biome"],
 	"linter": {
 		"rules": {
-			"style": { "noDescendingSpecificity": "info" },
-			"complexity": { "noImportantStyles": "info" },
-			"performance": { "useDomNodeTextContent": "info" },
-			"suspicious": {
-				"noDeprecatedImports": "error",
-				"noReactStringRefs": "error"
-			}
+			"suspicious": { "noReactStringRefs": "error" }
 		}
 	},
 	"files": { "includes": ["src/**", "!src/generated", "scripts/**", "*.json"] },
