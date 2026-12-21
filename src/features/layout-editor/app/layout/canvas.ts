@@ -2,6 +2,7 @@ import type { Tile } from "./compute/flow/arrange";
 import { positions } from "./compute/positions";
 import { align } from "./render/align";
 import { render } from "./render/apply";
+import { fits } from "./render/fits";
 import { settle } from "./render/settle";
 import type { Box } from "./snapshot";
 
@@ -103,7 +104,7 @@ export function canvas() {
 				paint(result);
 			}
 
-			if (!matches(result, targets ?? planned)) {
+			if (!matches(result, { targets, planned })) {
 				paint(current.layout);
 
 				return;
@@ -136,7 +137,16 @@ export function canvas() {
 	};
 }
 
-function matches(layout: Layout, targets: Map<HTMLElement, Box>) {
+function matches(
+	layout: Layout,
+	{
+		planned,
+		targets = planned,
+	}: {
+		planned: Map<HTMLElement, Box>;
+		targets?: Map<HTMLElement, Box>;
+	},
+) {
 	const boxes: Box[] = [];
 
 	for (const [node, target] of targets) {
@@ -145,8 +155,9 @@ function matches(layout: Layout, targets: Map<HTMLElement, Box>) {
 		}
 
 		const actual = node.getBoundingClientRect();
+		const size = planned.has(node) ? target : layout.get(node)?.box;
 
-		if (!fits(actual, target)) {
+		if (!fits(actual, { target, size })) {
 			return false;
 		}
 
@@ -162,17 +173,6 @@ function matches(layout: Layout, targets: Map<HTMLElement, Box>) {
 	}
 
 	return true;
-}
-
-function fits(actual: Box, target: Box) {
-	return (
-		actual.width > 0 &&
-		actual.height > 0 &&
-		Math.abs(actual.x - target.x) <= 1 &&
-		Math.abs(actual.y - target.y) <= 1 &&
-		Math.abs(actual.width - target.width) <= 1 &&
-		Math.abs(actual.height - target.height) <= 1
-	);
 }
 
 function overlaps(first: Box, second: Box) {

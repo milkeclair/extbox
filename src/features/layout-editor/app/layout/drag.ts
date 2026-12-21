@@ -141,6 +141,10 @@ export function drag(options: DragOptions) {
 			return { ...preview, result };
 		}
 
+		if (options.edge) {
+			return { result: view.layout, label: "これ以上サイズを変更できません" };
+		}
+
 		view.apply(initial);
 
 		return { result: initial, label: "この位置には配置できません" };
