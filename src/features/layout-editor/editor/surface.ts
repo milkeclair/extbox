@@ -1,4 +1,5 @@
-import { controls } from "@ui/dom/controls";
+import { createButton } from "@ui/dom/button";
+
 import css from "./surface.css" with { type: "text" };
 
 interface ButtonOptions {
@@ -48,7 +49,8 @@ export function surface() {
 	const style = document.createElement("style");
 	style.textContent = css;
 
-	const { layer, hints, frame, tag } = createLayer();
+	const overlay = createLayer();
+	const { layer } = overlay;
 	const { toolbar, panel, status } = createControls();
 	shadow.append(style, layer, toolbar, panel, status);
 	document.documentElement.append(host);
@@ -58,13 +60,13 @@ export function surface() {
 	}
 
 	function button({ label, action, parent = toolbar }: ButtonOptions) {
-		const control = controls.button({ label, action });
+		const control = createButton({ label, action });
 		parent.append(control);
 
 		return control;
 	}
 
-	return { host, layer, toolbar, panel, frame, hints, tag, say, button };
+	return { host, overlay, panel, say, button };
 }
 export type Surface = ReturnType<typeof surface>;
 

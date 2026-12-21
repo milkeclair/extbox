@@ -1,5 +1,5 @@
 import type { Layout } from "./canvas";
-import { type Box, geometry } from "./geometry";
+import { type Box, snapshot } from "./geometry";
 
 const minimumWidth = 88;
 
@@ -18,7 +18,7 @@ export function neighbor({ edge, item, layout, box }: Options) {
 			continue;
 		}
 
-		const other = geometry.snapshot(node.getBoundingClientRect());
+		const other = snapshot(node.getBoundingClientRect());
 		const overlap =
 			Math.min(box.y + box.height, other.y + other.height) -
 			Math.max(box.y, other.y);

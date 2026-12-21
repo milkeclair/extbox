@@ -1,4 +1,6 @@
-import { type Box, geometry } from "../geometry";
+import { boxBounds } from "../bounds";
+import type { Box } from "../geometry";
+
 import type { Axis, Tile } from "./arrange";
 
 export interface Branch {
@@ -21,7 +23,7 @@ function strip(branches: Branch[], axis: Axis): Branch | undefined {
 		return;
 	}
 
-	const box = geometry.bounds(ordered.map((child) => child.box));
+	const box = boxBounds(ordered.map((child) => child.box));
 	const total = ordered.reduce((sum, child) => sum + child.box[axis], 0);
 	const gap = Math.max(0, (box[axis] - total) / (ordered.length - 1));
 	const parts = ordered.map((child) => ({

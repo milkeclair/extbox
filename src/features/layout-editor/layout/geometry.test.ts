@@ -1,12 +1,13 @@
 import { expect, test } from "bun:test";
-import { geometry } from "./geometry";
+import { snapshot } from "./geometry";
 import { history } from "./history";
+import { resizeBox } from "./resizeBox";
 
 const left = { x: 8, y: 40, width: 320, height: 600 };
 
 test("左端からの伸縮は右端を保ち、縦横比を固定できる", () => {
 	const expectedHeight = 900;
-	const box = geometry.resize({
+	const box = resizeBox({
 		box: left,
 		edge: "w",
 		delta: { dx: -160, dy: 0 },
@@ -21,12 +22,12 @@ test("戻した後の新規操作でやり直し履歴を破棄する", () => {
 	edits.commit(new Map());
 	edits.undo();
 	expect(edits.current).toBe(first);
-	expect(edits.canRedo).toBe(true);
+	expect(edits.available.redo).toBe(true);
 	edits.commit(new Map());
-	expect(edits.canRedo).toBe(false);
+	expect(edits.available.redo).toBe(false);
 });
 
 test("DOMRect の継承プロパティもコピーする", () => {
-	const box = geometry.snapshot(Object.create(left));
+	const box = snapshot(Object.create(left));
 	expect(box).toEqual(left);
 });

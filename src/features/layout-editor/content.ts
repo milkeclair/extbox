@@ -4,10 +4,12 @@ import type { openEditor } from "./editor/open";
 import { layoutKeys } from "./keys";
 import { canvas, type Layout } from "./layout/canvas";
 import { lifetime } from "./lifetime";
-import { automatic } from "./preset/automatic";
-import { type Preset, store } from "./preset/store";
+import { matchingPresets } from "./preset/applicable";
+import { readLayout } from "./preset/read";
+import { restorePreset } from "./preset/restore";
+import { listPresets, type Preset } from "./preset/store";
+import { watch } from "./watch";
 
-const restoreDelayMs = 180;
 const intervalMs = 750;
 
 const { id, sites: siteKey } = layoutKeys;
@@ -17,35 +19,43 @@ export interface Session {
 	view: ReturnType<typeof canvas>;
 	signal: AbortSignal;
 
-	close?: ReturnType<typeof openEditor>;
-	last?: HTMLElement;
-	auto?: Preset;
-	path: string;
-	index: number;
-	paused?: Layout;
-	generation: number;
-	timer?: number;
+	editor: {
+		close?: ReturnType<typeof openEditor>;
+		last?: HTMLElement;
+		paused?: Layout;
+	};
+	presets: {
+		auto?: Preset;
+
+		index: number;
+		generation: number;
+	};
+	navigation: { path: string; timer?: number };
 }
 
 function reset(session: Session) {
 	const { view } = session;
-	session.generation++;
-	session.close?.(true);
-	session.auto = undefined;
-	session.last = undefined;
-	session.paused = undefined;
-	session.index = -1;
+	session.presets.generation++;
+	session.editor.close?.(true);
+	session.presets.auto = undefined;
+	session.editor.last = undefined;
+	session.editor.paused = undefined;
+	session.presets.index = -1;
 	view.apply(new Map());
 }
 
 function resolve(session: Session) {
 	const { view } = session;
 
-	if (!session.auto || session.close || document.fullscreenElement) {
+	if (
+		!session.presets.auto ||
+		session.editor.close ||
+		document.fullscreenElement
+	) {
 		return;
 	}
 
-	const layout = store.restore(session.auto);
+	const layout = restorePreset(session.presets.auto);
 
 	if (layout) {
 		view.apply(layout);
@@ -54,7 +64,7 @@ function resolve(session: Session) {
 
 async function restore(session: Session) {
 	const { signal } = session;
-	const generation = ++session.generation;
+	const generation = ++session.presets.generation;
 	const local = await browser.storage.local.get([
 		syncKey,
 		siteKey,
@@ -72,17 +82,21 @@ async function restore(session: Session) {
 		return;
 	}
 
-	const saved = await automatic.read();
-	const list = await store.list(local[syncKey] === true);
+	const saved = await readLayout();
+	const list = await listPresets(local[syncKey] === true);
 
-	if (signal.aborted || generation !== session.generation || session.close) {
+	if (
+		signal.aborted ||
+		generation !== session.presets.generation ||
+		session.editor.close
+	) {
 		return;
 	}
 
-	session.auto = saved ?? store.applicable(list)[0];
+	session.presets.auto = saved ?? matchingPresets(list)[0];
 
-	if (session.auto) {
-		session.index = saved ? -1 : 0;
+	if (session.presets.auto) {
+		session.presets.index = saved ? -1 : 0;
 		resolve(session);
 	}
 }
@@ -91,50 +105,17 @@ async function restore(session: Session) {
 function check(session: Session) {
 	const { view } = session;
 
-	if (session.path !== location.href) {
-		session.path = location.href;
+	if (session.navigation.path !== location.href) {
+		session.navigation.path = location.href;
 		reset(session);
 		void restore(session);
 	} else if (
-		session.auto &&
-		!session.close &&
+		session.presets.auto &&
+		!session.editor.close &&
 		(!view.layout.size || [...view.layout.keys()].some((el) => !el.isConnected))
 	) {
 		resolve(session);
 	}
-}
-
-function watch(session: Session) {
-	const { signal, view } = session;
-
-	window.addEventListener(
-		"resize",
-		() => {
-			clearTimeout(session.timer);
-			session.timer = window.setTimeout(() => {
-				if (session.auto && !session.close) {
-					resolve(session);
-				} else if (view.layout.size) {
-					view.apply(view.layout);
-				}
-			}, restoreDelayMs);
-		},
-		{ signal },
-	);
-	document.addEventListener(
-		"fullscreenchange",
-		() => {
-			if (document.fullscreenElement) {
-				session.close?.(false);
-				session.paused = view.layout;
-				view.apply(new Map());
-			} else if (session.paused) {
-				view.apply(session.paused);
-				session.paused = undefined;
-			}
-		},
-		{ signal },
-	);
 }
 
 function start() {
@@ -143,18 +124,18 @@ function start() {
 	const session: Session = {
 		view: canvas(),
 		signal,
-		path: location.href,
-		index: -1,
-		generation: 0,
+		editor: {},
+		navigation: { path: location.href },
+		presets: { index: -1, generation: 0 },
 	};
 	const interval = window.setInterval(() => check(session), intervalMs);
-	watch(session);
+	watch(session, resolve);
 	const clear = () => reset(session);
 
 	function stop() {
 		controller.abort();
 		clearInterval(interval);
-		clearTimeout(session.timer);
+		clearTimeout(session.navigation.timer);
 
 		clear();
 		Reflect.deleteProperty(globalThis, marker);

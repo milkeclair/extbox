@@ -2,30 +2,45 @@ import type { pointer } from "../interaction/pointer";
 import type { Patch } from "../layout/canvas";
 import { outline } from "./outline";
 import type { Surface } from "./surface";
-import type { toolbar } from "./toolbar";
 
-interface Events {
-	ui: Surface;
+interface EscapeActions {
 	items: HTMLElement[];
-	controls: ReturnType<typeof pointer>;
-	tools: ReturnType<typeof toolbar>;
-	signal: AbortSignal;
 	cancelDrag: () => boolean;
+	closePanel: () => void;
 	select: (nodes: HTMLElement[]) => void;
 	finish: (shouldCancel: boolean) => void;
-	modify: (patch: Patch) => void;
+}
+
+interface Shortcuts {
+	undo: HTMLButtonElement;
+	redo: HTMLButtonElement;
+	modify: (patch: Pick<Patch, "hidden">) => void;
 	toggleGroup: () => void;
 }
 
-function dismiss({ ui, items, tools, cancelDrag, select, finish }: Events) {
-	const { panel, layer } = ui;
+interface Events {
+	ui: Surface;
+	controls: ReturnType<typeof pointer>;
+	signal: AbortSignal;
+	escape: EscapeActions;
+	shortcuts: Shortcuts;
+}
+
+function dismiss(
+	ui: Pick<Surface, "panel" | "overlay">,
+	{ items, closePanel, cancelDrag, select, finish }: EscapeActions,
+) {
+	const {
+		panel,
+		overlay: { layer },
+	} = ui;
 
 	if (cancelDrag()) {
 		return;
 	}
 
 	if (!panel.hidden) {
-		tools.closePanel();
+		closePanel();
 		layer.focus();
 
 		return;
@@ -40,7 +55,7 @@ function dismiss({ ui, items, tools, cancelDrag, select, finish }: Events) {
 
 function shortcut(
 	event: KeyboardEvent,
-	{ tools: { undo, redo }, toggleGroup, modify }: Events,
+	{ undo, redo, toggleGroup, modify }: Shortcuts,
 ) {
 	const key = event.key.toLowerCase();
 
@@ -67,7 +82,7 @@ function keyboard(options: Events) {
 
 		if (event.key === "Escape") {
 			event.preventDefault();
-			dismiss(options);
+			dismiss(ui, options.escape);
 
 			return;
 		}
@@ -76,13 +91,18 @@ function keyboard(options: Events) {
 			return;
 		}
 
-		shortcut(event, options);
+		shortcut(event, options.shortcuts);
 	});
 }
 
 export function events(options: Events) {
-	const { ui, items, controls, cancelDrag, signal } = options;
-	const { layer } = ui;
+	const {
+		ui,
+		controls,
+		signal,
+		escape: { items, cancelDrag },
+	} = options;
+	const { layer } = ui.overlay;
 	keyboard(options);
 	layer.onlostpointercapture = cancelDrag;
 	layer.onpointercancel = cancelDrag;

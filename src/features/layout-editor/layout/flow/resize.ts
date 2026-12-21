@@ -1,5 +1,7 @@
 import type { Box } from "../geometry";
-import { arrange, type Tile } from "./arrange";
+import { type Tile, tileLeaves } from "./arrange";
+import { divide } from "./divide";
+import { minimum } from "./minimum";
 
 interface Resize {
 	index: number;
@@ -7,8 +9,6 @@ interface Resize {
 	edge: string;
 	delta: { dx: number; dy: number };
 }
-
-const { minimum } = arrange;
 
 interface Shift {
 	before: number;
@@ -32,9 +32,9 @@ function adjust(tree: Tile, options: Resize): Tile {
 
 	const { index, area, edge, delta } = options;
 	const { axis, parts } = tree;
-	const regions = arrange.divide(tree, area);
+	const regions = divide(tree, area);
 	const current = regions.findIndex(({ tile }) =>
-		arrange.leaves(tile).includes(index),
+		tileLeaves(tile).includes(index),
 	);
 
 	const region = regions[current];

@@ -9,8 +9,7 @@ import { update } from "./update";
 
 interface Controls {
 	ui: Surface;
-	hasMotion: boolean;
-	view: ReturnType<typeof canvas>;
+	preview: { hasMotion: boolean; view: ReturnType<typeof canvas> };
 	selection: HTMLElement[];
 	select: (items: HTMLElement[]) => void;
 	commit: (layout: Layout) => void;
@@ -24,15 +23,25 @@ interface Gesture {
 	frame?: number;
 }
 
-export type Session = Controls & {
+export interface Session {
+	controls: Controls;
 	gesture: Gesture;
 	hover: ReturnType<typeof hoverSelection>;
-};
+}
 
 function selectTarget(session: Session, event: PointerEvent) {
-	const { gesture, selection, view, select, hover } = session;
+	const {
+		gesture,
+		hover,
+		controls: {
+			selection,
+			preview: { view },
+			select,
+			ui,
+		},
+	} = session;
 	const choice = choose({
-		host: session.ui.host,
+		host: ui.host,
 		event,
 		selection,
 		layout: view.layout,
@@ -55,8 +64,15 @@ function selectTarget(session: Session, event: PointerEvent) {
 }
 
 function begin(session: Session, event: PointerEvent) {
-	const { ui, gesture, selection, view } = session;
-	const { layer } = ui;
+	const {
+		gesture,
+		controls: {
+			ui,
+			selection,
+			preview: { view },
+		},
+	} = session;
+	const { layer } = ui.overlay;
 
 	if (event.button !== 0 || gesture.start) {
 		return;
@@ -84,8 +100,12 @@ function begin(session: Session, event: PointerEvent) {
 }
 
 function finish(session: Session, mode: "commit" | "cancel") {
-	const { gesture, ui, selection, hover, commit } = session;
-	const { layer } = ui;
+	const {
+		gesture,
+		hover,
+		controls: { ui, selection, commit },
+	} = session;
+	const { layer } = ui.overlay;
 
 	if (gesture.frame) {
 		cancelAnimationFrame(gesture.frame);
@@ -126,13 +146,13 @@ function finish(session: Session, mode: "commit" | "cancel") {
 
 export function pointer(controls: Controls) {
 	const gesture: Gesture = {};
-	const { layer } = controls.ui;
+	const { layer } = controls.ui.overlay;
 	const hover = hoverSelection(controls.ui, {
 		busy: () => Boolean(gesture.start),
 		select: controls.select,
-		layout: () => controls.view.layout,
+		layout: () => controls.preview.view.layout,
 	});
-	const session = { ...controls, gesture, hover };
+	const session = { controls, gesture, hover };
 	layer.onpointerdown = (event) => begin(session, event);
 	layer.onpointermove = (event) => {
 		if (gesture.frame) {

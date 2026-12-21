@@ -7,11 +7,19 @@ import type { Session } from "./pointer";
 const dragThreshold = 5;
 
 export function update(session: Session, event: PointerEvent) {
-	const { ui, gesture, selection, view, select } = session;
+	const {
+		gesture,
+		controls: {
+			ui,
+			selection,
+			preview: { view, hasMotion },
+			select,
+		},
+	} = session;
 	const { start, edge } = gesture;
 
 	if (!start) {
-		return highlight(session, event);
+		return highlight({ ui, selection, hover: session.hover }, event);
 	}
 
 	if (
@@ -32,7 +40,7 @@ export function update(session: Session, event: PointerEvent) {
 		return;
 	}
 
-	ui.layer.classList.add("drag");
+	ui.overlay.layer.classList.add("drag");
 	gesture.move ??= drag({
 		items: [...selection],
 		start,
@@ -44,7 +52,7 @@ export function update(session: Session, event: PointerEvent) {
 	gesture.result = preview.result;
 
 	if (view.layout !== preview.result) {
-		view.apply(preview.result, { shouldAnimate: !edge && session.hasMotion });
+		view.apply(preview.result, { shouldAnimate: !edge && hasMotion });
 	}
 
 	outline({ ui, items: selection, ...preview });

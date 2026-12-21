@@ -1,7 +1,8 @@
 import { outline } from "../editor/outline";
 import type { Surface } from "../editor/surface";
 import type { hoverSelection } from "./hover";
-import { tracks } from "./tracks";
+import { measureTrack } from "./measure";
+import { trackMembers } from "./members";
 
 interface Highlight {
 	ui: Surface;
@@ -13,7 +14,7 @@ export function highlight(
 	{ ui, selection, hover }: Highlight,
 	event: PointerEvent,
 ) {
-	const { layer } = ui;
+	const { layer } = ui.overlay;
 
 	if (event.target !== layer) {
 		return;
@@ -24,7 +25,7 @@ export function highlight(
 	if (!selection.length) {
 		outline({
 			ui,
-			items: node ? tracks.members(ui.host, node) : [],
+			items: node ? trackMembers(ui.host, node) : [],
 			isHovered: true,
 		});
 	} else if (
@@ -34,7 +35,7 @@ export function highlight(
 		outline({
 			ui,
 			items: selection,
-			target: tracks.measure(tracks.members(ui.host, node)).box,
+			target: measureTrack(trackMembers(ui.host, node)).box,
 		});
 	} else {
 		outline({ ui, items: selection });

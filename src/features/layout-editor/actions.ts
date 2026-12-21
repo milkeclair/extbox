@@ -1,9 +1,12 @@
 import type { Session } from "./content";
 import { openEditor } from "./editor/open";
 import { layoutKeys } from "./keys";
-import { automatic } from "./preset/automatic";
+import type { Layout } from "./layout/canvas";
+import { matchingPresets } from "./preset/applicable";
+import { saveLayout } from "./preset/automatic";
 import { presets } from "./preset/panel";
-import { store } from "./preset/store";
+import { restorePreset } from "./preset/restore";
+import { listPresets } from "./preset/store";
 
 interface EditOptions {
 	session: Session;
@@ -14,24 +17,24 @@ interface EditOptions {
 function edit({ session, isSynced, hasMotion }: EditOptions) {
 	const { view } = session;
 
-	if (session.close) {
+	if (session.editor.close) {
 		return;
 	}
 
 	const baseline = view.layout;
-	session.close = openEditor({
+	session.editor.close = openEditor({
 		view,
 		hasMotion,
-		save: automatic.save,
+		save: saveLayout,
 		onClose: (last) => {
-			session.close = undefined;
+			session.editor.close = undefined;
 
 			if (view.layout !== baseline) {
-				session.auto = undefined;
+				session.presets.auto = undefined;
 			}
 
 			if (last) {
-				session.last = last;
+				session.editor.last = last;
 			}
 		},
 		showPresets: (ui, apply) =>
@@ -43,22 +46,22 @@ function edit({ session, isSynced, hasMotion }: EditOptions) {
 
 async function cycle({ session, isSynced, hasMotion }: EditOptions) {
 	const { view, signal } = session;
-	const list = store.applicable(await store.list(isSynced));
+	const list = matchingPresets(await listPresets(isSynced));
 
 	if (!list.length) {
 		return;
 	}
 
-	const index = (session.index + 1) % list.length;
-	const layout = store.restore(list[index]);
+	const index = (session.presets.index + 1) % list.length;
+	const layout = restorePreset(list[index]);
 
 	if (!layout || signal.aborted) {
 		return;
 	}
 
-	session.close?.(false);
-	session.index = index;
-	session.auto = list[index];
+	session.editor.close?.(false);
+	session.presets.index = index;
+	session.presets.auto = list[index];
 	view.apply(layout, { shouldAnimate: hasMotion });
 }
 
@@ -71,10 +74,10 @@ interface ActionOptions {
 
 export async function action({ session, name, syncKey, reset }: ActionOptions) {
 	if (name === "remember") {
-		return remember(session);
+		return remember(session.view.layout, Boolean(session.editor.close));
 	}
 
-	session.generation++;
+	session.presets.generation++;
 
 	if (name === "reset") {
 		reset();
@@ -86,8 +89,8 @@ export async function action({ session, name, syncKey, reset }: ActionOptions) {
 		return;
 	}
 
-	if (name === "edit" && session.close) {
-		session.close(false);
+	if (name === "edit" && session.editor.close) {
+		session.editor.close(false);
 
 		return;
 	}
@@ -106,12 +109,16 @@ export async function action({ session, name, syncKey, reset }: ActionOptions) {
 		edit({ session, isSynced: sync, hasMotion: motion });
 	} else if (name === "next") {
 		await cycle({ session, isSynced: sync, hasMotion: motion });
-	} else if (name === "toggle" && session.last?.isConnected && !session.close) {
-		toggle(session, session.last);
+	} else if (
+		name === "toggle" &&
+		session.editor.last?.isConnected &&
+		!session.editor.close
+	) {
+		toggle(session.view, session.editor.last);
 	}
 }
 
-function toggle({ view }: Session, node: HTMLElement) {
+function toggle(view: Session["view"], node: HTMLElement) {
 	const previous = view.layout.get(node);
 	view.apply(
 		new Map(view.layout).set(node, {
@@ -121,8 +128,8 @@ function toggle({ view }: Session, node: HTMLElement) {
 	);
 }
 
-async function remember({ close, view }: Session) {
-	if (!close && view.layout.size) {
-		await automatic.save(view.layout);
+async function remember(layout: Layout, isEditing: boolean) {
+	if (!isEditing && layout.size) {
+		await saveLayout(layout);
 	}
 }

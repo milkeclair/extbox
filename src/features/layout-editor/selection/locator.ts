@@ -1,7 +1,6 @@
 import { ancestors } from "./ancestors";
 
 const maxDepth = 9;
-const selectorLimit = 1024;
 
 const stable = /^[a-zA-Z][a-zA-Z0-9_-]{0,55}$/;
 function segment(node: HTMLElement) {
@@ -26,7 +25,7 @@ function segment(node: HTMLElement) {
 	return token ? `${tag}.${token}` : tag;
 }
 
-function create(node: HTMLElement) {
+export function locator(node: HTMLElement) {
 	const parts: string[] = [];
 
 	for (const ancestor of ancestors(node)) {
@@ -44,22 +43,3 @@ function create(node: HTMLElement) {
 
 	throw Error("識別できない領域があります。親のブロックを選び直してください");
 }
-
-function resolve(selector: string) {
-	if (!selector || selector.length > selectorLimit) {
-		return;
-	}
-
-	const nodes = document.querySelectorAll(selector);
-	const el = nodes[0];
-
-	if (
-		nodes.length === 1 &&
-		el instanceof HTMLElement &&
-		document.body.contains(el) &&
-		el !== document.body
-	) {
-		return el;
-	}
-}
-export const locator = { create, resolve };

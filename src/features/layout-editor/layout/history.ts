@@ -11,11 +11,8 @@ export function history(initial: Layout) {
 		get current() {
 			return timeline.current;
 		},
-		get canUndo() {
-			return past.length > 0;
-		},
-		get canRedo() {
-			return future.length > 0;
+		get available() {
+			return { undo: past.length > 0, redo: future.length > 0 };
 		},
 		commit(next: Layout) {
 			if (next === timeline.current) {

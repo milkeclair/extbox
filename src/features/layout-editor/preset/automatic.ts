@@ -1,13 +1,10 @@
 import { layoutKeys } from "../keys";
 import type { Layout } from "../layout/canvas";
-import { type Preset, store } from "./store";
+import { capturePreset } from "./capture";
+import { key } from "./lastKey";
 
 // 自動保存は端末内に限定し、名前付きプリセットの順序と同期先を変えない。
-function key() {
-	return layoutKeys.last(location.origin, location.pathname);
-}
-
-async function save(layout: Layout) {
+export async function saveLayout(layout: Layout) {
 	const pattern = `${location.protocol}//${location.hostname}/*`;
 	const sites = (await browser.storage.local.get(layoutKeys.sites))[
 		layoutKeys.sites
@@ -23,19 +20,10 @@ async function save(layout: Layout) {
 		return;
 	}
 
-	const preset = store.capture({
+	const preset = capturePreset({
 		name: "自動保存",
 		pattern: location.pathname,
 		layout,
 	});
 	await browser.storage.local.set({ [key()]: preset });
 }
-
-async function read() {
-	const id = key();
-	const saved: Preset | undefined = (await browser.storage.local.get(id))[id];
-
-	return saved;
-}
-
-export const automatic = { save, read };

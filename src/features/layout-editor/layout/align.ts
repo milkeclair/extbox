@@ -23,20 +23,17 @@ export function align<ElementType extends { getBoundingClientRect(): Box }>({
 
 	for (const [node, destination] of targets) {
 		const actual = node.getBoundingClientRect();
-		adjusted.set(
+		place({
+			layout: adjusted,
 			node,
-			place({
-				layout,
-				node,
-				from: actual,
-				to: {
-					x: destination.x,
-					y: destination.y,
-					width: actual.width,
-					height: actual.height,
-				},
-			}),
-		);
+			from: actual,
+			to: {
+				x: destination.x,
+				y: destination.y,
+				width: actual.width,
+				height: actual.height,
+			},
+		});
 	}
 
 	view.apply(previous);

@@ -1,6 +1,7 @@
 import { pointer } from "../interaction/pointer";
-import type { canvas, Layout, Patch } from "../layout/canvas";
+import type { canvas, Layout } from "../layout/canvas";
 import { history } from "../layout/history";
+import { changes } from "./changes";
 import { events } from "./events";
 import { outline } from "./outline";
 import { surface } from "./surface";
@@ -15,7 +16,7 @@ interface Editor {
 
 interface SelectionOptions {
 	editor: Editor;
-	tools: ReturnType<typeof toolbar>;
+	tools: Pick<ReturnType<typeof toolbar>, "group" | "details">;
 	nodes: HTMLElement[];
 }
 
@@ -66,37 +67,29 @@ function rendering({ editor, signal, controls }: RenderingOptions) {
 	};
 }
 
-function changes({ items, edits }: Editor, refresh: () => void) {
-	function commit(next: Layout) {
-		edits.commit(next);
+function cancelGesture(
+	controls: ReturnType<typeof pointer>,
+	refresh: () => void,
+) {
+	return () => {
+		if (!controls.end(true)) {
+			return false;
+		}
+
 		refresh();
-	}
 
-	function modify(patch: Patch) {
-		if (!items.length) {
-			return;
+		return true;
+	};
+}
+
+function focusReturn() {
+	const previous = document.activeElement;
+
+	return () => {
+		if (previous instanceof HTMLElement && previous.isConnected) {
+			previous.focus({ preventScroll: true });
 		}
-
-		const next = new Map(edits.current);
-
-		for (const item of items) {
-			next.set(item, { ...next.get(item), ...patch });
-		}
-
-		commit(next);
-	}
-
-	function toggleGroup() {
-		if (items.length >= 2) {
-			modify({
-				group: edits.current.get(items[0])?.group
-					? undefined
-					: crypto.getRandomValues(new Uint32Array(2)).join("-"),
-			});
-		}
-	}
-
-	return { commit, modify, toggleGroup };
+	};
 }
 
 interface EditorOptions {
@@ -117,7 +110,7 @@ export function openEditor({
 	onClose,
 	showPresets,
 }: EditorOptions) {
-	const previous = document.activeElement;
+	const restoreFocus = focusReturn();
 	const initial = view.layout;
 	const edits = history(initial);
 	const ui = surface();
@@ -127,18 +120,23 @@ export function openEditor({
 	const { signal } = controller;
 
 	const editor = { view, edits, items, ui };
-	const actions = changes(editor, refresh);
+	const { commit, modify, toggleGroup } = changes({ items, edits }, refresh);
 	const controls = pointer({
-		...editor,
-		hasMotion,
+		ui,
+		preview: { view, hasMotion },
 		selection: items,
 		select,
-		commit: actions.commit,
+		commit,
 	});
 	const track = rendering({ editor, signal, controls });
 
-	const bindings = { ...editor, ...actions, select, finish };
-	const tools = toolbar({ ...bindings, save, refresh, showPresets });
+	const cancelDrag = cancelGesture(controls, refresh);
+	const tools = toolbar({
+		ui,
+		selection: { items, select, toggleGroup },
+		history: { edits, refresh, commit },
+		session: { save, finish, showPresets },
+	});
 
 	function select(nodes: HTMLElement[]) {
 		updateSelection({ editor, tools, nodes });
@@ -149,23 +147,13 @@ export function openEditor({
 			view.apply(edits.current, { shouldAnimate: hasMotion });
 		}
 
-		tools.undo.disabled = !edits.canUndo;
-		tools.redo.disabled = !edits.canRedo;
+		tools.undo.disabled = !edits.available.undo;
+		tools.redo.disabled = !edits.available.redo;
 		select([...items]);
 		track();
 		ui.say(
 			"Alt＋ホイールで階層選択 ・ Shift で複数選択 ・ 中央で交換・端に挿入 ・ Esc で解除",
 		);
-	}
-
-	function cancelDrag() {
-		if (!controls.end(true)) {
-			return false;
-		}
-
-		refresh();
-
-		return true;
 	}
 
 	function finish(shouldCancel: boolean) {
@@ -177,14 +165,17 @@ export function openEditor({
 			view.apply(initial, { shouldAnimate: hasMotion });
 		}
 
-		if (previous instanceof HTMLElement && previous.isConnected) {
-			previous.focus({ preventScroll: true });
-		}
-
+		restoreFocus();
 		onClose(shouldCancel ? undefined : items[0]);
 	}
 
-	events({ ...bindings, controls, tools, signal, cancelDrag });
+	events({
+		ui,
+		controls,
+		signal,
+		escape: { items, cancelDrag, closePanel: tools.closePanel, select, finish },
+		shortcuts: { undo: tools.undo, redo: tools.redo, modify, toggleGroup },
+	});
 	refresh();
 
 	return finish;

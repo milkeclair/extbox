@@ -1,9 +1,10 @@
 import type { Surface } from "../editor/surface";
-import { destination } from "../interaction/drop";
+import { flowMembers } from "../interaction/members";
 import type { Layout } from "../layout/canvas";
 import { detect } from "./detect";
+import { trackMembers } from "./members";
+import { trackMode } from "./mode";
 import { scroll } from "./scroll";
-import { tracks } from "./tracks";
 
 const visibleLevels = 4;
 
@@ -13,8 +14,11 @@ interface Controls {
 	select: (items: HTMLElement[]) => void;
 }
 
-export function hoverSelection(ui: Surface, controls: Controls) {
-	const { layer, host } = ui;
+export function hoverSelection(
+	ui: Pick<Surface, "host" | "overlay" | "say">,
+	controls: Controls,
+) {
+	const { host } = ui;
 	const hover: ReturnType<typeof detect> & {
 		chosen?: HTMLElement;
 		axis?: string;
@@ -23,7 +27,7 @@ export function hoverSelection(ui: Surface, controls: Controls) {
 		index: 0,
 	};
 	function pick(x: number, y: number) {
-		const axis = tracks.mode(host);
+		const axis = trackMode(host);
 		const hit = detect({ x, y, host });
 		const index = hover.chosen ? hit.path.indexOf(hover.chosen) : -1;
 		Object.assign(hover, hit);
@@ -32,7 +36,7 @@ export function hoverSelection(ui: Surface, controls: Controls) {
 			hover.index = index;
 		} else {
 			hover.chosen = undefined;
-			const members = destination.members(controls.layout());
+			const members = flowMembers(controls.layout());
 			const managed = hit.path.findIndex((node) => members.includes(node));
 
 			if (!axis && managed >= 0 && managed <= hit.index) {
@@ -43,7 +47,7 @@ export function hoverSelection(ui: Surface, controls: Controls) {
 		return hover.path[hover.index];
 	}
 
-	layer.onwheel = (event) => {
+	ui.overlay.layer.onwheel = (event) => {
 		if (event.ctrlKey || event.metaKey) {
 			return;
 		}
@@ -72,8 +76,8 @@ export function hoverSelection(ui: Surface, controls: Controls) {
 		}
 
 		hover.chosen = node;
-		hover.axis = tracks.mode(host);
-		controls.select(tracks.members(host, node));
+		hover.axis = trackMode(host);
+		controls.select(trackMembers(host, node));
 		ui.say(
 			hover.path
 				.slice(hover.index, hover.index + visibleLevels)

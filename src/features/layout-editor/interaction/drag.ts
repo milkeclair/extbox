@@ -1,9 +1,13 @@
 import { align } from "../layout/align";
+import { boxBounds } from "../layout/bounds";
 import type { canvas, Layout } from "../layout/canvas";
-import { type Box, geometry } from "../layout/geometry";
+import { type Box, snapshot } from "../layout/geometry";
 import { neighbor } from "../layout/neighbor";
 import { place } from "../layout/place";
-import { destination } from "./drop";
+import { resizeBox } from "../layout/resizeBox";
+import { divider } from "./divider";
+import { findDrop } from "./drop";
+
 import { position } from "./position";
 
 interface DragOptions {
@@ -58,24 +62,19 @@ function prepare({ view, initial, boxes }: Changes) {
 		const layout = new Map(initial);
 
 		for (const [node, to] of targets) {
-			const from =
-				boxes.get(node) ?? geometry.snapshot(node.getBoundingClientRect());
-			layout.set(node, place({ layout: initial, node, from, to }));
+			const from = boxes.get(node) ?? snapshot(node.getBoundingClientRect());
+			place({ layout, node, from, to });
 		}
 
 		return isManaged ? layout : align({ view, layout, targets });
 	};
 }
 
-function measure({ items, view }: DragOptions) {
-	const initial = view.layout;
+function measure(items: HTMLElement[], initial: Layout) {
 	const boxes = new Map(
-		items.map((node) => [
-			node,
-			geometry.snapshot(node.getBoundingClientRect()),
-		]),
+		items.map((node) => [node, snapshot(node.getBoundingClientRect())]),
 	);
-	const area = geometry.bounds([...boxes.values()]);
+	const area = boxBounds([...boxes.values()]);
 
 	return { initial, boxes, area };
 }
@@ -86,7 +85,7 @@ function resizeDrag(options: DragOptions, measured: Measured) {
 	const { start, edge = "", view, items } = options;
 	const { area, boxes, initial } = measured;
 	const apply = prepare({ view, initial, boxes });
-	const boundary = destination.divider({
+	const boundary = divider({
 		host: options.host,
 		items,
 		layout: initial,
@@ -102,7 +101,7 @@ function resizeDrag(options: DragOptions, measured: Measured) {
 			dx: event.clientX - start.clientX,
 			dy: event.clientY - start.clientY,
 		};
-		const target = geometry.resize({
+		const target = resizeBox({
 			box: area,
 			edge,
 			delta,
@@ -144,14 +143,14 @@ function resizeDrag(options: DragOptions, measured: Measured) {
 export function drag(options: DragOptions) {
 	const { view, edge } = options;
 	view.stop();
-	const measured = measure(options);
+	const measured = measure(options.items, options.view.layout);
 
 	if (edge) {
 		return resizeDrag(options, measured);
 	}
 
 	const { initial } = measured;
-	const locate = destination.drop({ ...options, initial });
+	const locate = findDrop({ ...options, initial });
 
 	const cache: {
 		preview?: Preview;

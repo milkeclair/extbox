@@ -1,12 +1,10 @@
 import { settle } from "../interaction/settle";
 import type { Tile } from "./flow/arrange";
 import { render } from "./flow/render";
+import type { Box } from "./geometry";
 
 export interface Patch {
-	x?: number;
-	y?: number;
-	width?: number;
-	height?: number;
+	box?: Partial<Box>;
 	hidden?: boolean;
 	flow?: Tile;
 	scroll?: boolean;

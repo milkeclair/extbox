@@ -1,7 +1,12 @@
-import { controls } from "@ui/dom/controls";
+import { createSelect } from "@ui/dom/select";
+import { createText } from "@ui/dom/text";
 import type { Surface } from "../editor/surface";
 import type { Layout } from "../layout/canvas";
-import { type Preset, store } from "./store";
+import { matchingPresets } from "./applicable";
+import { capturePreset } from "./capture";
+import { restorePreset } from "./restore";
+import { listPresets, type Preset } from "./store";
+import { writePresets } from "./write";
 
 const nameLimit = 50;
 const pathLimit = 256;
@@ -21,7 +26,7 @@ export async function presets({ ui, layout, apply, isSynced }: PresetsOptions) {
 		? "このサイトの配置 · 同期"
 		: "このサイトの配置 · 端末内";
 	panel.append(heading);
-	const all = await store.list(isSynced);
+	const all = await listPresets(isSynced);
 
 	if (!panel.contains(heading)) {
 		return;
@@ -31,7 +36,7 @@ export async function presets({ ui, layout, apply, isSynced }: PresetsOptions) {
 
 	async function update(next: Preset[]) {
 		try {
-			await store.write(next, isSynced);
+			await writePresets(next, isSynced);
 			say("保存しました。自動復元はポップアップで有効にできます");
 
 			if (panel.contains(heading)) {
@@ -45,7 +50,7 @@ export async function presets({ ui, layout, apply, isSynced }: PresetsOptions) {
 		label: "配置を保存",
 		action: () => {
 			try {
-				const preset = store.capture({
+				const preset = capturePreset({
 					name: name.value,
 					pattern: path.value,
 					layout: layout(),
@@ -72,12 +77,12 @@ export async function presets({ ui, layout, apply, isSynced }: PresetsOptions) {
 }
 
 function fields(panel: HTMLElement) {
-	const name = controls.text("配置名", nameLimit);
+	const name = createText("配置名", nameLimit);
 	name.className = "wide";
 	name.placeholder = "配置名";
-	const scope = controls.select("適用範囲");
+	const scope = createSelect("適用範囲");
 	scope.className = "wide";
-	const path = controls.text("対象パス", pathLimit);
+	const path = createText("対象パス", pathLimit);
 	path.className = "wide";
 	path.value = location.pathname;
 
@@ -104,7 +109,7 @@ function fields(panel: HTMLElement) {
 }
 
 interface ShowListOptions {
-	ui: Surface;
+	ui: Pick<Surface, "panel" | "say" | "button" | "overlay">;
 	all: Preset[];
 	apply: (layout: Layout) => void;
 	update: (next: Preset[]) => Promise<void>;
@@ -117,7 +122,7 @@ function showList({ ui, all, apply, update }: ShowListOptions) {
 		const load = button({
 			label: preset.name,
 			action: () => {
-				const result = store.restore(preset);
+				const result = restorePreset(preset);
 
 				if (!result) {
 					return say("一致する領域が見つかりません");
@@ -128,7 +133,7 @@ function showList({ ui, all, apply, update }: ShowListOptions) {
 			},
 			parent: panel,
 		});
-		load.disabled = !store.applicable([preset]).length;
+		load.disabled = !matchingPresets([preset]).length;
 		load.title = preset.pattern;
 		button({
 			label: "削除",
@@ -145,7 +150,7 @@ function showList({ ui, all, apply, update }: ShowListOptions) {
 		label: "閉じる",
 		action: () => {
 			panel.hidden = true;
-			ui.layer.focus();
+			ui.overlay.layer.focus();
 		},
 		parent: panel,
 	}).className = "wide";

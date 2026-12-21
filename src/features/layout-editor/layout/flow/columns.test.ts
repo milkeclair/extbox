@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { arrange } from "./arrange";
 import { type Branch, compose } from "./compose";
 import { move, type Position } from "./move";
+import { rectangles } from "./rectangles";
 
 const boxes = [
 	{ x: 0, y: 0, width: 760, height: 400 },
@@ -34,7 +34,7 @@ function place(source: number, position: Position) {
 		throw Error("配置を変更できません");
 	}
 
-	return new Map(arrange.rectangles(next, columns.box));
+	return new Map(rectangles(next, columns.box));
 }
 
 test("長さの異なる列の上段だけ交換し、下段の位置と寸法を保つ", () => {

@@ -1,8 +1,11 @@
 import type { Patch } from "./canvas";
+import type { Box } from "./geometry";
 
 export function paint(
 	node: HTMLElement,
-	patch: Patch & { reserve?: { right: number; bottom: number } },
+	patch: Pick<Patch, "hidden" | "scroll" | "box"> & {
+		reserve?: { right: number; bottom: number };
+	},
 ) {
 	const saved = new Map<string, [string, string]>();
 	const set = (name: string, value: string) => {
@@ -12,8 +15,8 @@ export function paint(
 		]);
 		node.style.setProperty(name, value, "important");
 	};
-	position(patch, set);
-	dimensions(patch, set);
+	position(patch.box ?? {}, set);
+	dimensions(patch.box ?? {}, set);
 
 	if (patch.reserve) {
 		set("margin-right", `${patch.reserve.right}px`);
@@ -35,7 +38,7 @@ export function paint(
 
 type SetStyle = (name: string, value: string) => void;
 
-function position(patch: Patch, set: SetStyle) {
+function position(patch: Partial<Box>, set: SetStyle) {
 	set("transition-property", "none");
 
 	if (patch.x || patch.y) {
@@ -43,7 +46,7 @@ function position(patch: Patch, set: SetStyle) {
 	}
 }
 
-function dimensions(patch: Patch, set: SetStyle) {
+function dimensions(patch: Partial<Box>, set: SetStyle) {
 	if (patch.width || patch.height) {
 		set("box-sizing", "border-box");
 	}
@@ -65,7 +68,7 @@ function dimensions(patch: Patch, set: SetStyle) {
 	}
 }
 
-function appearance(patch: Patch, set: SetStyle) {
+function appearance(patch: Pick<Patch, "hidden" | "scroll">, set: SetStyle) {
 	if (patch.scroll) {
 		set("overflow-x", "auto");
 		set("overflow-y", "auto");

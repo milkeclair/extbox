@@ -1,8 +1,9 @@
 import { expect, test } from "bun:test";
 import { position } from "../../interaction/position";
-import { arrange, type Strip } from "./arrange";
+import { type Strip, tileLeaves } from "./arrange";
 import { compose } from "./compose";
 import { move, type Position } from "./move";
+import { rectangles } from "./rectangles";
 import { resize } from "./resize";
 
 const row: Strip = {
@@ -23,7 +24,7 @@ test("中央の交換は間の列の幅と両側の余白を維持する", () =>
 		throw Error("交換できません");
 	}
 
-	expect(arrange.rectangles(swapped, area)).toEqual([
+	expect(rectangles(swapped, area)).toEqual([
 		[2, { ...area, width: 340 }],
 		[1, { ...area, x: 360, width: 500 }],
 		[0, { ...area, x: 880, width: 180 }],
@@ -78,7 +79,7 @@ test("下段を隣の列の上に挿入すると元の上段が全高に広が�
 		edge: "sw",
 		delta: { dx: -50, dy: 30 },
 	});
-	expect(arrange.rectangles(changed, area)).toEqual([
+	expect(rectangles(changed, area)).toEqual([
 		[0, { ...area, width: 650 }],
 		[1, { x: 670, y: 0, width: 390, height: 326 }],
 		[2, { x: 670, y: 334, width: 390, height: 266 }],
@@ -97,7 +98,7 @@ test("複数選択した要素をまとめて右へ移動する", () => {
 		throw Error("グループを移動できません");
 	}
 
-	expect(arrange.leaves(next)).toEqual([2, 0, 1]);
+	expect(tileLeaves(next)).toEqual([2, 0, 1]);
 });
 
 test("グリッドの対角を交換しても残る2セルの領域は維持する", () => {
@@ -120,7 +121,7 @@ test("グリッドの対角を交換しても残る2セルの領域は維持す�
 	}
 
 	const bottomRight = 3;
-	expect(arrange.rectangles(next, root.box)).toEqual([
+	expect(rectangles(next, root.box)).toEqual([
 		[0, boxes[0]],
 		[2, boxes[1]],
 		[1, boxes[2]],
@@ -152,7 +153,7 @@ test("狭い配置でも左へ引いた境界が右に飛ばない", () => {
 		edge: "e",
 		delta: { dx: -5, dy: 0 },
 	});
-	expect(arrange.rectangles(next, narrow)).toEqual([
+	expect(rectangles(next, narrow)).toEqual([
 		[0, { ...narrow, width: 35 }],
 		[1, { ...narrow, x: 43, width: 45 }],
 	]);

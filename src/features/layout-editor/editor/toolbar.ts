@@ -5,24 +5,31 @@ import type { Surface } from "./surface";
 
 interface Options {
 	ui: Surface;
-	edits: ReturnType<typeof history>;
-	items: HTMLElement[];
-	toggleGroup: () => void;
-	refresh: () => void;
-	commit: (next: Layout) => void;
-	select: (nodes: HTMLElement[]) => void;
-	finish: (shouldCancel: boolean) => void;
-	save?: (layout: Layout) => Promise<void>;
-	showPresets: (ui: Surface, apply: (layout: Layout) => void) => void;
+	selection: {
+		items: HTMLElement[];
+		select: (nodes: HTMLElement[]) => void;
+		toggleGroup: () => void;
+	};
+	history: {
+		edits: ReturnType<typeof history>;
+		refresh: () => void;
+		commit: (next: Layout) => void;
+	};
+	session: {
+		finish: (shouldCancel: boolean) => void;
+		save?: (layout: Layout) => Promise<void>;
+		showPresets: (ui: Surface, apply: (layout: Layout) => void) => void;
+	};
 }
 
-export function toolbar(options: Options) {
-	const { ui, edits, items, toggleGroup, commit, select, finish, showPresets } =
-		options;
+export function toolbar({ ui, selection, history, session }: Options) {
+	const { items, select, toggleGroup } = selection;
+	const { edits, commit } = history;
+	const { showPresets, finish } = session;
 	const { button, panel } = ui;
-	const { undo, redo } = historyButtons(options);
+	const { undo, redo } = historyButtons(button, history);
 
-	selectionMode(options);
+	selectionMode(ui, select);
 	const group = button({ label: "まとめる", action: toggleGroup });
 	const adjust = button({
 		label: "調整",
@@ -54,7 +61,11 @@ export function toolbar(options: Options) {
 		},
 	});
 	button({ label: "キャンセル", action: () => finish(true) });
-	button({ label: "完了", action: () => void complete(options) });
+	button({
+		label: "完了",
+		action: () =>
+			void complete({ save: session.save, finish, ui, layout: edits.current }),
+	});
 
 	function closePanel() {
 		panel.hidden = true;
@@ -76,7 +87,16 @@ export function toolbar(options: Options) {
 	return { undo, redo, group, details, closePanel };
 }
 
-function historyButtons({ ui: { button }, edits, refresh }: Options) {
+function historyButtons(
+	button: Surface["button"],
+	{
+		edits,
+		refresh,
+	}: {
+		edits: Pick<ReturnType<typeof history>, "undo" | "redo">;
+		refresh: () => void;
+	},
+) {
 	const undo = button({
 		label: "戻す",
 		action: () => {
@@ -95,7 +115,10 @@ function historyButtons({ ui: { button }, edits, refresh }: Options) {
 	return { undo, redo };
 }
 
-function selectionMode({ ui, select }: Options) {
+function selectionMode(
+	ui: Pick<Surface, "button" | "host" | "say">,
+	select: Options["selection"]["select"],
+) {
 	const column = ui.button({ label: "列ごと", action: () => choose("column") });
 	const row = ui.button({ label: "行ごと", action: () => choose("row") });
 	column.ariaLabel = "列ごと選択";
@@ -119,10 +142,17 @@ function selectionMode({ ui, select }: Options) {
 	}
 }
 
-async function complete({ save, edits, finish, ui }: Options) {
+interface Completion {
+	save: Options["session"]["save"];
+	finish: Options["session"]["finish"];
+	ui: Pick<Surface, "host" | "say">;
+	layout: Layout;
+}
+
+async function complete({ save, layout, finish, ui }: Completion) {
 	try {
 		if (save) {
-			await save(edits.current);
+			await save(layout);
 		}
 
 		if (ui.host.isConnected) {

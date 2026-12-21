@@ -1,6 +1,8 @@
+import { boxBounds } from "../bounds";
 import type { Layout } from "../canvas";
-import { geometry } from "../geometry";
-import { arrange } from "./arrange";
+import { snapshot } from "../geometry";
+import { tileLeaves } from "./arrange";
+
 import { type Branch, compose } from "./compose";
 
 import { visible } from "./visible";
@@ -42,7 +44,7 @@ function collect(node: HTMLElement, ctx: Context): Branch | undefined {
 
 	return {
 		tile: nodes.indexOf(node),
-		box: geometry.snapshot(node.getBoundingClientRect()),
+		box: snapshot(node.getBoundingClientRect()),
 	};
 }
 
@@ -54,10 +56,10 @@ function existing(ctx: Context) {
 			continue;
 		}
 
-		const members = arrange.leaves(patch.flow).map((index) => nodes[index]);
+		const members = tileLeaves(patch.flow).map((index) => nodes[index]);
 
 		if (items.every((item) => members.includes(item))) {
-			const box = geometry.bounds(
+			const box = boxBounds(
 				members.map((item) => item.getBoundingClientRect()),
 			);
 
@@ -98,7 +100,7 @@ export function region(layout: Layout, items: HTMLElement[]) {
 		return;
 	}
 
-	const members = arrange.leaves(root.tile);
+	const members = tileLeaves(root.tile);
 
 	if (
 		!items.every((item) => members.includes(nodes.indexOf(item))) ||
@@ -123,9 +125,7 @@ function span(parent: HTMLElement, items: HTMLElement[]) {
 		items.some((item) => child.contains(item)),
 	);
 
-	const box = geometry.bounds(
-		selected.map((child) => child.getBoundingClientRect()),
-	);
+	const box = boxBounds(selected.map((child) => child.getBoundingClientRect()));
 
 	return children.filter((child) => {
 		const rect = child.getBoundingClientRect();
@@ -149,7 +149,7 @@ function replaceable({ nodes, layout }: Context, members: number[]) {
 			continue;
 		}
 
-		const previous = arrange.leaves(flow).map((index) => nodes[index]);
+		const previous = tileLeaves(flow).map((index) => nodes[index]);
 		const touches = previous.some((old) =>
 			selected.some((node) => node.contains(old) || old.contains(node)),
 		);

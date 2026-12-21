@@ -3,7 +3,7 @@ import type { Layout, Patch } from "../layout/canvas";
 import type { Surface } from "./surface";
 
 interface Properties {
-	ui: Surface;
+	ui: Pick<Surface, "panel" | "button">;
 	items: HTMLElement[];
 	layout: Layout;
 	commit: (layout: Layout) => void;
@@ -22,7 +22,7 @@ export function properties(options: Properties) {
 	}
 
 	const current = layout.get(first) ?? {};
-	function change(patch: Patch) {
+	function change(patch: Pick<Patch, "hidden" | "scroll" | "locked">) {
 		const next = new Map(layout);
 
 		for (const node of items) {
@@ -44,8 +44,8 @@ export function properties(options: Properties) {
 }
 
 interface AppearanceOptions {
-	ui: Surface;
-	current: Patch;
+	ui: Pick<Surface, "panel" | "button">;
+	current: Pick<Patch, "scroll" | "locked">;
 	change: (patch: Patch) => void;
 }
 

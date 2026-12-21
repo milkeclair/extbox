@@ -1,5 +1,6 @@
 import type { Layout } from "../layout/canvas";
-import { tracks } from "./tracks";
+import { trackMembers } from "./members";
+import { trackMode } from "./mode";
 
 interface Choice {
 	event: PointerEvent;
@@ -23,7 +24,7 @@ export function choose({ event, selection, layout, node, host }: Choice) {
 
 	const item = event.shiftKey ? node : (under ?? node);
 
-	if (!item && tracks.mode(host) && !event.ctrlKey && !event.metaKey) {
+	if (!item && trackMode(host) && !event.ctrlKey && !event.metaKey) {
 		return { items: [], toggle: true };
 	}
 
@@ -33,11 +34,11 @@ export function choose({ event, selection, layout, node, host }: Choice) {
 
 	const group = layout.get(item)?.group;
 	const members =
-		!tracks.mode(host) && group
+		!trackMode(host) && group
 			? [...layout.keys()].filter(
 					(member) => layout.get(member)?.group === group,
 				)
-			: tracks.members(host, item);
+			: trackMembers(host, item);
 
 	if (event.shiftKey) {
 		const others = selection.filter(

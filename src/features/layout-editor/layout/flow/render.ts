@@ -1,7 +1,9 @@
+import { boxBounds } from "../bounds";
 import type { Layout } from "../canvas";
-import { type Box, geometry } from "../geometry";
+import type { Box } from "../geometry";
 import { paint } from "../paint";
-import { arrange } from "./arrange";
+import { tileLeaves } from "./arrange";
+import { rectangles } from "./rectangles";
 
 function positions(layout: Layout) {
 	const nodes = [...layout.keys()];
@@ -12,16 +14,14 @@ function positions(layout: Layout) {
 			continue;
 		}
 
-		const members = arrange.leaves(flow).map((index) => nodes[index]);
+		const members = tileLeaves(flow).map((index) => nodes[index]);
 
 		if (members.some((node) => !node?.isConnected)) {
 			continue;
 		}
 
-		const area = geometry.bounds(
-			members.map((node) => node.getBoundingClientRect()),
-		);
-		const placements = arrange.rectangles(flow, area);
+		const area = boxBounds(members.map((node) => node.getBoundingClientRect()));
+		const placements = rectangles(flow, area);
 
 		if (placements.some(([, box]) => box.width < 1 || box.height < 1)) {
 			continue;
@@ -29,7 +29,7 @@ function positions(layout: Layout) {
 
 		for (const [index, box] of placements) {
 			const node = nodes[index];
-			const patch = layout.get(node);
+			const patch = layout.get(node)?.box;
 
 			// 隣との分割線がない外辺では、配置枠内の個別のサイズ変更を反映する。
 			targets.set(node, {
@@ -74,11 +74,8 @@ export function render(layout: Layout) {
 		const box = targets.get(node);
 		const style = box
 			? {
-					...patch,
-					x: undefined,
-					y: undefined,
-					width: box.width,
-					height: box.height,
+					hidden: patch.hidden,
+					box: { width: box.width, height: box.height },
 					scroll: patch.scroll ?? true,
 					reserve: spaces.get(node),
 				}
@@ -94,7 +91,7 @@ export function render(layout: Layout) {
 	});
 
 	for (const { node, x, y } of shifts) {
-		cleanups.push(paint(node, { x, y }));
+		cleanups.push(paint(node, { box: { x, y } }));
 	}
 
 	return () => {

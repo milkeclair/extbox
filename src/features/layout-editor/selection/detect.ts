@@ -1,5 +1,6 @@
 import { ancestors } from "./ancestors";
-import { tracks } from "./tracks";
+import { trackCandidates } from "./candidates";
+import { trackMode } from "./mode";
 
 const minWidth = 32;
 const minHeight = 20;
@@ -85,10 +86,10 @@ export function detect({ x, y, host, ignore = [] }: DetectOptions) {
 		path.push(node);
 	}
 
-	const axis = tracks.mode(host);
+	const axis = trackMode(host);
 
 	if (axis) {
-		return tracks.candidates(path, axis);
+		return trackCandidates(path, axis);
 	}
 
 	const block = path.findIndex(independent);

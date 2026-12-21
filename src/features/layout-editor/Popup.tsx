@@ -41,14 +41,18 @@ async function saveSite(pattern: string, isEnabled: boolean) {
 	return "自動復元を解除しました";
 }
 
+function sitePattern(origin: string) {
+	const url = new URL(origin);
+
+	return `${url.protocol}//${url.hostname}/*`;
+}
+
 function useSite() {
 	const [origin, setOrigin] = useState("");
 	const [enabled, setEnabled] = useState(false);
 	const [sync, setSync] = useState(false);
 	const [message, setMessage] = useState("");
-	const pattern = origin
-		? `${new URL(origin).protocol}//${new URL(origin).hostname}/*`
-		: "";
+	const pattern = origin ? sitePattern(origin) : "";
 
 	useEffect(() => {
 		async function load() {
@@ -60,9 +64,7 @@ function useSite() {
 
 			setOrigin(url.origin);
 			setEnabled(
-				(await allowedSites("layout-editor")).includes(
-					`${url.protocol}//${url.hostname}/*`,
-				),
+				(await allowedSites("layout-editor")).includes(sitePattern(url.origin)),
 			);
 			const key = layoutKeys.sync(url.origin);
 			setSync((await browser.storage.local.get(key))[key] === true);
@@ -105,12 +107,23 @@ function useSite() {
 		);
 	}
 
-	return { origin, enabled, pattern, sync, message, run, auto, changeSync };
+	return {
+		site: { origin, enabled, pattern, sync },
+		message,
+		run,
+		auto,
+		changeSync,
+	};
 }
 
 export default function Popup() {
-	const { origin, enabled, pattern, sync, message, run, auto, changeSync } =
-		useSite();
+	const {
+		site: { origin, enabled, pattern, sync },
+		message,
+		run,
+		auto,
+		changeSync,
+	} = useSite();
 
 	if (!origin) {
 		return <p>{message || "Webページで利用できます"}</p>;

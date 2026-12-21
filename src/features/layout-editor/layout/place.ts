@@ -1,4 +1,4 @@
-import type { Layout, Patch } from "./canvas";
+import type { Layout } from "./canvas";
 import type { Box } from "./geometry";
 
 const sizeTolerance = 0.5;
@@ -15,13 +15,13 @@ export function place<ElementType>({
 	node,
 	from,
 	to,
-}: PlaceOptions<ElementType>): Patch {
+}: PlaceOptions<ElementType>) {
 	const base = layout.get(node) ?? {};
 
-	return {
-		...base,
-		x: (base.x ?? 0) + to.x - from.x,
-		y: (base.y ?? 0) + to.y - from.y,
+	const box = {
+		...base.box,
+		x: (base.box?.x ?? 0) + to.x - from.x,
+		y: (base.box?.y ?? 0) + to.y - from.y,
 		...(Math.abs(to.width - from.width) > sizeTolerance && {
 			width: to.width,
 		}),
@@ -29,4 +29,5 @@ export function place<ElementType>({
 			height: to.height,
 		}),
 	};
+	layout.set(node, { ...base, box });
 }

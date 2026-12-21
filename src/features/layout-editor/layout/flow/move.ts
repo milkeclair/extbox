@@ -1,4 +1,5 @@
-import { arrange, type Strip, type Tile } from "./arrange";
+import { type Strip, type Tile, tileLeaves } from "./arrange";
+
 import { insert } from "./insert";
 
 export type Position = "left" | "right" | "top" | "bottom" | "center";
@@ -27,7 +28,10 @@ function replace(
 	return parts.length > 1 ? { ...tile, parts } : parts[0]?.tile;
 }
 
-function exchange(tile: Tile, { source, target }: Move): Tile {
+function exchange(
+	tile: Tile,
+	{ source, target }: Pick<Move, "source" | "target">,
+): Tile {
 	if (typeof tile === "number") {
 		if (tile === source) {
 			return target;
@@ -49,7 +53,7 @@ function exchange(tile: Tile, { source, target }: Move): Tile {
 
 		return {
 			...part,
-			tile: exchange(part.tile, { source, target, position: "center" }),
+			tile: exchange(part.tile, { source, target }),
 		};
 	});
 
@@ -94,7 +98,7 @@ function reorder(tree: Tile, change: Move): Strip | undefined {
 
 function single(tree: Tile, change: Move) {
 	const { source, target, position } = change;
-	const members = arrange.leaves(tree);
+	const members = tileLeaves(tree);
 
 	if (
 		source === target ||

@@ -1,4 +1,6 @@
-import { type Box, geometry } from "../layout/geometry";
+import { boxBounds } from "../layout/bounds";
+import type { Box } from "../layout/geometry";
+
 import type { Surface } from "./surface";
 
 function fit(node: HTMLElement, rect: Box) {
@@ -33,27 +35,25 @@ export function outline({
 	target,
 	label,
 }: OutlineOptions) {
-	ui.frame.hidden = !items.length;
-	ui.frame.classList.toggle("hover", isHovered);
-	ui.hints.replaceChildren();
+	ui.overlay.frame.hidden = !items.length;
+	ui.overlay.frame.classList.toggle("hover", isHovered);
+	ui.overlay.hints.replaceChildren();
 
 	if (!items.length) {
 		return;
 	}
 
 	const [first] = items;
-	const box = geometry.bounds(
-		items.map((item) => item.getBoundingClientRect()),
-	);
-	fit(ui.frame, box);
-	placeHandles(ui.frame, box);
+	const box = boxBounds(items.map((item) => item.getBoundingClientRect()));
+	fit(ui.overlay.frame, box);
+	placeHandles(ui.overlay.frame, box);
 	const name = first.localName + (first.id ? `#${first.id}` : "");
-	ui.tag.textContent = `${items.length > 1 ? `${items.length} 件` : name}　${Math.round(box.width)} × ${Math.round(box.height)}`;
+	ui.overlay.tag.textContent = `${items.length > 1 ? `${items.length} 件` : name}　${Math.round(box.width)} × ${Math.round(box.height)}`;
 
 	for (const node of items.length > 1 ? items : []) {
 		const hint = document.createElement("div");
 		fit(hint, node.getBoundingClientRect());
-		ui.hints.append(hint);
+		ui.overlay.hints.append(hint);
 	}
 
 	preview({ ui, label, target });
@@ -63,7 +63,11 @@ function preview({
 	ui,
 	label,
 	target,
-}: Pick<OutlineOptions, "ui" | "label" | "target">) {
+}: {
+	ui: Pick<Surface, "say" | "overlay">;
+	label?: string;
+	target?: Box;
+}) {
 	if (label) {
 		ui.say(
 			target
@@ -76,6 +80,6 @@ function preview({
 		const hint = document.createElement("div");
 		hint.className = "drop";
 		fit(hint, target);
-		ui.hints.append(hint);
+		ui.overlay.hints.append(hint);
 	}
 }
