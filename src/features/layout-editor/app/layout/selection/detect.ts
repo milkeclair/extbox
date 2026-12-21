@@ -1,10 +1,9 @@
 import type { Scope } from "../../editor/ui/mode";
 import { ancestors } from "./element/ancestors";
 import { elementCandidates } from "./element/candidates";
+import { selectable } from "./element/selectable";
 import { trackCandidates } from "./track/candidates";
 
-const minWidth = 32;
-const minHeight = 20;
 interface DetectOptions {
 	x: number;
 	y: number;
@@ -28,15 +27,9 @@ export function detect({ x, y, host, ignore = [] }: DetectOptions) {
 
 		const rect = node.getBoundingClientRect();
 
-		if (
-			rect.width < minWidth ||
-			rect.height < minHeight ||
-			(rect.width >= innerWidth && rect.height >= innerHeight)
-		) {
-			continue;
+		if (selectable(rect)) {
+			path.push(node);
 		}
-
-		path.push(node);
 	}
 
 	const axis = host.mode;

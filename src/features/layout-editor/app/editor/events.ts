@@ -187,8 +187,10 @@ export function pointer(controls: Controls) {
 
 		if (gesture.kind === "move" && last) {
 			gesture.operation.invalidate();
-			ui.overlay.guides.list([]);
 			move(handlers, last);
+			ui.overlay.guides.list(hover.guides(items));
+		} else if (gesture.kind === "pending" && gesture.intent.kind === "move") {
+			ui.overlay.guides.list(hover.guides(items));
 		} else if (!input.busy) {
 			outline({ ui, items });
 		}

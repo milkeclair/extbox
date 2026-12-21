@@ -12,7 +12,10 @@ interface TargetOptions {
 }
 
 export function dropTarget({ host, items, managed }: TargetOptions) {
-	function pick({ x, y }: { x: number; y: number }) {
+	function pick(
+		{ x, y }: { x: number; y: number },
+		seen?: ReadonlySet<HTMLElement>,
+	) {
 		const tracks = tracksFor(host);
 		const hit = detect({ x, y, host, ignore: items });
 		const node = tracks
@@ -25,7 +28,7 @@ export function dropTarget({ host, items, managed }: TargetOptions) {
 				) ??
 				hit.path[hit.index]);
 
-		if (!node) {
+		if (!node || seen?.has(node)) {
 			return;
 		}
 

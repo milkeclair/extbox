@@ -2,7 +2,7 @@ import type { Scope } from "../editor/ui/mode";
 import type { Layout } from "./canvas";
 import { flowMembers } from "./compute/members";
 import { findDrop, type Guide } from "./compute/move/drop";
-import { ancestors } from "./selection/element/ancestors";
+import { selectable } from "./selection/element/selectable";
 import { dropTarget } from "./selection/target";
 
 interface Options {
@@ -11,21 +11,28 @@ interface Options {
 	initial: Layout;
 }
 
-// ページ全体の走査を避け、選択した枝の隣から画面内の候補を探す。
-const maxGuides = 8;
+function* visibleBlocks(items: HTMLElement[]) {
+	const sampled = new Set<string>();
 
-function* neighbors(first: HTMLElement) {
-	for (const node of ancestors(first)) {
-		for (const child of node.parentElement?.children ?? []) {
-			if (child === node || !(child instanceof HTMLElement)) {
-				continue;
-			}
+	for (const node of document.body.querySelectorAll("*")) {
+		if (
+			!(node instanceof HTMLElement) ||
+			items.some((item) => item.contains(node))
+		) {
+			continue;
+		}
 
-			yield child;
+		const point = midpoint(node);
 
-			if (node !== first) {
-				yield* [...child.children].filter((el) => el instanceof HTMLElement);
-			}
+		if (!point) {
+			continue;
+		}
+
+		const key = `${point.x},${point.y}`;
+
+		if (!sampled.has(key)) {
+			sampled.add(key);
+			yield point;
 		}
 	}
 }
@@ -37,7 +44,7 @@ function midpoint(node: HTMLElement) {
 	const top = Math.max(0, rect.top);
 	const bottom = Math.min(innerHeight, rect.bottom);
 
-	if (left < right && top < bottom) {
+	if (left < right && top < bottom && selectable(rect)) {
 		return { x: (left + right) / 2, y: (top + bottom) / 2 };
 	}
 }
@@ -47,15 +54,10 @@ export function nearby({ host, items, initial }: Options) {
 	const seen = new Set(items);
 	const guides: Guide[] = [];
 
-	for (const node of neighbors(items[0])) {
-		if (seen.has(node)) {
-			continue;
-		}
+	for (const point of visibleBlocks(items)) {
+		const target = pick(point, seen);
 
-		const point = midpoint(node);
-		const target = point && pick(point);
-
-		if (!target || seen.has(target.node)) {
+		if (!target) {
 			continue;
 		}
 
@@ -67,10 +69,6 @@ export function nearby({ host, items, initial }: Options) {
 
 		if (drop) {
 			guides.push(drop.guide);
-		}
-
-		if (guides.length === maxGuides) {
-			break;
 		}
 	}
 
