@@ -26,6 +26,10 @@ function segment(node: HTMLElement) {
 }
 
 export function locator(node: HTMLElement) {
+	if (!node.isConnected) {
+		return;
+	}
+
 	const parts: string[] = [];
 
 	for (const ancestor of ancestors(node)) {
@@ -35,11 +39,12 @@ export function locator(node: HTMLElement) {
 
 		parts.unshift(segment(ancestor));
 		const selector = parts.join(" > ");
+		const matches = document.querySelectorAll(selector);
 
-		if (document.querySelectorAll(selector).length === 1) {
+		if (matches.length === 1 && matches[0] === node) {
 			return selector;
 		}
 	}
 
-	throw Error("識別できない領域があります。親のブロックを選び直してください");
+	return undefined;
 }

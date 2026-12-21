@@ -1,0 +1,37 @@
+#peers {
+	position: absolute;
+	inset: 0;
+	overflow: clip;
+	outline: none;
+	pointer-events: auto;
+	touch-action: none;
+	user-select: none;
+}
+#peers > div {
+	position: absolute;
+	outline: 2px solid var(--accent);
+	background: #8ab5ff09;
+	border-radius: var(--radius);
+}
+#peers > .excluded {
+	outline: 1px dashed var(--muted, var(--text));
+	background: transparent;
+}
+#peers i {
+	position: absolute;
+	width: 16px;
+	height: 100%;
+	transform: translateX(-50%);
+}
+#peers i::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: var(--middle);
+	width: 10px;
+	height: 22px;
+	border-radius: 6px;
+	background: var(--accent);
+	border: 2px solid var(--surface);
+	transform: translate(-50%, -50%);
+}
