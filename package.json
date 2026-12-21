@@ -18,7 +18,7 @@
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.11",
 		"@biomejs/runtime": "2.6.11",
-		"@milkeclair/for-me": "github:milkeclair/for-me#522c0fbda74fbc93036eb3b2bac43cfecae66213",
+		"@milkeclair/for-me": "github:milkeclair/for-me#ec8bbd3aa0ebd7588155f1f819253d888e6ef7cc",
 		"@types/bun": "^1.5.0",
 		"@types/firefox-webext-browser": "^143.0.1",
 		"@types/react": "^19.3.4",
