@@ -11,15 +11,13 @@ import { defineFeature } from "@core/feature/define";
 
 export default defineFeature({
   name: "ページを開く",
-  description: "指定した文字を含む URL を新しいタブで開きます。",
-  settings: { background: false, keyword: "", pageKey: "" },
+  description: "現在のページを新しいタブで開きます。",
+  settings: { background: false, pageKey: "" },
   action: {
     title: "別のタブで開く",
     command: true,
     async run(url, options) {
-      if (url.includes(options.keyword)) {
-        await browser.tabs.create({ url, active: !options.background });
-      }
+      await browser.tabs.create({ url, active: !options.background });
     },
   },
 });
@@ -30,31 +28,22 @@ export default defineFeature({
 `Settings.tsx` は有効な機能のカードに表示されます。`Popup.tsx` は現在のサイトで利用できる機能のポップアップに表示されます。生成時の `Popup.tsx` は設定パネルを再利用します。よく使う操作だけを出す場合は独自のコンポーネントに差し替えます。
 
 ```tsx
-import { Switch } from "@ui/forms/Switch";
-import { SettingRow } from "@ui/layout/SettingRow";
-import { TextInput } from "@ui/forms/TextInput";
 import { useFeatureSettings } from "@ui/feature/useSettings";
+import { SwitchRow } from "@ui/layout/SwitchRow";
 import feature from "./feature";
 
 export default function Settings() {
   const { settings, update } = useFeatureSettings(feature);
 
   return (
-    <>
-      <SettingRow label="バックグラウンドで開く">
-        <Switch label="バックグラウンドで開く" checked={settings.background}
-          onChange={(background) => update({ background })} />
-      </SettingRow>
-      <SettingRow label="URL に含む文字">
-        <TextInput label="URL に含む文字" value={settings.keyword}
-          onChange={(keyword) => update({ keyword })} />
-      </SettingRow>
-    </>
+    <SwitchRow
+      label="バックグラウンドで開く"
+      checked={settings.background}
+      onChange={(background) => update({ background })}
+    />
   );
 }
 ```
-
-`NumberInput` は `value` と `onChange` に数値を使います。`Select` では `event.currentTarget.value` を渡します。
 
 `update` は指定した項目だけを Firefox の同期ストレージへ書き込みます。同じ Mozilla アカウントでアドオンの同期を有効にし、同じ拡張機能 ID の Extbox を使用してください。同期には時間がかかります。バックアップには機能設定とキー割り当てが含まれます。端末別の停止と権限は端末ごとに管理します。
 
