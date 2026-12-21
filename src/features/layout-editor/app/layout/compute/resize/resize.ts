@@ -79,7 +79,12 @@ function adjust(tree: Tile, options: Resize): Tile {
 }
 
 export function resize(tree: Tile, options: Resize) {
-	return [...options.edge].reduce<Tile>(
+	const edges = [...options.edge].sort(
+		(first, second) =>
+			Number("ns".includes(first)) - Number("ns".includes(second)),
+	);
+
+	return edges.reduce<Tile>(
 		(result, edge) => adjust(result, { ...options, edge }),
 		tree,
 	);

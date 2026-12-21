@@ -103,6 +103,15 @@ export function resizeDrag({
 
 		const pair = resizeNeighbor?.(target);
 		const current = pair?.current ?? target;
+
+		if (delta.keepRatio && current.width !== target.width) {
+			return {
+				result: initial,
+				target: area,
+				label: "隣の領域との比率を維持できません",
+			};
+		}
+
 		const targets = destinations({ boxes, area, target: current });
 
 		if (pair && current.width !== area.width) {

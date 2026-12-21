@@ -7,12 +7,15 @@ interface Handlers {
 export function bindPointer(layer: HTMLElement, handlers: Handlers) {
 	const capture: { id?: number; frame?: number } = {};
 
-	function end(shouldCancel: boolean) {
+	function clearFrame() {
 		if (capture.frame !== undefined) {
 			cancelAnimationFrame(capture.frame);
 			capture.frame = undefined;
 		}
+	}
 
+	function end(shouldCancel: boolean) {
+		clearFrame();
 		const { id } = capture;
 
 		if (id === undefined) {
@@ -35,6 +38,7 @@ export function bindPointer(layer: HTMLElement, handlers: Handlers) {
 			return;
 		}
 
+		clearFrame();
 		event.preventDefault();
 		layer.focus({ preventScroll: true });
 
@@ -51,17 +55,19 @@ export function bindPointer(layer: HTMLElement, handlers: Handlers) {
 			return;
 		}
 
-		if (capture.frame !== undefined) {
-			cancelAnimationFrame(capture.frame);
-		}
+		clearFrame();
 
-		capture.frame = requestAnimationFrame(() => handlers.move(event));
+		capture.frame = requestAnimationFrame(() => {
+			capture.frame = undefined;
+			handlers.move(event);
+		});
 	};
 	layer.onpointerup = (event) => {
 		if (event.pointerId !== capture.id) {
 			return;
 		}
 
+		clearFrame();
 		handlers.move(event);
 		end(false);
 	};

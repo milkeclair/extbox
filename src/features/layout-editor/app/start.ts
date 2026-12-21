@@ -72,7 +72,10 @@ function fullscreen(session: Session) {
 	} else if (phase.kind === "fullscreen") {
 		session.phase = { kind: "viewing" };
 
-		if ([...phase.paused.keys()].every((node) => node.isConnected)) {
+		if (
+			phase.paused.size &&
+			[...phase.paused.keys()].every((node) => node.isConnected)
+		) {
 			view.apply(phase.paused);
 		} else {
 			resolve(session);
