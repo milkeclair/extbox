@@ -2,9 +2,11 @@ import type { Layout } from "../../../layout/canvas";
 
 const historyLimit = 50;
 
-export function history(initial: Layout) {
-	const past: Layout[] = [];
-	const future: Layout[] = [];
+export function history<ElementType = HTMLElement>(
+	initial: Layout<ElementType>,
+) {
+	const past: Layout<ElementType>[] = [];
+	const future: Layout<ElementType>[] = [];
 	const timeline = { current: initial };
 
 	return {
@@ -14,8 +16,8 @@ export function history(initial: Layout) {
 		get available() {
 			return { undo: past.length > 0, redo: future.length > 0 };
 		},
-		commit(next: Layout) {
-			if (next === timeline.current) {
+		commit(next: Layout<ElementType>) {
+			if (sameLayout(next, timeline.current)) {
 				return;
 			}
 
@@ -49,4 +51,35 @@ export function history(initial: Layout) {
 			timeline.current = next;
 		},
 	};
+}
+
+function sameLayout<T>(next: Layout<T>, current: Layout<T>) {
+	if (next === current) {
+		return true;
+	}
+
+	if (next.size !== current.size) {
+		return false;
+	}
+
+	// フローの葉はMapの順番で要素を参照する。
+
+	const entries = current.entries();
+
+	for (const [node, patch] of next) {
+		const entry = entries.next().value;
+
+		if (!entry || entry[0] !== node) {
+			return false;
+		}
+
+		if (
+			entry[1] !== patch &&
+			JSON.stringify(entry[1]) !== JSON.stringify(patch)
+		) {
+			return false;
+		}
+	}
+
+	return true;
 }

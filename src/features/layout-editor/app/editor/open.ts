@@ -24,7 +24,7 @@ interface SelectionTools {
 interface Editor {
 	ui: ReturnType<typeof surface>;
 	view: ReturnType<typeof canvas>;
-	edits: ReturnType<typeof history>;
+	edits: ReturnType<typeof history<HTMLElement>>;
 	items: HTMLElement[];
 	last?: HTMLElement;
 }

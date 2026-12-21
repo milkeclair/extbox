@@ -13,7 +13,7 @@ interface Options {
 	editor: {
 		ui: Surface;
 		items: HTMLElement[];
-		edits: ReturnType<typeof history>;
+		edits: ReturnType<typeof history<HTMLElement>>;
 	};
 	actions: ReturnType<typeof changes>;
 	display: { select: (nodes: HTMLElement[]) => void; refresh: () => void };

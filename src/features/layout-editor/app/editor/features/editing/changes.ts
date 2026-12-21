@@ -3,7 +3,7 @@ import type { history } from "./history";
 
 interface ChangeOptions {
 	items: HTMLElement[];
-	edits: Pick<ReturnType<typeof history>, "current" | "commit">;
+	edits: Pick<ReturnType<typeof history<HTMLElement>>, "current" | "commit">;
 }
 
 export function changes({ items, edits }: ChangeOptions, refresh: () => void) {

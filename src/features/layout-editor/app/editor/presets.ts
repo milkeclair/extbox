@@ -51,14 +51,18 @@ export async function presets(options: PresetsOptions) {
 	}
 
 	function load(preset: Preset) {
-		const result = restorePreset(preset);
+		try {
+			const result = restorePreset(preset);
 
-		if (!result) {
-			return ui.say("一致する領域が見つかりません");
+			if (!result) {
+				return ui.say("一致する領域が見つかりません");
+			}
+
+			apply(result);
+			ui.say("配置を適用しました");
+		} catch {
+			ui.say("保存した配置を読み込めません");
 		}
-
-		apply(result);
-		ui.say("配置を適用しました");
 	}
 
 	panel.show(

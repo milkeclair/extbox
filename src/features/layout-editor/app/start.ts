@@ -29,10 +29,16 @@ function resolve(session: Pick<Session, "phase" | "view" | "preset">) {
 		return;
 	}
 
-	const result = restorePreset(session.preset);
+	try {
+		const result = restorePreset(session.preset);
 
-	if (result) {
-		session.view.apply(result);
+		if (result) {
+			if (!session.view.apply(result)) {
+				session.preset = undefined;
+			}
+		}
+	} catch {
+		session.preset = undefined;
 	}
 }
 
