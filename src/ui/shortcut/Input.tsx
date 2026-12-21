@@ -4,13 +4,15 @@ import { Button } from "@ui/actions/Button";
 import { type KeyboardEvent, useState } from "react";
 import styles from "./Input.module.css";
 
-interface Props {
+export function ShortcutInput({
+	label,
+	value,
+	onChange,
+}: {
 	label: string;
 	value: string;
 	onChange: (value: string) => void;
-}
-
-export function ShortcutInput({ label, value, onChange }: Props) {
+}) {
 	const [hint, setHint] = useState("");
 	const mac = navigator.platform.startsWith("Mac");
 	function capture(event: KeyboardEvent<HTMLInputElement>) {
