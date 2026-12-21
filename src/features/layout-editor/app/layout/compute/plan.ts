@@ -42,7 +42,7 @@ export function plan(ctx: Region, tile: Tile) {
 		result.set(node, {
 			group,
 			hidden,
-			scroll: scroll ?? true,
+			scroll,
 			flow: node === owner ? tile : undefined,
 		});
 	}

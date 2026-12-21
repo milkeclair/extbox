@@ -45,7 +45,7 @@ export function render(layout: Layout, targets: Map<HTMLElement, Box>) {
 				? {
 						hidden: patch.hidden,
 						box: { width: box.width, height: box.height },
-						scroll: patch.scroll ?? true,
+						scroll: patch.scroll,
 						reserve: spaces.get(node),
 					}
 				: patch;
