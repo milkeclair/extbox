@@ -23,7 +23,22 @@ export function restorePreset(preset: Preset) {
 			throw Error("配置対象が重複しています");
 		}
 
-		const { x, y, width, height, ...options } = patch;
+		const { x, y, width, height, free, ...options } = patch;
+
+		if (
+			options.widths &&
+			(!Array.isArray(options.widths) ||
+				options.widths.some(
+					(rule) =>
+						typeof rule.selector !== "string" ||
+						!rule.selector ||
+						!Number.isFinite(rule.width) ||
+						rule.width <= 0 ||
+						rule.excluded !== undefined,
+				))
+		) {
+			throw Error("類似要素の設定が不正です");
+		}
 
 		if (!validBox(patch)) {
 			throw Error("保存した寸法が不正です");
@@ -33,7 +48,7 @@ export function restorePreset(preset: Preset) {
 			validate(patch.flow, { indices, length: preset.entries.length });
 		}
 
-		layout.set(target, { ...options, box: { x, y, width, height } });
+		layout.set(target, { ...options, box: { x, y, width, height, free } });
 	}
 
 	return layout;

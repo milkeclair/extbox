@@ -2,11 +2,15 @@ import { locator } from "@web/dom/identification/locator";
 import type { Box } from "@web/geometry/snapshot";
 import { matchesScope } from "@web/navigation/path";
 import type { Layout, Patch } from "../layout/canvas";
+import { savedEntries } from "./entries";
 
 export interface Preset {
 	name: string;
 	pattern: string;
-	entries: { selector: string; patch: Omit<Patch, "box"> & Partial<Box> }[];
+	entries: {
+		selector: string;
+		patch: Omit<Patch, "box"> & Partial<Box> & { free?: boolean };
+	}[];
 }
 
 interface CaptureOptions {
@@ -32,10 +36,17 @@ export function capturePreset({
 		throw Error("配置を変更し、名前を入力してください");
 	}
 
-	const entries = [...layout].map(([node, { box, ...patch }]) => ({
-		selector: locator(node),
-		patch: { ...patch, ...box },
-	}));
+	const entries = savedEntries(layout, locator);
+	const skipped = layout.size - entries.length;
+
+	if (
+		skipped &&
+		!confirm(
+			`${skipped}件は個別に識別できないため今回のみ適用します。保存を続けますか？ 同じ一覧の幅を保存する場合はキャンセルして「類似要素の幅を揃える」を選んでください。`,
+		)
+	) {
+		throw Error("保存をキャンセルしました");
+	}
 
 	return {
 		name: name.trim(),

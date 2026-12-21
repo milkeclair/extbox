@@ -44,6 +44,11 @@ export async function presets(options: PresetsOptions) {
 	function submit(name: string, pattern: string) {
 		try {
 			const preset = capturePreset({ name, pattern, layout: layout() });
+
+			if (!preset.entries.length) {
+				return ui.say("今回のみの領域はプリセットに保存できません");
+			}
+
 			void update(preset.name, preset);
 		} catch (error) {
 			ui.say(String(error));

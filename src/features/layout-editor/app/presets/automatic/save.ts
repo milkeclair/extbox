@@ -33,5 +33,10 @@ export async function saveLayout(layout: Layout, valid = () => true) {
 		pattern: location.pathname,
 		layout,
 	});
+
+	if (!preset.entries.length) {
+		return;
+	}
+
 	await browser.storage.local.set({ [target]: preset });
 }

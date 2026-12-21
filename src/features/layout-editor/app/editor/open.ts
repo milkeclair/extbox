@@ -11,6 +11,7 @@ import { connectToolbar } from "./connectToolbar";
 import { pointer } from "./events";
 import { changes } from "./features/editing/changes";
 import { history } from "./features/editing/history";
+import { similarTool } from "./similar";
 import { outline } from "./ui/components/outline";
 import { surface } from "./ui/surface";
 import type { toolbar } from "./ui/toolbar";
@@ -132,6 +133,7 @@ export function openEditor(options: EditorOptions) {
 	const track = rendering({ editor, signal: controller.signal, controls });
 
 	const cancelDrag = () => controls.end(true);
+	similarTool({ editor, commit: actions.commit, signal: controller.signal });
 	const tools = connectToolbar({
 		input: { controls, signal: controller.signal },
 		editor,

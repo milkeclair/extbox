@@ -5,15 +5,16 @@ import { positions } from "./compute/positions";
 import { align } from "./render/align";
 import { render } from "./render/apply";
 import { fits } from "./render/fits";
+import type { WidthRule } from "./similarity/apply";
 
 export interface Patch {
-	box?: Partial<Box>;
+	widths?: WidthRule[];
+	box?: Partial<Box> & { free?: boolean };
 	hidden?: boolean;
 	flow?: Tile;
 	scroll?: boolean;
 	group?: string;
 	locked?: boolean;
-	free?: boolean;
 }
 export type Layout<ElementType = HTMLElement> = ReadonlyMap<ElementType, Patch>;
 
@@ -161,7 +162,7 @@ function matches(
 			return false;
 		}
 
-		if (layout.get(node)?.free) {
+		if (layout.get(node)?.box?.free) {
 			continue;
 		}
 

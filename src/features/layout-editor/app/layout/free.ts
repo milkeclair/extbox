@@ -36,7 +36,8 @@ export function freeDrag({ initial, items, start, edge }: Options) {
 			const to = targets.get(node);
 
 			if (to) {
-				result.set(node, { ...initial.get(node), free: true });
+				const patch = initial.get(node);
+				result.set(node, { ...patch, box: { ...patch?.box, free: true } });
 				place({ layout: result, node, from, to });
 			}
 		}

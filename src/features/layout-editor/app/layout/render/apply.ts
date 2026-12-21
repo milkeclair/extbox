@@ -1,6 +1,7 @@
 import type { Box } from "@web/geometry/snapshot";
 import { scrollPosition } from "@web/scroll/position";
-import type { Layout } from "../canvas";
+import type { Layout, Patch } from "../canvas";
+import { applyWidth } from "../similarity/apply";
 
 import { paint } from "./paint";
 
@@ -41,16 +42,12 @@ export function render(layout: Layout, targets: Map<HTMLElement, Box>) {
 				continue;
 			}
 
-			const box = targets.get(node);
-			const style = box
-				? {
-						hidden: patch.hidden,
-						box: { width: box.width, height: box.height },
-						scroll: patch.scroll,
-						reserve: spaces.get(node),
-					}
-				: patch;
-			cleanups.push(paint(node, style));
+			renderNode(node, {
+				cleanups,
+				space: spaces.get(node),
+				box: targets.get(node),
+				patch,
+			});
 		}
 
 		// flex/grid が寸法を反映した後に実測し、DOM を付け替えずに差分だけ移動する。
@@ -71,5 +68,37 @@ export function render(layout: Layout, targets: Map<HTMLElement, Box>) {
 	} catch (error) {
 		restore();
 		throw error;
+	}
+}
+
+function renderNode(
+	node: HTMLElement,
+	{
+		patch,
+		cleanups,
+		box,
+		space,
+	}: {
+		cleanups: (() => void)[];
+		patch: Patch;
+		box?: Box;
+		space?: ReturnType<typeof reserve>;
+	},
+) {
+	const style = box
+		? {
+				hidden: patch.hidden,
+				box: { width: box.width, height: box.height },
+				scroll: patch.scroll,
+				reserve: space,
+			}
+		: patch;
+
+	for (const rule of patch.widths ?? []) {
+		cleanups.push(applyWidth(node, rule));
+	}
+
+	if (patch.box || patch.hidden || patch.scroll || box) {
+		cleanups.push(paint(node, style));
 	}
 }
