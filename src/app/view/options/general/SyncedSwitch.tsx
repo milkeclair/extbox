@@ -2,14 +2,17 @@ import type { RunTask } from "@app/view/useSettings";
 import { saveSetting } from "@core/settings/sync/save";
 import { SwitchRow } from "@ui/layout/SwitchRow";
 
-interface Props {
+export function SyncedSwitch({
+	name,
+	label,
+	checked,
+	run,
+}: {
 	name: string;
 	label: string;
 	checked: boolean;
 	run: RunTask;
-}
-
-export function SyncedSwitch({ name, label, checked, run }: Props) {
+}) {
 	return (
 		<SwitchRow
 			label={label}

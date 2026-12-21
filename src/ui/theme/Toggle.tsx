@@ -4,12 +4,13 @@ import styles from "./Toggle.module.css";
 
 type Theme = "light" | "dark";
 
-interface Props {
+export function ThemeToggle({
+	value,
+	onChange,
+}: {
 	value: Theme;
 	onChange: (theme: Theme) => void;
-}
-
-export function ThemeToggle({ value, onChange }: Props) {
+}) {
 	return (
 		<div className={styles.toggle}>
 			<label title="ライト">
