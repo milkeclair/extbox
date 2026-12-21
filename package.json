@@ -5,7 +5,7 @@
 	"license": "MIT",
 	"type": "module",
 	"scripts": {
-		"build": "bun scripts/build/main.ts",
+		"build": "bun scripts/build/registry.ts && bun scripts/build/main.ts",
 		"dev": "bun scripts/dev/main.ts",
 		"package": "bun run build && cd dist && zip -qFSr ../extbox.zip .",
 		"create-feature": "bun scripts/feature/create.ts",

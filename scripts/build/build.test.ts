@@ -32,7 +32,10 @@ test("生成した React UI とページ用 CSS だけの機能を一緒にビ�
 			"LICENSE",
 			"THIRD_PARTY_NOTICES.txt",
 		]) {
-			cpSync(file, join(dir, file), { recursive: true });
+			cpSync(file, join(dir, file), {
+				recursive: true,
+				filter: (source) => source !== "src/generated",
+			});
 		}
 
 		symlinkSync(resolve("node_modules"), join(dir, "node_modules"), "dir");
@@ -66,7 +69,7 @@ test("生成した React UI とページ用 CSS だけの機能を一緒にビ�
     `,
 		);
 
-		run("scripts/build/main.ts");
+		run("run", "build");
 		run("run", "tsc", "--noEmit");
 
 		const output = (file: string) => Bun.file(join(dir, "dist", file)).text();
