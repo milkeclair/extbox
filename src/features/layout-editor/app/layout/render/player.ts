@@ -1,4 +1,4 @@
-import type { Box } from "../snapshot";
+import type { Box } from "@web/geometry/snapshot";
 
 function sameSize(
 	first: Pick<Box, "width" | "height">,

@@ -1,6 +1,6 @@
+import type { Box } from "@web/geometry/snapshot";
 import type { Layout } from "../../canvas";
 import type { Measurement } from "../../selection/target";
-import type { Box } from "../../snapshot";
 
 const minimumWidth = 88;
 

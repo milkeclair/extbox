@@ -1,14 +1,14 @@
+import { dwell } from "@ui/interactions/gesture/dwell";
+import type { Box } from "@web/geometry/snapshot";
 import type { Scope } from "../editor/ui/mode";
 import type { canvas, Layout } from "./canvas";
 import { flowMembers } from "./compute/members";
 import type { Guide } from "./compute/move/drop";
 import { resizeDrag } from "./compute/resize/preview";
 import type { destinations } from "./destinations";
-import { dwell } from "./dwell";
 import { freeDrag } from "./free";
 import { dropTarget } from "./selection/target";
 import { tracksFor } from "./selection/track/forMode";
-import type { Box } from "./snapshot";
 
 interface DragOptions {
 	items: HTMLElement[];

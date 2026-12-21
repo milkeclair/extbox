@@ -25,7 +25,7 @@
 									"button": "Button を使ってください。",
 									"input": "共通の入力コンポーネントを使ってください。",
 									"select": "選択欄は src/ui に共通部品として定義してください。",
-									"svg": "ui/icons にアイコンを定義してください。"
+									"svg": "ui/components/icons にアイコンを定義してください。"
 								}
 							}
 						}
@@ -34,7 +34,9 @@
 						"noRestrictedImports": {
 							"level": "error",
 							"options": {
-								"paths": { "@ui/forms/Switch": "SwitchRow を使ってください。" }
+								"paths": {
+									"@ui/components/forms/Switch": "SwitchRow を使ってください。"
+								}
 							}
 						}
 					}

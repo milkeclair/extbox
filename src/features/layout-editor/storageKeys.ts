@@ -1,5 +1,5 @@
-import { siteKey } from "@core/page/siteKey";
-import { featureKey } from "@core/settings/feature/key";
+import { featureKey } from "@extension/settings/feature/key";
+import { siteKey } from "@extension/site/siteKey";
 
 const id = "layout-editor";
 export const layoutKeys = {

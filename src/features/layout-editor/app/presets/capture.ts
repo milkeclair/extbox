@@ -1,7 +1,7 @@
+import { locator } from "@web/dom/identification/locator";
+import type { Box } from "@web/geometry/snapshot";
+import { matchesScope } from "@web/navigation/path";
 import type { Layout, Patch } from "../layout/canvas";
-import type { Box } from "../layout/snapshot";
-import { locator } from "./locator";
-import { matchesScope } from "./scope";
 
 export interface Preset {
 	name: string;

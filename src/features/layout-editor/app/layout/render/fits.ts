@@ -1,4 +1,4 @@
-import type { Box } from "../snapshot";
+import type { Box } from "@web/geometry/snapshot";
 
 // 横幅だけを変えると、本文の折り返しで自動計算される高さも変わる。
 export function fits(

@@ -1,8 +1,9 @@
-import { allowedSites } from "@core/page/sites";
-import { Button } from "@ui/actions/Button";
-import { type PanelProps, panelSettings } from "@ui/feature/panel";
-import { SettingRow } from "@ui/layout/SettingRow";
-import { SwitchRow } from "@ui/layout/SwitchRow";
+import { type PanelProps, panelSettings } from "@extension/feature/panel";
+import { saveAccess } from "@extension/site/access";
+import { allowedSites } from "@extension/site/sites";
+import { Button } from "@ui/components/actions/Button";
+import { SettingRow } from "@ui/layouts/row/SettingRow";
+import { SwitchRow } from "@ui/layouts/row/SwitchRow";
 import { useEffect, useState } from "react";
 import feature from "./feature";
 import { layoutKeys } from "./storageKeys";
@@ -35,10 +36,7 @@ function Sites() {
 		return () => browser.storage.local.onChanged.removeListener(refresh);
 	}, []);
 	async function remove(site: string) {
-		await browser.storage.local.set({
-			[layoutKeys.sites]: sites.filter((pattern) => pattern !== site),
-		});
-		await browser.permissions.remove({ origins: [site] });
+		await saveAccess(layoutKeys.id, { pattern: site, isEnabled: false });
 	}
 
 	return (

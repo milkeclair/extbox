@@ -1,7 +1,7 @@
+import { visible } from "@web/dom/traversal/visible";
+import { type Box, snapshot } from "@web/geometry/snapshot";
 import type { Scope } from "../../editor/ui/mode";
-import { type Box, snapshot } from "../snapshot";
 import { detect } from "./detect";
-import { visible } from "./element/visible";
 import { tracksFor } from "./track/forMode";
 import { trackMembers } from "./track/members";
 

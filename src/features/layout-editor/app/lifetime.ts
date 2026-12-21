@@ -1,4 +1,6 @@
-import { keys } from "@core/settings/keys";
+import { listen } from "@extension/content/listen";
+import { stopped } from "@extension/feature/stopped";
+import { sitePattern } from "@extension/site/pattern";
 import { layoutKeys } from "../storageKeys";
 
 const { id, sites: siteKey } = layoutKeys;
@@ -11,31 +13,11 @@ interface LifetimeOptions {
 }
 
 export function lifetime({ action, stop, reset, signal }: LifetimeOptions) {
-	function receive(message: unknown) {
-		if (
-			!message ||
-			typeof message !== "object" ||
-			!("id" in message) ||
-			message.id !== id ||
-			!("action" in message) ||
-			typeof message.action !== "string"
-		) {
-			return;
-		}
-
-		return action(message.action).then(() => true);
-	}
-
 	function changed(
 		changes: Record<string, { newValue?: unknown }>,
 		area: string,
 	) {
-		const disabled = changes[keys.disabled]?.newValue;
-
-		if (
-			(area === "local" && Array.isArray(disabled) && disabled.includes(id)) ||
-			(area === "sync" && changes[id]?.newValue === false)
-		) {
+		if (stopped(id, { area, changes })) {
 			stop();
 
 			return;
@@ -44,18 +26,14 @@ export function lifetime({ action, stop, reset, signal }: LifetimeOptions) {
 		if (area === "local" && changes[siteKey]) {
 			const sites = changes[siteKey].newValue;
 
-			if (
-				!Array.isArray(sites) ||
-				!sites.includes(`${location.protocol}//${location.hostname}/*`)
-			) {
+			if (!Array.isArray(sites) || !sites.includes(sitePattern(location))) {
 				reset();
 			}
 		}
 	}
-	browser.runtime.onMessage.addListener(receive);
+	listen({ id, action, signal });
 	browser.storage.onChanged.addListener(changed);
 	signal.addEventListener("abort", () => {
-		browser.runtime.onMessage.removeListener(receive);
 		browser.storage.onChanged.removeListener(changed);
 	});
 }

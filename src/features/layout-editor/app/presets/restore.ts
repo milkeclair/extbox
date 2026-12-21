@@ -1,7 +1,7 @@
+import { resolve } from "@web/dom/identification/resolve";
 import type { Patch } from "../layout/canvas";
 import type { Tile } from "../layout/compute/flow/arrange";
 import type { Preset } from "./capture";
-import { resolve } from "./resolve";
 
 export function restorePreset(preset: Preset) {
 	const layout = new Map<HTMLElement, Patch>();

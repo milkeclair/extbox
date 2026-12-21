@@ -1,4 +1,4 @@
-import type { Box } from "../../snapshot";
+import type { Box } from "@web/geometry/snapshot";
 
 interface Pair {
 	current: Box;

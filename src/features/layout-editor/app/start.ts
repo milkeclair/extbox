@@ -1,3 +1,4 @@
+import { watch } from "@web/navigation/watch";
 import { action } from "./actions";
 import type { openEditor } from "./editor/open";
 import { canvas, type Layout } from "./layout/canvas";
@@ -5,7 +6,6 @@ import { lifetime } from "./lifetime";
 import type { Preset } from "./presets/capture";
 import { restorePreset } from "./presets/restore";
 import { restore } from "./restore";
-import { watch } from "./watch";
 
 type Phase =
 	| { kind: "viewing" | "stopped" }

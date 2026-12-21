@@ -1,10 +1,10 @@
+import { settle } from "@ui/interactions/motion/settle";
+import type { Box } from "@web/geometry/snapshot";
 import type { Tile } from "./compute/flow/arrange";
 import { positions } from "./compute/positions";
 import { align } from "./render/align";
 import { render } from "./render/apply";
 import { fits } from "./render/fits";
-import { settle } from "./render/settle";
-import type { Box } from "./snapshot";
 
 export interface Patch {
 	box?: Partial<Box>;

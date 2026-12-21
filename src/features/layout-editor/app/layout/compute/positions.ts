@@ -1,6 +1,6 @@
-import { boxBounds } from "../bounds";
+import { boxBounds } from "@web/geometry/bounds";
+import type { Box } from "@web/geometry/snapshot";
 import type { Layout } from "../canvas";
-import type { Box } from "../snapshot";
 import { tileLeaves } from "./flow/arrange";
 import { rectangles } from "./flow/rectangles";
 

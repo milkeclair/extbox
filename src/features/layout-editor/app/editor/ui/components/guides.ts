@@ -1,4 +1,5 @@
-import { progress } from "@ui/dom/progress";
+import { progress } from "@ui/components/feedback/progress";
+import ring from "@ui/components/feedback/progress.css" with { type: "text" };
 import type { Guide } from "../../../layout/compute/move/drop";
 import css from "./guides.css" with { type: "text" };
 
@@ -67,7 +68,7 @@ function addSwap(
 
 export function guides(layer: HTMLElement) {
 	const style = document.createElement("style");
-	style.textContent = css;
+	style.textContent = css + ring;
 	const candidates = document.createElement("div");
 	const spinner = document.createElement("div");
 	spinner.id = "spinner";

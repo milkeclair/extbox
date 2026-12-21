@@ -1,5 +1,5 @@
+import type { Box } from "@web/geometry/snapshot";
 import type { Patch } from "../../canvas";
-import type { Box } from "../../snapshot";
 
 const sizeTolerance = 0.5;
 

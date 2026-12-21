@@ -1,5 +1,6 @@
+import type { Box } from "@web/geometry/snapshot";
+import { scrollPosition } from "@web/scroll/position";
 import type { Layout } from "../canvas";
-import type { Box } from "../snapshot";
 
 import { paint } from "./paint";
 
@@ -71,15 +72,4 @@ export function render(layout: Layout, targets: Map<HTMLElement, Box>) {
 		restore();
 		throw error;
 	}
-}
-
-// translate に追従するブラウザのスクロール補正だけを同期描画中に戻す。
-function scrollPosition() {
-	const { scrollX: left, scrollY: top } = window;
-
-	return () => {
-		if (window.scrollX !== left || window.scrollY !== top) {
-			window.scrollTo({ left, top, behavior: "instant" });
-		}
-	};
 }

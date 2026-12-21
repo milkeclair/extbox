@@ -1,5 +1,5 @@
+import type { Box } from "@web/geometry/snapshot";
 import type { Scope } from "../../../editor/ui/mode";
-import type { Box } from "../../snapshot";
 import { groupCells } from "./groupCells";
 
 export function tracksFor(host: Scope) {

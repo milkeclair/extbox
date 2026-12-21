@@ -1,4 +1,4 @@
-import type { Feature } from "@core/feature/define";
+import type { Feature } from "@extension/feature/define";
 
 const running = new Map<string, undefined | (() => void)>();
 

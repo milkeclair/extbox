@@ -1,17 +1,17 @@
-import { dispatchPageAction } from "@core/page/dispatch";
-import { allowedSites } from "@core/page/sites";
-import { Button } from "@ui/actions/Button";
-import { SwitchRow } from "@ui/layout/SwitchRow";
+import { activeTab } from "@extension/content/active";
+import { dispatchPageAction } from "@extension/content/dispatch";
+import { saveAccess } from "@extension/site/access";
+import { sitePattern } from "@extension/site/pattern";
+import { allowedSites } from "@extension/site/sites";
+import { Button } from "@ui/components/actions/Button";
+import { SwitchRow } from "@ui/layouts/row/SwitchRow";
 import { useEffect, useState } from "react";
 import { layoutKeys } from "./storageKeys";
 
 async function activeSite() {
-	const [tab] = await browser.tabs.query({
-		active: true,
-		currentWindow: true,
-	});
+	const tab = await activeTab();
 
-	if (!tab.url?.match(/^https?:/)) {
+	if (!tab?.url?.match(/^https?:/)) {
 		return;
 	}
 
@@ -19,16 +19,7 @@ async function activeSite() {
 }
 
 async function saveSite(pattern: string, isEnabled: boolean) {
-	const sites = await allowedSites("layout-editor");
-	const updated = new Set(sites);
-
-	if (isEnabled) {
-		updated.add(pattern);
-	} else {
-		updated.delete(pattern);
-	}
-
-	await browser.storage.local.set({ [layoutKeys.sites]: [...updated] });
+	await saveAccess(layoutKeys.id, { pattern, isEnabled });
 
 	if (isEnabled) {
 		await dispatchPageAction(layoutKeys.id, "remember");
@@ -36,15 +27,7 @@ async function saveSite(pattern: string, isEnabled: boolean) {
 		return "「完了」した配置をこの端末で自動保存します";
 	}
 
-	await browser.permissions.remove({ origins: [pattern] });
-
 	return "自動復元を解除しました";
-}
-
-function sitePattern(origin: string) {
-	const url = new URL(origin);
-
-	return `${url.protocol}//${url.hostname}/*`;
 }
 
 function useSite() {
@@ -52,7 +35,7 @@ function useSite() {
 	const [enabled, setEnabled] = useState(false);
 	const [sync, setSync] = useState(false);
 	const [message, setMessage] = useState("");
-	const pattern = origin ? sitePattern(origin) : "";
+	const pattern = origin ? sitePattern(new URL(origin)) : "";
 
 	useEffect(() => {
 		async function load() {
@@ -64,7 +47,7 @@ function useSite() {
 
 			setOrigin(url.origin);
 			setEnabled(
-				(await allowedSites("layout-editor")).includes(sitePattern(url.origin)),
+				(await allowedSites("layout-editor")).includes(sitePattern(url)),
 			);
 			const key = layoutKeys.sync(url.origin);
 			setSync((await browser.storage.local.get(key))[key] === true);

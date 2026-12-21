@@ -1,6 +1,6 @@
+import { boxBounds } from "@web/geometry/bounds";
+import type { Box } from "@web/geometry/snapshot";
 import type { Mode } from "../../../editor/ui/mode";
-import { boxBounds } from "../../bounds";
-import type { Box } from "../../snapshot";
 
 // Grid や折り返す Flex では同じ行・列に複数の子が並ぶ。DOM 順ではなく表示位置でまとめる。
 export function groupCells(

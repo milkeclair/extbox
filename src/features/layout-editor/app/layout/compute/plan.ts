@@ -1,4 +1,4 @@
-import { boxBounds } from "../bounds";
+import { boxBounds } from "@web/geometry/bounds";
 import type { Tile } from "./flow/arrange";
 import { minimum } from "./flow/minimum";
 import { rectangles } from "./flow/rectangles";

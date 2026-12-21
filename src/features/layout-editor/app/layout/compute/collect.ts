@@ -1,4 +1,4 @@
-import type { Box } from "../snapshot";
+import type { Box } from "@web/geometry/snapshot";
 import { tileLeaves } from "./flow/arrange";
 import { type Branch, compose } from "./flow/compose";
 import type { Region } from "./plan";

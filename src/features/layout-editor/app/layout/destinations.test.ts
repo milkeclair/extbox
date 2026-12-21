@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
+import type { Box } from "@web/geometry/snapshot";
 import { destinations } from "./destinations";
-import type { Box } from "./snapshot";
 
 function candidate(box: Box) {
 	const guide = {

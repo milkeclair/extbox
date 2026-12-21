@@ -1,5 +1,5 @@
+import { matchesScope } from "@web/navigation/path";
 import type { Preset } from "../capture";
-import { matchesScope } from "../scope";
 
 export function matchingPresets(presets: Preset[]) {
 	return presets.filter((preset) =>

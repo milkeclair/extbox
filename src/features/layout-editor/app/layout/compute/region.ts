@@ -1,4 +1,4 @@
-import { boxBounds } from "../bounds";
+import { boxBounds } from "@web/geometry/bounds";
 import type { Layout, Patch } from "../canvas";
 import type { Measurement } from "../selection/target";
 

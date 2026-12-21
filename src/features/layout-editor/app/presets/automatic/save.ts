@@ -1,3 +1,4 @@
+import { sitePattern } from "@extension/site/pattern";
 import { layoutKeys } from "../../../storageKeys";
 import type { Layout } from "../../layout/canvas";
 import { capturePreset } from "../capture";
@@ -7,7 +8,7 @@ import { key } from "./key";
 export async function saveLayout(layout: Layout, valid = () => true) {
 	const url = location.href;
 	const target = key();
-	const pattern = `${location.protocol}//${location.hostname}/*`;
+	const pattern = sitePattern(location);
 	const sites = (await browser.storage.local.get(layoutKeys.sites))[
 		layoutKeys.sites
 	];

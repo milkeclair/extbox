@@ -1,10 +1,10 @@
+import { bindPointer } from "@ui/interactions/pointer/bind";
+import { scroll } from "@web/scroll/forward";
+import { bindScroll } from "@web/scroll/listen";
 import type { Layout } from "../layout/canvas";
 import { begin, type Gesture } from "./features/gesture/begin";
 import { finish } from "./features/gesture/finish";
 import { update } from "./features/gesture/update";
-import { bindScroll } from "./input/bindScroll";
-import { bindPointer } from "./input/pointer";
-import { scroll } from "./input/scroll";
 import { bindWheel } from "./input/wheel";
 import type { EditorOptions } from "./open";
 import { outline } from "./ui/components/outline";

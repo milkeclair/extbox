@@ -1,4 +1,7 @@
-import type { boxBounds } from "../layout/bounds";
+import { toolIcon } from "@ui/components/actions/iconButton";
+import { groupIcon } from "@ui/components/icons/group";
+import { ungroupIcon } from "@ui/components/icons/ungroup";
+import type { boxBounds } from "@web/geometry/bounds";
 import type { canvas, Layout } from "../layout/canvas";
 import type { drag } from "../layout/drag";
 import type { hoverSelection } from "../layout/hover";
@@ -8,9 +11,7 @@ import { connectToolbar } from "./connectToolbar";
 import { pointer } from "./events";
 import { changes } from "./features/editing/changes";
 import { history } from "./features/editing/history";
-
 import { outline } from "./ui/components/outline";
-import { toolIcon } from "./ui/components/toolIcon";
 import { surface } from "./ui/surface";
 import type { toolbar } from "./ui/toolbar";
 
@@ -46,7 +47,12 @@ function updateSelection({ editor, tools, nodes }: SelectionOptions) {
 	);
 	group.disabled = items.length < 2;
 	const groupId = items[0] && edits.current.get(items[0])?.group;
-	toolIcon(group, groupId ? "解除" : "まとめる");
+	toolIcon(
+		group,
+		groupId
+			? { label: "解除", icon: ungroupIcon }
+			: { label: "まとめる", icon: groupIcon },
+	);
 	outline({ ui, items });
 	details();
 }

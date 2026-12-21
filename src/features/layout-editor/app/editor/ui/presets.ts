@@ -1,5 +1,5 @@
-import { createSelect } from "@ui/dom/select";
-import { createText } from "@ui/dom/text";
+import { createSelect } from "@ui/components/forms/select";
+import { createText } from "@ui/components/forms/text";
 import type { Surface } from "./surface";
 
 const nameLimit = 50;

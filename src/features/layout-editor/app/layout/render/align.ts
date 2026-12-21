@@ -1,5 +1,5 @@
+import type { Box } from "@web/geometry/snapshot";
 import type { Layout, Patch } from "../canvas";
-import type { Box } from "../snapshot";
 
 // Flex や Grid の再配置後に残ったずれだけを補正する。
 export function align<T extends { getBoundingClientRect(): Box }>(

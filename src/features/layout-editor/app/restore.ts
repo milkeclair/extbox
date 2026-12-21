@@ -1,4 +1,5 @@
-import { keys } from "@core/settings/keys";
+import { keys } from "@extension/settings/keys";
+import { sitePattern } from "@extension/site/pattern";
 import { layoutKeys } from "../storageKeys";
 import { readLayout } from "./presets/automatic/read";
 import { matchingPresets } from "./presets/manual/applicable";
@@ -18,7 +19,7 @@ export async function restore(valid: () => boolean) {
 		!settings[id] ||
 		local[keys.disabled]?.includes(id) ||
 		!Array.isArray(allowed) ||
-		!allowed.includes(`${location.protocol}//${location.hostname}/*`)
+		!allowed.includes(sitePattern(location))
 	) {
 		return;
 	}

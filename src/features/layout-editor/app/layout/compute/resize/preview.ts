@@ -1,13 +1,13 @@
-import { boxBounds } from "../../bounds";
+import { boxBounds } from "@web/geometry/bounds";
+import { resizeBox } from "@web/geometry/resize";
+import { scale } from "@web/geometry/scale";
+import type { Box } from "@web/geometry/snapshot";
 import type { Layout } from "../../canvas";
 import type { Measurement } from "../../selection/target";
-import type { Box } from "../../snapshot";
 import type { Tracks } from "../collect";
 import { divider } from "./divider";
-import { resizeBox } from "./edge";
 import { neighbor } from "./neighbor";
 import { place } from "./place";
-import { scale } from "./scale";
 
 interface Changes {
 	initial: Layout;

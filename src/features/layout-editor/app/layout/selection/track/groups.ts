@@ -1,5 +1,5 @@
+import { visible } from "@web/dom/traversal/visible";
 import type { Mode } from "../../../editor/ui/mode";
-import { visible } from "../element/visible";
 import { groupCells } from "./groupCells";
 
 export function trackGroups(parent: HTMLElement, axis: Mode) {

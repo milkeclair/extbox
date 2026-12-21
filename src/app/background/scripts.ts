@@ -1,5 +1,5 @@
-import type { Feature } from "@core/feature/define";
-import { allowedSites } from "@core/page/sites";
+import type { Feature } from "@extension/feature/define";
+import { allowedSites } from "@extension/site/sites";
 import { features } from "@generated/features";
 
 async function scriptSites({ id, access }: Pick<Feature, "id" | "access">) {

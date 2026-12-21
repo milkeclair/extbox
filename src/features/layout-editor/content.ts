@@ -1,11 +1,5 @@
+import { initialize } from "@extension/content/initialize";
 import { start } from "./app/start";
+import { layoutKeys } from "./storageKeys";
 
-const marker = Symbol.for("extbox.layout-editor");
-
-if (!Object.hasOwn(globalThis, marker)) {
-	Object.defineProperty(globalThis, marker, {
-		value: true,
-		configurable: true,
-	});
-	start(marker);
-}
+initialize(layoutKeys.id, start);

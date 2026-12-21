@@ -1,7 +1,7 @@
+import { boxBounds } from "@web/geometry/bounds";
 import { layoutKeys } from "../storageKeys";
 import { openEditor } from "./editor/open";
 import { presets } from "./editor/presets";
-import { boxBounds } from "./layout/bounds";
 import { drag } from "./layout/drag";
 import { hoverSelection } from "./layout/hover";
 import { choose } from "./layout/selection/choose";

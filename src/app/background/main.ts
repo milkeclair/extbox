@@ -1,6 +1,6 @@
-import { listenMenus } from "@core/menu/listen";
-import { shortcutPrefix } from "@core/shortcut/browser/key";
-import { listenCommands } from "@core/shortcut/browser/listen";
+import { listenMenus } from "@extension/menu/listen";
+import { shortcutPrefix } from "@extension/shortcut/browser/key";
+import { listenCommands } from "@extension/shortcut/browser/listen";
 import { features } from "@generated/features";
 import { reconcile } from "./reconcile";
 

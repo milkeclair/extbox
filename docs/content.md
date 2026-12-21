@@ -7,7 +7,7 @@
 ページ全体に適用する CSS はテキストとして読み込みます。挿入した UI の Shadow DOM には CSS Modules を使います。
 
 ```ts
-import { defineContent } from "@core/page/define";
+import { defineContent } from "@extension/content/define";
 import css from "./page.css" with { type: "text" };
 
 export default defineContent({ css });

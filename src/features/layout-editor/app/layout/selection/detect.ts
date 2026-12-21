@@ -1,5 +1,5 @@
+import { ancestors } from "@web/dom/traversal/ancestors";
 import type { Scope } from "../../editor/ui/mode";
-import { ancestors } from "./element/ancestors";
 import { elementCandidates } from "./element/candidates";
 import { selectable } from "./element/selectable";
 import { trackCandidates } from "./track/candidates";

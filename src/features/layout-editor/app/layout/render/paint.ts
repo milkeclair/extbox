@@ -1,5 +1,6 @@
+import { inline } from "@web/dom/style/inline";
+import type { Box } from "@web/geometry/snapshot";
 import type { Patch } from "../canvas";
-import type { Box } from "../snapshot";
 import { fitPlayer } from "./player";
 
 export function paint(
@@ -51,29 +52,6 @@ function clips(node: HTMLElement, box: Partial<Box>) {
 		(box.height ?? original.height) < original.height - 1;
 
 	return shrinks && getComputedStyle(node).overflow === "visible";
-}
-
-function inline(node: HTMLElement) {
-	const saved = new Map<string, [string, string]>();
-	const set = (name: string, value: string) => {
-		saved.set(name, [
-			node.style.getPropertyValue(name),
-			node.style.getPropertyPriority(name),
-		]);
-		node.style.setProperty(name, value, "important");
-	};
-
-	function restore() {
-		for (const [key, [value, priority]] of [...saved].reverse()) {
-			if (value) {
-				node.style.setProperty(key, value, priority);
-			} else {
-				node.style.removeProperty(key);
-			}
-		}
-	}
-
-	return { set, restore };
 }
 
 type SetStyle = (name: string, value: string) => void;

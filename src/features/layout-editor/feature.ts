@@ -1,5 +1,5 @@
-import { defineFeature } from "@core/feature/define";
-import { dispatchPageAction } from "@core/page/dispatch";
+import { dispatchPageAction } from "@extension/content/dispatch";
+import { defineFeature } from "@extension/feature/define";
 
 const send = (action: string) => dispatchPageAction("layout-editor", action);
 
