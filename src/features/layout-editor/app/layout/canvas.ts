@@ -12,6 +12,7 @@ export interface Patch {
 	scroll?: boolean;
 	group?: string;
 	locked?: boolean;
+	free?: boolean;
 }
 export type Layout<ElementType = HTMLElement> = ReadonlyMap<ElementType, Patch>;
 
@@ -145,7 +146,15 @@ function matches(layout: Layout, targets: Map<HTMLElement, Box>) {
 
 		const actual = node.getBoundingClientRect();
 
-		if (!fits(actual, target) || boxes.some((box) => overlaps(actual, box))) {
+		if (!fits(actual, target)) {
+			return false;
+		}
+
+		if (layout.get(node)?.free) {
+			continue;
+		}
+
+		if (boxes.some((box) => overlaps(actual, box))) {
 			return false;
 		}
 

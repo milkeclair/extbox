@@ -1,37 +1,13 @@
 import { boxBounds } from "../../bounds";
 import type { Layout } from "../../canvas";
 import type { Measurement } from "../../selection/target";
-
 import type { Box } from "../../snapshot";
 import type { Tracks } from "../collect";
 import { divider } from "./divider";
 import { resizeBox } from "./edge";
 import { neighbor } from "./neighbor";
 import { place } from "./place";
-
-interface Placement {
-	boxes: Map<HTMLElement, Box>;
-	area: Box;
-	target: Box;
-}
-
-// 複数選択はブロック間の比率を保ったまま配置先に収める。
-function destinations({ boxes, area, target }: Placement) {
-	const scaleX = target.width / area.width;
-	const scaleY = target.height / area.height;
-	const targets = new Map<HTMLElement, Box>();
-
-	for (const [node, box] of boxes) {
-		targets.set(node, {
-			x: target.x + (box.x - area.x) * scaleX,
-			y: target.y + (box.y - area.y) * scaleY,
-			width: box.width * scaleX,
-			height: box.height * scaleY,
-		});
-	}
-
-	return targets;
-}
+import { scale } from "./scale";
 
 interface Changes {
 	initial: Layout;
@@ -96,7 +72,7 @@ export function resizeDrag({
 				return { ...preview, label: "サイズ変更" };
 			}
 
-			const result = apply(destinations({ boxes, area, target }));
+			const result = apply(scale({ boxes, area, target }));
 
 			return { result, target, label: "サイズ変更" };
 		}
@@ -112,7 +88,7 @@ export function resizeDrag({
 			};
 		}
 
-		const targets = destinations({ boxes, area, target: current });
+		const targets = scale({ boxes, area, target: current });
 
 		if (pair && current.width !== area.width) {
 			targets.set(pair.node, pair.adjacent);
