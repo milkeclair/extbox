@@ -1,11 +1,19 @@
 import { expect, test } from "bun:test";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+	cpSync,
+	mkdirSync,
+	mkdtempSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
 function lint(source: string, file = "src/core/example.ts") {
 	const cwd = mkdtempSync(join(tmpdir(), "extbox-lint-"));
 	try {
+		symlinkSync(resolve("node_modules"), join(cwd, "node_modules"), "dir");
 		cpSync("biome.json", join(cwd, "biome.json"));
 		cpSync("scripts/biome", join(cwd, "scripts/biome"), { recursive: true });
 		const target = join(cwd, file);

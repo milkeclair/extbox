@@ -11,6 +11,7 @@
       "devDependencies": {
         "@biomejs/biome": "^2.6.11",
         "@biomejs/runtime": "2.6.11",
+        "@milkeclair/for-me": "github:milkeclair/for-me#522c0fbda74fbc93036eb3b2bac43cfecae66213",
         "@types/bun": "^1.5.0",
         "@types/firefox-webext-browser": "^143.0.1",
         "@types/react": "^19.3.4",
@@ -43,6 +44,8 @@
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.6.11", "", { "os": "win32", "cpu": "x64" }, "sha512-437Nx3EftvyX0c6HwOPmtehmgjLR5sROsNEilp7sb+6rUmYPTjItsC6AG+Cuhp/xbgi0deMQ9+lyo1CKvxwHJQ=="],
 
     "@biomejs/runtime": ["@biomejs/runtime@2.6.11", "", { "peerDependencies": { "@biomejs/biome": "^2.6.11" } }, "sha512-SEOb78KvycBSd/IVXe8+tqnTULd7DnhCZCerXQ/PmShK/vSJEpyOLSiwmCNXg7YJXfWlqUppzFq8H++1URIKHQ=="],
+
+    "@milkeclair/for-me": ["@milkeclair/for-me@github:milkeclair/for-me#522c0fb", {}, "milkeclair-for-me-522c0fb", "sha512-QzjxXGDBeLVPGLJiVmp2LCzeoGiY3ZzlyWEUJTH8KHRxzJeyle6Jaxdoi2QZjD1G61yB9XQadMg9JGJpUB+Q+w=="],
 
     "@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
 
