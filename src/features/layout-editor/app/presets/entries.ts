@@ -1,5 +1,6 @@
 import type { Layout } from "../layout/canvas";
-import { type Tile, tileLeaves } from "../layout/compute/flow/arrange";
+import { tileLeaves } from "../layout/compute/flow/arrange";
+import { remap } from "../layout/compute/flow/remap";
 
 export function savedEntries<T>(
 	layout: Layout<T>,
@@ -50,18 +51,4 @@ export function savedEntries<T>(
 			},
 		];
 	});
-}
-
-function remap(tile: Tile, indices: number[]): Tile {
-	if (typeof tile === "number") {
-		return indices.indexOf(tile);
-	}
-
-	return {
-		...tile,
-		parts: tile.parts.map((part) => ({
-			...part,
-			tile: remap(part.tile, indices),
-		})),
-	};
 }
