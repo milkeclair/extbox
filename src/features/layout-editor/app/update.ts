@@ -1,8 +1,11 @@
-import { drawRange } from "./drawRange";
 import { drag } from "./features/drag";
+import type { hoverSelection } from "./features/hover";
+import { range } from "./features/selection/range";
+import { measureTrack } from "./features/selection/track/measure";
+import { trackMembers } from "./features/selection/track/members";
 import type { Session } from "./gestures";
-import { highlight } from "./highlight";
 import { outline } from "./ui/components/outline";
+import type { Surface } from "./ui/surface";
 
 const dragThreshold = 5;
 
@@ -56,4 +59,66 @@ export function update(session: Session, event: PointerEvent) {
 	}
 
 	outline({ ui, items: selection, ...preview });
+}
+
+interface SelectionRange {
+	ui: Surface;
+	selection: HTMLElement[];
+	select: (items: HTMLElement[]) => void;
+	start: PointerEvent;
+	event: PointerEvent;
+}
+
+function drawRange({ ui, selection, select, start, event }: SelectionRange) {
+	const { host } = ui;
+	const x = Math.min(start.clientX, event.clientX),
+		y = Math.min(start.clientY, event.clientY);
+	const right = Math.max(start.clientX, event.clientX),
+		bottom = Math.max(start.clientY, event.clientY);
+	select(range(host, { x, y, right, bottom }));
+	outline({
+		ui,
+		items: selection,
+		target: {
+			x,
+			y,
+			width: right - x,
+			height: bottom - y,
+		},
+	});
+}
+
+interface Highlight {
+	ui: Surface;
+	selection: HTMLElement[];
+	hover: ReturnType<typeof hoverSelection>;
+}
+
+function highlight({ ui, selection, hover }: Highlight, event: PointerEvent) {
+	const { layer } = ui.overlay;
+
+	if (event.target !== layer) {
+		return;
+	}
+
+	const node = hover.pick(event.clientX, event.clientY);
+
+	if (!selection.length) {
+		outline({
+			ui,
+			items: node ? trackMembers(ui.host, node) : [],
+			isHovered: true,
+		});
+	} else if (
+		node &&
+		!selection.some((item) => item.contains(node) || node.contains(item))
+	) {
+		outline({
+			ui,
+			items: selection,
+			target: measureTrack(trackMembers(ui.host, node)).box,
+		});
+	} else {
+		outline({ ui, items: selection });
+	}
 }

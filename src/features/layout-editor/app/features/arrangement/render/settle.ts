@@ -1,4 +1,4 @@
-import type { Box } from "../geometry/snapshot";
+import type { Box } from "../../snapshot";
 
 const stretchLimit = 0.085;
 const stretchDistance = 3600;

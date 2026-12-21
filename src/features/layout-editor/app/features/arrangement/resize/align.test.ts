@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
+import type { Layout } from "../canvas";
 import { align } from "./align";
-import type { Layout } from "./canvas";
 
 test("列幅を変更して隣の列の開始位置がずれても、指定した左端へ合わせる", () => {
 	const node = {

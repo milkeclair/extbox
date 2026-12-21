@@ -1,4 +1,4 @@
-import { collect } from "../flow/collect";
+import { collect, type Tracks } from "../flow/collect";
 import type { Branch } from "../flow/compose";
 import { expand } from "../flow/expand";
 import type { Region } from "../plan";
@@ -6,13 +6,16 @@ import { move, type Position } from "./move";
 import { position } from "./position";
 
 interface Target {
-	axis: "row" | "column";
+	tracks: Tracks;
 	node: HTMLElement;
 	x: number;
 	y: number;
 }
 
-function direction({ axis, x, y }: Target, box: Branch["box"]): Position {
+function direction(
+	{ tracks: { axis }, x, y }: Target,
+	box: Branch["box"],
+): Position {
 	const side = position(box, { x, y });
 	const valid = axis === "column" ? ["left", "right"] : ["top", "bottom"];
 
@@ -20,7 +23,7 @@ function direction({ axis, x, y }: Target, box: Branch["box"]): Position {
 }
 
 export function trackDrop(ctx: Region, target: Target) {
-	const result = collect(ctx, target.axis);
+	const result = collect(ctx, target.tracks);
 
 	if (!result) {
 		return;

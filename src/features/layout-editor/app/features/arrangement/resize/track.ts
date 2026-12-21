@@ -1,19 +1,18 @@
-import { trackGroups } from "../../selection/track/groups";
-import type { Mode } from "../../selection/track/mode";
+import { visible } from "../../visible";
 import type { Layout } from "../canvas";
-import { collect } from "../flow/collect";
+import { collect, type Tracks } from "../flow/collect";
 import { expand } from "../flow/expand";
 import { region } from "../flow/region";
 import { resize } from "./resize";
 
 interface Divider {
 	items: HTMLElement[];
-	axis: Mode;
+	tracks: Tracks;
 	layout: Layout;
 	edge: string;
 }
 
-function adjacentArea({ items, axis, layout }: Divider, side: string) {
+function adjacentArea({ items, tracks, layout }: Divider, side: string) {
 	const current = region(layout, [items[0]]);
 
 	if (current) {
@@ -26,7 +25,7 @@ function adjacentArea({ items, axis, layout }: Divider, side: string) {
 		return;
 	}
 
-	const lines = trackGroups(parent, axis);
+	const lines = tracks.group(visible(parent));
 	const index = lines.findIndex((line) => line.items.includes(items[0]));
 	const adjacent = lines[index + ("wn".includes(side) ? -1 : 1)];
 
@@ -36,9 +35,9 @@ function adjacentArea({ items, axis, layout }: Divider, side: string) {
 }
 
 export function trackDivider(options: Divider) {
-	const { items, axis, edge } = options;
+	const { items, tracks, edge } = options;
 	const side = [...edge].find((key) =>
-		(axis === "column" ? "we" : "ns").includes(key),
+		(tracks.axis === "column" ? "we" : "ns").includes(key),
 	);
 
 	if (!side) {
@@ -52,7 +51,7 @@ export function trackDivider(options: Divider) {
 	}
 
 	const ctx = { ...area, items };
-	const result = collect(ctx, axis);
+	const result = collect(ctx, tracks);
 
 	if (!result) {
 		return;

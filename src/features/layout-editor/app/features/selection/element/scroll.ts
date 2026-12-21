@@ -1,4 +1,4 @@
-import { ancestors } from "./ancestors";
+import { ancestors } from "../../ancestors";
 
 const linePixels = 16;
 

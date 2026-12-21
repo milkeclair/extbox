@@ -1,6 +1,6 @@
 import { type Strip, type Tile, tileLeaves } from "../flow/arrange";
-
 import { insert } from "./insert";
+import { swap } from "./swap";
 
 export type Position = "left" | "right" | "top" | "bottom" | "center";
 export interface Move {
@@ -26,38 +26,6 @@ function replace(
 	});
 
 	return parts.length > 1 ? { ...tile, parts } : parts[0]?.tile;
-}
-
-function exchange(
-	tile: Tile,
-	{ source, target }: Pick<Move, "source" | "target">,
-): Tile {
-	if (typeof tile === "number") {
-		if (tile === source) {
-			return target;
-		}
-
-		return tile === target ? source : tile;
-	}
-
-	const first = tile.parts.find((part) => part.tile === source);
-	const second = tile.parts.find((part) => part.tile === target);
-	const parts = tile.parts.map((part) => {
-		if (first && second) {
-			if (part === first) {
-				return second;
-			}
-
-			return part === second ? first : part;
-		}
-
-		return {
-			...part,
-			tile: exchange(part.tile, { source, target }),
-		};
-	});
-
-	return { ...tile, parts };
 }
 
 function direction(position: Position) {
@@ -109,7 +77,7 @@ function single(tree: Tile, change: Move) {
 	}
 
 	if (position === "center") {
-		return exchange(tree, change);
+		return swap(tree, change);
 	}
 
 	const ordered = reorder(tree, change);

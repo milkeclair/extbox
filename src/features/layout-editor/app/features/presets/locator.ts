@@ -1,4 +1,4 @@
-import { ancestors } from "../selection/element/ancestors";
+import { ancestors } from "../ancestors";
 
 const maxDepth = 9;
 

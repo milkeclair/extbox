@@ -1,7 +1,7 @@
 import { connectToolbar } from "./connectToolbar";
 import { events } from "./events";
 import type { canvas, Layout } from "./features/arrangement/canvas";
-import { boxBounds } from "./features/arrangement/geometry/bounds";
+import { boxBounds } from "./features/bounds";
 import { changes } from "./features/changes";
 import { history } from "./features/history";
 import { pointer } from "./gestures";

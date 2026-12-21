@@ -1,4 +1,4 @@
-import type { Box } from "../../arrangement/geometry/snapshot";
+import type { Box } from "../../snapshot";
 
 interface Pair {
 	current: Box;

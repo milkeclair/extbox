@@ -1,4 +1,4 @@
-import type { Preset } from "../manual/list";
+import type { Preset } from "../capture";
 import { key } from "./key";
 
 export async function readLayout() {

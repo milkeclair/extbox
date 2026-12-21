@@ -1,5 +1,5 @@
-import type { Layout } from "./canvas";
-import type { Box } from "./geometry/snapshot";
+import type { Box } from "../../snapshot";
+import type { Layout } from "../canvas";
 import { place } from "./place";
 
 interface AlignOptions<ElementType extends { getBoundingClientRect(): Box }> {

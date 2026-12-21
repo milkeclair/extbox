@@ -1,5 +1,5 @@
+import type { Box } from "../../snapshot";
 import type { Patch } from "../canvas";
-import type { Box } from "../geometry/snapshot";
 
 export function paint(
 	node: HTMLElement,

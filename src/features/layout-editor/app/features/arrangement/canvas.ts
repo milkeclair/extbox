@@ -1,5 +1,5 @@
+import type { Box } from "../snapshot";
 import type { Tile } from "./flow/arrange";
-import type { Box } from "./geometry/snapshot";
 import { render } from "./render/apply";
 import { settle } from "./render/settle";
 

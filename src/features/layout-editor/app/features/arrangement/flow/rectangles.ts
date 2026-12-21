@@ -1,4 +1,4 @@
-import type { Box } from "../geometry/snapshot";
+import type { Box } from "../../snapshot";
 import type { Tile } from "./arrange";
 import { divide } from "./divide";
 

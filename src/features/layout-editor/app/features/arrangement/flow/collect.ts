@@ -1,8 +1,11 @@
-import { groupCells } from "../../selection/track/groupCells";
-import type { Mode } from "../../selection/track/mode";
 import type { Region } from "../plan";
 import { tileLeaves } from "./arrange";
 import { type Branch, compose } from "./compose";
+
+export interface Tracks {
+	axis: "row" | "column";
+	group: (cells: HTMLElement[]) => { items: HTMLElement[] }[];
+}
 
 // 共通の領域にあるセルを一度行・列にまとめ、入れ替え後にセルの番号へ戻す。
 function group(items: HTMLElement[], nodes: HTMLElement[]) {
@@ -14,9 +17,9 @@ function group(items: HTMLElement[], nodes: HTMLElement[]) {
 	return cells.length === 1 ? cells[0] : compose(cells);
 }
 
-export function collect(ctx: Region, axis: Mode) {
+export function collect(ctx: Region, tracks: Tracks) {
 	const cells = tileLeaves(ctx.tile).map((index) => ctx.nodes[index]);
-	const groups = groupCells(cells, axis);
+	const groups = tracks.group(cells);
 
 	if (groups.length < 2) {
 		return;

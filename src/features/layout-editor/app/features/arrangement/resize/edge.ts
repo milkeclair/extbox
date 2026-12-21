@@ -1,4 +1,4 @@
-import type { Box } from "../geometry/snapshot";
+import type { Box } from "../../snapshot";
 
 const minWidth = 88;
 

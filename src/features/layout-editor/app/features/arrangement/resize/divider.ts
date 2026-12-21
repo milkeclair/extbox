@@ -1,5 +1,5 @@
-import { trackMode } from "../../selection/track/mode";
 import type { Layout } from "../canvas";
+import type { Tracks } from "../flow/collect";
 import { region } from "../flow/region";
 import { flowMembers } from "../members";
 import { plan } from "../plan";
@@ -7,18 +7,17 @@ import { resize } from "./resize";
 import { trackDivider } from "./track";
 
 interface ResizeOptions {
-	host: HTMLElement;
+	tracks?: Tracks;
 	items: HTMLElement[];
 	layout: Layout;
 	edge: string;
 }
 
-export function divider({ host, items, layout, edge }: ResizeOptions) {
-	const axis = trackMode(host);
+export function divider({ tracks, items, layout, edge }: ResizeOptions) {
 	const [item] = items;
 
-	if (axis) {
-		const adjust = trackDivider({ items, axis, layout, edge });
+	if (tracks) {
+		const adjust = trackDivider({ items, tracks, layout, edge });
 
 		if (adjust) {
 			return (delta: { dx: number; dy: number }) => {

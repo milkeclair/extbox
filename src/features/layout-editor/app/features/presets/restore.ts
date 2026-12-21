@@ -1,5 +1,5 @@
 import type { Layout } from "../arrangement/canvas";
-import type { Preset } from "./manual/list";
+import type { Preset } from "./capture";
 import { resolve } from "./resolve";
 
 export function restorePreset(preset: Preset) {

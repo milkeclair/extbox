@@ -1,12 +1,8 @@
-import { detect } from "../../selection/detect";
-import { measureTrack } from "../../selection/track/measure";
-import { trackMembers } from "../../selection/track/members";
-import { trackMode } from "../../selection/track/mode";
+import type { Box } from "../../snapshot";
 import type { Layout } from "../canvas";
+import type { Tracks } from "../flow/collect";
 import { region } from "../flow/region";
-import { flowMembers } from "../members";
-import type { Region } from "../plan";
-import { plan } from "../plan";
+import { plan, type Region } from "../plan";
 import { move } from "./move";
 import { position } from "./position";
 import { trackDrop } from "./track";
@@ -20,7 +16,12 @@ const labels = {
 };
 
 interface DropOptions {
-	host: HTMLElement;
+	pick: (point: {
+		x: number;
+		y: number;
+	}) =>
+		| { node: HTMLElement; group: HTMLElement[]; zone: Box; tracks?: Tracks }
+		| undefined;
 	items: HTMLElement[];
 	initial: Layout;
 }
@@ -54,36 +55,23 @@ function blockDrop(ctx: Region, options: BlockTarget) {
 	}
 }
 
-export function findDrop({ host, items, initial }: DropOptions) {
-	const managed = flowMembers(initial);
-
+export function findDrop({ pick, items, initial }: DropOptions) {
 	return ({ clientX: x, clientY: y }: PointerEvent) => {
-		const axis = trackMode(host);
-		const hit = detect({ x, y, host, ignore: items });
-		const node = axis
-			? hit.path[hit.index]
-			: (hit.path
-					.slice(0, hit.index + 1)
-					.find((item) => managed.includes(item)) ??
-				hit.path.find(
-					(item) => item.parentElement === items[0].parentElement,
-				) ??
-				hit.path[hit.index]);
+		const target = pick({ x, y });
 
-		if (!node) {
+		if (!target) {
 			return;
 		}
 
-		const group = trackMembers(host, node);
-		const zone = measureTrack(group).box;
+		const { node, group, zone, tracks } = target;
 		const ctx = region(initial, [...items, ...group]);
 
 		if (!ctx) {
 			return;
 		}
 
-		if (axis) {
-			const change = trackDrop({ ...ctx, items }, { axis, node, x, y });
+		if (tracks) {
+			const change = trackDrop({ ...ctx, items }, { tracks, node, x, y });
 
 			if (!change) {
 				return;

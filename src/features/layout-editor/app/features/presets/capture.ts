@@ -1,7 +1,13 @@
-import type { Layout } from "../arrangement/canvas";
+import type { Layout, Patch } from "../arrangement/canvas";
+import type { Box } from "../snapshot";
 import { locator } from "./locator";
-import type { Preset } from "./manual/list";
 import { matchesScope } from "./scope";
+
+export interface Preset {
+	name: string;
+	pattern: string;
+	entries: { selector: string; patch: Omit<Patch, "box"> & Partial<Box> }[];
+}
 
 interface CaptureOptions {
 	name: string;

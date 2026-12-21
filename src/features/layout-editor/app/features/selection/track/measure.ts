@@ -1,5 +1,5 @@
-import { boxBounds } from "../../arrangement/geometry/bounds";
-import type { Box } from "../../arrangement/geometry/snapshot";
+import { boxBounds } from "../../bounds";
+import type { Box } from "../../snapshot";
 
 interface Track {
 	items: HTMLElement[];

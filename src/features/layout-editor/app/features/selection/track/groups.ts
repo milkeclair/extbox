@@ -1,4 +1,4 @@
-import { visible } from "../../arrangement/flow/visible";
+import { visible } from "../../visible";
 import { groupCells } from "./groupCells";
 import type { Mode } from "./mode";
 

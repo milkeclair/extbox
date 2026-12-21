@@ -1,11 +1,10 @@
-import type { Layout } from "../arrangement/canvas";
 import { trackMembers } from "./track/members";
 import { trackMode } from "./track/mode";
 
 interface Choice {
 	event: PointerEvent;
 	selection: HTMLElement[];
-	layout: Layout;
+	layout: ReadonlyMap<HTMLElement, { group?: string }>;
 	node?: HTMLElement;
 	host: HTMLElement;
 }

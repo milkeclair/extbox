@@ -1,8 +1,8 @@
+import { boxBounds } from "../../bounds";
+import type { Box } from "../../snapshot";
 import type { Layout } from "../canvas";
 import { tileLeaves } from "../flow/arrange";
 import { rectangles } from "../flow/rectangles";
-import { boxBounds } from "../geometry/bounds";
-import type { Box } from "../geometry/snapshot";
 import { paint } from "./paint";
 
 function positions(layout: Layout) {

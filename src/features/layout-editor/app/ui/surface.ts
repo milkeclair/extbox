@@ -1,5 +1,4 @@
 import { createButton } from "@ui/dom/button";
-
 import css from "./surface.css" with { type: "text" };
 
 interface ButtonOptions {

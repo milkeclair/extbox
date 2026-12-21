@@ -1,6 +1,5 @@
-import { boxBounds } from "../geometry/bounds";
-import type { Box } from "../geometry/snapshot";
-
+import { boxBounds } from "../../bounds";
+import type { Box } from "../../snapshot";
 import type { Axis, Tile } from "./arrange";
 
 export interface Branch {

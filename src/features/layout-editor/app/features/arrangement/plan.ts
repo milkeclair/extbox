@@ -1,8 +1,8 @@
+import { boxBounds } from "../bounds";
 import type { Tile } from "./flow/arrange";
 import { minimum } from "./flow/minimum";
 import { rectangles } from "./flow/rectangles";
 import type { region } from "./flow/region";
-import { boxBounds } from "./geometry/bounds";
 
 export type Region = NonNullable<ReturnType<typeof region>>;
 
