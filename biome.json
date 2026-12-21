@@ -1,5 +1,5 @@
 {
-	"extends": ["@milkeclair/for-me/biome"],
+	"extends": ["@milkeclair/forme/biome"],
 	"files": { "includes": ["src/**", "!src/generated", "scripts/**", "*.json"] },
 	"css": { "parser": { "cssModules": true } },
 	"plugins": [

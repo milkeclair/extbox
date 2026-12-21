@@ -11,7 +11,7 @@
       "devDependencies": {
         "@biomejs/biome": "^2.6.11",
         "@biomejs/runtime": "2.6.11",
-        "@milkeclair/for-me": "github:milkeclair/for-me#ec8bbd3aa0ebd7588155f1f819253d888e6ef7cc",
+        "@milkeclair/forme": "0.1.0",
         "@types/bun": "^1.5.0",
         "@types/firefox-webext-browser": "^143.0.1",
         "@types/react": "^19.3.4",
@@ -45,7 +45,7 @@
 
     "@biomejs/runtime": ["@biomejs/runtime@2.6.11", "", { "peerDependencies": { "@biomejs/biome": "^2.6.11" } }, "sha512-SEOb78KvycBSd/IVXe8+tqnTULd7DnhCZCerXQ/PmShK/vSJEpyOLSiwmCNXg7YJXfWlqUppzFq8H++1URIKHQ=="],
 
-    "@milkeclair/for-me": ["@milkeclair/for-me@github:milkeclair/for-me#ec8bbd3", {}, "milkeclair-for-me-ec8bbd3", "sha512-/CCe2kJvBRbayTpO6X+B4g8ywXjXsu+BJpgo872gTVJ9CF5sculhUOvh3SUGcZVwpMNu7LIsfr7W5+3+3pB0dg=="],
+    "@milkeclair/forme": ["@milkeclair/forme@0.1.0", "", { "bin": { "forme": "dist/forme.js" } }, "sha512-JDlPmGRP+4mSbhgocDK0g7IzAtp9BHx9VmZuRtnDbnpUTCpFzBGd466ZrHQQBUoCSx9cSpMB6FhQC3ssuqxylw=="],
 
     "@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
 
