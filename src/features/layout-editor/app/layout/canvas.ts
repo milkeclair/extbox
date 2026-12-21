@@ -72,7 +72,15 @@ export function canvas() {
 	function paint(layout: Layout) {
 		current.restore?.();
 		current.restore = undefined;
-		current.restore = render(layout, positions(layout));
+		const boxes = new Map(
+			[...layout.keys()]
+				.filter((node) => node.isConnected)
+				.map((node) => [node, node.getBoundingClientRect()]),
+		);
+		const targets = positions(layout, boxes);
+		current.restore = render(layout, targets);
+
+		return targets;
 	}
 
 	function apply(
@@ -87,11 +95,17 @@ export function canvas() {
 		const before = changed.map((node) => node.getBoundingClientRect());
 		stop();
 		try {
-			paint(next);
+			const planned = paint(next);
 			const result = targets ? align(next, targets) : next;
 
 			if (result !== next) {
 				paint(result);
+			}
+
+			if (!matches(result, targets ?? planned)) {
+				paint(current.layout);
+
+				return;
 			}
 
 			if (shouldAnimate) {
@@ -119,4 +133,46 @@ export function canvas() {
 			return current.layout;
 		},
 	};
+}
+
+function matches(layout: Layout, targets: Map<HTMLElement, Box>) {
+	const boxes: Box[] = [];
+
+	for (const [node, target] of targets) {
+		if (layout.get(node)?.hidden) {
+			continue;
+		}
+
+		const actual = node.getBoundingClientRect();
+
+		if (!fits(actual, target) || boxes.some((box) => overlaps(actual, box))) {
+			return false;
+		}
+
+		boxes.push(actual);
+	}
+
+	return true;
+}
+
+function fits(actual: Box, target: Box) {
+	return (
+		actual.width > 0 &&
+		actual.height > 0 &&
+		Math.abs(actual.x - target.x) <= 1 &&
+		Math.abs(actual.y - target.y) <= 1 &&
+		Math.abs(actual.width - target.width) <= 1 &&
+		Math.abs(actual.height - target.height) <= 1
+	);
+}
+
+function overlaps(first: Box, second: Box) {
+	return (
+		Math.min(first.x + first.width, second.x + second.width) -
+			Math.max(first.x, second.x) >
+			1 &&
+		Math.min(first.y + first.height, second.y + second.height) -
+			Math.max(first.y, second.y) >
+			1
+	);
 }

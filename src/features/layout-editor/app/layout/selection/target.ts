@@ -1,5 +1,7 @@
 import type { Scope } from "../../editor/ui/mode";
+import { type Box, snapshot } from "../snapshot";
 import { detect } from "./detect";
+import { visible } from "./element/visible";
 import { tracksFor } from "./track/forMode";
 import { measureTrack } from "./track/measure";
 import { trackMembers } from "./track/members";
@@ -11,7 +13,7 @@ interface TargetOptions {
 }
 
 export function dropTarget({ host, items, managed }: TargetOptions) {
-	return ({ x, y }: { x: number; y: number }) => {
+	function pick({ x, y }: { x: number; y: number }) {
 		const tracks = tracksFor(host);
 		const hit = detect({ x, y, host, ignore: items });
 		const node = tracks
@@ -31,6 +33,93 @@ export function dropTarget({ host, items, managed }: TargetOptions) {
 		const group = trackMembers(host, node);
 		const zone = measureTrack(group).box;
 
-		return { node, group, zone, tracks };
-	};
+		return {
+			node,
+			group,
+			zone,
+			tracks,
+			measurement: measure([...items, ...group], managed),
+		};
+	}
+
+	return { pick, resize: () => measure(items, managed) };
 }
+
+function* parents(item: HTMLElement): Generator<HTMLElement> {
+	if (item.parentElement) {
+		yield item.parentElement;
+		yield* parents(item.parentElement);
+	}
+}
+
+function regionRoot(items: HTMLElement[]) {
+	return [...parents(items[0])].find((candidate) =>
+		items.every((item) => candidate.contains(item)),
+	);
+}
+
+function measure(items: HTMLElement[], managed: HTMLElement[]) {
+	const boxes = new Map<HTMLElement, Box>();
+	const paths = new Map<HTMLElement, HTMLElement[]>();
+	const branches = new Map<HTMLElement, HTMLElement[]>();
+	function record(node: HTMLElement) {
+		if (!boxes.has(node)) {
+			boxes.set(node, snapshot(node.getBoundingClientRect()));
+			paths.set(node, [node, ...parents(node)]);
+		}
+	}
+	const first = items[0];
+	const siblings = [
+		first.previousElementSibling,
+		first.nextElementSibling,
+	].filter((node): node is HTMLElement => node instanceof HTMLElement);
+
+	for (const node of [...items, ...managed, ...siblings]) {
+		record(node);
+	}
+
+	function visit(node: HTMLElement) {
+		const children = visible(node);
+		branches.set(node, children);
+
+		for (const child of children) {
+			record(child);
+
+			if (
+				!items.includes(child) &&
+				items.some((item) => child.contains(item))
+			) {
+				visit(child);
+			}
+		}
+	}
+	const root = regionRoot(items);
+
+	if (root && !items.includes(root)) {
+		visit(root);
+	}
+
+	if (first.parentElement && !branches.has(first.parentElement)) {
+		visit(first.parentElement);
+	}
+
+	const lines = first.parentElement
+		? (branches.get(first.parentElement) ?? [])
+		: [];
+	function box(node: HTMLElement) {
+		const rect = boxes.get(node);
+
+		if (!rect) {
+			throw Error("配置の計測対象がありません");
+		}
+
+		return rect;
+	}
+
+	function contains(parent: HTMLElement, node: HTMLElement) {
+		return paths.get(node)?.includes(parent) ?? false;
+	}
+
+	return { box, contains, branches, adjacent: { lines, siblings }, root };
+}
+export type Measurement = ReturnType<typeof measure>;

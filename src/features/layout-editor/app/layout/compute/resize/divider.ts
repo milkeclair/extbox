@@ -1,4 +1,5 @@
 import type { Layout } from "../../canvas";
+import type { Measurement } from "../../selection/target";
 import type { Tracks } from "../collect";
 import { flowMembers } from "../members";
 import { plan } from "../plan";
@@ -7,17 +8,24 @@ import { resize } from "./resize";
 import { trackDivider } from "./track";
 
 interface ResizeOptions {
+	measurement: Measurement;
 	tracks?: Tracks;
 	items: HTMLElement[];
 	layout: Layout;
 	edge: string;
 }
 
-export function divider({ tracks, items, layout, edge }: ResizeOptions) {
+export function divider({
+	measurement,
+	tracks,
+	items,
+	layout,
+	edge,
+}: ResizeOptions) {
 	const [item] = items;
 
 	if (tracks) {
-		const adjust = trackDivider({ items, tracks, layout, edge });
+		const adjust = trackDivider({ measurement, items, tracks, layout, edge });
 
 		if (adjust) {
 			return (delta: { dx: number; dy: number }) => {
@@ -29,7 +37,7 @@ export function divider({ tracks, items, layout, edge }: ResizeOptions) {
 	}
 
 	const ctx = flowMembers(layout).includes(item)
-		? region(layout, [item])
+		? region(layout, { items: [item], measurement })
 		: undefined;
 
 	if (!ctx) {
@@ -37,14 +45,14 @@ export function divider({ tracks, items, layout, edge }: ResizeOptions) {
 	}
 
 	return (delta: { dx: number; dy: number }) => {
-		const tile = resize(ctx.tile, {
+		const tile = resize(ctx.tree.tile, {
 			index: ctx.nodes.indexOf(item),
-			area: ctx.box,
+			area: ctx.tree.box,
 			edge,
 			delta,
 		});
 
-		return tile === ctx.tile
+		return tile === ctx.tree.tile
 			? undefined
 			: (plan({ ...ctx, items }, tile) ?? { result: layout });
 	};

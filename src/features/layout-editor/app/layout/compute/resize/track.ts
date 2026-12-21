@@ -1,36 +1,38 @@
 import type { Layout } from "../../canvas";
-import { visible } from "../../selection/element/visible";
+import type { Measurement } from "../../selection/target";
+
 import { collect, type Tracks } from "../collect";
 import { expand } from "../flow/expand";
 import { region } from "../region";
 import { resize } from "./resize";
 
 interface Divider {
+	measurement: Measurement;
 	items: HTMLElement[];
 	tracks: Tracks;
 	layout: Layout;
 	edge: string;
 }
 
-function adjacentArea({ items, tracks, layout }: Divider, side: string) {
-	const current = region(layout, [items[0]]);
+function adjacentArea(
+	{ measurement, items, tracks, layout }: Divider,
+	side: string,
+) {
+	const current = region(layout, { items: [items[0]], measurement });
 
 	if (current) {
 		return current;
 	}
 
-	const parent = items[0].parentElement;
-
-	if (!parent) {
-		return;
-	}
-
-	const lines = tracks.group(visible(parent));
+	const lines = tracks.group(measurement.adjacent.lines, measurement.box);
 	const index = lines.findIndex((line) => line.items.includes(items[0]));
 	const adjacent = lines[index + ("wn".includes(side) ? -1 : 1)];
 
 	if (adjacent && items.every((item) => lines[index]?.items.includes(item))) {
-		return region(layout, [...items, ...adjacent.items]);
+		return region(layout, {
+			items: [...items, ...adjacent.items],
+			measurement,
+		});
 	}
 }
 
@@ -62,7 +64,7 @@ export function trackDivider(options: Divider) {
 	return (delta: { dx: number; dy: number }) => {
 		const tree = resize(root.tile, {
 			index: selected[0],
-			area: ctx.box,
+			area: ctx.tree.box,
 			edge: side,
 			delta,
 		});

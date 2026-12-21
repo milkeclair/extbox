@@ -7,7 +7,12 @@ import type { region } from "./region";
 export type Region = NonNullable<ReturnType<typeof region>>;
 
 export function plan(ctx: Region, tile: Tile) {
-	const { nodes, layout, box, items } = ctx;
+	const {
+		nodes,
+		layout,
+		tree: { box },
+		items,
+	} = ctx;
 	const positions = new Map(rectangles(tile, box));
 	const boxes = items.flatMap(
 		(item) => positions.get(nodes.indexOf(item)) ?? [],

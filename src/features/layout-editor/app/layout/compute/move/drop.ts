@@ -1,4 +1,5 @@
 import type { Layout } from "../../canvas";
+import type { Measurement } from "../../selection/target";
 import type { Box } from "../../snapshot";
 import type { Tracks } from "../collect";
 import { plan, type Region } from "../plan";
@@ -15,15 +16,18 @@ const labels = {
 	center: "入れ替え",
 };
 
+interface DropTarget {
+	node: HTMLElement;
+	group: HTMLElement[];
+	zone: Box;
+	tracks?: Tracks;
+	measurement: Measurement;
+}
 interface DropOptions {
-	pick: (point: {
-		x: number;
-		y: number;
-	}) =>
-		| { node: HTMLElement; group: HTMLElement[]; zone: Box; tracks?: Tracks }
-		| undefined;
+	target: DropTarget;
 	items: HTMLElement[];
 	initial: Layout;
+	point: { x: number; y: number };
 }
 
 interface BlockTarget {
@@ -35,13 +39,13 @@ interface BlockTarget {
 
 function blockDrop(ctx: Region, options: BlockTarget) {
 	const { items, node, x, y } = options;
-	const side = position(node.getBoundingClientRect(), { x, y });
-	const next = move(ctx.tile, {
+	const side = position(ctx.boxOf(node), { x, y });
+	const next = move(ctx.tree.tile, {
 		source: ctx.nodes.indexOf(items[0]),
 		selected: items.map((item) => ctx.nodes.indexOf(item)),
 		target: ctx.nodes.indexOf(node),
 		position: side,
-		heights: (index) => ctx.nodes[index].getBoundingClientRect().height,
+		heights: (index) => ctx.boxOf(ctx.nodes[index]).height,
 	});
 	const preview =
 		next === undefined ? undefined : plan({ ...ctx, items }, next);
@@ -49,39 +53,39 @@ function blockDrop(ctx: Region, options: BlockTarget) {
 	if (preview) {
 		return {
 			...preview,
-			zone: node.getBoundingClientRect(),
+			zone: ctx.boxOf(node),
 			label: labels[side],
 		};
 	}
 }
 
-export function findDrop({ pick, items, initial }: DropOptions) {
-	return ({ clientX: x, clientY: y }: PointerEvent) => {
-		const target = pick({ x, y });
+export function findDrop({
+	target,
+	items,
+	initial,
+	point: { x, y },
+}: DropOptions) {
+	const { node, group, zone, tracks } = target;
+	const ctx = region(initial, {
+		items: [...items, ...group],
+		measurement: target.measurement,
+	});
 
-		if (!target) {
+	if (!ctx) {
+		return;
+	}
+
+	if (tracks) {
+		const change = trackDrop({ ...ctx, items }, { tracks, node, x, y });
+
+		if (!change) {
 			return;
 		}
 
-		const { node, group, zone, tracks } = target;
-		const ctx = region(initial, [...items, ...group]);
+		const preview = plan({ ...ctx, items }, change.tile);
 
-		if (!ctx) {
-			return;
-		}
+		return preview && { ...preview, zone, label: labels[change.side] };
+	}
 
-		if (tracks) {
-			const change = trackDrop({ ...ctx, items }, { tracks, node, x, y });
-
-			if (!change) {
-				return;
-			}
-
-			const preview = plan({ ...ctx, items }, change.tile);
-
-			return preview && { ...preview, zone, label: labels[change.side] };
-		}
-
-		return blockDrop(ctx, { node, items, x, y });
-	};
+	return blockDrop(ctx, { node, items, x, y });
 }

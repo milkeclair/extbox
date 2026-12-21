@@ -3,5 +3,8 @@ import { visible } from "../element/visible";
 import { groupCells } from "./groupCells";
 
 export function trackGroups(parent: HTMLElement, axis: Mode) {
-	return groupCells(visible(parent), axis);
+	return groupCells(visible(parent), {
+		axis,
+		read: (item) => item.getBoundingClientRect(),
+	});
 }

@@ -1,7 +1,8 @@
 import { boxBounds } from "../../bounds";
 import type { Layout } from "../../canvas";
+import type { Measurement } from "../../selection/target";
 
-import { type Box, snapshot } from "../../snapshot";
+import type { Box } from "../../snapshot";
 import type { Tracks } from "../collect";
 import { divider } from "./divider";
 import { resizeBox } from "./edge";
@@ -34,15 +35,15 @@ function destinations({ boxes, area, target }: Placement) {
 
 interface Changes {
 	initial: Layout;
-	boxes: Map<HTMLElement, Box>;
+	measurement: Pick<Measurement, "box">;
 }
 
-function prepare({ initial, boxes }: Changes) {
+function prepare({ initial, measurement }: Changes) {
 	return function apply(targets: Map<HTMLElement, Box>) {
 		const layout = new Map(initial);
 
 		for (const [node, to] of targets) {
-			const from = boxes.get(node) ?? snapshot(node.getBoundingClientRect());
+			const from = measurement.box(node);
 			place({ layout, node, from, to });
 		}
 
@@ -50,18 +51,9 @@ function prepare({ initial, boxes }: Changes) {
 	};
 }
 
-function measure(items: HTMLElement[], initial: Layout) {
-	const boxes = new Map(
-		items.map((node) => [node, snapshot(node.getBoundingClientRect())]),
-	);
-	const area = boxBounds([...boxes.values()]);
-
-	return { initial, boxes, area };
-}
-
 interface ResizeOptions {
+	measurement: Measurement;
 	items: HTMLElement[];
-	start: Pick<PointerEvent, "clientX" | "clientY">;
 	edge: string;
 	initial: Layout;
 	tracks?: Tracks;
@@ -69,14 +61,16 @@ interface ResizeOptions {
 
 export function resizeDrag({
 	items,
-	start,
+	measurement,
 	edge,
 	initial,
 	tracks,
 }: ResizeOptions) {
-	const { area, boxes } = measure(items, initial);
-	const apply = prepare({ initial, boxes });
+	const boxes = new Map(items.map((item) => [item, measurement.box(item)]));
+	const area = boxBounds([...boxes.values()]);
+	const apply = prepare({ initial, measurement });
 	const boundary = divider({
+		measurement,
 		tracks,
 		items,
 		layout: initial,
@@ -84,19 +78,15 @@ export function resizeDrag({
 	});
 	const resizeNeighbor =
 		!boundary && items.length === 1
-			? neighbor({ edge, item: items[0], layout: initial, box: area })
+			? neighbor({ edge, measurement, layout: initial, box: area })
 			: undefined;
 
-	function move(event: PointerEvent) {
-		const delta = {
-			dx: event.clientX - start.clientX,
-			dy: event.clientY - start.clientY,
-		};
+	function move(delta: { dx: number; dy: number; keepRatio: boolean }) {
 		const target = resizeBox({
 			box: area,
 			edge,
 			delta,
-			keepRatio: event.shiftKey,
+			keepRatio: delta.keepRatio,
 		});
 
 		if (boundary) {

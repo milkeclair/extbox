@@ -20,41 +20,47 @@ function reserve(node: HTMLElement, box: Box) {
 
 export function render(layout: Layout, targets: Map<HTMLElement, Box>) {
 	const cleanups: (() => void)[] = [];
-	const spaces = new Map(
-		[...targets].map(([node, box]) => [node, reserve(node, box)]),
-	);
+	function restore() {
+		for (const undo of cleanups.reverse()) {
+			undo();
+		}
+	}
+	try {
+		const spaces = new Map(
+			[...targets].map(([node, box]) => [node, reserve(node, box)]),
+		);
 
-	for (const [node, patch] of layout) {
-		if (!node.isConnected) {
-			continue;
+		for (const [node, patch] of layout) {
+			if (!node.isConnected) {
+				continue;
+			}
+
+			const box = targets.get(node);
+			const style = box
+				? {
+						hidden: patch.hidden,
+						box: { width: box.width, height: box.height },
+						scroll: patch.scroll ?? true,
+						reserve: spaces.get(node),
+					}
+				: patch;
+			cleanups.push(paint(node, style));
 		}
 
-		const box = targets.get(node);
-		const style = box
-			? {
-					hidden: patch.hidden,
-					box: { width: box.width, height: box.height },
-					scroll: patch.scroll ?? true,
-					reserve: spaces.get(node),
-				}
-			: patch;
-		cleanups.push(paint(node, style));
-	}
+		// flex/grid が寸法を反映した後に実測し、DOM を付け替えずに差分だけ移動する。
+		const shifts = [...targets].map(([node, box]) => {
+			const { x, y } = node.getBoundingClientRect();
 
-	// flex/grid が寸法を反映した後に実測し、DOM を付け替えずに差分だけ移動する。
-	const shifts = [...targets].map(([node, box]) => {
-		const { x, y } = node.getBoundingClientRect();
+			return { node, x: box.x - x, y: box.y - y };
+		});
 
-		return { node, x: box.x - x, y: box.y - y };
-	});
-
-	for (const { node, x, y } of shifts) {
-		cleanups.push(paint(node, { box: { x, y } }));
-	}
-
-	return () => {
-		for (const restore of cleanups.reverse()) {
-			restore();
+		for (const { node, x, y } of shifts) {
+			cleanups.push(paint(node, { box: { x, y } }));
 		}
-	};
+
+		return restore;
+	} catch (error) {
+		restore();
+		throw error;
+	}
 }

@@ -29,24 +29,32 @@ function prepare(options: DragOptions) {
 		edge,
 	} = options;
 	view.stop();
+	const { pick, resize } = dropTarget({
+		host: options.host,
+		items: options.items,
+		managed: flowMembers(view.layout),
+	});
 
 	if (edge) {
-		return resizeDrag({
+		const resizeOp = resizeDrag({
 			items: options.items,
-			start: options.start,
 			edge,
 			initial: view.layout,
+			measurement: resize(),
 			tracks: tracksFor(options.host),
 		});
+
+		return {
+			move: (point: PointerEvent) =>
+				resizeOp.move({
+					dx: point.clientX - options.start.clientX,
+					dy: point.clientY - options.start.clientY,
+					keepRatio: point.shiftKey,
+				}),
+		};
 	}
 
 	const initial = view.layout;
-	const pick = dropTarget({
-		host: options.host,
-		items: options.items,
-		managed: flowMembers(initial),
-	});
-	const locate = findDrop({ items: options.items, pick, initial });
 
 	const cache: {
 		preview?: Preview;
@@ -63,7 +71,10 @@ function prepare(options: DragOptions) {
 			view.apply(initial);
 		}
 
-		const next = locate(event);
+		const point = { x: event.clientX, y: event.clientY };
+		const target = pick(point);
+		const next =
+			target && findDrop({ items: options.items, initial, target, point });
 		cache.preview = next;
 		cache.contains = next && zoneCheck(next.zone, event);
 
@@ -100,13 +111,13 @@ export function drag(options: DragOptions) {
 	} = options;
 	const initial = view.layout;
 	function invalidate() {
-		if ("invalidate" in operation) {
-			operation.invalidate();
-		}
+		operation.invalidate?.();
 	}
 
 	function move(event: PointerEvent): Preview {
 		if (items.some((node) => !node.isConnected)) {
+			view.apply(initial);
+
 			return { result: initial, label: "対象が見つかりません" };
 		}
 

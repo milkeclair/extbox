@@ -1,24 +1,21 @@
 import type { Layout } from "../../canvas";
-import { type Box, snapshot } from "../../snapshot";
+import type { Measurement } from "../../selection/target";
+import type { Box } from "../../snapshot";
 
 const minimumWidth = 88;
 
 interface Options {
 	edge: string;
-	item: HTMLElement;
+	measurement: Pick<Measurement, "box" | "adjacent">;
 	layout: Layout;
 	box: Box;
 }
 
-export function neighbor({ edge, item, layout, box }: Options) {
-	const siblings = [item.previousElementSibling, item.nextElementSibling];
+export function neighbor({ edge, measurement, layout, box }: Options) {
+	const { siblings } = measurement.adjacent;
 
 	for (const node of siblings) {
-		if (!(node instanceof HTMLElement)) {
-			continue;
-		}
-
-		const other = snapshot(node.getBoundingClientRect());
+		const other = measurement.box(node);
 		const overlap =
 			Math.min(box.y + box.height, other.y + other.height) -
 			Math.max(box.y, other.y);
@@ -35,7 +32,12 @@ export function neighbor({ edge, item, layout, box }: Options) {
 
 		return (target: Box) => {
 			const patch = layout.get(node);
-			const limit = patch?.locked ? 0 : Math.max(0, other.width - minimumWidth);
+
+			if (patch?.locked) {
+				return { node, current: box, adjacent: other };
+			}
+
+			const limit = Math.max(0, other.width - minimumWidth);
 			const delta = Math.min(target.width - box.width, limit);
 			const current = {
 				...target,

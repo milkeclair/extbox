@@ -4,7 +4,7 @@ import type { Box } from "../snapshot";
 import { tileLeaves } from "./flow/arrange";
 import { rectangles } from "./flow/rectangles";
 
-export function positions(layout: Layout) {
+export function positions(layout: Layout, boxes: Map<HTMLElement, Box>) {
 	const nodes = [...layout.keys()];
 	const targets = new Map<HTMLElement, Box>();
 
@@ -15,11 +15,11 @@ export function positions(layout: Layout) {
 
 		const members = tileLeaves(flow).map((index) => nodes[index]);
 
-		if (members.some((node) => !node?.isConnected)) {
+		if (members.some((node) => !boxes.has(node))) {
 			continue;
 		}
 
-		const area = boxBounds(members.map((node) => node.getBoundingClientRect()));
+		const area = boxBounds(members.flatMap((node) => boxes.get(node) ?? []));
 		const placements = rectangles(flow, area);
 
 		if (placements.some(([, box]) => box.width < 1 || box.height < 1)) {
