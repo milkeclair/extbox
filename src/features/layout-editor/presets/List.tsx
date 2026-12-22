@@ -97,10 +97,12 @@ export function PresetList({
 	tabId,
 	url,
 	canDelete = false,
+	heading = "プリセット",
 }: {
 	tabId: number | undefined;
 	url: string;
 	canDelete?: boolean;
+	heading?: string;
 }) {
 	const { list, error } = usePresets(new URL(url).origin);
 	const { message, busy, apply, remove } = useActions(tabId, url);
@@ -108,7 +110,7 @@ export function PresetList({
 	return (
 		<div className={styles.group}>
 			<div className={styles.heading}>
-				<strong>プリセット</strong>
+				<strong>{heading}</strong>
 				{tabId !== undefined && (
 					<Button disabled={busy} onClick={() => void apply()}>
 						元に戻す

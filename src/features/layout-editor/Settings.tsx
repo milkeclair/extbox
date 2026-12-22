@@ -4,13 +4,13 @@ import { allowedSites } from "@extension/site/sites";
 import { Button } from "@ui/components/actions/Button";
 import { SettingRow } from "@ui/layouts/row/SettingRow";
 import { useEffect, useState } from "react";
-import { TabPresets } from "./presets/TabPresets";
+import { SavedPresets } from "./presets/SavedPresets";
 import { layoutKeys } from "./storageKeys";
 
 export default function Settings(props: Pick<PanelProps, "disabledHere">) {
 	return (
 		<>
-			<TabPresets disabled={Boolean(props.disabledHere)} />
+			<SavedPresets disabled={Boolean(props.disabledHere)} />
 			<Sites />
 		</>
 	);
