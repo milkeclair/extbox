@@ -27,12 +27,11 @@ interface Options {
 export function connectToolbar({
 	input: { controls, signal },
 	editor,
-	actions,
+	actions: { commit, modify, toggleGroup },
 	display: { select, refresh },
 	session,
 }: Options) {
 	const { ui, items, edits } = editor;
-	const { commit, modify, toggleGroup } = actions;
 
 	for (const name of ["click", "keydown"]) {
 		ui.host.addEventListener(name, session.interrupt, {
@@ -75,7 +74,16 @@ export function connectToolbar({
 					ui.host.inert = false;
 				}
 			},
-			showPresets: () => session.showPresets(ui, commit),
+			showPresets: () =>
+				session.showPresets(ui, (layout) => {
+					if (!editor.view.apply(layout)) {
+						return false;
+					}
+
+					commit(layout);
+
+					return true;
+				}),
 		},
 	});
 	signal.addEventListener("abort", tools.closePanel);

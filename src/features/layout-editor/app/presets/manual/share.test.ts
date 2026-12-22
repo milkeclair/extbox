@@ -50,11 +50,14 @@ test("名前付き配置だけ共有し、既存の端末内の配置と選択�
 
 		const list = await listPresets();
 		expect(list.map((item) => item.name)).toEqual(["ノート", "PC"]);
+		const other = { ...shared, name: "別ページ", pattern: "/other" };
+		await writePresets([other, shared]);
+		expect((await listPresets())[0]).toEqual(other);
 		expect(await restore(() => true)).toEqual(shared);
 
 		await saveLayout(list[1]);
 		expect(await restore(() => true)).toEqual(list[1]);
-		expect(sync[key()]).toEqual([shared]);
+		expect(sync[key()]).toEqual([other, shared]);
 	} finally {
 		for (const { name, descriptor } of original) {
 			if (descriptor) {

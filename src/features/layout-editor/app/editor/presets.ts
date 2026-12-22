@@ -1,6 +1,5 @@
 import type { Layout } from "../layout/canvas";
 import type { capturePreset, Preset } from "../presets/capture";
-import type { matchingPresets } from "../presets/manual/applicable";
 import type { listPresets } from "../presets/manual/list";
 import type { writePresets } from "../presets/manual/save";
 import type { restorePreset } from "../presets/restore";
@@ -9,7 +8,6 @@ import type { Surface } from "./ui/surface";
 
 interface PresetStore {
 	capturePreset: typeof capturePreset;
-	matchingPresets: typeof matchingPresets;
 	listPresets: typeof listPresets;
 	writePresets: typeof writePresets;
 	restorePreset: typeof restorePreset;
@@ -18,14 +16,13 @@ interface PresetStore {
 interface PresetsOptions {
 	ui: Surface;
 	layout: () => Layout;
-	apply: (layout: Layout) => void;
+	apply: (layout: Layout) => boolean;
 	storage: PresetStore;
 }
 
 export async function presets(options: PresetsOptions) {
 	const { ui, layout, apply } = options;
-	const { capturePreset, matchingPresets, listPresets, restorePreset } =
-		options.storage;
+	const { capturePreset, listPresets, restorePreset } = options.storage;
 	const url = location.href;
 	const panel = presetPanel({ ui, submit });
 	const all = await listPresets();
@@ -36,8 +33,6 @@ export async function presets(options: PresetsOptions) {
 	if (!active()) {
 		return;
 	}
-
-	const matching = new Set(matchingPresets(all));
 
 	const update = writer(options, active);
 	function submit(name: string, pattern: string) {
@@ -62,8 +57,9 @@ export async function presets(options: PresetsOptions) {
 				return ui.say("一致する領域が見つかりません");
 			}
 
-			apply(result);
-			ui.say("配置を適用しました");
+			ui.say(
+				apply(result) ? "配置を適用しました" : "現在の画面に配置が収まりません",
+			);
 		} catch {
 			ui.say("保存した配置を読み込めません");
 		}
@@ -73,7 +69,6 @@ export async function presets(options: PresetsOptions) {
 		all.map((preset) => ({
 			name: preset.local ? `${preset.name}（端末内）` : preset.name,
 			pattern: preset.pattern,
-			enabled: matching.has(preset),
 			load: () => load(preset),
 			remove: () => void update({ name: preset.name, local: preset.local }),
 		})),

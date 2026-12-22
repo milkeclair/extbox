@@ -8,7 +8,6 @@ const pathLimit = 256;
 interface Entry {
 	name: string;
 	pattern: string;
-	enabled: boolean;
 	load: () => void;
 	remove: () => void;
 }
@@ -38,13 +37,17 @@ export function presetPanel({ ui, submit }: Options) {
 		}).className = "wide";
 
 		for (const entry of entries) {
+			const row = document.createElement("div");
+			row.className = "wide layerRow";
 			const load = button({
 				label: entry.name,
 				action: entry.load,
-				parent: panel,
+				parent: row,
 			});
-			load.disabled = !entry.enabled;
-			load.title = entry.pattern;
+			const scope = document.createElement("small");
+			scope.textContent = `自動適用: ${entry.pattern}`;
+			load.title = scope.textContent;
+			load.append(scope);
 			button({
 				label: "削除",
 				action: () => {
@@ -52,8 +55,9 @@ export function presetPanel({ ui, submit }: Options) {
 						entry.remove();
 					}
 				},
-				parent: panel,
+				parent: row,
 			});
+			panel.append(row);
 		}
 
 		button({

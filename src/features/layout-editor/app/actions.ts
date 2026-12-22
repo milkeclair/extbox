@@ -17,7 +17,6 @@ import type { Session } from "./start";
 const selection = { choose, range, hoverSelection };
 const storage = {
 	capturePreset,
-	matchingPresets,
 	listPresets,
 	writePresets,
 	restorePreset,

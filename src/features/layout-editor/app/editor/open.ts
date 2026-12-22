@@ -104,7 +104,7 @@ export interface EditorOptions {
 		onClose: (last?: HTMLElement) => void;
 		showPresets: (
 			ui: ReturnType<typeof surface>,
-			apply: (layout: Layout) => void,
+			apply: (layout: Layout) => boolean,
 		) => void;
 	};
 }
