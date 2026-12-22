@@ -1,4 +1,3 @@
-import { Button } from "@ui/components/actions/Button";
 import { createRoot } from "react-dom/client";
 import { useSettings } from "./useSettings";
 import "@ui/styles/reset/base.css";
@@ -29,11 +28,6 @@ function App() {
 				<Popup snapshot={snapshot} run={run} />
 			) : (
 				<Options snapshot={snapshot} run={run} />
-			)}
-			{isPopup && (
-				<Button onClick={() => run(browser.runtime.openOptionsPage())}>
-					設定
-				</Button>
 			)}
 		</main>
 	);

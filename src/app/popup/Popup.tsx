@@ -8,7 +8,9 @@ import { matchesSite } from "@extension/feature/matches";
 import { features } from "@generated/features";
 import { popups } from "@generated/panels";
 import { Button } from "@ui/components/actions/Button";
-import { Fragment, useEffect, useState } from "react";
+import { SearchInput } from "@ui/components/forms/SearchInput";
+import { useEffect, useState } from "react";
+import styles from "./Popup.module.css";
 
 async function activeTabUrl() {
 	const tab = await activeTab();
@@ -24,7 +26,9 @@ async function invoke(
 	await executeAction({ features, feature, url });
 }
 
-export function Popup({ snapshot, run }: SettingsProps) {
+const searchThreshold = 4;
+
+function useAvailable(snapshot: SettingsProps["snapshot"]) {
 	const [url, setUrl] = useState<string>();
 
 	useEffect(() => {
@@ -41,24 +45,49 @@ export function Popup({ snapshot, run }: SettingsProps) {
 		return () => controller.abort();
 	}, []);
 
-	const visible = activeFeatures(features, snapshot).filter(
+	return activeFeatures(features, snapshot).filter(
 		({ id, action, access, commands }) =>
 			(popups[id] ||
 				(action && action.popup !== false) ||
 				(commands && Object.keys(commands).length > 0)) &&
 			matchesSite(access?.matches, url),
 	);
+}
+
+export function Popup({ snapshot, run }: SettingsProps) {
+	const [query, setQuery] = useState("");
+	const available = useAvailable(snapshot);
+	const search =
+		available.length >= searchThreshold ? query.trim().toLowerCase() : "";
+	const visible = available.filter(({ info, action }) =>
+		[info.name, action?.title, ...(info.keywords ?? [])]
+			.join(" ")
+			.toLowerCase()
+			.includes(search),
+	);
 
 	return (
 		<>
-			<h2>アクション</h2>
+			<div className={styles.heading}>
+				<h2>機能</h2>
+				<Button onClick={() => run(browser.runtime.openOptionsPage())}>
+					設定
+				</Button>
+			</div>
+			{available.length >= searchThreshold && (
+				<SearchInput
+					value={query}
+					onChange={(event) => setQuery(event.target.value)}
+				/>
+			)}
+
 			{visible.map((feature) => {
 				const Panel = popups[feature.id];
 
-				return (
-					<Fragment key={feature.id}>
+				const content = (
+					<>
 						{feature.action && feature.action.popup !== false && (
-							<Button onClick={() => run(invoke(feature), "実行しました")}>
+							<Button onClick={() => run(invoke(feature))}>
 								{feature.action.title}
 							</Button>
 						)}
@@ -70,14 +99,25 @@ export function Popup({ snapshot, run }: SettingsProps) {
 							settings={snapshot.settings}
 							run={run}
 						/>
-					</Fragment>
+					</>
+				);
+
+				return visible.length === 1 ? (
+					<section className={styles.panel} key={feature.id}>
+						{content}
+					</section>
+				) : (
+					<details name="features" className={styles.panel} key={feature.id}>
+						<summary>{feature.info.name}</summary>
+						{content}
+					</details>
 				);
 			})}
 			{!visible.length && (
 				<p>
-					{features.length
-						? "設定から使いたい機能を有効にしてください。"
-						: "登録された機能はありません。"}
+					{available.length
+						? "一致する機能はありません"
+						: "このページで使える機能はありません"}
 				</p>
 			)}
 		</>
