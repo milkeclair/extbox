@@ -46,7 +46,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run package
       - run: unzip -t extbox.zip
-      - run: bunx web-ext@10.10.0 lint --self-hosted --source-dir dist
+      - run: bunx web-ext@10.10.0 lint --source-dir dist
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: extbox
