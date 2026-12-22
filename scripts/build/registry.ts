@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
-import { validFeatureId } from "../feature/validateId";
+import { validFeatureId } from "./validateId";
 
 interface RegistryOptions {
 	ids: string[];
