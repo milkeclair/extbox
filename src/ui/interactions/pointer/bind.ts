@@ -5,33 +5,7 @@ interface Handlers {
 }
 
 export function bindPointer(layer: HTMLElement, handlers: Handlers) {
-	const capture: { id?: number; frame?: number } = {};
-
-	function clearFrame() {
-		if (capture.frame !== undefined) {
-			cancelAnimationFrame(capture.frame);
-			capture.frame = undefined;
-		}
-	}
-
-	function end(shouldCancel: boolean) {
-		clearFrame();
-		const { id } = capture;
-
-		if (id === undefined) {
-			return false;
-		}
-
-		capture.id = undefined;
-
-		handlers.finish(shouldCancel ? "cancel" : "commit");
-
-		if (layer.hasPointerCapture(id)) {
-			layer.releasePointerCapture(id);
-		}
-
-		return true;
-	}
+	const { capture, clearFrame, end } = pointerCapture(layer, handlers.finish);
 
 	layer.onpointerdown = (event) => {
 		if (!event.isPrimary || event.button !== 0 || capture.id !== undefined) {
@@ -83,4 +57,36 @@ export function bindPointer(layer: HTMLElement, handlers: Handlers) {
 			return capture.id !== undefined;
 		},
 	};
+}
+
+function pointerCapture(layer: HTMLElement, finish: Handlers["finish"]) {
+	const capture: { id?: number; frame?: number } = {};
+
+	function clearFrame() {
+		if (capture.frame !== undefined) {
+			cancelAnimationFrame(capture.frame);
+			capture.frame = undefined;
+		}
+	}
+
+	function end(shouldCancel: boolean) {
+		clearFrame();
+		const { id } = capture;
+
+		if (id === undefined) {
+			return false;
+		}
+
+		capture.id = undefined;
+
+		finish(shouldCancel ? "cancel" : "commit");
+
+		if (layer.hasPointerCapture(id)) {
+			layer.releasePointerCapture(id);
+		}
+
+		return true;
+	}
+
+	return { capture, clearFrame, end };
 }
