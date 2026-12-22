@@ -6,6 +6,7 @@ import { drag } from "./layout/drag";
 import { hoverSelection } from "./layout/hover";
 import { choose } from "./layout/selection/choose";
 import { range } from "./layout/selection/range";
+import { applyPreset } from "./presets/apply";
 import { saveLayout } from "./presets/automatic/save";
 import { capturePreset } from "./presets/capture";
 import { matchingPresets } from "./presets/manual/applicable";
@@ -97,24 +98,7 @@ async function cycle(options: {
 		return;
 	}
 
-	const layout = restorePreset(preset);
-
-	if (!layout) {
-		return;
-	}
-
-	const editing = session.phase;
-
-	if (!session.view.apply(layout, { shouldAnimate: hasMotion })) {
-		return;
-	}
-
-	if (editing.kind === "editing") {
-		editing.close(false);
-	}
-
-	session.preset = preset;
-	await saveLayout(preset, () => session.preset === preset);
+	await applyPreset(session, { preset, hasMotion });
 }
 
 function toggle(session: Pick<Session, "view" | "preset">, node: HTMLElement) {

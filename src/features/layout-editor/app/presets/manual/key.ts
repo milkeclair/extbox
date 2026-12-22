@@ -1,1 +1,1 @@
-export const key = () => `layout-editor:${location.origin}`;
+export const key = (origin = location.origin) => `layout-editor:${origin}`;

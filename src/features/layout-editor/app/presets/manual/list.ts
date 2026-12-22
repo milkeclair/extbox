@@ -7,8 +7,8 @@ async function read(area: "sync" | "local", id: string): Promise<Preset[]> {
 	return Array.isArray(stored) ? stored : [];
 }
 
-export async function listPresets(): Promise<Preset[]> {
-	const id = key();
+export async function listPresets(origin = location.origin): Promise<Preset[]> {
+	const id = key(origin);
 	const [shared, local] = await Promise.all([
 		read("sync", id),
 		read("local", id),

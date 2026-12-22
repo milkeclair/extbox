@@ -4,6 +4,7 @@ import type { openEditor } from "./editor/open";
 import { canvas, type Layout } from "./layout/canvas";
 import { lifetime } from "./lifetime";
 import type { Preset } from "./presets/capture";
+import { listenPresets } from "./presets/listen";
 import { restorePreset } from "./presets/restore";
 import { retryRestore } from "./presets/retry";
 import { restore } from "./restore";
@@ -167,6 +168,7 @@ export function start(marker: symbol) {
 			resolve(session);
 		}
 	}
+	listenPresets(session, signal);
 	lifetime({ action: (name) => action(session, name), stop, reset, signal });
 	watch({
 		signal,

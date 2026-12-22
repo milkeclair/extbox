@@ -52,14 +52,26 @@ function delayedStorage() {
 
 function setup() {
 	const { local, page, waiting, pending } = delayedStorage();
-	const commands: { send?: (message: unknown) => Promise<boolean> } = {};
+	const handlers = new Set<
+		(message: unknown) => Promise<unknown> | undefined
+	>();
+	function send(message: unknown) {
+		for (const handler of handlers) {
+			const result = handler(message);
+
+			if (result) {
+				return result;
+			}
+		}
+
+		throw Error("受信処理が登録されていません");
+	}
+
 	const selectors: string[] = [];
 	const runtime = {
 		onMessage: {
-			addListener(receive: typeof commands.send) {
-				commands.send = receive;
-			},
-			removeListener() {},
+			addListener: handlers.add.bind(handlers),
+			removeListener: handlers.delete.bind(handlers),
 		},
 	};
 	const storage = {
@@ -87,18 +99,12 @@ function setup() {
 		cleanup();
 	}
 
-	return { stop, commands, selectors, waiting, pending };
+	return { stop, send, selectors, waiting, pending };
 }
 test("次の配置の読取中にリセットしたら、遅れて届いた配置を解決しない", async () => {
-	const { stop, commands, selectors, waiting, pending } = setup();
+	const { stop, send, selectors, waiting, pending } = setup();
 	try {
 		start(Symbol());
-		const send = commands.send;
-
-		if (!send) {
-			throw Error("受信処理が登録されていません");
-		}
-
 		const next = { id: "layout-editor", action: "next" };
 		const load = send(next);
 		await waiting.promise;
@@ -107,6 +113,30 @@ test("次の配置の読取中にリセットしたら、遅れて届いた配�
 		await load;
 		expect(selectors).toEqual([]);
 		await send(next);
+		expect(selectors).toEqual(["#video"]);
+	} finally {
+		stop();
+	}
+});
+
+test("配置名と保存元を区別し、遷移後のページには適用しない", async () => {
+	const { stop, send, selectors, pending } = setup();
+	try {
+		start(Symbol());
+		pending.resolve();
+		const choice = {
+			id: "layout-editor",
+			url: location.href,
+			preset: { name: "配置", local: true },
+		};
+		expect(
+			await send({ ...choice, url: "https://example.com/another" }),
+		).toContain("ページが変わりました");
+		expect(
+			await send({ ...choice, preset: { name: "配置", local: false } }),
+		).toContain("保存した配置が見つかりません");
+		expect(selectors).toEqual([]);
+		expect(await send(choice)).toContain("一致する領域");
 		expect(selectors).toEqual(["#video"]);
 	} finally {
 		stop();
