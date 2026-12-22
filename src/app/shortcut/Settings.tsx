@@ -8,31 +8,46 @@ import { shortcutFromEvent } from "@extension/shortcut/fromEvent";
 import { ShortcutInput } from "@ui/components/forms/Shortcut";
 import styles from "./Settings.module.css";
 
-interface Props {
+export function CommandSettings({
+	feature,
+	settings,
+	run,
+}: {
 	feature: Feature;
 	settings: Preferences;
 	run: (task: Promise<unknown>) => void;
-}
-
-export function CommandSettings({ feature, settings, run }: Props) {
+}) {
 	const isMac = navigator.platform.startsWith("Mac");
 
-	return featureCommands(feature).map(({ setting, command }) => {
-		const value = settings[setting];
-		const label = `${command.title}のショートカット`;
+	const commands = featureCommands(feature);
 
-		return (
-			<div className={styles.command} key={setting}>
-				<strong>{label}</strong>
-				<ShortcutInput
-					label={label}
-					value={typeof value === "string" ? formatShortcut(value, isMac) : ""}
-					parse={(event) => shortcutFromEvent({ event, isMac })}
-					onChange={(shortcut) =>
-						run(saveShortcut({ settings, key: setting, value: shortcut }))
-					}
-				/>
-			</div>
-		);
-	});
+	if (!commands.length) {
+		return null;
+	}
+
+	return (
+		<details className={styles.group}>
+			<summary>ショートカット</summary>
+			{commands.map(({ setting, command }) => {
+				const value = settings[setting];
+				const label = `${command.title}のショートカット`;
+
+				return (
+					<div className={styles.command} key={setting}>
+						<span>{command.title}</span>
+						<ShortcutInput
+							label={label}
+							value={
+								typeof value === "string" ? formatShortcut(value, isMac) : ""
+							}
+							parse={(event) => shortcutFromEvent({ event, isMac })}
+							onChange={(shortcut) =>
+								run(saveShortcut({ settings, key: setting, value: shortcut }))
+							}
+						/>
+					</div>
+				);
+			})}
+		</details>
+	);
 }

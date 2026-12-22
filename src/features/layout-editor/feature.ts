@@ -6,8 +6,7 @@ const send = (action: string) => dispatchPageAction("layout-editor", action);
 export default defineFeature({
 	info: {
 		name: "レイアウト編集",
-		description:
-			"ブロックをドラッグして入れ替え、枠を引いてサイズを調整します。",
+		description: "ページ内の配置とサイズを変更します。",
 		keywords: ["配置", "チャット", "コメント", "入れ替え"],
 	},
 	settings: { motion: true },

@@ -35,8 +35,6 @@ export function FeatureSettings({
 
 			{Panel && <Panel feature={feature} settings={settings} run={run} />}
 
-			<CommandSettings feature={feature} settings={settings} run={run} />
-
 			<SwitchRow
 				label="この端末でのみ停止"
 				ariaLabel={`${name}をこの端末でのみ停止`}
@@ -45,6 +43,7 @@ export function FeatureSettings({
 					run(setLocallyDisabled({ features, id, isDisabled: value }))
 				}
 			/>
+			<CommandSettings feature={feature} settings={settings} run={run} />
 		</>
 	);
 }

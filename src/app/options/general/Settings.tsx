@@ -15,7 +15,7 @@ export function GeneralSettings({
 			<Card>
 				<SyncedSwitch
 					name="menus"
-					label="対応するアクションを右クリックメニューに表示"
+					label="右クリックメニューに表示"
 					checked={hasMenus}
 					run={run}
 				/>

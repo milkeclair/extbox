@@ -63,3 +63,10 @@
 .toggle:checked:before {
 	transform: translateX(16px);
 }
+.row > div {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.row > button {
+	flex: none;
+}

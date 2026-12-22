@@ -1,13 +1,21 @@
+.group {
+	border-top: 1px solid var(--line);
+	font-size: 14px;
+}
+.group summary {
+	padding: 14px 0;
+	cursor: pointer;
+	color: var(--accent);
+	font-weight: 550;
+}
 .command {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	flex-wrap: wrap;
-	gap: 8px;
-	padding: 12px 0;
-	border-top: 1px solid var(--line);
+	gap: 6px;
+	padding-bottom: 14px;
 }
-.command strong {
-	font-size: 14px;
-	font-weight: 550;
+.command span {
+	overflow-wrap: anywhere;
 }

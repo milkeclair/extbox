@@ -6,6 +6,7 @@ import type { Preferences } from "@extension/settings/feature/values";
 import { features } from "@generated/features";
 import { Card } from "@ui/layouts/card/Card";
 import { SwitchRow } from "@ui/layouts/row/SwitchRow";
+import styles from "./Card.module.css";
 import { FeatureSettings } from "./Settings";
 
 export interface FeatureCardProps {
@@ -30,13 +31,19 @@ export function FeatureCard(props: FeatureCardProps) {
 
 	return (
 		<Card>
-			<SwitchRow
-				label={feature.info.name}
-				detail={feature.info.description}
-				checked={enabled}
-				onChange={handleToggle}
-			/>
-			{enabled && <FeatureSettings {...props} />}
+			<div className={styles.heading}>
+				<SwitchRow
+					label={feature.info.name}
+					detail={feature.info.description}
+					checked={enabled}
+					onChange={handleToggle}
+				/>
+			</div>
+			{enabled && (
+				<div className={styles.settings}>
+					<FeatureSettings {...props} />
+				</div>
+			)}
 		</Card>
 	);
 }
