@@ -1,1 +1,5 @@
-export const keys = { disabled: "disabled", theme: "theme" } as const;
+export const keys = {
+	disabled: "disabled",
+	theme: "theme",
+	order: "@order",
+} as const;
