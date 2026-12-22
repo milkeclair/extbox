@@ -3,13 +3,14 @@ import type { SettingsProps } from "@app/useSettings";
 import { activeFeatures } from "@extension/feature/active";
 import type { Feature } from "@extension/feature/define";
 import { saveTheme } from "@extension/theme/save";
-import { features } from "@generated/features";
+import { Button } from "@ui/components/actions/Button";
 import { SearchInput } from "@ui/components/forms/SearchInput";
 import { ThemeToggle } from "@ui/components/theme/Toggle";
 import { useState } from "react";
 import { BackupSettings } from "./backup/Settings";
 import { FeatureCard } from "./features/Card";
 import { GeneralSettings } from "./general/Settings";
+import { OrderEditor } from "./order/Editor";
 
 function matchesQuery(feature: Pick<Feature, "id" | "info">, query: string) {
 	const {
@@ -24,30 +25,59 @@ function matchesQuery(feature: Pick<Feature, "id" | "info">, query: string) {
 }
 
 export function Options({ snapshot, run }: SettingsProps) {
+	const [editing, setEditing] = useState(false);
 	const [query, setQuery] = useState("");
-	const search = query.trim().toLowerCase();
-	const visible = features.filter((feature) => matchesQuery(feature, search));
+
+	if (editing) {
+		return (
+			<OrderEditor
+				initial={snapshot.ordered}
+				close={() => setEditing(false)}
+				run={run}
+			/>
+		);
+	}
 
 	return (
 		<>
 			<div className={styles.heading}>
 				<h2>機能</h2>
 				<p>
-					{activeFeatures(features, snapshot).length} / {features.length} 有効
+					{activeFeatures(snapshot.ordered, snapshot).length} /{" "}
+					{snapshot.ordered.length} 有効
 				</p>
+				{snapshot.ordered.length > 1 && (
+					<Button onClick={() => setEditing(true)}>並べ替え</Button>
+				)}
 				<ThemeToggle
 					value={snapshot.theme}
 					onChange={(theme) => run(saveTheme(theme))}
 				/>
 			</div>
-
-			{features.length > 0 && (
+			{snapshot.ordered.length > 0 && (
 				<SearchInput
 					value={query}
 					onChange={(event) => setQuery(event.target.value)}
 				/>
 			)}
+			<FeatureList snapshot={snapshot} run={run} query={query} />
+			<GeneralSettings hasMenus={snapshot.settings.menus === true} run={run} />
+			<BackupSettings run={run} />
+		</>
+	);
+}
 
+function FeatureList({
+	snapshot,
+	run,
+	query,
+}: SettingsProps & { query: string }) {
+	const features = snapshot.ordered;
+	const search = query.trim().toLowerCase();
+	const visible = features.filter((feature) => matchesQuery(feature, search));
+
+	return (
+		<>
 			{!visible.length && (
 				<p>
 					{features.length
@@ -65,9 +95,6 @@ export function Options({ snapshot, run }: SettingsProps) {
 					run={run}
 				/>
 			))}
-
-			<GeneralSettings hasMenus={snapshot.settings.menus === true} run={run} />
-			<BackupSettings run={run} />
 		</>
 	);
 }
