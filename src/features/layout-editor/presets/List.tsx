@@ -57,9 +57,6 @@ export function PresetList({ tabId, url }: { tabId: number; url: string }) {
 			: null;
 		try {
 			await sendToTab(tabId, { id: layoutKeys.id, url, preset });
-			setMessage(
-				item ? `「${item.name}」を適用しました` : "元の配置に戻しました",
-			);
 		} catch (reason) {
 			setMessage(
 				reason instanceof Error
@@ -94,7 +91,7 @@ export function PresetList({ tabId, url }: { tabId: number; url: string }) {
 					))}
 				</ul>
 			)}
-			{message && <p role="status">{message}</p>}
+			{message && <p role="alert">{message}</p>}
 		</div>
 	);
 }
