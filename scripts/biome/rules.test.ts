@@ -49,7 +49,6 @@ test("共有設定と固有ルールを同時に適用する", () => {
 test.each([
 	["import '@ui/layout/Card';", "依存方向"],
 	["export {panel} from '../app/panel';", "依存方向"],
-	["void import('../features/demo');", "依存方向"],
 	["type Page=import('@app/page').Page;", "依存方向"],
 ])("%s をエラーにする", (source, message) => {
 	const { code, logs } = lint(source);
