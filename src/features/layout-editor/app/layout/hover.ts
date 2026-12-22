@@ -34,16 +34,9 @@ export function hoverSelection(host: Scope, layout: () => Layout) {
 			hover.index = index;
 		} else {
 			hover.chosen = undefined;
-			const members = flowMembers(layout());
-			const managed = hit.path.findIndex((node) => members.includes(node));
 
-			if (
-				!axis &&
-				managed >= 0 &&
-				managed <= hit.index &&
-				hit.index - managed < visibleLevels
-			) {
-				hover.index = managed;
+			if (!axis) {
+				hover.index = managedIndex(hit, layout());
 			}
 		}
 
@@ -111,4 +104,19 @@ function highlight({
 	}
 
 	return { items, target: measureTrack(trackMembers(host, node)).box };
+}
+
+function managedIndex(hit: ReturnType<typeof detect>, layout: Layout) {
+	const members = flowMembers(layout);
+	const managed = hit.path.findIndex((node) => members.includes(node));
+
+	if (
+		managed >= 0 &&
+		managed <= hit.index &&
+		hit.index - managed < visibleLevels
+	) {
+		return managed;
+	}
+
+	return hit.index;
 }

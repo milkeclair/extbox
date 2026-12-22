@@ -126,7 +126,21 @@ function start(options: Options, group: Group & { close: () => void }) {
 	bindScroll(signal, refresh);
 	window.addEventListener("resize", refresh, { signal });
 	window.addEventListener("blur", () => input.end(true), { signal });
-	surface.onkeydown = (event) => {
+	surface.onkeydown = similarKeys(input, close);
+	signal.addEventListener("abort", () => {
+		observer.disconnect();
+		input.end(true);
+		remove();
+		ui.overlay.layer.focus({ preventScroll: true });
+	});
+	refresh();
+}
+
+function similarKeys(
+	input: Pick<ReturnType<typeof bindDrag>, "end">,
+	close: () => void,
+) {
+	return (event: KeyboardEvent) => {
 		if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") {
 			close();
 
@@ -141,11 +155,4 @@ function start(options: Options, group: Group & { close: () => void }) {
 			}
 		}
 	};
-	signal.addEventListener("abort", () => {
-		observer.disconnect();
-		input.end(true);
-		remove();
-		ui.overlay.layer.focus({ preventScroll: true });
-	});
-	refresh();
 }

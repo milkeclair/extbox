@@ -63,28 +63,7 @@ export function connectToolbar({
 			preview: editor.view.preview,
 		}),
 		history: { undo: () => navigate("undo"), redo: () => navigate("redo") },
-		session: {
-			finish: session.finish,
-			reset: () => commit(new Map()),
-			save: async () => {
-				ui.host.inert = true;
-				try {
-					await session.save?.(edits.current);
-				} finally {
-					ui.host.inert = false;
-				}
-			},
-			showPresets: () =>
-				session.showPresets(ui, (layout) => {
-					if (!editor.view.apply(layout)) {
-						return false;
-					}
-
-					commit(layout);
-
-					return true;
-				}),
-		},
+		session: toolbarSession({ editor, session, commit }),
 	});
 	signal.addEventListener("abort", tools.closePanel);
 	events({
@@ -179,4 +158,38 @@ function events(options: Events) {
 		},
 		{ signal },
 	);
+}
+
+function toolbarSession({
+	editor,
+	session,
+	commit,
+}: Pick<Options["actions"], "commit"> & {
+	editor: Pick<Options["editor"], "ui" | "edits" | "view">;
+	session: Pick<Options["session"], "finish" | "save" | "showPresets">;
+}) {
+	const { ui, edits } = editor;
+
+	return {
+		finish: session.finish,
+		reset: () => commit(new Map()),
+		save: async () => {
+			ui.host.inert = true;
+			try {
+				await session.save?.(edits.current);
+			} finally {
+				ui.host.inert = false;
+			}
+		},
+		showPresets: () =>
+			session.showPresets(ui, (layout) => {
+				if (!editor.view.apply(layout)) {
+					return false;
+				}
+
+				commit(layout);
+
+				return true;
+			}),
+	};
 }

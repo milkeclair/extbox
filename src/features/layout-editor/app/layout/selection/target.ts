@@ -69,10 +69,7 @@ function measure(items: HTMLElement[], managed: HTMLElement[]) {
 		}
 	}
 	const first = items[0];
-	const siblings = [
-		first.previousElementSibling,
-		first.nextElementSibling,
-	].filter((node): node is HTMLElement => node instanceof HTMLElement);
+	const siblings = adjacentNodes(first);
 
 	for (const node of [...items, ...managed, ...siblings]) {
 		record(node);
@@ -126,3 +123,9 @@ export type Measurement = ReturnType<typeof measure>;
 
 type PickTarget = ReturnType<typeof dropTarget>["pick"];
 export type DropTarget = NonNullable<ReturnType<PickTarget>>;
+
+function adjacentNodes(first: HTMLElement) {
+	return [first.previousElementSibling, first.nextElementSibling].filter(
+		(node): node is HTMLElement => node instanceof HTMLElement,
+	);
+}

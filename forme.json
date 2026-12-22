@@ -19,13 +19,19 @@
 		],
 		"modules": {
 			"groups": [
+				"src",
+				"src/app",
+				"src/app/options",
+				"src/extension",
+				"src/extension/settings",
+				"src/extension/shortcut",
 				"src/features",
+				"src/ui",
 				"src/ui/components",
 				"src/ui/interactions",
 				"src/ui/layouts",
-				"src/web/dom",
-
-				"src/extension/shortcut"
+				"src/web",
+				"src/web/dom"
 			]
 		}
 	}

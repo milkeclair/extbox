@@ -35,27 +35,12 @@ interface ResizeOptions {
 	tracks?: Tracks;
 }
 
-export function resizeDrag({
-	items,
-	measurement,
-	edge,
-	initial,
-	tracks,
-}: ResizeOptions) {
+export function resizeDrag(options: ResizeOptions) {
+	const { items, measurement, edge, initial } = options;
 	const boxes = new Map(items.map((item) => [item, measurement.box(item)]));
 	const area = boxBounds([...boxes.values()]);
 	const apply = prepare({ initial, measurement });
-	const boundary = divider({
-		measurement,
-		tracks,
-		items,
-		layout: initial,
-		edge,
-	});
-	const resizeNeighbor =
-		!boundary && items.length === 1
-			? neighbor({ edge, measurement, layout: initial, box: area })
-			: undefined;
+	const { boundary, resizeNeighbor } = resizeLimits(options, area);
 
 	function move(delta: { dx: number; dy: number; keepRatio: boolean }) {
 		const target = resizeBox({
@@ -103,4 +88,23 @@ export function resizeDrag({
 	}
 
 	return { move };
+}
+
+function resizeLimits(
+	{ measurement, tracks, items, initial, edge }: ResizeOptions,
+	area: Box,
+) {
+	const boundary = divider({
+		measurement,
+		tracks,
+		items,
+		layout: initial,
+		edge,
+	});
+	const resizeNeighbor =
+		!boundary && items.length === 1
+			? neighbor({ edge, measurement, layout: initial, box: area })
+			: undefined;
+
+	return { boundary, resizeNeighbor };
 }
