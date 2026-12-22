@@ -13,10 +13,8 @@
 	font-size: 14px;
 }
 .heading button {
-	padding: 4px 0;
-	border: none;
+	border-color: transparent;
 	background: none;
-	font-size: var(--small);
 }
 .list {
 	padding: 0;
@@ -48,7 +46,6 @@
 .list button + button {
 	width: auto;
 	flex: none;
-	font-size: var(--small);
 	color: var(--muted);
 }
 .list button:disabled {

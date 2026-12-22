@@ -15,8 +15,6 @@
 }
 .input button {
 	white-space: nowrap;
-	padding: 6px 8px;
-	font-size: var(--small);
 }
 .input button:disabled {
 	opacity: 0.5;
