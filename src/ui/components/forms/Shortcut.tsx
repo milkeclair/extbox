@@ -37,7 +37,7 @@ export function ShortcutInput({
 		const shortcut = parse(event);
 
 		if (!shortcut) {
-			return setHint("修飾キーと英数字などを押してください");
+			return setHint("使用できないキー");
 		}
 
 		onChange(shortcut);
@@ -51,7 +51,7 @@ export function ShortcutInput({
 				aria-label={label}
 				value={hint || value}
 				placeholder="未設定"
-				onFocus={() => setHint("キーを押してください")}
+				onFocus={() => setHint("キーを入力")}
 				onBlur={() => setHint("")}
 				onKeyDown={capture}
 			/>

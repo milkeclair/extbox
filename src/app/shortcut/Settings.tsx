@@ -29,12 +29,17 @@ export function CommandSettings({
 		<details className={styles.group}>
 			<summary>ショートカット</summary>
 			{commands.map(({ setting, command }) => {
-				const value = settings[setting];
+				const value = settings[setting] ?? command.shortcut;
 				const label = `${command.title}のショートカット`;
 
 				return (
 					<div className={styles.command} key={setting}>
-						<span>{command.title}</span>
+						<span>
+							{command.title}
+							{command.shortcut && (
+								<small>既定 {formatShortcut(command.shortcut, isMac)}</small>
+							)}
+						</span>
 						<ShortcutInput
 							label={label}
 							value={

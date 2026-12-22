@@ -9,13 +9,17 @@
 	font-weight: 550;
 }
 .command {
-	display: flex;
+	display: grid;
+	grid-template-columns: minmax(8em, 1fr) minmax(0, 18em);
 	align-items: center;
-	justify-content: space-between;
-	flex-wrap: wrap;
 	gap: 6px;
-	padding-bottom: 14px;
+	padding-bottom: 10px;
 }
 .command span {
 	overflow-wrap: anywhere;
+}
+.command small {
+	display: block;
+	font-size: var(--small);
+	color: var(--muted);
 }

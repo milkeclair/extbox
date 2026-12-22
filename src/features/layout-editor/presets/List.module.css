@@ -22,7 +22,7 @@
 	padding: 0;
 	margin: 0;
 	list-style: none;
-	max-height: 200px;
+	max-height: 168px;
 	overflow: auto;
 	background: var(--background);
 	border: 1px solid var(--line);
