@@ -15,10 +15,9 @@ echo fixture > extbox-0.1.0.xpi
 echo source > extbox-0.1.0-source.zip
 bash "$scripts/../distribution/generate.sh" 0.1.0
 
-if [[ "$scenario" == updates ]]; then
+if [[ "$scenario" == checksums ]]; then
   sha256sum -c SHA256SUMS >/dev/null
-  hash=$(sha256sum extbox-0.1.0.xpi | cut -d' ' -f1)
-  jq -e --arg hash "sha256:$hash" '.addons.test.updates[0].update_hash == $hash' updates.json >/dev/null
+  [[ $(wc -l < SHA256SUMS) -eq 2 ]]
   exit 0
 fi
 
@@ -27,7 +26,7 @@ verify_status=$3
 published=false
 
 if [[ "$scenario" == changed ]]; then
-  echo changed >> updates.json
+  echo changed >> extbox-0.1.0.xpi
 fi
 
 git() { echo test; }
@@ -42,7 +41,7 @@ gh() {
       if [[ "$published" == true ]]; then
         echo "$published_release"
       else
-        sha256sum extbox-0.1.0.xpi extbox-0.1.0-source.zip updates.json SHA256SUMS |
+        sha256sum extbox-0.1.0.xpi extbox-0.1.0-source.zip SHA256SUMS |
           jq -Rn --arg scenario "$scenario" '{
           draft: true, target_commitish: "test", tag_name: "v0.1.0",
           assets: [inputs | split("  ") | {name: .[1], state: "uploaded", digest: ("sha256:" + .[0])}]

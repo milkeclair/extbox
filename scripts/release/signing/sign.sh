@@ -9,7 +9,6 @@ source_zip="extbox-$version-source.zip"
 
 # 各 CLI にはその操作で使う認証情報だけを渡す。
 export -n GH_TOKEN WEB_EXT_API_KEY WEB_EXT_API_SECRET
-: "${GITHUB_OUTPUT:?Missing step output}"
 : "${GH_TOKEN:?Missing GitHub token}"
 : "${WEB_EXT_API_KEY:?Missing AMO issuer}"
 : "${WEB_EXT_API_SECRET:?Missing AMO secret}"
@@ -33,12 +32,9 @@ GH_TOKEN="$GH_TOKEN" gh release upload "$tag" signing-pending.txt >/dev/null 2>&
   stop "Cannot reserve the draft. Check its state before retrying."
 
 if ! WEB_EXT_API_KEY="$WEB_EXT_API_KEY" WEB_EXT_API_SECRET="$WEB_EXT_API_SECRET" \
-    bunx --no-install web-ext@10.10.0 sign --channel unlisted --source-dir "$workspace/input" \
-      --upload-source-code "$source_zip" --artifacts-dir "$workspace/signed" --approval-timeout 1800000 \
+    bunx --no-install web-ext@10.10.0 sign --channel listed --source-dir "$workspace/input" \
+      --amo-metadata scripts/release/amo/listing.json --upload-source-code "$source_zip" \
+      --artifacts-dir "$workspace/signed" --approval-timeout 0 \
       >/dev/null 2>&1; then
   stop "Signing or source submission unconfirmed. Check AMO before retrying. Draft remains blocked."
 fi
-
-# 署名とソース提出が成功した実行だけが次のステップに出力先を渡す。
-echo "signed=$workspace/signed" >> "$GITHUB_OUTPUT"
-trap - EXIT

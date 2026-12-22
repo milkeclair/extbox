@@ -43,6 +43,27 @@ case "${0##*/}" in
     esac
     exit 0
     ;;
+  curl)
+    [[ -z "${GH_TOKEN:-}${WEB_EXT_API_KEY:-}${WEB_EXT_API_SECRET:-}" ]] || { touch exposure; exit 1; }
+    url="https://addons.mozilla.org/firefox/downloads/file/1/extbox.xpi"
+    if [[ "$*" == *" --output signed/extbox.xpi $url" ]]; then
+      cp approved.xpi signed/extbox.xpi
+      if [[ "$SCENARIO" == wrong_hash ]]; then echo changed >> signed/extbox.xpi; fi
+      if [[ "$SCENARIO" == multiple ]]; then cp approved.xpi signed/second.xpi; fi
+      exit 0
+    fi
+    [[ "$*" == *"https://addons.mozilla.org/api/v5/addons/addon/sample%40example.org/versions/0.1.0/" ]]
+    version=0.1.0 channel=listed status=public
+    case "$SCENARIO" in
+      no_xpi) exit 22 ;;
+      pending) status=unreviewed ;;
+      wrong_version) version=0.1.1 ;;
+      wrong_channel) channel=unlisted ;;
+    esac
+    digest=$(sha256sum approved.xpi | cut -d' ' -f1)
+    printf '{"version":"%s","channel":"%s","file":{"status":"%s","url":"%s","hash":"sha256:%s"}}\n' "$version" "$channel" "$status" "$url" "$digest"
+    exit 0
+    ;;
   bunx) ;;
   *) exit 1 ;;
 esac
@@ -59,21 +80,23 @@ fi
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --source-dir) input=$2; shift ;;
-    --artifacts-dir) output=$2; shift ;;
+    --amo-metadata) metadata=$2; shift ;;
+    --approval-timeout) timeout=$2; shift ;;
     --upload-source-code) source_zip=$2; shift ;;
     --channel) channel=$2; shift ;;
   esac
   shift
 done
 
-[[ "$channel" == unlisted && -s "$source_zip" ]] || exit 1
+[[ "$channel" == listed && -s "$source_zip" && "$metadata" == scripts/release/amo/listing.json && "$timeout" == 0 ]] || exit 1
 echo upload >> attempts
 echo "private-output-$WEB_EXT_API_KEY"
 
 if [[ "$SCENARIO" == no_xpi ]]; then exit 0; fi
 
 echo uploaded > "$input/.amo-upload-uuid"
-mkdir -p "$output" "$input/META-INF"
+output="$PWD"
+mkdir -p "$input/META-INF"
 cd "$input"
 echo fixture > META-INF/mozilla.rsa
 echo fixture > META-INF/mozilla.sf
@@ -91,13 +114,10 @@ fi
 if [[ "$SCENARIO" == changed ]]; then
   echo changed > manifest.json
 fi
-zip -q "$output/test.xpi" *.* META-INF/*
+zip -q "$output/approved.xpi" *.* META-INF/*
 
 # XPI が残っていても、コマンドが失敗したら保存してはいけない。
 if [[ "$SCENARIO" == sign_failed ]]; then
   echo "private-output-$WEB_EXT_API_SECRET" >&2
   exit 1
-fi
-if [[ "$SCENARIO" == multiple ]]; then
-  cp "$output/test.xpi" "$output/second.xpi"
 fi

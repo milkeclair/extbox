@@ -27,11 +27,11 @@ function publish({
 	};
 }
 
-test("更新情報の XPI ハッシュと配布用チェックサムが実ファイルに一致する", () => {
+test("XPI と審査用ソースのチェックサムが実ファイルに一致する", () => {
 	const result = Bun.spawnSync([
 		"bash",
 		"scripts/release/publish/publish.test.sh",
-		"updates",
+		"checksums",
 	]);
 	expect(result.exitCode).toBe(0);
 });
