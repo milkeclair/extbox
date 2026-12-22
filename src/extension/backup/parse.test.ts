@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { defaultSettings } from "@extension/settings/defaults";
+import { keys } from "@extension/settings/keys";
 import { parseBackup } from "./parse";
 
 test("バックアップからテーマと設定を復元する", () => {
@@ -31,4 +32,14 @@ test("不明な形式のバックアップを保存前に拒否する", () => {
 			defaultSettings([]),
 		),
 	).toThrow();
+});
+
+test("バックアップの表示順を復元し、順序のない設定は登録順で開く", () => {
+	const defaults = defaultSettings([]);
+	const read = (settings: Record<string, string>) =>
+		parseBackup({ version: 1, theme: "light", settings }, defaults).settings[
+			keys.order
+		];
+	expect(read({ [keys.order]: "beta,alpha" })).toBe("beta,alpha");
+	expect(read({})).toBe("");
 });
