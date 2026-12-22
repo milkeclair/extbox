@@ -48,6 +48,14 @@ function independent(node: HTMLElement) {
 }
 
 export function elementCandidates(path: HTMLElement[]) {
+	const link = path.findIndex((node) =>
+		node.matches(":is(nav, [role=navigation]) :is(a[href], [role=link])"),
+	);
+
+	if (link >= 0) {
+		return { path, index: link };
+	}
+
 	const block = path.findIndex(independent);
 	const panel = path.findIndex(
 		(node) =>
