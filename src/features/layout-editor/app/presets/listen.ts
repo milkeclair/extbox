@@ -1,6 +1,8 @@
 import { layoutKeys } from "../../storageKeys";
 import type { Session } from "../start";
 import { applyPreset } from "./apply";
+import { followPreset } from "./follow";
+import { key } from "./manual/key";
 import { listPresets } from "./manual/list";
 
 interface Choice {
@@ -75,8 +77,19 @@ export function listenPresets(session: Session, signal: AbortSignal) {
 		}
 	}
 
+	function changed(
+		changes: Record<string, { newValue?: unknown }>,
+		area: string,
+	) {
+		if (area === "sync" && changes[key()]) {
+			followPreset(session, changes[key()].newValue);
+		}
+	}
+
 	browser.runtime.onMessage.addListener(receive);
-	signal.addEventListener("abort", () =>
-		browser.runtime.onMessage.removeListener(receive),
-	);
+	browser.storage.onChanged.addListener(changed);
+	signal.addEventListener("abort", () => {
+		browser.runtime.onMessage.removeListener(receive);
+		browser.storage.onChanged.removeListener(changed);
+	});
 }
