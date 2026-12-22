@@ -15,17 +15,14 @@ interface Entry {
 
 interface Options {
 	ui: Surface;
-	isSynced: boolean;
 	submit: (name: string, pattern: string) => void;
 }
 
-export function presetPanel({ ui, isSynced, submit }: Options) {
+export function presetPanel({ ui, submit }: Options) {
 	const { panel, button } = ui;
 	panel.replaceChildren();
 	const heading = document.createElement("strong");
-	heading.textContent = isSynced
-		? "このサイトの配置 · 同期"
-		: "このサイトの配置 · 端末内";
+	heading.textContent = "このサイトの配置";
 	panel.append(heading);
 
 	function show(entries: Entry[]) {
@@ -35,7 +32,7 @@ export function presetPanel({ ui, isSynced, submit }: Options) {
 
 		const { name, path } = fields(panel);
 		button({
-			label: "配置を保存",
+			label: "Firefox Sync に保存",
 			action: () => submit(name.value, path.value),
 			parent: panel,
 		}).className = "wide";

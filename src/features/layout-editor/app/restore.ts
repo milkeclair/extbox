@@ -7,9 +7,8 @@ import { listPresets } from "./presets/manual/list";
 
 export async function restore(valid: () => boolean) {
 	const { id, sites } = layoutKeys;
-	const syncKey = layoutKeys.sync(location.origin);
 	const [local, settings] = await Promise.all([
-		browser.storage.local.get([syncKey, sites, keys.disabled]),
+		browser.storage.local.get([sites, keys.disabled]),
 		browser.storage.sync.get(id),
 	]);
 	const allowed = local[sites];
@@ -30,7 +29,7 @@ export async function restore(valid: () => boolean) {
 		return saved;
 	}
 
-	const list = await listPresets(local[syncKey] === true);
+	const list = await listPresets();
 
 	if (valid()) {
 		return matchingPresets(list)[0];

@@ -1,11 +1,11 @@
 import { sitePattern } from "@extension/site/pattern";
 import { layoutKeys } from "../../../storageKeys";
 import type { Layout } from "../../layout/canvas";
-import { capturePreset } from "../capture";
+import { capturePreset, type Preset } from "../capture";
 import { key } from "./key";
 
 // 自動保存は端末内に限定し、名前付きプリセットの順序と同期先を変えない。
-export async function saveLayout(layout: Layout, valid = () => true) {
+export async function saveLayout(layout: Layout | Preset, valid = () => true) {
 	const url = location.href;
 	const target = key();
 	const pattern = sitePattern(location);
@@ -19,6 +19,12 @@ export async function saveLayout(layout: Layout, valid = () => true) {
 		!Array.isArray(sites) ||
 		!sites.includes(pattern)
 	) {
+		return;
+	}
+
+	if ("name" in layout) {
+		await browser.storage.local.set({ [target]: layout });
+
 		return;
 	}
 

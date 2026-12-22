@@ -19,17 +19,16 @@ interface PresetsOptions {
 	ui: Surface;
 	layout: () => Layout;
 	apply: (layout: Layout) => void;
-	isSynced: boolean;
 	storage: PresetStore;
 }
 
 export async function presets(options: PresetsOptions) {
-	const { ui, layout, apply, isSynced } = options;
+	const { ui, layout, apply } = options;
 	const { capturePreset, matchingPresets, listPresets, restorePreset } =
 		options.storage;
 	const url = location.href;
-	const panel = presetPanel({ ui, isSynced, submit });
-	const all = await listPresets(isSynced);
+	const panel = presetPanel({ ui, submit });
+	const all = await listPresets();
 	function active() {
 		return ui.host.isConnected && panel.active() && url === location.href;
 	}
@@ -49,7 +48,7 @@ export async function presets(options: PresetsOptions) {
 				return ui.say("今回のみの領域はプリセットに保存できません");
 			}
 
-			void update(preset.name, preset);
+			void update({ name: preset.name, preset });
 		} catch (error) {
 			ui.say(String(error));
 		}
@@ -72,30 +71,36 @@ export async function presets(options: PresetsOptions) {
 
 	panel.show(
 		all.map((preset) => ({
-			name: preset.name,
+			name: preset.local ? `${preset.name}（端末内）` : preset.name,
 			pattern: preset.pattern,
 			enabled: matching.has(preset),
 			load: () => load(preset),
-			remove: () => void update(preset.name),
+			remove: () => void update({ name: preset.name, local: preset.local }),
 		})),
 	);
+}
+
+interface Change {
+	name: string;
+	preset?: Preset;
+	local?: boolean;
 }
 
 function writer(options: PresetsOptions, active: () => boolean) {
 	const { ui } = options;
 
-	return async function update(name: string, preset?: Preset) {
+	return async function update(change: Change) {
 		if (ui.panel.inert || !active()) {
 			return;
 		}
 
 		ui.panel.inert = true;
 		try {
-			if (!(await store({ name, preset, active, options }))) {
+			if (!(await store({ change, active, storage: options.storage }))) {
 				return;
 			}
 
-			ui.say("保存しました。自動復元はポップアップで有効にできます");
+			ui.say(change.preset ? "保存しました" : "削除しました");
 			await presets(options);
 		} catch {
 			if (!active()) {
@@ -114,33 +119,32 @@ function overwrite(preset: Preset | undefined, isExisting: boolean) {
 }
 
 async function store({
-	name,
-	preset,
+	change: { name, preset, local },
 	active,
-	options,
+	storage: { listPresets, writePresets },
 }: {
-	name: string;
-	preset?: Preset;
+	change: Change;
 	active: () => boolean;
-	options: Pick<PresetsOptions, "storage" | "isSynced">;
+	storage: Pick<PresetStore, "listPresets" | "writePresets">;
 }) {
-	const {
-		isSynced,
-		storage: { listPresets, writePresets },
-	} = options;
-	const latest = await listPresets(isSynced);
+	const latest = await listPresets();
 
 	if (!active()) {
 		return;
 	}
 
-	const others = latest.filter((entry) => entry.name !== name);
+	const others = latest.filter(
+		(entry) => entry.name !== name || entry.local !== local,
+	);
 
 	if (!overwrite(preset, others.length !== latest.length)) {
 		return;
 	}
 
-	await writePresets(preset ? [preset, ...others] : others, isSynced);
+	await writePresets(
+		preset ? [preset, ...others] : others,
+		local ? "local" : "sync",
+	);
 
 	if (!active()) {
 		return;

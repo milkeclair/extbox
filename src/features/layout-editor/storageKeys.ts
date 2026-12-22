@@ -6,6 +6,4 @@ export const layoutKeys = {
 	id,
 	sites: siteKey(id),
 	motion: featureKey(id, "motion"),
-
-	sync: (origin: string) => `${id}:sync:${origin}`,
 };

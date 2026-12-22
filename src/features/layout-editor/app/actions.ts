@@ -23,22 +23,7 @@ const storage = {
 	restorePreset,
 };
 
-type Preferences = Awaited<ReturnType<typeof preferences>>;
-
-async function preferences() {
-	const syncKey = layoutKeys.sync(location.origin);
-	const [local, sync] = await Promise.all([
-		browser.storage.local.get(syncKey),
-		browser.storage.sync.get(layoutKeys.motion),
-	]);
-
-	return {
-		isSynced: local[syncKey] === true,
-		hasMotion: sync[layoutKeys.motion] !== false,
-	};
-}
-
-function edit(session: Session, { isSynced, hasMotion }: Preferences) {
+function edit(session: Session, hasMotion: boolean) {
 	const { view } = session;
 	const baseline = view.layout;
 	const close = openEditor({
@@ -82,7 +67,6 @@ function edit(session: Session, { isSynced, hasMotion }: Preferences) {
 					ui,
 					layout: () => view.layout,
 					apply,
-					isSynced,
 					storage,
 				}).catch(() => ui.say("配置を読み込めません")),
 		},
@@ -93,17 +77,21 @@ function edit(session: Session, { isSynced, hasMotion }: Preferences) {
 async function cycle(options: {
 	session: Session;
 	valid: () => boolean;
-	settings: Preferences;
+	hasMotion: boolean;
 }) {
-	const { session, valid, settings } = options;
-	const all = await listPresets(settings.isSynced);
+	const { session, valid, hasMotion } = options;
+	const all = await listPresets();
 
 	if (!valid()) {
 		return;
 	}
 
 	const list = matchingPresets(all);
-	const index = list.findIndex((item) => item.name === session.preset?.name);
+	const index = list.findIndex(
+		(item) =>
+			item.name === session.preset?.name &&
+			item.local === session.preset?.local,
+	);
 	const preset = list[(index + 1) % list.length];
 
 	if (!preset) {
@@ -118,7 +106,7 @@ async function cycle(options: {
 
 	const editing = session.phase;
 
-	if (!session.view.apply(layout, { shouldAnimate: settings.hasMotion })) {
+	if (!session.view.apply(layout, { shouldAnimate: hasMotion })) {
 		return;
 	}
 
@@ -127,6 +115,7 @@ async function cycle(options: {
 	}
 
 	session.preset = preset;
+	await saveLayout(preset, () => session.preset === preset);
 }
 
 function toggle(session: Pick<Session, "view" | "preset">, node: HTMLElement) {
@@ -184,15 +173,16 @@ export async function action(session: Session, name: string) {
 
 async function run(session: Session, name: "edit" | "next") {
 	const valid = session.requests.request();
-	const settings = await preferences();
+	const settings = await browser.storage.sync.get(layoutKeys.motion);
+	const hasMotion = settings[layoutKeys.motion] !== false;
 
 	if (!valid()) {
 		return;
 	}
 
 	if (name === "edit") {
-		return edit(session, settings);
+		return edit(session, hasMotion);
 	}
 
-	await cycle({ session, valid, settings });
+	await cycle({ session, valid, hasMotion });
 }

@@ -3,7 +3,7 @@ import type { Patch } from "../layout/canvas";
 import type { Tile } from "../layout/compute/flow/arrange";
 import type { Preset } from "./capture";
 
-export function restorePreset(preset: Preset) {
+export function restorePreset(preset: Pick<Preset, "entries">) {
 	const layout = new Map<HTMLElement, Patch>();
 
 	if (!Array.isArray(preset.entries) || !preset.entries.length) {

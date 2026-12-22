@@ -1,10 +1,22 @@
 import type { Preset } from "../capture";
 import { key } from "./key";
 
-export async function listPresets(isSynced: boolean): Promise<Preset[]> {
-	const storage = isSynced ? browser.storage.sync : browser.storage.local;
-	const stored = await storage.get(key());
-	const presets: unknown = stored[key()];
+async function read(area: "sync" | "local", id: string): Promise<Preset[]> {
+	const stored: unknown = (await browser.storage[area].get(id))[id];
 
-	return Array.isArray(presets) ? presets : [];
+	return Array.isArray(stored) ? stored : [];
+}
+
+export async function listPresets(): Promise<Preset[]> {
+	const id = key();
+	const [shared, local] = await Promise.all([
+		read("sync", id),
+		read("local", id),
+	]);
+
+	// 過去に端末内だけに保存した配置は、明示的に保存し直すまで共有しない。
+	return [
+		...shared,
+		...local.map((preset) => ({ ...preset, local: true as const })),
+	];
 }
