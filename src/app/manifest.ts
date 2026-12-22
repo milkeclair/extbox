@@ -6,7 +6,13 @@ export function createManifest(
 	features: Feature[],
 ): browser._manifest.WebExtensionManifest {
 	const origins = [
-		...new Set(features.flatMap((feature) => feature.access?.matches ?? [])),
+		...new Set(
+			features.flatMap(({ access }) =>
+				access?.onDemand
+					? ["https://*/*", "http://*/*"]
+					: (access?.matches ?? []),
+			),
+		),
 	];
 	const resources = [];
 	const commands: Record<string, { description: string }> = {};

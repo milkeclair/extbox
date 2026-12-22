@@ -23,6 +23,7 @@ export interface Feature<T extends Preferences = Preferences> {
 	id: string;
 	info: FeatureInfo;
 	access?: {
+		onDemand?: boolean;
 		matches?: string[];
 		permissions?: browser._manifest.OptionalPermission[];
 	};

@@ -13,6 +13,7 @@
 			"scripts/biome/{components,imports,storageKeys}.ts",
 			"src/core/page/mount.ts",
 			"src/core/page/define.ts",
+			"src/core/page/dispatch.ts",
 			"src/core/feature/define.ts",
 			"src/ui/feature/panel.ts"
 		],
