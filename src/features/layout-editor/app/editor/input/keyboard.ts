@@ -6,9 +6,17 @@ interface KeyActions {
 	hide: () => void;
 }
 
-export function bindKeyboard(host: HTMLElement, actions: KeyActions) {
-	host.addEventListener("keydown", (event) => {
+export function bindKeyboard(shadow: Node, actions: KeyActions) {
+	shadow.addEventListener("keydown", (event) => {
+		if (!(event instanceof KeyboardEvent)) {
+			return;
+		}
+
 		event.stopPropagation();
+
+		if (event.isComposing) {
+			return;
+		}
 
 		if (event.key === "Escape") {
 			event.preventDefault();
@@ -17,11 +25,10 @@ export function bindKeyboard(host: HTMLElement, actions: KeyActions) {
 			return;
 		}
 
-		const field = event.composedPath()[0];
+		const field = event.target;
 
 		if (
 			actions.busy() ||
-			event.isComposing ||
 			field instanceof HTMLInputElement ||
 			field instanceof HTMLSelectElement ||
 			field instanceof HTMLTextAreaElement ||

@@ -153,7 +153,7 @@ function events(options: Events) {
 	} = options;
 	const { layer } = ui.overlay;
 	const { shortcuts } = options;
-	bindKeyboard(ui.host, {
+	bindKeyboard(ui.panel.getRootNode(), {
 		busy: () => controls.busy,
 		escape: () => dismiss(ui, options.escape),
 		history: shortcuts.navigate,
