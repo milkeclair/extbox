@@ -1,3 +1,4 @@
+import { orderedFeatures } from "@app/features/ordered";
 import { hasPermissions } from "@extension/permission/has";
 import { disabledIds } from "@extension/settings/device/disabled";
 import { readSyncedSettings } from "@extension/settings/sync/read";
@@ -26,7 +27,13 @@ async function loadSettings() {
 		loadPermissions(),
 	]);
 
-	return { settings, disabled, theme, grants };
+	return {
+		settings,
+		disabled,
+		theme,
+		grants,
+		ordered: orderedFeatures(features, settings),
+	};
 }
 
 type SettingsSnapshot = Awaited<ReturnType<typeof loadSettings>>;

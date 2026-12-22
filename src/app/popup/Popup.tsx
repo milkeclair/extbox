@@ -45,7 +45,7 @@ function useAvailable(snapshot: SettingsProps["snapshot"]) {
 		return () => controller.abort();
 	}, []);
 
-	return activeFeatures(features, snapshot).filter(
+	return activeFeatures(snapshot.ordered, snapshot).filter(
 		({ id, action, access, commands }) =>
 			(popups[id] ||
 				(action && action.popup !== false) ||
