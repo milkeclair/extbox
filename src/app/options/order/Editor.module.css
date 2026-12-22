@@ -1,0 +1,74 @@
+.editor {
+	display: grid;
+	gap: var(--gap);
+}
+.tools,
+.list li {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+.tools h2,
+.name {
+	margin-right: auto;
+}
+.list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--surface);
+}
+.list li {
+	position: relative;
+	padding: 12px 16px;
+	cursor: grab;
+}
+.list li + li {
+	border-top: 1px solid var(--line);
+}
+.grip {
+	width: 12px;
+	height: 18px;
+	background:
+		radial-gradient(circle, currentColor 1.3px, transparent 1.5px) 0 0 / 6px 6px;
+	color: var(--muted);
+	flex: none;
+	margin-right: 6px;
+}
+.name {
+	font-size: 14px;
+	font-weight: 550;
+	overflow-wrap: anywhere;
+}
+.list button {
+	flex: none;
+	width: 32px;
+	padding: 0;
+	font-size: 16px;
+}
+.list button:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+.before::before,
+.after::after {
+	content: "";
+	position: absolute;
+	inset-inline: 8px;
+	height: 3px;
+	background: var(--accent);
+	border-radius: var(--radius);
+	pointer-events: none;
+}
+.before::before {
+	top: -2px;
+}
+.after::after {
+	bottom: -2px;
+}
+.tools button:last-child {
+	background: var(--accent);
+	color: var(--background);
+}
