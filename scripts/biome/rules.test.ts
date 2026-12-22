@@ -40,9 +40,9 @@ function lint(source: string, file = "src/core/example.ts") {
 
 test("共有設定と固有ルールを同時に適用する", () => {
 	const { logs } = lint(
-		'import "@ui/layout/Card"; export const getActiveTabUrl = true;',
+		'import "@ui/layout/Card"; export const enabled = true;',
 	);
-	expect(logs).toContain("3単語");
+	expect(logs).toContain("naming/booleanPrefix");
 	expect(logs).toContain("依存方向");
 });
 
