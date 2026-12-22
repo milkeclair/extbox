@@ -30,8 +30,10 @@ export function bindDrag(
 		close: () => void;
 		refresh: () => void;
 	},
-	{ view, commit, gesture, change, excluded }: Controls,
+	controls: Controls,
 ) {
+	const { view, commit, gesture } = controls;
+
 	return bindPointer(surface, {
 		start(event) {
 			const { node, edge } = hit(event.target) ?? {};
@@ -43,16 +45,7 @@ export function bindDrag(
 			}
 
 			if (event.shiftKey) {
-				if (excluded.has(node)) {
-					excluded.delete(node);
-				} else {
-					excluded.add(node);
-				}
-
-				if (gesture.width) {
-					commit(change(gesture.width));
-				}
-
+				toggleExcluded(node, controls);
 				refresh();
 
 				return false;
@@ -73,28 +66,8 @@ export function bindDrag(
 			return true;
 		},
 		move(event) {
-			const drag = gesture.drag;
-
-			if (!drag) {
+			if (!resize(event.clientX, controls)) {
 				return;
-			}
-
-			const width = Math.max(
-				minWidth,
-				Math.round(drag.width + (event.clientX - drag.x) * drag.direction),
-			);
-
-			if (
-				width === gesture.width ||
-				(event.clientX === drag.x && gesture.width === drag.previous)
-			) {
-				return;
-			}
-
-			const before = gesture.width;
-
-			if (!view.apply(change(width))) {
-				gesture.width = before;
 			}
 
 			refresh();
@@ -113,4 +86,47 @@ export function bindDrag(
 			refresh();
 		},
 	});
+}
+
+function toggleExcluded(
+	node: HTMLElement,
+	{ excluded, gesture, commit, change }: Controls,
+) {
+	if (excluded.has(node)) {
+		excluded.delete(node);
+	} else {
+		excluded.add(node);
+	}
+
+	if (gesture.width) {
+		commit(change(gesture.width));
+	}
+}
+
+function resize(x: number, { gesture, view, change }: Controls) {
+	const drag = gesture.drag;
+
+	if (!drag) {
+		return;
+	}
+
+	const width = Math.max(
+		minWidth,
+		Math.round(drag.width + (x - drag.x) * drag.direction),
+	);
+
+	if (
+		width === gesture.width ||
+		(x === drag.x && gesture.width === drag.previous)
+	) {
+		return;
+	}
+
+	const before = gesture.width;
+
+	if (!view.apply(change(width))) {
+		gesture.width = before;
+	}
+
+	return true;
 }

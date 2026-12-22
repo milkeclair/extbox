@@ -25,25 +25,10 @@ async function activeSite() {
 }
 
 function useSite() {
-	const [site, setSite] = useState<Awaited<ReturnType<typeof activeSite>>>();
 	const [enabled, setEnabled] = useState(false);
 	const [message, setMessage] = useState("");
 
-	useEffect(() => {
-		async function load() {
-			const current = await activeSite();
-
-			if (!current) {
-				setMessage("Webページで利用できます");
-
-				return;
-			}
-
-			setSite(current);
-		}
-
-		void load().catch(() => setMessage("サイトを確認できません"));
-	}, []);
+	const site = useActiveSite(setMessage);
 
 	useEffect(() => {
 		if (!site) {
@@ -113,4 +98,26 @@ export default function Popup() {
 			{message && <p role="alert">{message}</p>}
 		</>
 	);
+}
+
+function useActiveSite(setMessage: (message: string) => void) {
+	const [site, setSite] = useState<Awaited<ReturnType<typeof activeSite>>>();
+
+	useEffect(() => {
+		async function load() {
+			const current = await activeSite();
+
+			if (!current) {
+				setMessage("Webページで利用できます");
+
+				return;
+			}
+
+			setSite(current);
+		}
+
+		void load().catch(() => setMessage("サイトを確認できません"));
+	}, [setMessage]);
+
+	return site;
 }
