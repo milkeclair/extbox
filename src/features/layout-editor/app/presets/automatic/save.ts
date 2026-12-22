@@ -2,6 +2,7 @@ import { sitePattern } from "@extension/site/pattern";
 import { layoutKeys } from "../../../storageKeys";
 import type { Layout } from "../../layout/canvas";
 import { capturePreset, type Preset } from "../capture";
+import { presetId } from "../manual/identity";
 import { key } from "./key";
 
 // 自動保存は端末内に限定し、名前付きプリセットの順序と同期先を変えない。
@@ -23,7 +24,11 @@ export async function saveLayout(layout: Layout | Preset, valid = () => true) {
 	}
 
 	if ("name" in layout) {
-		await browser.storage.local.set({ [target]: layout });
+		const selection = presetId(layout);
+
+		await browser.storage.local.set({
+			[target]: selection ? { selection } : layout,
+		});
 
 		return;
 	}

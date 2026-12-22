@@ -5,6 +5,7 @@ import { savedEntries } from "./entries";
 import { identify } from "./identify";
 
 export interface Preset {
+	id?: string;
 	local?: true;
 	name: string;
 	pattern: string;

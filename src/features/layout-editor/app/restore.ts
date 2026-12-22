@@ -5,6 +5,7 @@ import { key as automaticKey } from "./presets/automatic/key";
 import type { Preset } from "./presets/capture";
 import { matchingPresets } from "./presets/manual/applicable";
 import { combinePresets } from "./presets/manual/combine";
+import { presetId } from "./presets/manual/identity";
 import { key as manualKey } from "./presets/manual/key";
 
 export async function restore(valid: () => boolean) {
@@ -28,7 +29,18 @@ export async function restore(valid: () => boolean) {
 		return;
 	}
 
-	const saved: Preset | undefined = local[last];
+	const saved: Preset | { selection: string } | undefined = local[last];
+	const list = combinePresets(sync[named], local[named]);
 
-	return saved ?? matchingPresets(combinePresets(sync[named], local[named]))[0];
+	if (!saved) {
+		return matchingPresets(list)[0];
+	}
+
+	if ("selection" in saved) {
+		return list.find((item) => presetId(item) === saved.selection);
+	}
+
+	const previous = presetId(saved);
+
+	return previous ? list.find((item) => presetId(item) === previous) : saved;
 }

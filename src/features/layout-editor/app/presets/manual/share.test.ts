@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { layoutKeys } from "../../../storageKeys";
 import { restore } from "../../restore";
+import { key as lastKey } from "../automatic/key";
 import { saveLayout } from "../automatic/save";
 import { key } from "./key";
 import { listPresets } from "./list";
@@ -90,6 +91,60 @@ test("設定で指定したサイト・保存元の配置だけを削除する",
 		await removePreset(origin, { name: shared.name, local: true });
 		expect(local[id]).toBeUndefined();
 		expect(local[key()]).toBeDefined();
+	} finally {
+		cleanup(original);
+	}
+});
+
+test("他端末が同じ配置を更新したら選択を維持し、別の配置の更新には追従しない", async () => {
+	const { shared, original } = setup();
+	try {
+		await writePresets([shared]);
+		await saveLayout(shared);
+
+		const updated = {
+			...shared,
+			entries: [{ selector: "#side", patch: { hidden: true } }],
+		};
+		await writePresets([{ ...shared, name: "別の配置" }, updated]);
+		expect(await restore(() => true)).toEqual(updated);
+
+		await removePreset(location.origin, shared);
+		expect(await restore(() => true)).toBeUndefined();
+	} finally {
+		cleanup(original);
+	}
+});
+
+test("選択は ID で記録し、同名の別プリセットへは切り替えない", async () => {
+	const { local, sync, shared, original } = setup();
+	try {
+		const selected = { ...shared, id: "first" };
+		await saveLayout(selected);
+		expect(local[lastKey()]).toEqual({ selection: "sync:first" });
+
+		const renamed = { ...selected, name: "新しい名前" };
+		sync[key()] = [{ ...shared, id: "second" }, renamed];
+		expect(await restore(() => true)).toEqual(renamed);
+
+		sync[key()] = [{ ...shared, id: "second" }];
+		expect(await restore(() => true)).toBeUndefined();
+	} finally {
+		cleanup(original);
+	}
+});
+
+test("旧形式の名前付きコピーは最新版を参照し、個別編集の自動保存はそのまま復元する", async () => {
+	const { local, sync, shared, original } = setup();
+	try {
+		const updated = { ...shared, pattern: "/watch" };
+		local[lastKey()] = shared;
+		sync[key()] = [updated];
+		expect(await restore(() => true)).toEqual(updated);
+
+		const automatic = { ...shared, name: "自動保存" };
+		local[lastKey()] = automatic;
+		expect(await restore(() => true)).toEqual(automatic);
 	} finally {
 		cleanup(original);
 	}
