@@ -5,6 +5,7 @@ import { canvas, type Layout } from "./layout/canvas";
 import { lifetime } from "./lifetime";
 import type { Preset } from "./presets/capture";
 import { restorePreset } from "./presets/restore";
+import { retryRestore } from "./presets/retry";
 import { restore } from "./restore";
 
 type Phase =
@@ -32,10 +33,8 @@ function resolve(session: Pick<Session, "phase" | "view" | "preset">) {
 	try {
 		const result = restorePreset(session.preset);
 
-		if (result) {
-			if (!session.view.apply(result)) {
-				session.preset = undefined;
-			}
+		if (result && !session.view.apply(result)) {
+			session.preset = undefined;
 		}
 	} catch {
 		session.preset = undefined;
@@ -51,7 +50,15 @@ async function load(session: Session) {
 	}
 
 	session.preset = preset;
-	resolve(session);
+	retryRestore(() => {
+		if (!valid() || !session.preset || session.view.layout.size) {
+			return true;
+		}
+
+		resolve(session);
+
+		return !session.preset || session.view.layout.size > 0;
+	});
 }
 
 function fullscreen(session: Session) {

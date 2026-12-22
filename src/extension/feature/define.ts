@@ -24,6 +24,7 @@ export interface Feature<T extends Preferences = Preferences> {
 	info: FeatureInfo;
 	access?: {
 		onDemand?: boolean;
+		runAt?: browser.extensionTypes.RunAt;
 		matches?: string[];
 		permissions?: browser._manifest.OptionalPermission[];
 	};
