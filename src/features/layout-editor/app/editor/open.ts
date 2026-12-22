@@ -27,7 +27,6 @@ interface Editor {
 	view: ReturnType<typeof canvas>;
 	edits: ReturnType<typeof history<HTMLElement>>;
 	items: HTMLElement[];
-	last?: HTMLElement;
 }
 
 interface SelectionOptions {
@@ -101,7 +100,7 @@ export interface EditorOptions {
 		interrupt: () => void;
 
 		save?: (layout: Layout) => Promise<void>;
-		onClose: (last?: HTMLElement) => void;
+		onClose: () => void;
 		showPresets: (
 			ui: ReturnType<typeof surface>,
 			apply: (layout: Layout) => boolean,
@@ -147,10 +146,6 @@ export function openEditor(options: EditorOptions) {
 
 	function select(nodes: HTMLElement[]) {
 		updateSelection({ editor, tools, nodes });
-
-		if (items[0]) {
-			editor.last = items[0];
-		}
 	}
 
 	function refresh() {
@@ -178,7 +173,7 @@ export function openEditor(options: EditorOptions) {
 			previous.focus({ preventScroll: true });
 		}
 
-		callbacks.onClose(shouldCancel ? undefined : editor.last);
+		callbacks.onClose();
 	}
 	refresh();
 

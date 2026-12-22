@@ -13,14 +13,8 @@ export async function applyPreset(
 		return "一致する領域が見つかりません";
 	}
 
-	const editing = session.phase;
-
 	if (!session.view.apply(layout, { shouldAnimate: hasMotion })) {
 		return "現在の画面に配置が収まりません";
-	}
-
-	if (editing.kind === "editing") {
-		editing.close(false);
 	}
 
 	session.preset = preset;

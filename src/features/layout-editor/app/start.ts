@@ -17,7 +17,6 @@ type Phase =
 export interface Session {
 	phase: Phase;
 	view: ReturnType<typeof canvas>;
-	last?: HTMLElement;
 	preset?: Preset;
 	requests: {
 		request: () => () => boolean;
@@ -116,7 +115,6 @@ function createSession(signal: AbortSignal) {
 		}
 
 		session.preset = undefined;
-		session.last = undefined;
 		session.phase = document.fullscreenElement
 			? { kind: "fullscreen", paused: new Map() }
 			: { kind: "viewing" };

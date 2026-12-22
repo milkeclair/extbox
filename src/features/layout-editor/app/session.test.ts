@@ -101,18 +101,22 @@ function setup() {
 
 	return { stop, send, selectors, waiting, pending };
 }
-test("次の配置の読取中にリセットしたら、遅れて届いた配置を解決しない", async () => {
+test("指定した配置の読取中にリセットしたら、遅れて届いた配置を解決しない", async () => {
 	const { stop, send, selectors, waiting, pending } = setup();
 	try {
 		start(Symbol());
-		const next = { id: "layout-editor", action: "next" };
-		const load = send(next);
+		const choice = {
+			id: "layout-editor",
+			url: location.href,
+			preset: { name: "配置", local: true },
+		};
+		const load = send(choice);
 		await waiting.promise;
-		await send({ ...next, action: "reset" });
+		await send({ id: "layout-editor", action: "reset" });
 		pending.resolve();
 		await load;
 		expect(selectors).toEqual([]);
-		await send(next);
+		await send(choice);
 		expect(selectors).toEqual(["#video"]);
 	} finally {
 		stop();

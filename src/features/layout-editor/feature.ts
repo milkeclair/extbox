@@ -13,11 +13,6 @@ export default defineFeature({
 	access: { onDemand: true, runAt: "document_start" },
 	action: { title: "レイアウトを編集", command: true, run: () => send("edit") },
 	commands: {
-		next: { title: "次のレイアウト", run: () => send("next") },
 		reset: { title: "元の配置に戻す", run: () => send("reset") },
-		toggle: {
-			title: "最後に選んだ領域を表示・非表示",
-			run: () => send("toggle"),
-		},
 	},
 });
