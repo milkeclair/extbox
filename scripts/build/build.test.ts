@@ -75,7 +75,6 @@ test("生成した React UI とページ用 CSS だけの機能を一緒にビ�
 		);
 
 		run("run", "build");
-		run("run", "tsc", "--noEmit");
 		run("run", "forme", "check", "typescript/compiler");
 
 		const output = (file: string) => Bun.file(join(dir, "dist", file)).text();

@@ -84,21 +84,15 @@ function dependency(node: JsAstNode, filePath: string) {
 }
 
 export const imports = defineRule({
-	query: ast("JS_MODULE_SOURCE", "JS_IMPORT_CALL_EXPRESSION", "TS_IMPORT_TYPE"),
+	query: ast("JS_MODULE_SOURCE", "TS_IMPORT_TYPE"),
 	run(node, context) {
 		if (node.kind === "JS_MODULE_SOURCE") {
 			dependency(node, context.filePath);
-		} else if (node.kind === "TS_IMPORT_TYPE") {
+		} else {
 			const argument = node.arguments?.argument;
 
 			if (argument) {
 				dependency(argument, context.filePath);
-			}
-		} else {
-			const target = node.arguments?.args[0];
-
-			if (target?.kind === "JS_STRING_LITERAL_EXPRESSION") {
-				dependency(target, context.filePath);
 			}
 		}
 	},
