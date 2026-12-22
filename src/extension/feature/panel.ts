@@ -6,6 +6,7 @@ import {
 } from "@extension/settings/feature/values";
 
 export interface PanelProps {
+	disabledHere?: boolean;
 	feature: Pick<Feature, "id" | "settings">;
 	settings: Preferences;
 	run: (task: Promise<unknown>) => void;

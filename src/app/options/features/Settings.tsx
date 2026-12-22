@@ -33,7 +33,14 @@ export function FeatureSettings({
 				</SettingRow>
 			)}
 
-			{Panel && <Panel feature={feature} settings={settings} run={run} />}
+			{Panel && (
+				<Panel
+					disabledHere={disabledHere}
+					feature={feature}
+					settings={settings}
+					run={run}
+				/>
+			)}
 
 			<SwitchRow
 				label="この端末でのみ停止"
