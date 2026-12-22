@@ -1,6 +1,8 @@
-.popup {
+/* Firefox の初期計測で vw を上限にすると、開いた直後の狭い幅に固定される。 */
+.viewport {
 	width: 356px;
-	max-width: 100vw;
+}
+.popup {
 	padding: 14px;
 	gap: 10px;
 	overflow-wrap: anywhere;

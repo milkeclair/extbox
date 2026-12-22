@@ -10,6 +10,10 @@ import popupStyles from "./popup/Popup.module.css";
 
 const isPopup = location.pathname === "/popup.html";
 
+if (isPopup) {
+	document.body.classList.add(popupStyles.viewport);
+}
+
 function App() {
 	const { snapshot, run, message } = useSettings();
 
