@@ -9,6 +9,10 @@ export function GeneralSettings({
 	hasMenus: boolean;
 	run: RunTask;
 }) {
+	if (!browser.menus) {
+		return null;
+	}
+
 	return (
 		<>
 			<h2>共通設定</h2>

@@ -49,7 +49,7 @@ function useAvailable(snapshot: SettingsProps["snapshot"]) {
 		({ id, action, access, commands }) =>
 			(popups[id] ||
 				(action && action.popup !== false) ||
-				(commands && Object.keys(commands).length > 0)) &&
+				(browser.commands && commands && Object.keys(commands).length > 0)) &&
 			matchesSite(access?.matches, url),
 	);
 }

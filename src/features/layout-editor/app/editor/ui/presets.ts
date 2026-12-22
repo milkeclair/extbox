@@ -31,7 +31,7 @@ export function presetPanel({ ui, submit }: Options) {
 
 		const { name, path } = fields(panel);
 		button({
-			label: "Firefox Sync に保存",
+			label: "プリセットを保存",
 			action: () => submit(name.value, path.value),
 			parent: panel,
 		}).className = "wide";

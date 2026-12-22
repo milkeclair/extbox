@@ -21,7 +21,7 @@ export function CommandSettings({
 
 	const commands = featureCommands(feature);
 
-	if (!commands.length) {
+	if (!browser.commands || !commands.length) {
 		return null;
 	}
 

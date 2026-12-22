@@ -3,16 +3,20 @@ import { key } from "../app/presets/manual/key";
 async function origins(area: "local" | "sync") {
 	const storage = browser.storage[area];
 	const prefix = key("");
-	const keys = (await storage.getKeys()).filter(
-		(id) =>
-			id.startsWith(prefix) &&
-			/^https?:\/\/[^/]+$/.test(id.slice(prefix.length)),
-	);
+	// Firefox 143 より前はキーだけを列挙できない。
+	const keys =
+		typeof storage.getKeys === "function"
+			? (await storage.getKeys()).filter((id) => id.startsWith(prefix))
+			: null;
 	const saved = await storage.get(keys);
 
-	return keys
-		.filter((id) => Array.isArray(saved[id]) && saved[id].length)
-		.map((id) => id.slice(prefix.length));
+	return Object.keys(saved)
+		.filter(
+			(id) =>
+				id.startsWith(prefix) && Array.isArray(saved[id]) && saved[id].length,
+		)
+		.map((id) => id.slice(prefix.length))
+		.filter((origin) => /^https?:\/\/[^/]+$/.test(origin));
 }
 
 export async function domains() {

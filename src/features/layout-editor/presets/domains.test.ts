@@ -24,7 +24,10 @@ test("保存済みのドメインだけを並べ、同じ保存先の直近の�
 		{ id: 2, url: `${site}/new`, lastAccessed: 2 },
 		{ id: 3, url: `${site}.invalid/`, lastAccessed: 3 },
 	];
-	const api = { storage: { local, sync }, tabs: { query: async () => tabs } };
+	const api = {
+		storage: { local: { get: local.get }, sync },
+		tabs: { query: async () => tabs },
+	};
 	Object.defineProperty(globalThis, "browser", {
 		value: api,
 		configurable: true,
