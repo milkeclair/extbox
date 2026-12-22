@@ -1,6 +1,7 @@
 import { listenMenus } from "@extension/menu/listen";
 import { shortcutPrefix } from "@extension/shortcut/browser/key";
 import { listenCommands } from "@extension/shortcut/browser/listen";
+import { listenApprovals } from "@extension/site/listen";
 import { features } from "@generated/features";
 import { reconcile } from "./reconcile";
 
@@ -8,6 +9,8 @@ import { reconcile } from "./reconcile";
 function refresh() {
 	navigator.locks.request("extbox:refresh", reconcile).catch(console.error);
 }
+
+listenApprovals();
 
 listenMenus(features);
 listenCommands(features);

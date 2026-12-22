@@ -2,136 +2,124 @@ import { activeTab } from "@extension/content/active";
 import { dispatchPageAction } from "@extension/content/dispatch";
 import { saveAccess } from "@extension/site/access";
 import { sitePattern } from "@extension/site/pattern";
+import { requestSite } from "@extension/site/request";
 import { allowedSites } from "@extension/site/sites";
 import { Button } from "@ui/components/actions/Button";
 import { SwitchRow } from "@ui/layouts/row/SwitchRow";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import styles from "./Popup.module.css";
 import { layoutKeys } from "./storageKeys";
 
 async function activeSite() {
 	const tab = await activeTab();
 
-	if (!tab?.url?.match(/^https?:/)) {
+	if (tab?.id === undefined || !tab.url?.match(/^https?:/)) {
 		return;
 	}
 
-	return new URL(tab.url);
-}
-
-async function saveSite(pattern: string, isEnabled: boolean) {
-	await saveAccess(layoutKeys.id, { pattern, isEnabled });
-
-	if (isEnabled) {
-		await dispatchPageAction(layoutKeys.id, "remember");
-
-		return "「完了」した配置をこの端末で自動保存します";
-	}
-
-	return "自動復元を解除しました";
-}
-
-function useSite() {
-	const [origin, setOrigin] = useState("");
-	const [enabled, setEnabled] = useState(false);
-	const [sync, setSync] = useState(false);
-	const [message, setMessage] = useState("");
-	const pattern = origin ? sitePattern(new URL(origin)) : "";
-
-	useEffect(() => {
-		async function load() {
-			const url = await activeSite();
-
-			if (!url) {
-				return;
-			}
-
-			setOrigin(url.origin);
-			setEnabled(
-				(await allowedSites("layout-editor")).includes(sitePattern(url)),
-			);
-			const key = layoutKeys.sync(url.origin);
-			setSync((await browser.storage.local.get(key))[key] === true);
-		}
-		void load().catch(() => setMessage("サイトを確認できません"));
-	}, []);
-
-	async function auto(isEnabled: boolean) {
-		if (
-			isEnabled &&
-			!(await browser.permissions.request({ origins: [pattern] }))
-		) {
-			return;
-		}
-
-		setMessage(await saveSite(pattern, isEnabled));
-		setEnabled(isEnabled);
-	}
-
-	async function changeSync(isSynced: boolean) {
-		if (
-			isSynced &&
-			!confirm(
-				"サイト名、対象パス、要素の識別情報と配置をFirefox Syncに保存します。この端末の設定で同期用の一覧に切り替えますか？",
-			)
-		) {
-			return;
-		}
-
-		await browser.storage.local.set({
-			[layoutKeys.sync(origin)]: isSynced,
-		});
-		setSync(isSynced);
-		setMessage("次に編集するときから保存先を切り替えます");
-	}
-
-	function run(task: Promise<unknown>) {
-		void task.catch(() =>
-			setMessage("操作できません。ページと権限を確認してください"),
-		);
-	}
+	const url = new URL(tab.url);
 
 	return {
-		site: { origin, enabled, pattern, sync },
-		message,
-		run,
-		auto,
-		changeSync,
+		tabId: tab.id,
+		origin: url.origin,
+		pattern: sitePattern(url),
 	};
 }
 
-export default function Popup() {
-	const {
-		site: { origin, enabled, pattern, sync },
-		message,
-		run,
-		auto,
-		changeSync,
-	} = useSite();
+function useSite() {
+	const [site, setSite] = useState<Awaited<ReturnType<typeof activeSite>>>();
+	const [enabled, setEnabled] = useState(false);
+	const [message, setMessage] = useState("");
 
-	if (!origin) {
-		return <p>{message || "Webページで利用できます"}</p>;
+	useEffect(() => {
+		async function load() {
+			const current = await activeSite();
+
+			if (!current) {
+				setMessage("Webページで利用できます");
+
+				return;
+			}
+
+			setSite(current);
+		}
+
+		void load().catch(() => setMessage("サイトを確認できません"));
+	}, []);
+
+	useEffect(() => {
+		if (!site) {
+			return;
+		}
+
+		const { pattern } = site;
+
+		async function refresh() {
+			try {
+				const sites = await allowedSites(layoutKeys.id);
+				setEnabled(sites.includes(pattern));
+			} catch {
+				setMessage("権限を確認できません");
+			}
+		}
+
+		browser.storage.local.onChanged.addListener(refresh);
+		refresh();
+
+		return () => browser.storage.local.onChanged.removeListener(refresh);
+	}, [site]);
+
+	async function toggle(isEnabled: boolean) {
+		if (!site) {
+			return;
+		}
+
+		setMessage("");
+		const { pattern, tabId } = site;
+
+		if (isEnabled) {
+			await requestSite({
+				id: layoutKeys.id,
+				pattern,
+				tabId,
+				action: "remember",
+			});
+		} else {
+			await saveAccess(layoutKeys.id, { pattern, isEnabled });
+		}
+	}
+
+	const run = useCallback((task: Promise<unknown>) => {
+		void task.catch(() => setMessage("ページと権限を確認してください"));
+	}, []);
+
+	return { site, enabled, message, toggle, run };
+}
+
+export default function Popup() {
+	const { site, enabled, message, toggle, run } = useSite();
+
+	if (!site) {
+		return <p role="status">{message}</p>;
 	}
 
 	return (
 		<>
+			<div className={styles.actions}>
+				<Button onClick={() => run(dispatchPageAction(layoutKeys.id, "next"))}>
+					次の配置
+				</Button>
+				<Button onClick={() => run(dispatchPageAction(layoutKeys.id, "reset"))}>
+					初期配置
+				</Button>
+			</div>
 			<SwitchRow
 				label="このサイトで自動復元"
-				detail={pattern}
+				detail={new URL(site.origin).host}
 				checked={enabled}
-				onChange={(value) => run(auto(value))}
+				onChange={(value) => run(toggle(value))}
 			/>
-			<SwitchRow
-				label="同期用の配置を使う"
-				checked={sync}
-				onChange={(value) => run(changeSync(value))}
-			/>
-			<Button onClick={() => run(dispatchPageAction("layout-editor", "next"))}>
-				次の配置
-			</Button>
-			<Button onClick={() => run(dispatchPageAction("layout-editor", "reset"))}>
-				初期配置
-			</Button>
-			{message && <p role="status">{message}</p>}
+			{message && <p role="alert">{message}</p>}
 		</>
 	);
 }
