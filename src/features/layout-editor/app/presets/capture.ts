@@ -39,10 +39,16 @@ export function capturePreset({
 	const entries = savedEntries(layout, (node) => identify(layout, node));
 	const skipped = layout.size - entries.length;
 
+	if (!entries.length) {
+		throw Error(
+			"保存できる変更がありません。レイヤー一覧の「今回のみ」を確認してください",
+		);
+	}
+
 	if (
 		skipped &&
 		!confirm(
-			`${skipped}件は個別に識別できないため今回のみ適用します。保存を続けますか？ 同じ一覧の幅を保存する場合はキャンセルして「類似要素の幅を揃える」を選んでください。`,
+			`${skipped}件の対象を特定できません。レイヤー一覧で「今回のみ」と表示される変更を除き、残り${entries.length}件を保存しますか？`,
 		)
 	) {
 		throw Error("保存をキャンセルしました");

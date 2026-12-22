@@ -1,6 +1,7 @@
 import { ancestors } from "@web/dom/traversal/ancestors";
 
 const maxDepth = 9;
+const selectorLimit = 1024;
 
 const stable = /^[a-zA-Z][a-zA-Z0-9_-]{0,55}$/;
 function segment(node: HTMLElement) {
@@ -37,9 +38,57 @@ function uniquePath(node: HTMLElement, suffix = "") {
 		const selector = parts.join(" > ") + suffix;
 		const matches = document.querySelectorAll(selector);
 
-		if (matches.length === 1 && matches[0] === node) {
+		if (
+			selector.length <= selectorLimit &&
+			matches.length === 1 &&
+			matches[0] === node
+		) {
 			return selector;
 		}
+	}
+}
+
+function labelSelector(node: Element) {
+	const label = node.ariaLabel;
+
+	if (label && /^[\p{L}][\p{L}\p{M} _-]{0,55}$/u.test(label)) {
+		return `[aria-label="${label}"]`;
+	}
+}
+
+function labeledPath(node: HTMLElement) {
+	const label = labelSelector(node);
+
+	if (label) {
+		const selector = uniquePath(node, label);
+
+		if (selector) {
+			return selector;
+		}
+	}
+
+	// 同じ形のカードは、内側の見出しや領域までの階層で区別する。
+	const marker = node.querySelector(
+		"aside[aria-label], section[aria-label], [role][aria-label], [data-testid]",
+	);
+
+	if (!(marker instanceof HTMLElement)) {
+		return;
+	}
+
+	const attribute = labelSelector(marker);
+	const path = [attribute ? marker.localName + attribute : segment(marker)];
+
+	for (const parent of ancestors(marker.parentElement ?? undefined)) {
+		if (parent === node) {
+			return uniquePath(node, `:has(> ${path.join(" > ")})`);
+		}
+
+		if (path.length === maxDepth) {
+			break;
+		}
+
+		path.unshift(parent.localName);
 	}
 }
 
@@ -70,5 +119,5 @@ export function locator(node: HTMLElement) {
 		}
 	}
 
-	return undefined;
+	return labeledPath(node);
 }
