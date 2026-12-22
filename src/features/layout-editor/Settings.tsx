@@ -14,7 +14,7 @@ export default function Settings(props: PanelProps) {
 
 	return (
 		<>
-			{!props.disabledHere && <TabPresets />}
+			<TabPresets disabled={Boolean(props.disabledHere)} />
 			<SwitchRow
 				label="弾むアニメーション"
 				detail="端末で動きを減らしている場合は停止します。"

@@ -28,6 +28,10 @@
 	border: 1px solid var(--line);
 	border-radius: var(--radius);
 }
+.list li {
+	display: flex;
+	align-items: center;
+}
 .list li + li {
 	border-top: 1px solid var(--line);
 }
@@ -41,8 +45,17 @@
 	color: var(--text);
 	overflow-wrap: anywhere;
 }
-.list button:hover,
-.list button:focus-visible {
+.list button + button {
+	width: auto;
+	flex: none;
+	font-size: var(--small);
+	color: var(--muted);
+}
+.list button:disabled {
+	cursor: default;
+}
+.list button:enabled:hover,
+.list button:enabled:focus-visible {
 	color: var(--accent);
 	background: color-mix(in srgb, var(--accent) 10%, transparent);
 	outline-offset: -2px;

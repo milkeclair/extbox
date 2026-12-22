@@ -4,11 +4,13 @@ import { restore } from "../../restore";
 import { saveLayout } from "../automatic/save";
 import { key } from "./key";
 import { listPresets } from "./list";
+import { removePreset } from "./remove";
 import { writePresets } from "./save";
 
 function storage(values: Record<string, unknown>) {
 	return {
 		get: async () => values,
+		remove: async (id: string) => Reflect.deleteProperty(values, id),
 		set: async (changes: Record<string, unknown>) =>
 			Object.assign(values, changes),
 	};
@@ -59,12 +61,36 @@ test("名前付き配置だけ共有し、既存の端末内の配置と選択�
 		expect(await restore(() => true)).toEqual(list[1]);
 		expect(sync[key()]).toEqual([other, shared]);
 	} finally {
-		for (const { name, descriptor } of original) {
-			if (descriptor) {
-				Object.defineProperty(globalThis, name, descriptor);
-			} else {
-				Reflect.deleteProperty(globalThis, name);
-			}
+		cleanup(original);
+	}
+});
+
+function cleanup(original: ReturnType<typeof setup>["original"]) {
+	for (const { name, descriptor } of original) {
+		if (descriptor) {
+			Object.defineProperty(globalThis, name, descriptor);
+		} else {
+			Reflect.deleteProperty(globalThis, name);
 		}
+	}
+}
+
+test("設定で指定したサイト・保存元の配置だけを削除する", async () => {
+	const { local, sync, shared, original } = setup();
+	const origin = "https://other.example";
+	const id = key(origin);
+	local[id] = [shared];
+	sync[id] = [shared, { ...shared, name: "残す" }];
+
+	try {
+		await removePreset(origin, shared);
+		expect(sync[id]).toEqual([{ ...shared, name: "残す" }]);
+		expect(local[id]).toEqual([shared]);
+
+		await removePreset(origin, { name: shared.name, local: true });
+		expect(local[id]).toBeUndefined();
+		expect(local[key()]).toBeDefined();
+	} finally {
+		cleanup(original);
 	}
 });
