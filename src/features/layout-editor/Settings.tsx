@@ -6,6 +6,7 @@ import { SettingRow } from "@ui/layouts/row/SettingRow";
 import { SwitchRow } from "@ui/layouts/row/SwitchRow";
 import { useEffect, useState } from "react";
 import feature from "./feature";
+import { TabPresets } from "./presets/TabPresets";
 import { layoutKeys } from "./storageKeys";
 
 export default function Settings(props: PanelProps) {
@@ -13,6 +14,7 @@ export default function Settings(props: PanelProps) {
 
 	return (
 		<>
+			{!props.disabledHere && <TabPresets />}
 			<SwitchRow
 				label="弾むアニメーション"
 				detail="端末で動きを減らしている場合は停止します。"

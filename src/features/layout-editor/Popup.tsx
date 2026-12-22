@@ -1,13 +1,11 @@
 import { activeTab } from "@extension/content/active";
-import { dispatchPageAction } from "@extension/content/dispatch";
 import { saveAccess } from "@extension/site/access";
 import { sitePattern } from "@extension/site/pattern";
 import { requestSite } from "@extension/site/request";
 import { allowedSites } from "@extension/site/sites";
-import { Button } from "@ui/components/actions/Button";
 import { SwitchRow } from "@ui/layouts/row/SwitchRow";
 import { useCallback, useEffect, useState } from "react";
-import styles from "./Popup.module.css";
+import { PresetList } from "./presets/List";
 import { layoutKeys } from "./storageKeys";
 
 async function activeSite() {
@@ -21,7 +19,7 @@ async function activeSite() {
 
 	return {
 		tabId: tab.id,
-		origin: url.origin,
+		url: tab.url,
 		pattern: sitePattern(url),
 	};
 }
@@ -105,17 +103,10 @@ export default function Popup() {
 
 	return (
 		<>
-			<div className={styles.actions}>
-				<Button onClick={() => run(dispatchPageAction(layoutKeys.id, "next"))}>
-					次の配置
-				</Button>
-				<Button onClick={() => run(dispatchPageAction(layoutKeys.id, "reset"))}>
-					初期配置
-				</Button>
-			</div>
+			<PresetList tabId={site.tabId} url={site.url} />
 			<SwitchRow
 				label="このサイトで自動復元"
-				detail={new URL(site.origin).host}
+				detail={new URL(site.url).host}
 				checked={enabled}
 				onChange={(value) => run(toggle(value))}
 			/>
