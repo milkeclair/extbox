@@ -1,22 +1,26 @@
 import { keys } from "@extension/settings/keys";
 import { sitePattern } from "@extension/site/pattern";
 import { layoutKeys } from "../storageKeys";
-import { readLayout } from "./presets/automatic/read";
+import { key as automaticKey } from "./presets/automatic/key";
+import type { Preset } from "./presets/capture";
 import { matchingPresets } from "./presets/manual/applicable";
-import { listPresets } from "./presets/manual/list";
+import { combinePresets } from "./presets/manual/combine";
+import { key as manualKey } from "./presets/manual/key";
 
 export async function restore(valid: () => boolean) {
 	const { id, sites } = layoutKeys;
-	const [local, settings, saved] = await Promise.all([
-		browser.storage.local.get([sites, keys.disabled]),
-		browser.storage.sync.get(id),
-		readLayout(),
+	const last = automaticKey();
+	const named = manualKey();
+	const [local, sync] = await Promise.all([
+		browser.storage.local.get([sites, keys.disabled, last, named]),
+		browser.storage.sync.get([id, named]),
 	]);
+
 	const allowed = local[sites];
 
 	if (
 		!valid() ||
-		!settings[id] ||
+		!sync[id] ||
 		local[keys.disabled]?.includes(id) ||
 		!Array.isArray(allowed) ||
 		!allowed.includes(sitePattern(location))
@@ -24,13 +28,7 @@ export async function restore(valid: () => boolean) {
 		return;
 	}
 
-	if (saved !== undefined) {
-		return saved;
-	}
+	const saved: Preset | undefined = local[last];
 
-	const list = await listPresets();
-
-	if (valid()) {
-		return matchingPresets(list)[0];
-	}
+	return saved ?? matchingPresets(combinePresets(sync[named], local[named]))[0];
 }

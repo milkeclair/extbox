@@ -1,35 +1,20 @@
 const loadingWindowMs = 3000;
 
-// 初回描画中だけ、定期チェックを待たず対象が揃ったフレームで復元する。
 export function retryRestore(done: () => boolean) {
 	if (done()) {
 		return;
 	}
 
-	const pending: { frame?: number } = {};
+	// DOM に対象が揃った時点で反映し、次のフレームまで元の配置を残さない。
 	const observer = new MutationObserver(() => {
-		if (pending.frame === undefined) {
-			pending.frame = requestAnimationFrame(check);
+		if (document.body && done()) {
+			observer.disconnect();
+			window.clearTimeout(timeout);
 		}
 	});
-	const timeout = window.setTimeout(stop, loadingWindowMs);
-
-	function stop() {
-		observer.disconnect();
-		window.clearTimeout(timeout);
-
-		if (pending.frame !== undefined) {
-			cancelAnimationFrame(pending.frame);
-		}
-	}
-
-	function check() {
-		pending.frame = undefined;
-
-		if (done()) {
-			stop();
-		}
-	}
-
+	const timeout = window.setTimeout(
+		() => observer.disconnect(),
+		loadingWindowMs,
+	);
 	observer.observe(document, { childList: true, subtree: true });
 }
