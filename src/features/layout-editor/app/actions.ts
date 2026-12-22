@@ -1,12 +1,13 @@
 import { boxBounds } from "@web/geometry/bounds";
 import { openEditor } from "./editor/open";
 import { presets } from "./editor/presets";
+import type { Layout } from "./layout/canvas";
 import { drag } from "./layout/drag";
 import { hoverSelection } from "./layout/hover";
 import { choose } from "./layout/selection/choose";
 import { range } from "./layout/selection/range";
 import { saveLayout } from "./presets/automatic/save";
-import { capturePreset } from "./presets/capture";
+import { capturePreset, type Preset } from "./presets/capture";
 import { listPresets } from "./presets/manual/list";
 import { writePresets } from "./presets/manual/save";
 import { restorePreset } from "./presets/restore";
@@ -22,7 +23,12 @@ const storage = {
 
 function edit(session: Session) {
 	const { view } = session;
-	const baseline = view.layout;
+	const selected = new WeakMap<Layout, Preset>();
+
+	if (session.preset) {
+		selected.set(view.layout, session.preset);
+	}
+
 	const close = openEditor({
 		view,
 		selection,
@@ -40,7 +46,10 @@ function edit(session: Session) {
 				const saving = { kind: "saving" as const, close: editing.close };
 				session.phase = saving;
 				try {
-					await saveLayout(layout, () => session.phase === saving);
+					await saveLayout(
+						selected.get(layout) ?? layout,
+						() => session.phase === saving,
+					);
 				} finally {
 					if (session.phase === saving) {
 						session.phase = editing;
@@ -51,9 +60,7 @@ function edit(session: Session) {
 				session.requests.invalidate();
 				session.phase = { kind: "viewing" };
 
-				if (view.layout !== baseline) {
-					session.preset = undefined;
-				}
+				session.preset = selected.get(view.layout);
 			},
 			showPresets: (ui, apply) =>
 				void presets({
@@ -61,6 +68,7 @@ function edit(session: Session) {
 					layout: () => view.layout,
 					apply,
 					storage,
+					remember: (layout, preset) => selected.set(layout, preset),
 				}).catch(() => ui.say("配置を読み込めません")),
 		},
 	});
@@ -84,7 +92,7 @@ export async function action(session: Session, name: string) {
 
 	if (name === "remember") {
 		if (phase.kind === "viewing" && view.layout.size) {
-			await saveLayout(view.layout);
+			await saveLayout(session.preset ?? view.layout);
 		}
 
 		return;

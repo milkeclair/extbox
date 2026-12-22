@@ -18,6 +18,7 @@ interface PresetsOptions {
 	layout: () => Layout;
 	apply: (layout: Layout) => boolean;
 	storage: PresetStore;
+	remember: (layout: Layout, preset: Preset) => void;
 }
 
 export async function presets(options: PresetsOptions) {
@@ -37,13 +38,14 @@ export async function presets(options: PresetsOptions) {
 	const update = writer(options, active);
 	function submit(name: string, pattern: string) {
 		try {
-			const preset = capturePreset({ name, pattern, layout: layout() });
+			const current = layout();
+			const preset = capturePreset({ name, pattern, layout: current });
 
 			if (!preset.entries.length) {
 				return ui.say("今回のみの領域はプリセットに保存できません");
 			}
 
-			void update({ name: preset.name, preset });
+			void update({ name: preset.name, preset, current });
 		} catch (error) {
 			ui.say(String(error));
 		}
@@ -57,9 +59,12 @@ export async function presets(options: PresetsOptions) {
 				return ui.say("一致する領域が見つかりません");
 			}
 
-			ui.say(
-				apply(result) ? "配置を適用しました" : "現在の画面に配置が収まりません",
-			);
+			if (!apply(result)) {
+				return ui.say("現在の画面に配置が収まりません");
+			}
+
+			options.remember(layout(), preset);
+			ui.say("");
 		} catch {
 			ui.say("保存した配置を読み込めません");
 		}
@@ -75,11 +80,9 @@ export async function presets(options: PresetsOptions) {
 	);
 }
 
-interface Change {
-	name: string;
-	preset?: Preset;
-	local?: boolean;
-}
+type Change =
+	| { name: string; preset: Preset; current: Layout; local?: never }
+	| { name: string; preset?: never; local?: boolean };
 
 function writer(options: PresetsOptions, active: () => boolean) {
 	const { ui } = options;
@@ -95,6 +98,10 @@ function writer(options: PresetsOptions, active: () => boolean) {
 				return;
 			}
 
+			if (change.preset) {
+				options.remember(change.current, change.preset);
+			}
+
 			ui.say(change.preset ? "保存しました" : "削除しました");
 			await presets(options);
 		} catch {
@@ -108,6 +115,8 @@ function writer(options: PresetsOptions, active: () => boolean) {
 		}
 	};
 }
+
+const idWords = 4;
 
 function overwrite(preset: Preset | undefined, isExisting: boolean) {
 	return !preset || !isExisting || confirm("同名の配置を上書きしますか？");
@@ -134,6 +143,15 @@ async function store({
 
 	if (!overwrite(preset, others.length !== latest.length)) {
 		return;
+	}
+
+	if (preset) {
+		const previous = latest.find(
+			(entry) => entry.name === name && !entry.local,
+		);
+		preset.id = previous
+			? (previous.id ?? `name:${name}`)
+			: crypto.getRandomValues(new Uint32Array(idWords)).join("-");
 	}
 
 	await writePresets(
