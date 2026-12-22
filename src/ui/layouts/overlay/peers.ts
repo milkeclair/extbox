@@ -30,22 +30,7 @@ export function peerFrames(layer: HTMLElement) {
 
 			const frame = document.createElement("div");
 			nodes.set(frame, item);
-			Object.assign(frame.style, {
-				left: `${box.x}px`,
-				top: `${box.y}px`,
-				width: `${box.width}px`,
-				height: `${box.height}px`,
-			});
-
-			if (excluded.has(item)) {
-				frame.className = "excluded";
-			} else {
-				const middle =
-					(Math.min(innerHeight, box.bottom) + Math.max(0, box.top)) / 2 -
-					box.y;
-				frame.style.setProperty("--middle", `${middle}px`);
-				addHandles(frame, ["w", "e"]);
-			}
+			drawFrame(frame, { box, excluded: excluded.has(item) });
 
 			frames.push(frame);
 		}
@@ -71,4 +56,25 @@ export function peerFrames(layer: HTMLElement) {
 			styles.remove();
 		},
 	};
+}
+
+function drawFrame(
+	frame: HTMLElement,
+	{ box, excluded }: { box: DOMRect; excluded: boolean },
+) {
+	Object.assign(frame.style, {
+		left: `${box.x}px`,
+		top: `${box.y}px`,
+		width: `${box.width}px`,
+		height: `${box.height}px`,
+	});
+
+	if (excluded) {
+		frame.className = "excluded";
+	} else {
+		const middle =
+			(Math.min(innerHeight, box.bottom) + Math.max(0, box.top)) / 2 - box.y;
+		frame.style.setProperty("--middle", `${middle}px`);
+		addHandles(frame, ["w", "e"]);
+	}
 }

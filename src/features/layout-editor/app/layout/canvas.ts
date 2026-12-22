@@ -2,8 +2,7 @@ import { settle } from "@ui/interactions/motion/settle";
 import type { Box } from "@web/geometry/snapshot";
 import type { Tile } from "./compute/flow/arrange";
 import { align } from "./render/align";
-import { fits } from "./render/fits";
-import { overlaps } from "./render/overlaps";
+import { matches } from "./render/matches";
 import { viewport } from "./render/viewport";
 import type { WidthRule } from "./similarity/apply";
 
@@ -74,37 +73,11 @@ function changedNodes(current: Layout, next: Layout) {
 
 export function canvas() {
 	const animations = new Map<HTMLElement, Animation>();
-	const current: { layout: Layout; restore?: () => void; width: number } = {
-		width: window.innerWidth,
-		layout: new Map(),
-	};
+	const current: { layout: Layout } = { layout: new Map() };
 
 	const stop = () => cancelAnimations(animations);
 
-	function paint(layout: Layout, mode: "preview" | "restore" = "restore") {
-		current.restore?.();
-		current.restore = undefined;
-
-		if (mode === "preview" || !current.layout.size) {
-			current.width = window.innerWidth;
-		}
-
-		const { restore, targets } = viewport(layout, current.width);
-		current.restore = restore;
-
-		return targets;
-	}
-
-	function preview(layout: Layout) {
-		paint(layout);
-		const restore = current.restore;
-
-		return () => {
-			if (current.restore === restore) {
-				paint(current.layout);
-			}
-		};
-	}
+	const { paint, preview } = painter(current);
 
 	function apply(
 		next: Layout,
@@ -155,40 +128,35 @@ export function canvas() {
 	};
 }
 
-function matches(
-	layout: Layout,
-	{
-		planned,
-		targets = planned,
-	}: {
-		planned: Map<HTMLElement, Box>;
-		targets?: Map<HTMLElement, Box>;
-	},
-) {
-	const boxes: Box[] = [];
+function painter(current: { layout: Layout }) {
+	const surface: { restore?: () => void; width: number } = {
+		width: window.innerWidth,
+	};
 
-	for (const [node, target] of targets) {
-		if (layout.get(node)?.hidden) {
-			continue;
+	function paint(layout: Layout, mode: "preview" | "restore" = "restore") {
+		surface.restore?.();
+		surface.restore = undefined;
+
+		if (mode === "preview" || !current.layout.size) {
+			surface.width = window.innerWidth;
 		}
 
-		const actual = node.getBoundingClientRect();
-		const size = planned.has(node) ? target : layout.get(node)?.box;
+		const { restore, targets } = viewport(layout, surface.width);
+		surface.restore = restore;
 
-		if (!fits(actual, { target, size })) {
-			return false;
-		}
-
-		if (layout.get(node)?.box?.free) {
-			continue;
-		}
-
-		if (boxes.some((box) => overlaps(actual, box))) {
-			return false;
-		}
-
-		boxes.push(actual);
+		return targets;
 	}
 
-	return true;
+	function preview(layout: Layout) {
+		paint(layout);
+		const restore = surface.restore;
+
+		return () => {
+			if (surface.restore === restore) {
+				paint(current.layout);
+			}
+		};
+	}
+
+	return { paint, preview };
 }

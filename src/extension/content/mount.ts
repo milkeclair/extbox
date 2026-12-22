@@ -1,4 +1,5 @@
 import { stopped } from "@extension/feature/stopped";
+import { featureKey } from "@extension/settings/feature/key";
 import type { Preferences } from "@extension/settings/feature/values";
 import { listenPageShortcut } from "@extension/shortcut/page/listen";
 import { addStyle } from "./addStyle";
@@ -12,7 +13,7 @@ interface MountOptions {
 	defaults?: Preferences;
 }
 
-function cleanups(signal: AbortSignal) {
+function cleanups(signal: AbortSignal, id: string) {
 	const active = new Set<() => void>();
 
 	// 個別に解除した操作を、機能の停止時にもう一度実行しない。
@@ -34,13 +35,23 @@ function cleanups(signal: AbortSignal) {
 		return remove;
 	}
 
-	return { manage, active };
+	function clear() {
+		for (const remove of active) {
+			try {
+				remove();
+			} catch (error) {
+				console.error(id, error);
+			}
+		}
+	}
+
+	return { manage, clear };
 }
 
 export function mount({ id, definition, defaults = {} }: MountOptions) {
 	const controller = new AbortController();
 	const { signal } = controller;
-	const { manage, active } = cleanups(signal);
+	const { manage, clear } = cleanups(signal, id);
 
 	function stop() {
 		if (signal.aborted) {
@@ -50,13 +61,7 @@ export function mount({ id, definition, defaults = {} }: MountOptions) {
 		browser.storage.onChanged.removeListener(changed);
 		controller.abort();
 
-		for (const remove of active) {
-			try {
-				remove();
-			} catch (error) {
-				console.error(id, error);
-			}
-		}
+		clear();
 	}
 
 	// スクリプトの登録を解除しても、開いているページの DOM は残る。
@@ -78,7 +83,7 @@ export function mount({ id, definition, defaults = {} }: MountOptions) {
 			onShortcut: (options) =>
 				manage(
 					listenPageShortcut({
-						id,
+						key: featureKey(id, options.setting),
 						options,
 						fallback: defaults[options.setting],
 					}),

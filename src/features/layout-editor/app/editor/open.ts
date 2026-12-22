@@ -109,14 +109,14 @@ export interface EditorOptions {
 
 export function openEditor(options: EditorOptions) {
 	const { view, callbacks } = options;
-	const previous = document.activeElement;
 
-	const initial = view.layout;
-	const edits = history(initial);
+	const initial = { layout: view.layout, focus: document.activeElement };
+	const edits = history(initial.layout);
 	const ui = surface(options.placement.boxBounds);
 
 	const items: HTMLElement[] = [];
 	const controller = new AbortController();
+	const { signal } = controller;
 
 	const editor: Editor = { view, edits, items, ui };
 	const actions = changes({ items, edits }, refresh);
@@ -124,24 +124,26 @@ export function openEditor(options: EditorOptions) {
 	const controls = pointer({
 		ui,
 		options,
-		signal: controller.signal,
+		signal,
 		items,
 		actions: { select, commit: actions.commit, refresh },
 	});
-	const track = rendering({ editor, signal: controller.signal, controls });
+	const track = rendering({ editor, signal, controls });
 
 	const cancelDrag = () => controls.end(true);
+	const finish = closeEditor(
+		{ editor, controller, initial, cancelDrag },
+		callbacks.onClose,
+	);
 	const tools = connectToolbar({
-		input: { controls, signal: controller.signal },
+		input: { controls, signal },
 		editor,
 		actions,
 		display: { select, refresh },
 		session: { ...callbacks, finish, cancelDrag },
 	});
 
-	tools.group.after(
-		similarTool({ editor, commit: actions.commit, signal: controller.signal }),
-	);
+	tools.group.after(similarTool({ editor, commit: actions.commit, signal }));
 
 	function select(nodes: HTMLElement[]) {
 		updateSelection({ editor, tools, nodes });
@@ -159,22 +161,38 @@ export function openEditor(options: EditorOptions) {
 		ui.say("");
 	}
 
-	function finish(shouldCancel: boolean) {
+	refresh();
+
+	return finish;
+}
+
+interface CloseOptions {
+	editor: Pick<Editor, "ui" | "view">;
+	controller: AbortController;
+	initial: { layout: Layout; focus: Element | null };
+	cancelDrag: () => boolean;
+}
+
+function closeEditor(
+	{ editor, controller, initial, cancelDrag }: CloseOptions,
+	onClose: () => void,
+) {
+	const { ui, view } = editor;
+	const previous = initial.focus;
+
+	return function finish(shouldCancel: boolean) {
 		cancelDrag();
 		controller.abort();
 		ui.host.remove();
 
 		if (shouldCancel) {
-			view.apply(initial);
+			view.apply(initial.layout);
 		}
 
 		if (previous instanceof HTMLElement && previous.isConnected) {
 			previous.focus({ preventScroll: true });
 		}
 
-		callbacks.onClose();
-	}
-	refresh();
-
-	return finish;
+		onClose();
+	};
 }

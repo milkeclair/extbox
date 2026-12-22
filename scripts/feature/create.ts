@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { generate } from "../build/registry";
-import { validFeatureId } from "./validateId";
+import { validFeatureId } from "../build/validateId";
 
 const { positionals, values } = parseArgs({
 	args: process.argv.slice(2),
