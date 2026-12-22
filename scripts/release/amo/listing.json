@@ -1,0 +1,20 @@
+{
+	"default_locale": "ja",
+	"name": { "ja": "Extbox" },
+	"slug": "extbox",
+	"summary": {
+		"ja": "Webページのブロックをドラッグで入れ替えたり、幅を揃えたりできます。よく使う配置を保存して、次に開いたときも同じレイアウトで表示できます。"
+	},
+	"description": {
+		"ja": "Extbox は、Firefox で使う機能をまとめて管理する拡張機能です。現在は Web ページのレイアウトを編集できます。\n\n例えば、記事を読みながら目次を見やすい位置に移したり、一覧に並ぶ画像の幅を揃えたりできます。変更は自分のブラウザーにだけ反映されます。ページの構造によっては移動や復元ができない場合があります。\n\n使い方\n1. Extbox の設定で「レイアウト編集」をオンにします。\n2. Web ページで Extbox を開き、「レイアウトを編集」を選びます。\n3. ブロックをドラッグして移動先で1秒待つと、中央なら入れ替え、端なら挿入できます。端や角をドラッグするとサイズを変更できます。\n4. 気に入った配置はプリセットに保存できます。自動復元を有効にしたサイトでは、次回も選んだ配置を使えます。\n\nデータの扱い\nサイトごとの自動復元には、そのサイトへのアクセスを許可する必要があります。名前付きプリセットにはサイトのアドレス、対象パス、要素の識別情報、配置が含まれます。デスクトップ版でアドオンの同期が有効な場合、プリセットと共通設定は Firefox Sync で共有されます。Android 版では端末内に保存されます。開発者へのデータ送信はありません。\n\nプライバシーポリシー https://github.com/milkeclair/extbox/blob/main/PRIVACY.md"
+	},
+	"categories": ["appearance"],
+	"homepage": { "ja": "https://github.com/milkeclair/extbox" },
+	"support_url": { "ja": "https://github.com/milkeclair/extbox/issues" },
+	"requires_payment": false,
+	"version": {
+		"license": "MIT",
+		"compatibility": ["firefox", "android"],
+		"approval_notes": "No account or payment is required. Open the extension options and enable レイアウト編集 (Layout editor). On a public webpage with multiple blocks, open the toolbar popup and select レイアウトを編集. Drag a block over another for one second to swap, or use an edge to resize. 完了 finishes editing. プリセット saves named layouts. このサイトで自動復元 requests access to that site for automatic restoration. Settings and named layouts may use Firefox Sync. No data goes to the developer. Private browsing is disabled. See README.md in the source archive for the exact Bun build and PRIVACY.md for data handling. React DOM is bundled locally. The innerHTML warnings come from React DOM."
+	}
+}

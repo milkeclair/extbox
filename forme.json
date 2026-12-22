@@ -3,6 +3,7 @@
 		"engines": ["biome", "compiler"],
 		"entries": [
 			"scripts/build/main.ts",
+			"scripts/release/amo/register.ts",
 			"scripts/dev/main.ts",
 			"scripts/feature/create.ts",
 			"src/app/background/main.ts",
