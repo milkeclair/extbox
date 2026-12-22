@@ -17,7 +17,16 @@
 			"src/ui/feature/panel.ts"
 		],
 		"modules": {
-			"groups": ["src/features", "src/ui"]
+			"groups": [
+				"src",
+				"src/app",
+				"src/app/view",
+				"src/core",
+				"src/core/settings",
+				"src/core/shortcut",
+				"src/features",
+				"src/ui"
+			]
 		}
 	}
 }
