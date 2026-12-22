@@ -9,7 +9,6 @@ export default defineFeature({
 		description: "ページ内の配置とサイズを変更します。",
 		keywords: ["配置", "チャット", "コメント", "入れ替え"],
 	},
-	settings: { motion: true },
 	access: { onDemand: true, runAt: "document_start" },
 	action: { title: "レイアウトを編集", command: true, run: () => send("edit") },
 	commands: {

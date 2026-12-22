@@ -3,17 +3,14 @@ import { saveLayout } from "./automatic/save";
 import type { Preset } from "./capture";
 import { restorePreset } from "./restore";
 
-export async function applyPreset(
-	session: Session,
-	{ preset, hasMotion }: { preset: Preset; hasMotion: boolean },
-) {
+export async function applyPreset(session: Session, preset: Preset) {
 	const layout = restorePreset(preset);
 
 	if (!layout) {
 		return "一致する領域が見つかりません";
 	}
 
-	if (!session.view.apply(layout, { shouldAnimate: hasMotion })) {
+	if (!session.view.apply(layout, { shouldAnimate: true })) {
 		return "現在の画面に配置が収まりません";
 	}
 

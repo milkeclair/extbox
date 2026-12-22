@@ -1,26 +1,16 @@
-import { type PanelProps, panelSettings } from "@extension/feature/panel";
+import type { PanelProps } from "@extension/feature/panel";
 import { saveAccess } from "@extension/site/access";
 import { allowedSites } from "@extension/site/sites";
 import { Button } from "@ui/components/actions/Button";
 import { SettingRow } from "@ui/layouts/row/SettingRow";
-import { SwitchRow } from "@ui/layouts/row/SwitchRow";
 import { useEffect, useState } from "react";
-import feature from "./feature";
 import { TabPresets } from "./presets/TabPresets";
 import { layoutKeys } from "./storageKeys";
 
-export default function Settings(props: PanelProps) {
-	const { settings, update } = panelSettings(feature, props);
-
+export default function Settings(props: Pick<PanelProps, "disabledHere">) {
 	return (
 		<>
 			<TabPresets disabled={Boolean(props.disabledHere)} />
-			<SwitchRow
-				label="弾むアニメーション"
-				detail="端末で動きを減らしている場合は停止します。"
-				checked={settings.motion}
-				onChange={(motion) => update({ motion })}
-			/>
 			<Sites />
 		</>
 	);

@@ -93,7 +93,6 @@ export interface EditorOptions {
 	placement: {
 		drag: typeof drag;
 		boxBounds: typeof boxBounds;
-		hasMotion: boolean;
 	};
 	view: ReturnType<typeof canvas>;
 	callbacks: {

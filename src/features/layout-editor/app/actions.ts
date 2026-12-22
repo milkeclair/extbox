@@ -1,5 +1,4 @@
 import { boxBounds } from "@web/geometry/bounds";
-import { layoutKeys } from "../storageKeys";
 import { openEditor } from "./editor/open";
 import { presets } from "./editor/presets";
 import { drag } from "./layout/drag";
@@ -21,13 +20,13 @@ const storage = {
 	restorePreset,
 };
 
-function edit(session: Session, hasMotion: boolean) {
+function edit(session: Session) {
 	const { view } = session;
 	const baseline = view.layout;
 	const close = openEditor({
 		view,
 		selection,
-		placement: { drag, boxBounds, hasMotion },
+		placement: { drag, boxBounds },
 		callbacks: {
 			interrupt: session.requests.invalidate,
 			save: async (layout) => {
@@ -95,15 +94,8 @@ export async function action(session: Session, name: string) {
 		return phase.close(false);
 	}
 
-	if (name !== "edit") {
-		return;
-	}
-
-	const valid = session.requests.request();
-	const settings = await browser.storage.sync.get(layoutKeys.motion);
-	const hasMotion = settings[layoutKeys.motion] !== false;
-
-	if (valid()) {
-		edit(session, hasMotion);
+	if (name === "edit") {
+		session.requests.invalidate();
+		edit(session);
 	}
 }

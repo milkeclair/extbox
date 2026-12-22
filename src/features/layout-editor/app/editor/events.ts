@@ -101,7 +101,6 @@ function move(handlers: Handlers, event: PointerEvent) {
 				edge,
 				display: {
 					view: options.view,
-					hasMotion: options.placement.hasMotion,
 					resolve: hover.guides.resolve,
 					wake: () => move(handlers, active.last ?? event),
 				},

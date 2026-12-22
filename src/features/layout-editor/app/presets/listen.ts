@@ -20,10 +20,7 @@ async function select(session: Session, choice: Choice | null) {
 	}
 
 	const valid = session.requests.request();
-	const [all, settings] = await Promise.all([
-		listPresets(),
-		browser.storage.sync.get(layoutKeys.motion),
-	]);
+	const all = await listPresets();
 
 	if (!valid()) {
 		return "ページが変わりました。選び直してください";
@@ -37,10 +34,7 @@ async function select(session: Session, choice: Choice | null) {
 		return "保存した配置が見つかりません";
 	}
 
-	const error = await applyPreset(session, {
-		preset,
-		hasMotion: settings[layoutKeys.motion] !== false,
-	});
+	const error = await applyPreset(session, preset);
 
 	return error ?? true;
 }

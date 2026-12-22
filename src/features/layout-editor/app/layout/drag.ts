@@ -16,7 +16,6 @@ interface DragOptions {
 	edge?: string;
 	display: {
 		view: ReturnType<typeof canvas>;
-		hasMotion: boolean;
 		wake: () => void;
 		resolve: ReturnType<typeof destinations>["resolve"];
 	};
@@ -108,7 +107,7 @@ function prepare(options: DragOptions) {
 export function drag(options: DragOptions) {
 	const operation = prepare(options);
 	const {
-		display: { view, hasMotion },
+		display: { view },
 		items,
 	} = options;
 	const initial = view.layout;
@@ -133,7 +132,7 @@ export function drag(options: DragOptions) {
 		}
 
 		const result = view.apply(preview.result, {
-			shouldAnimate: !options.edge && !options.host.free && hasMotion,
+			shouldAnimate: !options.edge && !options.host.free,
 			targets: preview.targets,
 		});
 
