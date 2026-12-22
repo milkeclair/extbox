@@ -9,8 +9,6 @@ Firefox 用の小さな機能をまとめて管理する拡張機能です。
 - **デスクトップ版 Firefox 140 以降** — `about:addons` の歯車から「ファイルからアドオンをインストール」を選び、XPI を開きます。
 - **Android 版 Firefox 142 以降** — 設定の「Firefox について」でロゴをすばやく5回タップし、設定に戻って「ファイルから拡張機能をインストール」を選びます。[Mozilla の手順](https://extensionworkshop.com/documentation/publish/install-self-distributed/)
 
-追加後、Extbox の設定で「レイアウト編集」を有効にします。プライベートウィンドウでは動作しません。Android 版では右クリックメニュー、ブラウザーのショートカット、端末間の同期は利用できません。
-
 [プライバシーポリシー](PRIVACY.md)
 
 ## 機能の追加
