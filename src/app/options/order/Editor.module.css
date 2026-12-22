@@ -72,3 +72,12 @@
 	background: var(--accent);
 	color: var(--background);
 }
+
+@media (pointer: coarse) {
+	.list button {
+		width: 44px;
+	}
+	.list li {
+		padding: 8px;
+	}
+}

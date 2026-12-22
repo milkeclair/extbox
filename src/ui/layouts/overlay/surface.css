@@ -131,19 +131,6 @@ select:focus-visible {
 	color: var(--background);
 	border-radius: 50%;
 }
-@media (max-width: 680px) {
-	#bar .divider {
-		display: none;
-	}
-	button {
-		padding: 6px 8px;
-	}
-	#panel {
-		top: 126px;
-		max-height: calc(100% - 170px);
-	}
-}
-
 #status:empty {
 	display: none;
 }
