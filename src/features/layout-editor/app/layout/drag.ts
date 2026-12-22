@@ -66,42 +66,7 @@ function prepare(options: DragOptions) {
 		};
 	}
 
-	const initial = view.layout;
-
-	const countdown = dwell(options.display.resolve, options.display.wake);
-
-	function move(event: PointerEvent): Preview {
-		const next = countdown.move({ x: event.clientX, y: event.clientY });
-
-		if (!next) {
-			return {
-				result: initial,
-				label: "移動先の中央で入れ替え・端で挿入（1秒）",
-			};
-		}
-
-		const { preview, ready } = next;
-
-		if (ready) {
-			return preview;
-		}
-
-		return {
-			result: initial,
-			guide: preview.guide,
-			label: `1秒で${preview.label}`,
-		};
-	}
-
-	function invalidate(reason?: "scroll") {
-		countdown.invalidate();
-
-		if (reason === "scroll" && view.layout !== initial) {
-			view.apply(initial);
-		}
-	}
-
-	return { move, invalidate };
+	return placement(options.display);
 }
 
 export function drag(options: DragOptions) {
@@ -147,6 +112,46 @@ export function drag(options: DragOptions) {
 		view.apply(initial);
 
 		return { result: initial, label: "この位置には配置できません" };
+	}
+
+	return { move, invalidate };
+}
+
+function placement(display: DragOptions["display"]) {
+	const { view } = display;
+	const initial = view.layout;
+
+	const countdown = dwell(display.resolve, display.wake);
+
+	function move(event: PointerEvent): Preview {
+		const next = countdown.move({ x: event.clientX, y: event.clientY });
+
+		if (!next) {
+			return {
+				result: initial,
+				label: "移動先の中央で入れ替え・端で挿入（1秒）",
+			};
+		}
+
+		const { preview, ready } = next;
+
+		if (ready) {
+			return preview;
+		}
+
+		return {
+			result: initial,
+			guide: preview.guide,
+			label: `1秒で${preview.label}`,
+		};
+	}
+
+	function invalidate(reason?: "scroll") {
+		countdown.invalidate();
+
+		if (reason === "scroll" && view.layout !== initial) {
+			view.apply(initial);
+		}
 	}
 
 	return { move, invalidate };
