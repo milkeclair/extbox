@@ -1,5 +1,5 @@
-import { SwitchRow } from "@ui/layout/SwitchRow";
-import { type PanelProps, panelSettings } from "@ui/feature/panel";
+import { SwitchRow } from "@ui/layouts/row/SwitchRow";
+import { type PanelProps, panelSettings } from "@extension/feature/panel";
 import feature from "./feature";
 import styles from "./Settings.module.css";
 

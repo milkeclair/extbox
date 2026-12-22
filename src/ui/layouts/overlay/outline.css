@@ -1,0 +1,81 @@
+#layerPreview {
+	position: absolute;
+	inset: 0;
+	overflow: clip;
+	pointer-events: none;
+}
+#layer:has(#layerPreview) :is(#frame, #hints) {
+	visibility: hidden;
+}
+#frame,
+#layerPreview > div,
+#hints div {
+	position: absolute;
+	pointer-events: none;
+	border-radius: var(--radius);
+	outline: 2px solid var(--accent);
+	background: #8ab5ff09;
+}
+#layerPreview > div,
+#hints div.drop {
+	background: #63f5c719;
+	outline: 2px solid var(--mint);
+}
+#frame span {
+	position: absolute;
+	top: 9px;
+	left: 9px;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	box-shadow: var(--shadow);
+	color: var(--text);
+	font-variant-numeric: tabular-nums;
+	border-radius: var(--radius);
+	padding: 5px 10px;
+	white-space: nowrap;
+	max-width: 80vw;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: 12px;
+}
+#frame i {
+	position: absolute;
+	transform: translate(-50%, -50%);
+	pointer-events: auto;
+	width: 14px;
+	height: 14px;
+	z-index: 1;
+}
+#frame i:is([data-edge="e"], [data-edge="w"]) {
+	height: 100%;
+	z-index: 0;
+	--marker: var(--middle);
+}
+#frame i:is([data-edge="n"], [data-edge="s"]) {
+	width: 100%;
+	z-index: 0;
+}
+#frame i::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: var(--marker, 50%);
+	transform: translate(-50%, -50%);
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	border: 2px solid var(--surface);
+	background: var(--accent);
+}
+#frame.hover i,
+#layer:has(.zone) #frame i,
+#layer.drag #frame i {
+	display: none;
+}
+#frame.hover {
+	outline-width: 1px;
+}
+
+:host([data-similar]) #layer {
+	visibility: hidden;
+}

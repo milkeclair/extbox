@@ -36,7 +36,7 @@ export function generate() {
 	writeFileSync(
 		"src/generated/panels.ts",
 		[
-			'import type { PanelProps } from "@ui/feature/panel";',
+			'import type { PanelProps } from "@extension/feature/panel";',
 			'import type { ComponentType } from "react";',
 			...panelRegistry({ ids, file: "Settings", name: "panels" }),
 			...panelRegistry({ ids, file: "Popup", name: "popups" }),
@@ -51,7 +51,7 @@ export function generate() {
 	writeFileSync(
 		"src/generated/features.ts",
 		[
-			'import type { Feature } from "@core/feature/define";',
+			'import type { Feature } from "@extension/feature/define";',
 			...imports,
 			`export const features: Feature[] = [${entries.join(",")}];`,
 			"",

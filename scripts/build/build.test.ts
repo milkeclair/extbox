@@ -68,7 +68,7 @@ test("生成した React UI とページ用 CSS だけの機能を一緒にビ�
 		writeFileSync(
 			join(style, "content.ts"),
 			`
-      import { defineContent } from "@core/page/define";
+      import { defineContent } from "@extension/content/define";
       import css from "./page.css" with { type: "text" };
       export default defineContent({ css });
     `,

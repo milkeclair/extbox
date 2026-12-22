@@ -1,0 +1,105 @@
+.zone {
+	--swap: #729aff0c;
+	--insert: #44cda114;
+	--active-swap: #729aff42;
+	--active-insert: #44cda163;
+	position: absolute;
+	pointer-events: none;
+	border-radius: var(--radius);
+	outline: 1px solid #91b5ffad;
+	outline-offset: -2px;
+	border-style: solid;
+	border-color: var(--top, transparent) var(--right, transparent)
+		var(--bottom, transparent) var(--left, transparent);
+	background: var(--center, transparent) padding-box;
+}
+.zone[data-active] {
+	outline: 2px solid var(--accent);
+}
+.zone[data-axis="row"] {
+	--left: var(--center);
+	--right: var(--center);
+}
+.zone[data-axis="column"] {
+	--top: var(--center);
+	--bottom: var(--center);
+}
+.zone i {
+	position: absolute;
+	background: var(--mint);
+	border-radius: var(--radius);
+	box-shadow:
+		0 0 0 1px #123d3466,
+		0 1px 5px #0002;
+}
+.zone .top,
+.zone .bottom {
+	width: min(32px, 50%);
+	height: 3px;
+	left: 50%;
+	transform: translateX(-50%);
+}
+.zone .left,
+.zone .right {
+	width: 3px;
+	height: min(32px, 50%);
+	top: 50%;
+	transform: translateY(-50%);
+}
+.zone .top {
+	top: calc(5px - var(--dy));
+}
+.zone .bottom {
+	bottom: calc(5px - var(--dy));
+}
+.zone .left {
+	left: calc(5px - var(--dx));
+}
+.zone .right {
+	right: calc(5px - var(--dx));
+}
+.zone span,
+#spinner {
+	position: absolute;
+	color: var(--accent);
+	background: var(--surface);
+	border: 1px solid var(--line);
+	box-shadow: var(--shadow);
+	border-radius: var(--radius);
+	text-align: center;
+}
+.zone span {
+	transform: translate(-50%, -50%);
+	width: 34px;
+	font:
+		20px / 27px system-ui,
+		sans-serif;
+}
+.zone[data-active="center"] {
+	--swap: var(--active-swap);
+}
+.zone[data-active="left"] {
+	border-left-color: var(--active-insert);
+}
+.zone[data-active="right"] {
+	border-right-color: var(--active-insert);
+}
+.zone[data-active="top"] {
+	border-top-color: var(--active-insert);
+}
+.zone[data-active="bottom"] {
+	border-bottom-color: var(--active-insert);
+}
+
+.zone[data-active] span {
+	visibility: hidden;
+}
+
+.zone[data-active="top"] .top,
+.zone[data-active="bottom"] .bottom {
+	width: 100%;
+}
+.zone[data-active="left"] .left,
+.zone[data-active="right"] .right {
+	height: 100%;
+}

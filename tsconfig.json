@@ -4,7 +4,8 @@
 		"module": "Preserve",
 		"strict": true,
 		"paths": {
-			"@core/*": ["./src/core/*"],
+			"@web/*": ["./src/web/*"],
+			"@extension/*": ["./src/extension/*"],
 			"@ui/*": ["./src/ui/*"],
 			"@app/*": ["./src/app/*"],
 			"@generated/*": ["./src/generated/*"]

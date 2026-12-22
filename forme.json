@@ -6,27 +6,32 @@
 			"scripts/dev/main.ts",
 			"scripts/feature/create.ts",
 			"src/app/background/main.ts",
-			"src/app/view/App.tsx"
+			"src/app/App.tsx"
 		],
 		"publicEntries": [
 			"src/features/*/content.{ts,tsx}",
 			"scripts/biome/{components,imports,storageKeys}.ts",
-			"src/core/page/mount.ts",
-			"src/core/page/define.ts",
-			"src/core/page/dispatch.ts",
-			"src/core/feature/define.ts",
-			"src/ui/feature/panel.ts"
+			"src/extension/content/mount.ts",
+			"src/extension/content/define.ts",
+			"src/extension/content/dispatch.ts",
+			"src/extension/feature/define.ts",
+			"src/extension/feature/panel.ts"
 		],
 		"modules": {
 			"groups": [
 				"src",
 				"src/app",
-				"src/app/view",
-				"src/core",
-				"src/core/settings",
-				"src/core/shortcut",
+				"src/app/options",
+				"src/extension",
+				"src/extension/settings",
+				"src/extension/shortcut",
 				"src/features",
-				"src/ui"
+				"src/ui",
+				"src/ui/components",
+				"src/ui/interactions",
+				"src/ui/layouts",
+				"src/web",
+				"src/web/dom"
 			]
 		}
 	}

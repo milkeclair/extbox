@@ -1,0 +1,20 @@
+import type { Layout } from "../canvas";
+import type { WidthRule } from "./apply";
+import { replaceSizes } from "./replaceSizes";
+
+export function changeWidth(
+	layout: Layout,
+	{ root, rule }: { root: HTMLElement; rule: WidthRule },
+) {
+	const other =
+		layout
+			.get(root)
+			?.widths?.filter((item) => item.selector !== rule.selector) ?? [];
+	const matches = new Set(root.querySelectorAll<HTMLElement>(rule.selector));
+	const result = replaceSizes(
+		layout,
+		(node) => matches.has(node) && !rule.excluded?.has(node),
+	);
+
+	return result.set(root, { ...result.get(root), widths: [...other, rule] });
+}

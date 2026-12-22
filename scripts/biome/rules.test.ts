@@ -10,7 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
-function lint(source: string, file = "src/core/example.ts") {
+function lint(source: string, file = "src/extension/example.ts") {
 	const cwd = mkdtempSync(join(tmpdir(), "extbox-lint-"));
 	try {
 		symlinkSync(resolve("node_modules"), join(cwd, "node_modules"), "dir");
@@ -40,14 +40,14 @@ function lint(source: string, file = "src/core/example.ts") {
 
 test("共有設定と固有ルールを同時に適用する", () => {
 	const { logs } = lint(
-		'import "@ui/layout/Card"; export const enabled = true;',
+		'import "@ui/layouts/card/Card"; export const enabled = true;',
 	);
 	expect(logs).toContain("naming/booleanPrefix");
 	expect(logs).toContain("依存方向");
 });
 
 test.each([
-	["import '@ui/layout/Card';", "依存方向"],
+	["import '@ui/layouts/card/Card';", "依存方向"],
 	["export {panel} from '../app/panel';", "依存方向"],
 	["type Page=import('@app/page').Page;", "依存方向"],
 ])("%s をエラーにする", (source, message) => {
@@ -56,12 +56,22 @@ test.each([
 	expect(logs).toContain(message);
 });
 
+test.each([
+	["ui", "extension"],
+	["extension", "ui"],
+	["web", "extension"],
+	["web", "ui"],
+])("%s から %s の参照を拒否する", (from, to) => {
+	expect(
+		lint(`import "@${to}/sample";`, `src/${from}/sample.ts`).logs,
+	).toContain("依存方向");
+});
 test("機能間と画面間の直接依存を拒否する", () => {
 	expect(
 		lint('import "../beta/feature";', "src/features/alpha/feature.ts").logs,
 	).toContain("依存方向");
 	expect(
-		lint('import "../options/Options";', "src/app/view/popup/Popup.tsx").logs,
+		lint('import "../options/Options";', "src/app/popup/Popup.tsx").logs,
 	).toContain("互いに参照");
 });
 
@@ -73,7 +83,7 @@ test.each([
 	["browser.storage.sync.get({id:null});", "保存キー"],
 	['document.createElement("button");', "操作部品"],
 	['document.createElementNS(ns,"svg");', "操作部品"],
-	['import { Switch } from "@ui/forms/Switch";', "SwitchRow"],
+	['import { Switch } from "@ui/components/forms/Switch";', "SwitchRow"],
 	['export const view = <input type="file" />;', "noRestrictedElements"],
 ])("%s を画面側で拒否する", (source, message) => {
 	expect(lint(source, "src/features/sample/view.tsx").logs).toContain(message);

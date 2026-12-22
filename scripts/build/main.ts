@@ -26,7 +26,7 @@ for (const feature of features) {
 	}
 }
 
-await bundle({ file: "src/app/view/App.tsx", name: "app" });
+await bundle({ file: "src/app/App.tsx", name: "app" });
 
 const html = [
 	"<!doctype html>",

@@ -28,31 +28,28 @@ function destination(file: string, path: string) {
 }
 
 const allowed: Record<string, string[]> = {
-	core: ["core"],
-	ui: ["core", "ui"],
-	features: ["features", "core", "ui"],
-	app: ["core", "ui", "app", "generated"],
+	web: ["web"],
+	extension: ["web", "extension"],
+	ui: ["web", "ui"],
+	features: ["features", "web", "extension", "ui"],
+	app: ["web", "extension", "ui", "app", "generated"],
 };
 
 function dependency(node: JsAstNode, filePath: string) {
 	const file = filePath.replaceAll("\\", "/").split("/src/").at(-1);
 	const path = node.text.slice(1, -1);
 
-	if (
-		!file ||
-		path === "@ui/styles/tokens.css" ||
-		path === "@ui/styles/reset.css"
-	) {
+	if (!file) {
 		return;
 	}
 
-	const [layer, feature, view] = file.split("/");
+	const [layer, feature] = file.split("/");
 
 	if (!allowed[layer]) {
 		return;
 	}
 
-	const [target, other, page] = destination(file, path);
+	const [target, other] = destination(file, path);
 
 	if (!allowed[target] && target !== "generated") {
 		return;
@@ -73,12 +70,10 @@ function dependency(node: JsAstNode, filePath: string) {
 
 	if (
 		layer === "app" &&
-		feature === "view" &&
 		target === "app" &&
-		other === "view" &&
-		screens.includes(view) &&
-		screens.includes(page) &&
-		page !== view
+		screens.includes(feature) &&
+		screens.includes(other) &&
+		other !== feature
 	) {
 		registerDiagnostic(
 			node,

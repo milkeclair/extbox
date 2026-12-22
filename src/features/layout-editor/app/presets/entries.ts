@@ -1,0 +1,39 @@
+import type { Layout } from "../layout/canvas";
+import { remap } from "../layout/compute/flow/remap";
+import { entrySelectors } from "./selectors";
+
+export function savedEntries<T>(
+	layout: Layout<T>,
+	identify: (node: T) => string | undefined,
+) {
+	const nodes = [...layout.keys()];
+	const selectors = entrySelectors(layout, identify);
+
+	const indices = selectors.flatMap((selector, index) =>
+		selector ? [index] : [],
+	);
+
+	return indices.flatMap((index) => {
+		const selector = selectors[index];
+		const patch = layout.get(nodes[index]);
+
+		if (!selector || !patch) {
+			return [];
+		}
+
+		const { box, widths, flow, ...rest } = patch;
+		const rules = widths?.map(({ selector, width }) => ({ selector, width }));
+
+		return [
+			{
+				selector,
+				patch: {
+					...rest,
+					...box,
+					...(rules && { widths: rules }),
+					...(flow !== undefined && { flow: remap(flow, indices) }),
+				},
+			},
+		];
+	});
+}

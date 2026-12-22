@@ -1,0 +1,13 @@
+.target {
+	display: grid;
+	gap: 8px;
+	padding-top: 16px;
+	font-size: 14px;
+}
+.target select {
+	min-width: 0;
+	padding: 5px 10px;
+	line-height: 20px;
+	font-size: var(--small);
+	text-overflow: ellipsis;
+}

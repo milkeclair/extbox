@@ -1,0 +1,27 @@
+import styles from "@app/options/Options.module.css";
+import type { RunTask } from "@app/useSettings";
+import { backup } from "@extension/backup/export";
+import { restore } from "@extension/backup/restore";
+import { features } from "@generated/features";
+import { Button } from "@ui/components/actions/Button";
+import { FileButton } from "@ui/components/actions/FileButton";
+
+export function BackupSettings({ run }: { run: RunTask }) {
+	return (
+		<>
+			<h2>同期とバックアップ</h2>
+			<p>
+				Firefox Sync
+				で拡張機能の同期を有効にすると、設定が端末間で共有されます。
+			</p>
+			<div className={styles.tools}>
+				<Button onClick={() => run(backup(features))}>エクスポート</Button>
+				<FileButton
+					label="インポート"
+					accept=".json"
+					onSelect={(file) => run(restore(features, file))}
+				/>
+			</div>
+		</>
+	);
+}

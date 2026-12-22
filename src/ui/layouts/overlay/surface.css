@@ -1,0 +1,193 @@
+:host {
+	--shadow: 0 4px 16px #090f2226, 0 1px 3px #090f221c;
+	--mint: #69e7c0;
+}
+* {
+	box-sizing: border-box;
+}
+#panel[hidden],
+#frame[hidden] {
+	display: none;
+}
+#layer {
+	position: absolute;
+	inset: 0;
+	pointer-events: auto;
+	cursor: grab;
+	user-select: none;
+	touch-action: none;
+	outline: none;
+}
+#layer.drag {
+	cursor: grabbing;
+}
+#bar,
+#panel,
+#status {
+	position: absolute;
+	border-radius: var(--radius);
+	border: 1px solid var(--line);
+	background: var(--surface);
+	box-shadow: var(--shadow);
+	pointer-events: auto;
+}
+#bar,
+#status {
+	left: 50%;
+	transform: translateX(-50%);
+	max-width: calc(100% - 24px);
+	width: max-content;
+}
+#bar {
+	top: 16px;
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	font-size: var(--small);
+	justify-content: center;
+	padding: 7px;
+	flex-wrap: wrap;
+}
+#bar .divider {
+	width: 1px;
+	height: 18px;
+	margin: 0 5px;
+	background: var(--line);
+}
+#panel {
+	right: 16px;
+	top: 92px;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	padding: 14px;
+	width: min(300px, 94vw);
+	max-height: calc(100% - 130px);
+	overflow: auto;
+}
+#panel strong,
+#panel .wide {
+	grid-column: 1 / -1;
+}
+#panel label {
+	display: grid;
+	gap: 4px;
+	color: var(--muted);
+}
+#status {
+	top: 84px;
+	padding: 9px 17px;
+	pointer-events: none;
+	font-size: var(--small);
+}
+button,
+input,
+select {
+	font: inherit;
+	color: inherit;
+	padding: 8px 11px;
+	border: 1px solid var(--line);
+	background: var(--background);
+	border-radius: var(--radius);
+	min-width: 0;
+}
+button,
+select {
+	cursor: pointer;
+}
+button:hover,
+button[aria-pressed="true"] {
+	border-color: var(--accent);
+}
+button:disabled {
+	opacity: 0.44;
+	cursor: default;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+	outline: 2px solid var(--accent);
+}
+#bar button {
+	display: grid;
+	place-items: center;
+	padding: 8px;
+
+	background: transparent;
+	border-color: transparent;
+	font-weight: 550;
+}
+#bar button:where(:hover:enabled),
+#bar button[aria-pressed="true"] {
+	background: var(--background);
+	color: var(--accent);
+}
+#bar button[aria-pressed="true"] {
+	border-color: var(--line);
+}
+#bar button:last-child {
+	background: var(--accent);
+	font-weight: bold;
+	color: var(--background);
+	border-radius: 50%;
+}
+@media (max-width: 680px) {
+	#bar .divider {
+		display: none;
+	}
+	button {
+		padding: 6px 8px;
+	}
+	#panel {
+		top: 126px;
+		max-height: calc(100% - 170px);
+	}
+}
+
+#status:empty {
+	display: none;
+}
+#status.silent {
+	clip-path: inset(50%);
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	overflow: hidden;
+}
+#bar svg,
+#panel .layerRow svg {
+	width: 19px;
+	height: 19px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+#panel .layerRow {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 4px;
+}
+#panel .layerRow button:first-child {
+	text-align: left;
+}
+#panel .layerRow small {
+	display: block;
+	color: var(--muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+#panel .layerRow button:last-child {
+	display: grid;
+	place-items: center;
+	background: transparent;
+	border-color: transparent;
+	color: var(--muted);
+}
+#panel .layerRow button:last-child:hover {
+	color: var(--text);
+	background: var(--background);
+}
