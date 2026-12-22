@@ -1,4 +1,3 @@
-import { featureKey } from "@extension/settings/feature/key";
 import { shortcutFromEvent } from "@extension/shortcut/fromEvent";
 
 export interface PageShortcut {
@@ -7,14 +6,14 @@ export interface PageShortcut {
 }
 
 interface ShortcutOptions {
-	id: string;
+	key: string;
 	options: PageShortcut;
 	fallback: unknown;
 }
 
 export function listenPageShortcut({
-	id,
-	options: { setting, onPress },
+	key,
+	options: { onPress },
 	fallback,
 }: ShortcutOptions) {
 	if (typeof fallback !== "string") {
@@ -22,7 +21,6 @@ export function listenPageShortcut({
 	}
 
 	const initial = fallback;
-	const key = featureKey(id, setting);
 	const mac = navigator.platform.startsWith("Mac");
 	const binding: { value?: string } = {};
 

@@ -1,8 +1,8 @@
 import { listenMenus } from "@extension/menu/listen";
 import { shortcutPrefix } from "@extension/shortcut/browser/key";
-import { listenCommands } from "@extension/shortcut/browser/listen";
 import { listenApprovals } from "@extension/site/listen";
 import { features } from "@generated/features";
+import { listenCommands } from "./commands";
 import { reconcile } from "./reconcile";
 
 // 設定変更と権限変更が続いても、メニューの削除と再登録が重ならないようにする。
