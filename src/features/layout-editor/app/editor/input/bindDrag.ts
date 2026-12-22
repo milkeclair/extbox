@@ -13,7 +13,7 @@ export interface Drag {
 }
 
 interface Controls {
-	view: ReturnType<typeof canvas>;
+	view: Pick<ReturnType<typeof canvas>, "apply" | "layout">;
 	commit: (layout: Layout) => void;
 	gesture: { drag?: Drag; width?: number };
 	change: (width: number) => Layout;

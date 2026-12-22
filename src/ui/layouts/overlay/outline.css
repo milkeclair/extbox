@@ -1,4 +1,14 @@
+#layerPreview {
+	position: absolute;
+	inset: 0;
+	overflow: clip;
+	pointer-events: none;
+}
+#layer:has(#layerPreview) :is(#frame, #hints) {
+	visibility: hidden;
+}
 #frame,
+#layerPreview > div,
 #hints div {
 	position: absolute;
 	pointer-events: none;
@@ -6,6 +16,7 @@
 	outline: 2px solid var(--accent);
 	background: #8ab5ff09;
 }
+#layerPreview > div,
 #hints div.drop {
 	background: #63f5c719;
 	outline: 2px solid var(--mint);

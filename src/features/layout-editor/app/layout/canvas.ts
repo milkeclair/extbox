@@ -66,6 +66,12 @@ function cancelAnimations(animations: Map<HTMLElement, Animation>) {
 	animations.clear();
 }
 
+function changedNodes(current: Layout, next: Layout) {
+	return [...new Set([...current.keys(), ...next.keys()])].filter(
+		(node) => current.get(node) !== next.get(node),
+	);
+}
+
 export function canvas() {
 	const animations = new Map<HTMLElement, Animation>();
 	const current: { layout: Layout; restore?: () => void; width: number } = {
@@ -79,7 +85,7 @@ export function canvas() {
 		current.restore?.();
 		current.restore = undefined;
 
-		if (!layout.size || mode === "preview" || !current.layout.size) {
+		if (mode === "preview" || !current.layout.size) {
 			current.width = window.innerWidth;
 		}
 
@@ -89,15 +95,22 @@ export function canvas() {
 		return targets;
 	}
 
+	function preview(layout: Layout) {
+		paint(layout);
+		const restore = current.restore;
+
+		return () => {
+			if (current.restore === restore) {
+				paint(current.layout);
+			}
+		};
+	}
+
 	function apply(
 		next: Layout,
 		{ shouldAnimate = false, targets }: ApplyOptions = {},
 	) {
-		const changed = shouldAnimate
-			? [...new Set([...current.layout.keys(), ...next.keys()])].filter(
-					(node) => current.layout.get(node) !== next.get(node),
-				)
-			: [];
+		const changed = shouldAnimate ? changedNodes(current.layout, next) : [];
 		const before = changed.map((node) => node.getBoundingClientRect());
 		stop();
 		try {
@@ -131,6 +144,7 @@ export function canvas() {
 
 	return {
 		apply,
+		preview,
 		stop,
 		get moving() {
 			return animations.size > 0;

@@ -18,6 +18,7 @@ export function panels(
 	},
 ) {
 	const { button, panel } = ui;
+	const active: { clear?: () => void } = {};
 	const adjust = button({
 		icon: slidersIcon,
 		label: "調整",
@@ -50,6 +51,8 @@ export function panels(
 	}
 
 	function closePanel() {
+		active.clear?.();
+		active.clear = undefined;
 		panel.hidden = true;
 		adjust.ariaPressed = "false";
 		layers.ariaPressed = "false";
@@ -58,7 +61,8 @@ export function panels(
 
 	function details() {
 		if (layers.ariaPressed === "true") {
-			return layerPanel(ui, readLayers());
+			active.clear?.();
+			active.clear = layerPanel(ui, readLayers());
 		}
 
 		if (adjust.ariaPressed === "true") {

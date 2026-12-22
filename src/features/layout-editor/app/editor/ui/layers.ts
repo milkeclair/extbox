@@ -2,10 +2,15 @@ import { trashIcon } from "@ui/components/icons/trash";
 import type { Layout } from "../../layout/canvas";
 import { type Layer, listLayers } from "../../layout/layers/list";
 import { removeLayer } from "../../layout/layers/remove";
+import { identify } from "../../presets/identify";
+import { entrySelectors } from "../../presets/selectors";
+import { layerPreview } from "./preview";
 import type { Surface } from "./surface";
+import { targets } from "./targets";
 
 export interface Layers {
 	current: Layout;
+	preview: (layout: Layout) => () => void;
 	select: (nodes: HTMLElement[]) => void;
 	commit: (layout: Layout) => void;
 }
@@ -19,16 +24,6 @@ const labels = {
 	locked: "位置固定",
 	scroll: "内部スクロール",
 };
-
-function targets({ nodes, rule }: Layer<HTMLElement>) {
-	if (!rule) {
-		return nodes;
-	}
-
-	return [...nodes[0].querySelectorAll<HTMLElement>(rule.selector)].filter(
-		(node) => !rule.excluded?.has(node),
-	);
-}
 
 function describe(layer: Layer<HTMLElement>, layout: Layout) {
 	const node = layer.nodes[0];
@@ -51,9 +46,34 @@ function describe(layer: Layer<HTMLElement>, layout: Layout) {
 	return [name, detail].filter(Boolean).join(" · ");
 }
 
-export function layerPanel(ui: Surface, { current, select, commit }: Layers) {
+function layerDetail(
+	entry: Layer<HTMLElement>,
+	{ current, skipped }: { current: Layout; skipped: Set<HTMLElement> },
+) {
+	const detail = document.createElement("small");
+	const prefix = entry.nodes.some((node) => skipped.has(node))
+		? "今回のみ · "
+		: "";
+	detail.textContent = prefix + describe(entry, current);
+
+	return detail;
+}
+
+function skippedNodes(current: Layout) {
+	const selectors = entrySelectors(current, (node) => identify(current, node));
+
+	return new Set(
+		[...current.keys()].filter((_node, index) => !selectors[index]),
+	);
+}
+
+export function layerPanel(ui: Surface, layers: Layers) {
 	const { panel, button } = ui;
+	const { current, select, commit } = layers;
+	const preview = layerPreview(ui.overlay.layer, layers);
 	const entries = listLayers(current);
+
+	const skipped = skippedNodes(current);
 	const title = document.createElement("strong");
 	title.textContent = entries.length
 		? `レイヤー · ${entries.length}`
@@ -63,6 +83,8 @@ export function layerPanel(ui: Surface, { current, select, commit }: Layers) {
 	for (const [index, entry] of entries.entries()) {
 		const label = `${index + 1}　${labels[entry.kind]}`;
 		const row = document.createElement("div");
+		row.onpointerenter = () => preview.show(entry);
+		row.onpointerleave = preview.clear;
 		row.className = "wide layerRow";
 		const pick = button({
 			label,
@@ -77,12 +99,14 @@ export function layerPanel(ui: Surface, { current, select, commit }: Layers) {
 				}
 
 				items[0].scrollIntoView({ block: "nearest", inline: "nearest" });
-				select(items);
+
+				if (entry.kind !== "hidden") {
+					select(items);
+				}
 			},
 		});
-		const detail = document.createElement("small");
-		detail.textContent = describe(entry, current);
-		pick.append(detail);
+		pick.append(layerDetail(entry, { current, skipped }));
+
 		button({
 			label: `${label}の変更を削除`,
 			icon: trashIcon,
@@ -95,4 +119,6 @@ export function layerPanel(ui: Surface, { current, select, commit }: Layers) {
 		});
 		panel.append(row);
 	}
+
+	return preview.clear;
 }

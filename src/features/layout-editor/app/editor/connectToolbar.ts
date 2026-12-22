@@ -12,6 +12,7 @@ interface Options {
 	input: { controls: ReturnType<typeof pointer>; signal: AbortSignal };
 	editor: {
 		ui: Surface;
+		view: EditorOptions["view"];
 		items: HTMLElement[];
 		edits: ReturnType<typeof history<HTMLElement>>;
 	};
@@ -56,7 +57,12 @@ export function connectToolbar({
 				change: modify,
 			}),
 		},
-		layers: () => ({ current: edits.current, select, commit }),
+		layers: () => ({
+			current: edits.current,
+			select,
+			commit,
+			preview: editor.view.preview,
+		}),
 		history: { undo: () => navigate("undo"), redo: () => navigate("redo") },
 		session: {
 			finish: session.finish,
@@ -72,6 +78,7 @@ export function connectToolbar({
 			showPresets: () => session.showPresets(ui, commit),
 		},
 	});
+	signal.addEventListener("abort", tools.closePanel);
 	events({
 		ui,
 		controls,
