@@ -1,0 +1,20 @@
+{
+	"default_locale": "ja",
+	"name": { "ja": "Extbox" },
+	"slug": "extbox",
+	"summary": {
+		"ja": "Firefox 用の小さな機能をひとつにまとめた拡張機能です。必要な機能だけを選んで使えます。"
+	},
+	"description": {
+		"ja": "よく使う機能をポップアップの上に並べたり、機能ごとにショートカットを設定したりできます。\n\n現在使える機能\n・レイアウト編集 — Web ページの要素を移動したり、サイズを変えたりして、好みの配置を保存できます。"
+	},
+	"categories": ["appearance"],
+	"homepage": { "ja": "https://github.com/milkeclair/extbox" },
+	"support_url": { "ja": "https://github.com/milkeclair/extbox/issues" },
+	"requires_payment": false,
+	"version": {
+		"license": "MIT",
+		"compatibility": ["firefox", "android"],
+		"approval_notes": "See README.md for build instructions and PRIVACY.md for data handling. The innerHTML warnings originate from React DOM."
+	}
+}
