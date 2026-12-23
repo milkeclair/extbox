@@ -4,7 +4,7 @@ Firefox 用の小さな機能をまとめて管理する拡張機能です。
 
 ## インストール
 
-初回公開後、[Firefox Add-ons](https://addons.mozilla.org/ja/firefox/addon/extbox/) からインストールできます。Firefox 140 以降、Android 版 Firefox 142 以降に対応しています。
+初回公開後、[Firefox Add-ons](https://addons.mozilla.org/ja/firefox/addon/extbox/) からインストールできます。
 
 [GitHub Releases](https://github.com/milkeclair/extbox/releases/latest) でも同じ署名済み XPI を配布します。どちらからインストールしても更新は Firefox Add-ons から届きます。
 
