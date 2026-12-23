@@ -1,5 +1,5 @@
+import type { SettingsProps } from "@app/settings/useSettings";
 import { CommandSettings } from "@app/shortcut/Settings";
-import type { SettingsProps } from "@app/useSettings";
 import { activeTab } from "@extension/content/active";
 import { activeFeatures } from "@extension/feature/active";
 import type { Feature } from "@extension/feature/define";

@@ -1,4 +1,4 @@
-import type { Preset } from "../capture";
+import type { Preset } from "../snapshot/capture";
 
 export function combinePresets(shared: unknown, local: unknown): Preset[] {
 	const synced: Preset[] = Array.isArray(shared) ? shared : [];

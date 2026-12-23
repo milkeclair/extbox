@@ -1,5 +1,5 @@
 import type { Box } from "@web/geometry/snapshot";
-import type { findDrop } from "./compute/move/drop";
+import type { findDrop } from "./move/drop";
 
 type Drop = NonNullable<ReturnType<typeof findDrop>> & {
 	node: Pick<HTMLElement, "isConnected">;

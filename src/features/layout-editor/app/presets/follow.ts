@@ -1,7 +1,7 @@
-import type { Session } from "../start";
-import type { Preset } from "./capture";
+import type { Session } from "../session/create";
 import { presetId } from "./manual/identity";
-import { restorePreset } from "./restore";
+import type { Preset } from "./snapshot/capture";
+import { restorePreset } from "./snapshot/restore";
 
 export function followPreset(session: Session, value: unknown) {
 	const current = session.preset;

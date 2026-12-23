@@ -1,6 +1,6 @@
-import type { RunTask } from "@app/useSettings";
+import type { RunTask } from "@app/settings/useSettings";
 import type { Feature } from "@extension/feature/define";
-import { keys } from "@extension/settings/keys";
+import { keys } from "@extension/settings/schema/keys";
 import { Button } from "@ui/components/actions/Button";
 import { useState } from "react";
 import styles from "./Editor.module.css";

@@ -1,5 +1,5 @@
 import styles from "@app/options/Options.module.css";
-import type { SettingsProps } from "@app/useSettings";
+import type { SettingsProps } from "@app/settings/useSettings";
 import { activeFeatures } from "@extension/feature/active";
 import type { Feature } from "@extension/feature/define";
 import { saveTheme } from "@extension/theme/save";

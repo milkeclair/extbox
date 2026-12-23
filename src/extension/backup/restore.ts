@@ -1,6 +1,6 @@
 import type { Feature } from "@extension/feature/define";
-import { defaultSettings } from "@extension/settings/defaults";
-import { keys } from "@extension/settings/keys";
+import { defaultSettings } from "@extension/settings/schema/defaults";
+import { keys } from "@extension/settings/schema/keys";
 import { parseBackup } from "./parse";
 
 export async function restore(features: Feature[], file: File) {

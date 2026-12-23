@@ -1,4 +1,4 @@
-import type { RunTask } from "@app/useSettings";
+import type { RunTask } from "@app/settings/useSettings";
 import { Card } from "@ui/layouts/card/Card";
 import { SyncedSwitch } from "./SyncedSwitch";
 

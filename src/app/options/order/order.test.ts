@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { orderedFeatures } from "@app/features/ordered";
 import { activeFeatures } from "@extension/feature/active";
-import { keys } from "@extension/settings/keys";
+import { keys } from "@extension/settings/schema/keys";
 import { move } from "./move";
 
 const features = ["alpha", "beta", "gamma", "delta"].map((id) => ({

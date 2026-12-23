@@ -1,7 +1,7 @@
 import type { Box } from "@web/geometry/snapshot";
 import { scrollPosition } from "@web/scroll/position";
-import type { Layout, Patch } from "../canvas";
 import { applyWidth } from "../similarity/apply";
+import type { Layout, Patch } from "./canvas";
 
 import { paint } from "./paint";
 

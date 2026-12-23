@@ -1,6 +1,6 @@
 import { progress } from "@ui/components/feedback/progress";
 import ring from "@ui/components/feedback/progress.css" with { type: "text" };
-import type { Guide } from "../../../layout/compute/move/drop";
+import type { Guide } from "../../../layout/move/drop";
 import css from "./guides.css" with { type: "text" };
 
 const labelWidth = 56;

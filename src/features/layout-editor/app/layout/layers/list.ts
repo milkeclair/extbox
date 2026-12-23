@@ -1,5 +1,5 @@
-import type { Layout, Patch } from "../canvas";
-import { tileLeaves } from "../compute/flow/arrange";
+import { tileLeaves } from "../flow/arrange";
+import type { Layout, Patch } from "../render/canvas";
 import type { WidthRule } from "../similarity/apply";
 
 export interface Layer<T> {

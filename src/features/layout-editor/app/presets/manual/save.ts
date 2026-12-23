@@ -1,4 +1,4 @@
-import type { Preset } from "../capture";
+import type { Preset } from "../snapshot/capture";
 import { key } from "./key";
 
 const presetBudget = 8000;

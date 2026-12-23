@@ -1,4 +1,4 @@
-import { keys } from "@extension/settings/keys";
+import { keys } from "@extension/settings/schema/keys";
 
 export function stopped(
 	id: string,

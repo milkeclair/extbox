@@ -1,4 +1,4 @@
-import type { RunTask } from "@app/useSettings";
+import type { RunTask } from "@app/settings/useSettings";
 import { saveSetting } from "@extension/settings/sync/save";
 import { SwitchRow } from "@ui/layouts/row/SwitchRow";
 

@@ -1,8 +1,8 @@
 import type { Scope } from "../editor/ui/mode";
-import type { Layout } from "./canvas";
-import { flowMembers } from "./compute/members";
 import { destinations } from "./destinations";
 import { nearby } from "./nearby";
+import { flowMembers } from "./regions/members";
+import type { Layout } from "./render/canvas";
 import { detect } from "./selection/detect";
 import { measureTrack } from "./selection/track/measure";
 import { trackMembers } from "./selection/track/members";

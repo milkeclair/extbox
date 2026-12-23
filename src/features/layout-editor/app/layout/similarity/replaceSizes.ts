@@ -1,6 +1,6 @@
-import type { Layout } from "../canvas";
-import { reindex } from "../compute/flow/reindex";
-import { flowMembers } from "../compute/members";
+import { reindex } from "../flow/reindex";
+import { flowMembers } from "../regions/members";
+import type { Layout } from "../render/canvas";
 
 export function replaceSizes<T>(
 	layout: Layout<T>,

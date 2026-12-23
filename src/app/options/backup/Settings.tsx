@@ -1,5 +1,5 @@
 import styles from "@app/options/Options.module.css";
-import type { RunTask } from "@app/useSettings";
+import type { RunTask } from "@app/settings/useSettings";
 import { backup } from "@extension/backup/export";
 import { restore } from "@extension/backup/restore";
 import { features } from "@generated/features";

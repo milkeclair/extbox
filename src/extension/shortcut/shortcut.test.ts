@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { defaultSettings } from "@extension/settings/defaults";
-import { parseSettings } from "@extension/settings/parse";
-import { applyShortcuts } from "./browser/apply";
+import { defaultSettings } from "@extension/settings/schema/defaults";
+import { parseSettings } from "@extension/settings/schema/parse";
+import { applyShortcuts } from "../commands/apply";
 import { shortcutFromEvent } from "./fromEvent";
 
 const key = {

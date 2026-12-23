@@ -1,4 +1,4 @@
-import type { Surface } from "../surface";
+import type { Surface } from "./surface";
 
 interface Appearance {
 	hidden?: boolean;

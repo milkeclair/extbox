@@ -6,7 +6,7 @@ import { allowedSites } from "@extension/site/sites";
 import { SwitchRow } from "@ui/layouts/row/SwitchRow";
 import { useCallback, useEffect, useState } from "react";
 import { PresetList } from "./presets/List";
-import { layoutKeys } from "./storageKeys";
+import { layoutKeys } from "./storage/storageKeys";
 
 async function activeSite() {
 	const tab = await activeTab();

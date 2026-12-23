@@ -9,9 +9,9 @@ import { rowsIcon } from "@ui/components/icons/rows";
 import { undoIcon } from "@ui/components/icons/undo";
 import { divider } from "@ui/layouts/toolbar/divider";
 import type { Properties } from "./components/properties";
+import type { Surface } from "./components/surface";
 import type { Layers } from "./layers";
 import { panels } from "./panels";
-import type { Surface } from "./surface";
 
 interface Options {
 	ui: Surface;

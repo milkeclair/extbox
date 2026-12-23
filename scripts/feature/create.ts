@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { generate } from "../build/registry";
 import { validFeatureId } from "../build/validateId";
@@ -138,9 +138,33 @@ if (values.settings) {
 
 generate();
 
-const result = Bun.spawnSync(["bun", "run", "biome", "check", "--write", dir], {
-	stderr: "inherit",
-});
+const files = [dir];
+
+// 2機能目からは forme が集約ディレクトリを自動判定し、明示指定をエラーにする。
+const secondFeature = 2;
+
+if (
+	readdirSync("src/features", { withFileTypes: true }).filter((entry) =>
+		entry.isDirectory(),
+	).length === secondFeature
+) {
+	const config = JSON.parse(readFileSync("forme.json", "utf8"));
+	const boundaries = config.typescript.modules.boundaries;
+	const group = boundaries?.["src/features"];
+
+	if (group?.kind === "group" && !group.api && !group.entry) {
+		delete boundaries["src/features"];
+		writeFileSync("forme.json", `${JSON.stringify(config, null, "\t")}\n`);
+		files.push("forme.json");
+	}
+}
+
+const result = Bun.spawnSync(
+	["bun", "run", "biome", "check", "--write", ...files],
+	{
+		stderr: "inherit",
+	},
+);
 
 if (result.exitCode) {
 	process.exit(result.exitCode);

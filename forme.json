@@ -7,7 +7,7 @@
 			"scripts/dev/main.ts",
 			"scripts/feature/create.ts",
 			"src/app/background/main.ts",
-			"src/app/App.tsx"
+			"src/app/pages/App.tsx"
 		],
 		"publicEntries": [
 			"src/features/*/content.{ts,tsx}",
@@ -25,15 +25,102 @@
 				"src/app/options",
 				"src/extension",
 				"src/extension/settings",
-				"src/extension/shortcut",
 				"src/features",
 				"src/ui",
 				"src/ui/components",
 				"src/ui/interactions",
 				"src/ui/layouts",
-				"src/web",
-				"src/web/dom"
-			]
-		}
+				"src/web"
+			],
+			"boundaries": {
+				"scripts/build": {
+					"why": "新規機能の作成時にもビルドと同じ命名検査と登録処理を使うため",
+					"api": ["generate", "validFeatureId"]
+				},
+				"scripts/release": {
+					"why": "各フェーズを単一のリリースワークフローから順に実行するため",
+					"kind": "unit"
+				},
+				"src/app/options": {
+					"why": "機能ごとの設定とバックアップ操作を一つの設定画面にまとめるため",
+					"kind": "unit"
+				},
+				"src/extension/settings": {
+					"why": "同期値と端末固有の停止設定を合成した結果を各実行経路で共有するため",
+					"kind": "unit"
+				},
+				"src/features": {
+					"kind": "group",
+					"why": "各機能を独立して追加し、ビルド時に一覧を生成するため"
+				},
+				"src/features/layout-editor": {
+					"entry": ["Settings.tsx#default"],
+					"why": "設定画面が保存先とプリセット管理をまとめ、ポップアップは現在のサイトの操作に限定するため"
+				},
+				"src/features/layout-editor/app": {
+					"kind": "unit",
+					"why": "ページごとに編集セッションを開始し、ページ遷移と復元を連動させるため"
+				},
+				"src/features/layout-editor/app/editor": {
+					"why": "編集開始とプリセット画面の表示をセッションの状態から切り離すため",
+					"api": ["openEditor", "presets"],
+					"entry": ["openEditor", "presets"],
+					"kind": "unit"
+				},
+				"src/features/layout-editor/app/editor/ui": {
+					"why": "ツールバーで編集操作と表示するパネルを結び付けるため",
+					"entry": ["toolbar"]
+				},
+				"src/features/layout-editor/app/layout": {
+					"why": "編集セッションに操作対象の選択と移動を提供するため",
+					"api": ["drag", "hoverSelection"],
+					"entry": ["drag", "hoverSelection"],
+					"kind": "unit"
+				},
+				"src/features/layout-editor/app/layout/flow": {
+					"why": "並べ替えとサイズ変更の両方で同じ分割木の構造と要素番号を保つため"
+				},
+				"src/features/layout-editor/app/layout/layers": {
+					"why": "レイヤー一覧とプレビューで同じ変更単位を扱うため"
+				},
+				"src/features/layout-editor/app/layout/regions": {
+					"why": "ドラッグとリサイズで同じ領域の境界と分割位置を計算するため"
+				},
+				"src/features/layout-editor/app/layout/render": {
+					"why": "描画時のスタイル変更と解除をキャンバスに集約するため",
+					"api": ["canvas"]
+				},
+				"src/features/layout-editor/app/layout/selection": {
+					"why": "要素の検出と移動先の判定をドラッグと範囲選択で共有するため",
+					"entry": ["detect", "dropTarget", "choose", "range"],
+					"kind": "unit"
+				},
+				"src/features/layout-editor/app/layout/similarity": {
+					"why": "一覧の変更操作と再描画で同じ幅指定を扱うため",
+					"api": ["applyWidth", "changeWidth"]
+				},
+				"src/features/layout-editor/app/presets": {
+					"why": "復元の再試行と設定変更の監視をページの存続期間に合わせるため",
+					"api": ["listenPresets", "retryRestore"],
+					"entry": ["listenPresets"]
+				},
+				"src/features/layout-editor/app/presets/automatic": {
+					"why": "端末別の自動復元先と書き込み条件を一箇所で管理するため"
+				},
+				"src/features/layout-editor/app/presets/manual": {
+					"why": "名前付き配置の識別と保存を設定画面とページ内編集で共有するため"
+				},
+				"src/features/layout-editor/app/presets/snapshot": {
+					"why": "保存とレイヤー表示で対象要素の識別条件を揃えるため",
+					"api": [
+						"entrySelectors",
+						"identify",
+						"capturePreset",
+						"restorePreset"
+					]
+				}
+			}
+		},
+		"generated": ["src/generated/"]
 	}
 }

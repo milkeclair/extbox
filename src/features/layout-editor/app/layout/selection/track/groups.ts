@@ -1,4 +1,4 @@
-import { visible } from "@web/dom/traversal/visible";
+import { visible } from "@web/traversal/visible";
 import type { Mode } from "../../../editor/ui/mode";
 import { groupCells } from "./groupCells";
 

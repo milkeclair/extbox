@@ -1,6 +1,6 @@
 import type { Feature } from "@extension/feature/define";
 import type { Preferences } from "@extension/settings/feature/values";
-import { keys } from "@extension/settings/keys";
+import { keys } from "@extension/settings/schema/keys";
 
 export function orderedFeatures(features: Feature[], settings: Preferences) {
 	const order = settings[keys.order];

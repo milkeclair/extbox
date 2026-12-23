@@ -1,4 +1,4 @@
-import { keys } from "@extension/settings/keys";
+import { keys } from "@extension/settings/schema/keys";
 import { parseTheme } from "./parse";
 
 export async function currentTheme() {
