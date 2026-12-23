@@ -1,4 +1,5 @@
 import { ancestors } from "@web/traversal/ancestors";
+import { markers } from "./markers";
 
 const maxDepth = 9;
 const selectorLimit = 1024;
@@ -26,6 +27,16 @@ function segment(node: HTMLElement) {
 	return token ? `${tag}.${token}` : tag;
 }
 
+function unique(node: HTMLElement, selector: string) {
+	if (selector.length > selectorLimit) {
+		return false;
+	}
+
+	const matches = document.querySelectorAll(selector);
+
+	return matches.length === 1 && matches[0] === node;
+}
+
 function uniquePath(node: HTMLElement, suffix = "") {
 	const parts: string[] = [];
 
@@ -36,59 +47,58 @@ function uniquePath(node: HTMLElement, suffix = "") {
 
 		parts.unshift(segment(ancestor));
 		const selector = parts.join(" > ") + suffix;
-		const matches = document.querySelectorAll(selector);
 
-		if (
-			selector.length <= selectorLimit &&
-			matches.length === 1 &&
-			matches[0] === node
-		) {
+		if (unique(node, selector)) {
 			return selector;
+		}
+
+		if (ancestor === node) {
+			continue;
+		}
+
+		for (const marker of markers(ancestor)) {
+			const scoped = `${parts[0]}${marker} > ${parts.slice(1).join(" > ")}${suffix}`;
+
+			if (unique(node, scoped)) {
+				return scoped;
+			}
 		}
 	}
 }
 
-function labelSelector(node: Element) {
-	const label = node.ariaLabel;
-
-	if (label && /^[\p{L}][\p{L}\p{M} _-]{0,55}$/u.test(label)) {
-		return `[aria-label="${label}"]`;
-	}
-}
-
 function labeledPath(node: HTMLElement) {
-	const label = labelSelector(node);
-
-	if (label) {
-		const selector = uniquePath(node, label);
+	for (const marker of markers(node)) {
+		const selector = uniquePath(node, marker);
 
 		if (selector) {
 			return selector;
 		}
 	}
 
-	// 同じ形のカードは、内側の見出しや領域までの階層で区別する。
-	const marker = node.querySelector(
-		"aside[aria-label], section[aria-label], [role][aria-label], [data-testid]",
+	// 大きな一覧で子孫の数だけページ全体を検索しないようにする。
+	const markerLimit = 12;
+	const children = node.querySelectorAll(
+		"a[href], [aria-label], [title], [data-testid]",
 	);
 
-	if (!(marker instanceof HTMLElement)) {
-		return;
-	}
-
-	const attribute = labelSelector(marker);
-	const path = [attribute ? marker.localName + attribute : segment(marker)];
-
-	for (const parent of ancestors(marker.parentElement ?? undefined)) {
-		if (parent === node) {
-			return uniquePath(node, `:has(> ${path.join(" > ")})`);
+	for (const child of Array.from(children).slice(0, markerLimit)) {
+		if (!(child instanceof HTMLElement)) {
+			continue;
 		}
 
-		if (path.length === maxDepth) {
-			break;
+		const hints = [...markers(child)].map((marker) => child.localName + marker);
+
+		if (child.hasAttribute("data-testid")) {
+			hints.push(segment(child));
 		}
 
-		path.unshift(parent.localName);
+		for (const hint of hints) {
+			const selector = uniquePath(node, `:has(${hint})`);
+
+			if (selector) {
+				return selector;
+			}
+		}
 	}
 }
 
