@@ -55,7 +55,8 @@
 				},
 				"src/features/layout-editor": {
 					"why": "設定画面とポップアップから同じ配置と保存先を操作するため",
-					"entry": ["Popup.tsx#default", "Settings.tsx#default"]
+					"entry": ["Popup.tsx#default", "Settings.tsx#default"],
+					"kind": "unit"
 				},
 				"src/features/layout-editor/app": {
 					"kind": "unit",
