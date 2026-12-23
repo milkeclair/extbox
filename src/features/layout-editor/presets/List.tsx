@@ -50,7 +50,7 @@ function useActions(tabId: number | undefined, url: string) {
 	const [busy, setBusy] = useState(false);
 
 	async function remove(item: Preset) {
-		const source = item.local ? "この端末" : "Firefox Sync";
+		const source = item.local ? "この端末" : "保存済みの配置";
 
 		if (!confirm(`${source}から「${item.name}」を削除しますか？`)) {
 			return;

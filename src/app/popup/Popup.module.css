@@ -41,3 +41,14 @@
 .panel > summary + button:first-of-type {
 	margin-top: 0;
 }
+
+/* ツールバーの初期計測時に幅がゼロに近くなるため、デスクトップの自動幅は維持する。 */
+@media (pointer: coarse), (240px <= width < 356px) {
+	.viewport {
+		width: auto;
+	}
+	.popup {
+		max-width: 540px;
+		padding: 12px;
+	}
+}

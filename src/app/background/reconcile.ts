@@ -9,7 +9,7 @@ import { contentScripts } from "./scripts";
 export async function reconcile() {
 	const settings = await readEffectiveSettings(features);
 
-	await browser.menus.removeAll();
+	await browser.menus?.removeAll();
 	const updateScript = await contentScripts();
 	const activeIds = new Set<string>();
 
@@ -24,7 +24,7 @@ export async function reconcile() {
 
 			updateBackground(feature, active);
 
-			if (active && settings.menus) {
+			if (browser.menus && active && settings.menus) {
 				registerMenu(feature);
 			}
 
@@ -34,5 +34,7 @@ export async function reconcile() {
 		}
 	}
 
-	await applyShortcuts({ features, activeIds, settings });
+	if (browser.commands) {
+		await applyShortcuts({ features, activeIds, settings });
+	}
 }

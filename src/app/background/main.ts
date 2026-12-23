@@ -12,8 +12,13 @@ function refresh() {
 
 listenApprovals();
 
-listenMenus(features);
-listenCommands(features);
+if (browser.menus) {
+	listenMenus(features);
+}
+
+if (browser.commands) {
+	listenCommands(features);
+}
 
 // テキストの入力ごとにメニューとスクリプトを登録し直さない。
 browser.storage.sync.onChanged.addListener((changes) => {

@@ -18,3 +18,10 @@
 .status:empty {
 	display: none;
 }
+
+@media (max-width: 540px) {
+	.page {
+		padding: 20px 12px;
+		gap: 12px;
+	}
+}

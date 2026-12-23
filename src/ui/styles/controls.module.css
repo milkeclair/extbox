@@ -70,3 +70,23 @@
 .row > button {
 	flex: none;
 }
+
+@media (pointer: coarse) {
+	.button,
+	.search {
+		min-height: 44px;
+	}
+	.toggle {
+		scale: 1.1;
+	}
+}
+@media (max-width: 440px) {
+	.row {
+		gap: 10px;
+		flex-wrap: wrap;
+		padding: 12px 0;
+	}
+	.row > div {
+		flex: 1 1 120px;
+	}
+}
