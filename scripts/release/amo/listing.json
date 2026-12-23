@@ -15,6 +15,6 @@
 	"version": {
 		"license": "MIT",
 		"compatibility": ["firefox", "android"],
-		"approval_notes": "No account or payment is required. Open the extension options and enable レイアウト編集 (Layout editor). On a public webpage with multiple blocks, open the toolbar popup and select レイアウトを編集. Drag a block over another for one second to swap, or use an edge to resize. 完了 finishes editing. プリセット saves named layouts. このサイトで自動復元 requests access to that site for automatic restoration. Settings and named layouts may use Firefox Sync. No data goes to the developer. Private browsing is disabled. See README.md in the source archive for the exact Bun build and PRIVACY.md for data handling. React DOM is bundled locally. The innerHTML warnings come from React DOM."
+		"approval_notes": "See README.md for build instructions and PRIVACY.md for data handling. The innerHTML warnings originate from React DOM."
 	}
 }
