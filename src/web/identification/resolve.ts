@@ -11,14 +11,13 @@ export function resolve(selector: string) {
 
 	const nodes = document.querySelectorAll(selector);
 
-	if (!nodes.length) {
+	if (nodes.length !== 1) {
 		return;
 	}
 
 	const el = nodes[0];
 
 	if (
-		nodes.length === 1 &&
 		el instanceof HTMLElement &&
 		document.body.contains(el) &&
 		el !== document.body

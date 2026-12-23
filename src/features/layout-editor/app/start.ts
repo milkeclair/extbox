@@ -7,13 +7,21 @@ import { createSession, type Session } from "./session/create";
 import { lifetime } from "./session/lifetime";
 import { restore } from "./session/restore";
 
-function resolve(session: Pick<Session, "phase" | "view" | "preset">) {
+function resolve(session: Session, { isRetry = false } = {}) {
 	if (session.phase.kind !== "viewing" || !session.preset) {
 		return;
 	}
 
 	try {
 		const result = restorePreset(session.preset);
+
+		if (
+			isRetry &&
+			result?.size === session.view.layout.size &&
+			[...result.keys()].every((node) => session.view.layout.has(node))
+		) {
+			return;
+		}
 
 		if (result && !session.view.apply(result)) {
 			session.preset = undefined;
@@ -33,13 +41,16 @@ async function load(session: Session) {
 
 	session.preset = preset;
 	retryRestore(() => {
-		if (!valid() || !session.preset || session.view.layout.size) {
+		if (!valid() || !session.preset) {
 			return true;
 		}
 
-		resolve(session);
+		resolve(session, { isRetry: true });
 
-		return !session.preset || session.view.layout.size > 0;
+		return (
+			!session.preset ||
+			session.view.layout.size === session.preset.entries.length
+		);
 	});
 }
 
@@ -103,10 +114,10 @@ export function start(marker: symbol) {
 		}
 
 		if (
-			!view.layout.size ||
+			(session.preset && session.preset.entries.length !== view.layout.size) ||
 			[...view.layout.keys()].some((node) => !node.isConnected)
 		) {
-			resolve(session);
+			resolve(session, { isRetry: true });
 		}
 	}
 	listenPresets(session, signal);

@@ -1,7 +1,9 @@
 import { resolve } from "@web/identification/resolve";
 import type { Tile } from "../../layout/flow/arrange";
+import { remap } from "../../layout/flow/remap";
 import type { Patch } from "../../layout/render/canvas";
 import type { Preset } from "./capture";
+import { linked } from "./linked";
 
 export function restorePreset(preset: Pick<Preset, "entries">) {
 	const layout = new Map<HTMLElement, Patch>();
@@ -10,14 +12,15 @@ export function restorePreset(preset: Pick<Preset, "entries">) {
 		throw Error("保存した配置が空です");
 	}
 
-	const indices = new Set<number>();
+	const targets = resolveTargets(preset.entries);
+	const kept = targets.flatMap((target, index) => (target ? [index] : []));
 
-	for (const { selector, patch } of preset.entries) {
-		const target = resolve(selector);
-
+	for (const [index, target] of targets.entries()) {
 		if (!target) {
-			return;
+			continue;
 		}
+
+		const { selector, patch } = preset.entries[index];
 
 		if (layout.has(target)) {
 			throw Error("配置対象が重複しています");
@@ -30,7 +33,7 @@ export function restorePreset(preset: Pick<Preset, "entries">) {
 		}
 
 		if (patch.flow !== undefined) {
-			validate(patch.flow, { indices, length: preset.entries.length });
+			options.flow = remap(patch.flow, kept);
 		}
 
 		const widths = restoreWidths(options.widths, selector);
@@ -40,7 +43,26 @@ export function restorePreset(preset: Pick<Preset, "entries">) {
 		layout.set(target, { ...options, widths, box });
 	}
 
-	return layout;
+	return layout.size ? layout : undefined;
+}
+
+function resolveTargets(entries: Preset["entries"]) {
+	const indices = new Set<number>();
+	const patches = entries.map(({ patch: { flow, group } }) => ({
+		flow,
+		group,
+	}));
+
+	for (const patch of patches) {
+		if (patch.flow !== undefined) {
+			validate(patch.flow, { indices, length: entries.length });
+		}
+	}
+
+	return linked(
+		patches,
+		entries.map(({ selector }) => resolve(selector)),
+	);
 }
 
 function restoreWidths(widths: Patch["widths"], selector: string) {
