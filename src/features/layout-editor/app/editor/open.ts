@@ -2,18 +2,18 @@ import { toolIcon } from "@ui/components/actions/iconButton";
 import { groupIcon } from "@ui/components/icons/group";
 import { ungroupIcon } from "@ui/components/icons/ungroup";
 import type { boxBounds } from "@web/geometry/bounds";
-import type { canvas, Layout } from "../layout/canvas";
 import type { drag } from "../layout/drag";
 import type { hoverSelection } from "../layout/hover";
+import type { canvas, Layout } from "../layout/render/canvas";
 import type { choose } from "../layout/selection/choose";
 import type { range } from "../layout/selection/range";
 import { connectToolbar } from "./connectToolbar";
+import { changes } from "./editing/changes";
+import { history } from "./editing/history";
 import { pointer } from "./events";
-import { changes } from "./features/editing/changes";
-import { history } from "./features/editing/history";
 import { similarTool } from "./similar";
 import { outline } from "./ui/components/outline";
-import { surface } from "./ui/surface";
+import { surface } from "./ui/components/surface";
 import type { toolbar } from "./ui/toolbar";
 
 interface SelectionTools {

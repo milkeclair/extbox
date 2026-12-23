@@ -1,4 +1,4 @@
-import { ancestors } from "@web/dom/traversal/ancestors";
+import { ancestors } from "@web/traversal/ancestors";
 
 const linePixels = 16;
 

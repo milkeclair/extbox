@@ -5,7 +5,7 @@ import { Button } from "@ui/components/actions/Button";
 import { SettingRow } from "@ui/layouts/row/SettingRow";
 import { useEffect, useState } from "react";
 import { SavedPresets } from "./presets/SavedPresets";
-import { layoutKeys } from "./storageKeys";
+import { layoutKeys } from "./storage/storageKeys";
 
 export default function Settings(props: Pick<PanelProps, "disabledHere">) {
 	return (

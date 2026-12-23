@@ -1,11 +1,11 @@
-import type { Patch } from "../layout/canvas";
+import type { Patch } from "../layout/render/canvas";
+import type { changes } from "./editing/changes";
+import type { history } from "./editing/history";
 import type { pointer } from "./events";
-import type { changes } from "./features/editing/changes";
-import type { history } from "./features/editing/history";
 import { bindKeyboard } from "./input/keyboard";
 import type { EditorOptions } from "./open";
 import { outline } from "./ui/components/outline";
-import type { Surface } from "./ui/surface";
+import type { Surface } from "./ui/components/surface";
 import { toolbar } from "./ui/toolbar";
 
 interface Options {

@@ -1,11 +1,11 @@
 import { sendToTab } from "@extension/content/sendToTab";
 import { Button } from "@ui/components/actions/Button";
 import { useEffect, useState } from "react";
-import type { Preset } from "../app/presets/capture";
 import { key } from "../app/presets/manual/key";
 import { listPresets } from "../app/presets/manual/list";
 import { removePreset } from "../app/presets/manual/remove";
-import { layoutKeys } from "../storageKeys";
+import type { Preset } from "../app/presets/snapshot/capture";
+import { layoutKeys } from "../storage/storageKeys";
 import styles from "./List.module.css";
 
 function usePresets(origin: string) {

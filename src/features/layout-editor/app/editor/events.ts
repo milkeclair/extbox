@@ -1,15 +1,15 @@
 import { bindPointer } from "@ui/interactions/pointer/bind";
 import { scroll } from "@web/scroll/forward";
 import { bindScroll } from "@web/scroll/listen";
-import type { Layout } from "../layout/canvas";
-import { begin, type Gesture } from "./features/gesture/begin";
-import { finish } from "./features/gesture/finish";
-import { update } from "./features/gesture/update";
+import type { Layout } from "../layout/render/canvas";
+import { begin, type Gesture } from "./gesture/begin";
+import { finish } from "./gesture/finish";
+import { update } from "./gesture/update";
 import { bindWheel } from "./input/wheel";
 import type { EditorOptions } from "./open";
 import { outline } from "./ui/components/outline";
+import type { Surface } from "./ui/components/surface";
 import { type Scope, trackMode } from "./ui/mode";
-import type { Surface } from "./ui/surface";
 
 interface Controls {
 	ui: Surface;

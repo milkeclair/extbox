@@ -1,6 +1,6 @@
 import { createSelect } from "@ui/components/forms/select";
 import { createText } from "@ui/components/forms/text";
-import type { Surface } from "./surface";
+import type { Surface } from "./components/surface";
 
 const nameLimit = 50;
 const pathLimit = 256;

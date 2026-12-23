@@ -1,11 +1,11 @@
 import { trashIcon } from "@ui/components/icons/trash";
-import type { Layout } from "../../layout/canvas";
 import { type Layer, listLayers } from "../../layout/layers/list";
 import { removeLayer } from "../../layout/layers/remove";
-import { identify } from "../../presets/identify";
-import { entrySelectors } from "../../presets/selectors";
+import type { Layout } from "../../layout/render/canvas";
+import { identify } from "../../presets/snapshot/identify";
+import { entrySelectors } from "../../presets/snapshot/selectors";
+import type { Surface } from "./components/surface";
 import { layerPreview } from "./preview";
-import type { Surface } from "./surface";
 import { targets } from "./targets";
 
 export interface Layers {

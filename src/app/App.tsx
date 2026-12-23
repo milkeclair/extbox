@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useSettings } from "./useSettings";
+import { useSettings } from "./settings/useSettings";
 import "@ui/styles/reset/base.css";
 import "@ui/styles/tokens/base.css";
 import "@ui/styles/themes/base.css";

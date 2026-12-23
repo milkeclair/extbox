@@ -1,7 +1,7 @@
 import type { Scope } from "../editor/ui/mode";
-import type { Layout } from "./canvas";
-import { flowMembers } from "./compute/members";
-import { findDrop } from "./compute/move/drop";
+import { findDrop } from "./move/drop";
+import { flowMembers } from "./regions/members";
+import type { Layout } from "./render/canvas";
 import { selectable } from "./selection/element/selectable";
 import { dropTarget } from "./selection/target";
 

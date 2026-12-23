@@ -1,4 +1,4 @@
-import { inline } from "@web/dom/style/inline";
+import { inline } from "@web/style/inline";
 
 export interface WidthRule {
 	selector: string;

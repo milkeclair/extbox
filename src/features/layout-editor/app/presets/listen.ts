@@ -1,5 +1,5 @@
-import { layoutKeys } from "../../storageKeys";
-import type { Session } from "../start";
+import { layoutKeys } from "../../storage/storageKeys";
+import type { Session } from "../session/create";
 import { applyPreset } from "./apply";
 import { followPreset } from "./follow";
 import { key } from "./manual/key";

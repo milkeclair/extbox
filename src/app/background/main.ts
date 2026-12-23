@@ -1,5 +1,5 @@
+import { shortcutPrefix } from "@extension/commands/key";
 import { listenMenus } from "@extension/menu/listen";
-import { shortcutPrefix } from "@extension/shortcut/browser/key";
 import { listenApprovals } from "@extension/site/listen";
 import { features } from "@generated/features";
 import { listenCommands } from "./commands";

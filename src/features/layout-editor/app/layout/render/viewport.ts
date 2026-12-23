@@ -1,6 +1,6 @@
-import type { Layout } from "../canvas";
-import { positions } from "../compute/positions";
+import { positions } from "../regions/positions";
 import { render } from "./apply";
+import type { Layout } from "./canvas";
 import { overlaps } from "./overlaps";
 
 interface Block {

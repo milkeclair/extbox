@@ -2,8 +2,8 @@ import { bookmarkIcon } from "@ui/components/icons/bookmark";
 import { layersIcon } from "@ui/components/icons/layers";
 import { slidersIcon } from "@ui/components/icons/sliders";
 import { type Properties, properties } from "./components/properties";
+import type { Surface } from "./components/surface";
 import { type Layers, layerPanel } from "./layers";
-import type { Surface } from "./surface";
 
 export function panels(
 	ui: Surface,

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { Layout } from "../canvas";
+import type { Layout } from "../render/canvas";
 import { listLayers } from "./list";
 import { removeLayer } from "./remove";
 

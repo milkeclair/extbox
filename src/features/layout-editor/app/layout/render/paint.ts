@@ -1,6 +1,6 @@
-import { inline } from "@web/dom/style/inline";
 import type { Box } from "@web/geometry/snapshot";
-import type { Patch } from "../canvas";
+import { inline } from "@web/style/inline";
+import type { Patch } from "./canvas";
 import { fitPlayer } from "./player";
 
 export function paint(

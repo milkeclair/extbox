@@ -2,8 +2,8 @@ import { boxBounds } from "@web/geometry/bounds";
 import { resizeBox } from "@web/geometry/resize";
 import { scale } from "@web/geometry/scale";
 import { snapshot } from "@web/geometry/snapshot";
-import type { Layout } from "./canvas";
-import { place } from "./compute/resize/place";
+import type { Layout } from "./render/canvas";
+import { place } from "./resize/place";
 
 interface Options {
 	initial: Layout;

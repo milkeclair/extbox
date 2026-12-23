@@ -1,7 +1,7 @@
 import { stopped } from "@extension/feature/stopped";
 import { featureKey } from "@extension/settings/feature/key";
 import type { Preferences } from "@extension/settings/feature/values";
-import { listenPageShortcut } from "@extension/shortcut/page/listen";
+import { listenPageShortcut } from "@extension/shortcut/listen";
 import { addStyle } from "./addStyle";
 import type { ContentDefinition } from "./define";
 import { insert } from "./insert";

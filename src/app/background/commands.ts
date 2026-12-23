@@ -1,6 +1,6 @@
+import { featureCommands } from "@extension/commands/commands";
 import type { Feature } from "@extension/feature/define";
 import { executeAction } from "@extension/feature/execute";
-import { featureCommands } from "@extension/shortcut/browser/commands";
 
 export function listenCommands(features: Feature[]) {
 	const commands = features.flatMap((feature) =>

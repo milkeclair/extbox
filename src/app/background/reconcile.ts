@@ -1,7 +1,7 @@
+import { applyShortcuts } from "@extension/commands/apply";
 import { registerMenu } from "@extension/menu/register";
 import { hasPermissions } from "@extension/permission/has";
 import { readEffectiveSettings } from "@extension/settings/effective";
-import { applyShortcuts } from "@extension/shortcut/browser/apply";
 import { features } from "@generated/features";
 import { updateBackground } from "./lifecycle";
 import { contentScripts } from "./scripts";

@@ -1,4 +1,4 @@
-import type { Layout } from "../canvas";
+import type { Layout } from "../render/canvas";
 import type { WidthRule } from "./apply";
 import { replaceSizes } from "./replaceSizes";
 

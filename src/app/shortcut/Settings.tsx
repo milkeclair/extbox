@@ -1,7 +1,7 @@
+import { featureCommands } from "@extension/commands/commands";
+import { saveShortcut } from "@extension/commands/save";
 import type { Feature } from "@extension/feature/define";
 import type { Preferences } from "@extension/settings/feature/values";
-import { featureCommands } from "@extension/shortcut/browser/commands";
-import { saveShortcut } from "@extension/shortcut/browser/save";
 
 import { formatShortcut } from "@extension/shortcut/format";
 import { shortcutFromEvent } from "@extension/shortcut/fromEvent";

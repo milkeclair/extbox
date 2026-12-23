@@ -1,5 +1,5 @@
 import type { Feature } from "@extension/feature/define";
-import { keys } from "@extension/settings/keys";
+import { keys } from "@extension/settings/schema/keys";
 import { disabledIds } from "./disabled";
 
 interface DeviceToggle {

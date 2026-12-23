@@ -1,9 +1,9 @@
 import type { Feature } from "@extension/feature/define";
-import { updateFeatureSettings } from "@extension/settings/feature/update";
 import {
 	featureValues,
 	type Preferences,
 } from "@extension/settings/feature/values";
+import { updateFeatureSettings } from "@extension/settings/sync/updateFeature";
 
 export interface PanelProps {
 	disabledHere?: boolean;

@@ -1,29 +1,11 @@
 import { watch } from "@web/navigation/watch";
-import { action } from "./actions";
-import type { openEditor } from "./editor/open";
-import { canvas, type Layout } from "./layout/canvas";
-import { lifetime } from "./lifetime";
-import type { Preset } from "./presets/capture";
 import { listenPresets } from "./presets/listen";
-import { restorePreset } from "./presets/restore";
 import { retryRestore } from "./presets/retry";
-import { restore } from "./restore";
-
-type Phase =
-	| { kind: "viewing" | "stopped" }
-	| { kind: "editing" | "saving"; close: ReturnType<typeof openEditor> }
-	| { kind: "fullscreen"; paused: Layout };
-
-export interface Session {
-	phase: Phase;
-	view: ReturnType<typeof canvas>;
-	preset?: Preset;
-	requests: {
-		request: () => () => boolean;
-		invalidate: () => void;
-		reset: () => void;
-	};
-}
+import { restorePreset } from "./presets/snapshot/restore";
+import { action } from "./session/actions";
+import { createSession, type Session } from "./session/create";
+import { lifetime } from "./session/lifetime";
+import { restore } from "./session/restore";
 
 function resolve(session: Pick<Session, "phase" | "view" | "preset">) {
 	if (session.phase.kind !== "viewing" || !session.preset) {
@@ -88,45 +70,6 @@ function fullscreen(session: Session) {
 			resolve(session);
 		}
 	}
-}
-
-function createSession(signal: AbortSignal) {
-	const view = canvas();
-	const requestState = { generation: 0, url: location.href };
-	function invalidate() {
-		requestState.generation++;
-	}
-
-	function request() {
-		invalidate();
-		const { generation, url } = requestState;
-
-		return () =>
-			!signal.aborted &&
-			generation === requestState.generation &&
-			url === location.href;
-	}
-
-	function reset() {
-		invalidate();
-
-		if ("close" in session.phase) {
-			session.phase.close(true);
-		}
-
-		session.preset = undefined;
-		session.phase = document.fullscreenElement
-			? { kind: "fullscreen", paused: new Map() }
-			: { kind: "viewing" };
-		view.apply(new Map());
-	}
-	const session: Session = {
-		phase: { kind: "viewing" },
-		view,
-		requests: { request, invalidate, reset },
-	};
-
-	return { session, requestState };
 }
 
 export function start(marker: symbol) {

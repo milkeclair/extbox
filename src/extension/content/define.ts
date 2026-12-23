@@ -1,4 +1,4 @@
-import type { PageShortcut } from "@extension/shortcut/page/listen";
+import type { PageShortcut } from "@extension/shortcut/listen";
 import type { addStyle } from "./addStyle";
 import type { InsertOptions } from "./insert";
 import type { observe } from "./observe";

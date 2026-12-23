@@ -1,12 +1,12 @@
 import { dwell } from "@ui/interactions/gesture/dwell";
 import type { Box } from "@web/geometry/snapshot";
 import type { Scope } from "../editor/ui/mode";
-import type { canvas, Layout } from "./canvas";
-import { flowMembers } from "./compute/members";
-import type { Guide } from "./compute/move/drop";
-import { resizeDrag } from "./compute/resize/preview";
 import type { destinations } from "./destinations";
 import { freeDrag } from "./free";
+import type { Guide } from "./move/drop";
+import { flowMembers } from "./regions/members";
+import type { canvas, Layout } from "./render/canvas";
+import { resizeDrag } from "./resize/preview";
 import { dropTarget } from "./selection/target";
 import { tracksFor } from "./selection/track/forMode";
 

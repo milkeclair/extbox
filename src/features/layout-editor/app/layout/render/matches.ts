@@ -1,5 +1,5 @@
 import type { Box } from "@web/geometry/snapshot";
-import type { Layout } from "../canvas";
+import type { Layout } from "./canvas";
 import { fits } from "./fits";
 import { overlaps } from "./overlaps";
 

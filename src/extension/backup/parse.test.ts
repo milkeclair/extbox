@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { defaultSettings } from "@extension/settings/defaults";
-import { keys } from "@extension/settings/keys";
+import { defaultSettings } from "@extension/settings/schema/defaults";
+import { keys } from "@extension/settings/schema/keys";
 import { parseBackup } from "./parse";
 
 test("バックアップからテーマと設定を復元する", () => {

@@ -1,6 +1,6 @@
 import { bindPointer } from "@ui/interactions/pointer/bind";
 import type { peerFrames } from "@ui/layouts/overlay/peers";
-import type { canvas, Layout } from "../../layout/canvas";
+import type { canvas, Layout } from "../../layout/render/canvas";
 
 const minWidth = 88;
 

@@ -1,5 +1,5 @@
 import type { Preferences } from "@extension/settings/feature/values";
-import { parseSettings } from "@extension/settings/parse";
+import { parseSettings } from "@extension/settings/schema/parse";
 import { parseTheme } from "@extension/theme/parse";
 
 export function parseBackup(payload: unknown, defaults: Preferences) {

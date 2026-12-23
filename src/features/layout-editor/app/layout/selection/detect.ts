@@ -1,4 +1,4 @@
-import { ancestors } from "@web/dom/traversal/ancestors";
+import { ancestors } from "@web/traversal/ancestors";
 import type { Scope } from "../../editor/ui/mode";
 import { elementCandidates } from "./element/candidates";
 import { selectable } from "./element/selectable";

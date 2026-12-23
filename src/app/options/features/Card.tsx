@@ -1,4 +1,4 @@
-import type { RunTask } from "@app/useSettings";
+import type { RunTask } from "@app/settings/useSettings";
 import type { Feature } from "@extension/feature/define";
 import { disableFeature } from "@extension/feature/disable";
 import { enableFeature } from "@extension/feature/enable";

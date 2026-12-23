@@ -1,14 +1,14 @@
 import { similarIcon } from "@ui/components/icons/similar";
 import { peerFrames } from "@ui/layouts/overlay/peers";
-import { locator } from "@web/dom/identification/locator";
-import { findSimilar } from "@web/dom/similarity/find";
+import { locator } from "@web/identification/locator";
 import { scroll } from "@web/scroll/forward";
 import { bindScroll } from "@web/scroll/listen";
-import type { canvas, Layout } from "../layout/canvas";
+import { findSimilar } from "@web/similarity/find";
+import type { canvas, Layout } from "../layout/render/canvas";
 import { changeWidth } from "../layout/similarity/change";
 import { bindDrag, type Drag } from "./input/bindDrag";
 import { bindWheel } from "./input/wheel";
-import type { Surface } from "./ui/surface";
+import type { Surface } from "./ui/components/surface";
 
 interface Options {
 	editor: {

@@ -1,10 +1,10 @@
-import type { Layout } from "../layout/canvas";
-import type { capturePreset, Preset } from "../presets/capture";
+import type { Layout } from "../layout/render/canvas";
 import type { listPresets } from "../presets/manual/list";
 import type { writePresets } from "../presets/manual/save";
-import type { restorePreset } from "../presets/restore";
+import type { capturePreset, Preset } from "../presets/snapshot/capture";
+import type { restorePreset } from "../presets/snapshot/restore";
+import type { Surface } from "./ui/components/surface";
 import { presetPanel } from "./ui/presets";
-import type { Surface } from "./ui/surface";
 
 interface PresetStore {
 	capturePreset: typeof capturePreset;

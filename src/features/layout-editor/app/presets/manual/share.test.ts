@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { layoutKeys } from "../../../storageKeys";
-import { restore } from "../../restore";
+import { layoutKeys } from "../../../storage/storageKeys";
+import { restore } from "../../session/restore";
 import { key as lastKey } from "../automatic/key";
 import { saveLayout } from "../automatic/save";
 import { key } from "./key";

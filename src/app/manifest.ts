@@ -1,5 +1,5 @@
+import { featureCommands } from "@extension/commands/commands";
 import type { Feature } from "@extension/feature/define";
-import { featureCommands } from "@extension/shortcut/browser/commands";
 import { version } from "../../package.json";
 
 export function createManifest(

@@ -1,7 +1,7 @@
-import type { Session } from "../start";
+import type { Session } from "../session/create";
 import { saveLayout } from "./automatic/save";
-import type { Preset } from "./capture";
-import { restorePreset } from "./restore";
+import type { Preset } from "./snapshot/capture";
+import { restorePreset } from "./snapshot/restore";
 
 export async function applyPreset(session: Session, preset: Preset) {
 	const layout = restorePreset(preset);
