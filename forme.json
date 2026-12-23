@@ -54,9 +54,8 @@
 					"why": "各機能を独立して追加し、ビルド時に一覧を生成するため"
 				},
 				"src/features/layout-editor": {
-					"why": "設定画面とポップアップから同じ配置と保存先を操作するため",
-					"entry": ["Popup.tsx#default", "Settings.tsx#default"],
-					"kind": "unit"
+					"entry": ["Settings.tsx#default"],
+					"why": "設定画面が保存先とプリセット管理をまとめ、ポップアップは現在のサイトの操作に限定するため"
 				},
 				"src/features/layout-editor/app": {
 					"kind": "unit",
