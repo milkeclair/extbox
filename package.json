@@ -18,7 +18,7 @@
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.11",
 		"@biomejs/runtime": "2.6.11",
-		"@milkeclair/forme": "0.4.1",
+		"@milkeclair/forme": "0.5.0",
 		"@types/bun": "^1.5.0",
 		"@types/firefox-webext-browser": "^143.0.1",
 		"@types/react": "^19.3.4",
