@@ -45,3 +45,15 @@ test("対象サイトと追加権限を機能定義から登録する", () => {
 		{ resources: ["reader.content.css"], matches },
 	]);
 });
+
+test("プライベートウィンドウを除外し、プリセットの共有データをインストール時に申告する", () => {
+	const manifest = createManifest([]);
+	const platforms = manifest.browser_specific_settings;
+	expect(manifest.incognito).toBe("not_allowed");
+	expect(platforms?.gecko?.data_collection_permissions?.required).toEqual([
+		"browsingActivity",
+		"websiteContent",
+	]);
+	expect(platforms?.gecko?.strict_min_version).toBe("140.0");
+	expect(platforms?.gecko_android?.strict_min_version).toBe("142.0");
+});
