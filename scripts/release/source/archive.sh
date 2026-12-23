@@ -14,7 +14,7 @@ fi
 
 if [[ -n "$assets" ]]; then
   echo "Draft already has assets. Automatic signing and publication stopped." >&2
-  echo "Check the version, signature and source submission in AMO. An attached XPI is insufficient." >&2
+  echo "Check the previous run. Re-run failed policy or mirror jobs only after verifying the AMO submission." >&2
   echo "Clear the pending marker only after confirming no submission was made." >&2
   exit 1
 fi

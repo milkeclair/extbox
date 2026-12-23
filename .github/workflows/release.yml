@@ -15,8 +15,11 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.repository == 'milkeclair/extbox'
     uses: ./.github/workflows/ci.yml
 
-  release:
+  submit:
     needs: ci
+    outputs:
+      version: ${{ steps.draft.outputs.version }}
+      source_hash: ${{ steps.archive.outputs.source_hash }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -37,14 +40,16 @@ jobs:
         run: bash scripts/release/draft/prepare.sh >> "$GITHUB_OUTPUT"
 
       - name: Check draft and archive review source
+        id: archive
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.draft.outputs.version }}
-        run: bash scripts/release/source/archive.sh "$VERSION"
+        run: |
+          bash scripts/release/source/archive.sh "$VERSION"
+          echo "source_hash=$(sha256sum "extbox-$VERSION-source.zip" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
 
-      - name: Submit source and sign unlisted XPI
-        id: signing
-        timeout-minutes: 35
+      - name: Submit listed version and review source to AMO
+        timeout-minutes: 15
         env:
           GH_TOKEN: ${{ github.token }}
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
@@ -52,20 +57,56 @@ jobs:
           VERSION: ${{ steps.draft.outputs.version }}
         run: bash scripts/release/signing/sign.sh "$VERSION"
 
+  policy:
+    needs: submit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: 1.5.0
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Register privacy policy on AMO
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: bun scripts/release/amo/register.ts
+
+  mirror:
+    needs: [submit, policy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.submit.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: 1.5.0
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Reproduce submitted source
+        env:
+          SOURCE_HASH: ${{ needs.submit.outputs.source_hash }}
+        run: |
+          source_zip="extbox-$VERSION-source.zip"
+          git archive --format=zip --output="$source_zip" HEAD
+          printf '%s  %s\n' "$SOURCE_HASH" "$source_zip" | sha256sum -c -
+      - name: Download the public signed XPI from AMO
+        run: bash scripts/release/amo/download.sh "$VERSION"
       - name: Verify signed contents and upload XPI and source to draft
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.draft.outputs.version }}
-          SIGNED_DIR: ${{ steps.signing.outputs.signed }}
-        run: bash scripts/release/signing/verify-and-upload.sh "$VERSION" "$SIGNED_DIR"
-
-      - name: Generate Firefox updates and checksums
-        env:
-          VERSION: ${{ steps.draft.outputs.version }}
+        run: bash scripts/release/signing/verify-and-upload.sh "$VERSION" signed
+      - name: Generate checksums
         run: bash scripts/release/distribution/generate.sh "$VERSION"
-
       - name: Verify assets and publish
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.draft.outputs.version }}
         run: bash scripts/release/publish/publish.sh "$VERSION"

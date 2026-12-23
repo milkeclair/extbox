@@ -50,6 +50,7 @@ test("プライベートウィンドウを除外し、プリセットの共有�
 	const manifest = createManifest([]);
 	const platforms = manifest.browser_specific_settings;
 	expect(manifest.incognito).toBe("not_allowed");
+	expect(platforms?.gecko?.update_url).toBeUndefined();
 	expect(platforms?.gecko?.data_collection_permissions?.required).toEqual([
 		"browsingActivity",
 		"websiteContent",
