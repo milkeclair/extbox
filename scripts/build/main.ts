@@ -1,5 +1,5 @@
 import { copyFileSync, mkdirSync, rmSync } from "node:fs";
-import { createManifest } from "@app/manifest";
+import { createManifest } from "@app/manifest/create";
 import { features } from "@generated/features";
 import { bundle } from "./bundle";
 import { bundlePage } from "./page";
@@ -26,7 +26,7 @@ for (const feature of features) {
 	}
 }
 
-await bundle({ file: "src/app/App.tsx", name: "app" });
+await bundle({ file: "src/app/pages/App.tsx", name: "app" });
 
 const html = [
 	"<!doctype html>",

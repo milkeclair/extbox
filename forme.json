@@ -7,7 +7,7 @@
 			"scripts/dev/main.ts",
 			"scripts/feature/create.ts",
 			"src/app/background/main.ts",
-			"src/app/App.tsx"
+			"src/app/pages/App.tsx"
 		],
 		"publicEntries": [
 			"src/features/*/content.{ts,tsx}",
@@ -41,9 +41,6 @@
 					"why": "各フェーズを単一のリリースワークフローから順に実行するため",
 					"kind": "unit"
 				},
-				"src/app": {
-					"why": "ビルド時にブラウザーへ渡すマニフェストをアプリの登録情報から生成するため"
-				},
 				"src/app/options": {
 					"why": "機能ごとの設定とバックアップ操作を一つの設定画面にまとめるため",
 					"kind": "unit"
@@ -51,6 +48,10 @@
 				"src/extension/settings": {
 					"why": "同期値と端末固有の停止設定を合成した結果を各実行経路で共有するため",
 					"kind": "unit"
+				},
+				"src/features": {
+					"kind": "group",
+					"why": "各機能を独立して追加し、ビルド時に一覧を生成するため"
 				},
 				"src/features/layout-editor": {
 					"why": "設定画面とポップアップから同じ配置と保存先を操作するため",
@@ -119,6 +120,7 @@
 					]
 				}
 			}
-		}
+		},
+		"generated": ["src/generated/"]
 	}
 }

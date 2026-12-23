@@ -1,6 +1,6 @@
 import { featureCommands } from "@extension/commands/commands";
 import type { Feature } from "@extension/feature/define";
-import { version } from "../../package.json";
+import { version } from "../../../package.json";
 
 export function createManifest(
 	features: Feature[],

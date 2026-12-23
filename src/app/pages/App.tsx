@@ -1,12 +1,12 @@
 import { createRoot } from "react-dom/client";
-import { useSettings } from "./settings/useSettings";
+import { useSettings } from "../settings/useSettings";
 import "@ui/styles/reset/base.css";
 import "@ui/styles/tokens/base.css";
 import "@ui/styles/themes/base.css";
+import { Options } from "../options/Options";
+import { Popup } from "../popup/Popup";
+import popupStyles from "../popup/Popup.module.css";
 import styles from "./App.module.css";
-import { Options } from "./options/Options";
-import { Popup } from "./popup/Popup";
-import popupStyles from "./popup/Popup.module.css";
 
 const isPopup = location.pathname === "/popup.html";
 

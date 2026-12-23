@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { createManifest } from "@app/manifest";
+import { createManifest } from "@app/manifest/create";
 
 test("手動起動用のサイト権限は任意で、常時注入の対象には含めない", () => {
 	const manifest = createManifest([
