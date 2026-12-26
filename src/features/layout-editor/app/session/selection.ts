@@ -61,7 +61,11 @@ export function presetSelection() {
 		inherit,
 		save,
 		source: (layout: Layout) => sources.get(layout),
-		current: (layout: Layout) => compose(sources.get(layout)?.presets ?? []),
+		current(layout: Layout) {
+			const source = sources.get(layout);
+
+			return source && compose(source.presets, source.target);
+		},
 	};
 }
 

@@ -8,7 +8,7 @@ export async function applyPreset(
 	session: Session,
 	{ preset, sources }: { preset: Preset; sources: Preset[] },
 ) {
-	const active = compose(sources);
+	const active = compose(sources, preset);
 	const layout = active && restorePreset(active);
 
 	if (!layout) {

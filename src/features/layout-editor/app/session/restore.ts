@@ -37,7 +37,17 @@ export async function restore(valid: () => boolean) {
 	const saved: Saved | undefined = local[last];
 	const sources = matchingPresets(list, history);
 
-	return compose(withPage({ sources, history, saved, list }));
+	const active = withPage({ sources, history, saved, list });
+	const revision = saved && "preset" in saved ? saved.revision : -1;
+	const choice = history.find(
+		(item) =>
+			item.revision > revision &&
+			active.some((preset) => presetId(preset) === item.selection),
+	);
+	const target =
+		choice && active.find((preset) => presetId(preset) === choice.selection);
+
+	return compose(active, target);
 }
 
 type Saved =

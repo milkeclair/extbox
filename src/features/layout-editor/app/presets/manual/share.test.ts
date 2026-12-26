@@ -182,7 +182,9 @@ test("共通の再選択では個別を置き換えず、個別削除後は共�
 	await writePresets([page, shared]);
 	await saveLayout(page);
 	await saveLayout(shared);
-	expect((await restore(() => true))?.sources).toEqual([shared, page]);
+	const active = await restore(() => true);
+	expect(active?.sources).toEqual([shared, page]);
+	expect(active?.target).toEqual(shared);
 	await removePreset(location.origin, page);
 	expect((await restore(() => true))?.sources.at(-1)).toEqual(shared);
 });
