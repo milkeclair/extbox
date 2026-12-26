@@ -112,11 +112,11 @@ export function openEditor(options: EditorOptions) {
 
 	const initial = { layout: view.layout, focus: document.activeElement };
 	const edits = history(initial.layout);
-	const ui = surface(options.placement.boxBounds);
 
 	const items: HTMLElement[] = [];
 	const controller = new AbortController();
 	const { signal } = controller;
+	const ui = surface(options.placement.boxBounds, signal);
 
 	const editor: Editor = { view, edits, items, ui };
 	const actions = changes({ items, edits }, refresh);

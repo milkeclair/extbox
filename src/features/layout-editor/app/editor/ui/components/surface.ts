@@ -31,11 +31,15 @@ function createLayer() {
 
 export function surface(
 	bounds: (boxes: DOMRect[]) => Pick<DOMRect, "x" | "y" | "width" | "height">,
+	signal: AbortSignal,
 ) {
 	const { host, shadow } = createHost("layout-editor");
 	const overlay = createLayer();
 	const { layer } = overlay;
-	const { toolbar, panel, status } = createControls("レイアウト編集");
+	const { toolbar, tools, panel, status } = createControls(
+		"レイアウト編集",
+		signal,
+	);
 	shadow.append(layer, toolbar, panel, status);
 	document.documentElement.append(host);
 	layer.focus({ preventScroll: true });
@@ -44,7 +48,7 @@ export function surface(
 		status.textContent = text;
 	}
 
-	function button({ label, action, icon, parent = toolbar }: ButtonOptions) {
+	function button({ label, action, icon, parent = tools }: ButtonOptions) {
 		const control = createButton({ label, action });
 
 		if (icon) {

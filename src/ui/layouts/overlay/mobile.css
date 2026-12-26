@@ -13,9 +13,8 @@
 		padding: 0;
 	}
 	#panel {
-		inset: 108px 8px auto auto;
+		right: 8px;
 		width: min(340px, 100% - 16px);
-		max-height: calc(100% - 116px);
 		padding: 10px;
 		overscroll-behavior: contain;
 	}
@@ -32,14 +31,8 @@
 		overflow-wrap: anywhere;
 	}
 }
-@media (width < 318px) {
+@media (width < 360px) {
 	#bar button {
 		width: 34px;
-	}
-}
-@media (570px <= width <= 680px) {
-	#panel {
-		top: 66px;
-		max-height: calc(100% - 74px);
 	}
 }

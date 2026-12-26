@@ -1,4 +1,6 @@
-export function createControls(label: string) {
+import { attachGrip } from "./grip";
+
+export function createControls(label: string, signal: AbortSignal) {
 	const toolbar = document.createElement("div");
 	toolbar.id = "bar";
 	toolbar.setAttribute("role", "toolbar");
@@ -10,5 +12,10 @@ export function createControls(label: string) {
 	panel.id = "panel";
 	panel.hidden = true;
 
-	return { toolbar, panel, status };
+	const tools = document.createElement("div");
+	tools.id = "tools";
+	toolbar.append(tools);
+	attachGrip({ toolbar, panel, status }, signal);
+
+	return { toolbar, tools, panel, status };
 }
