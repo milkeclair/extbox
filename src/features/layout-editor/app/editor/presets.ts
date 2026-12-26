@@ -2,6 +2,7 @@ import type { Layout } from "../layout/render/canvas";
 import type { listPresets } from "../presets/manual/list";
 import type { writePresets } from "../presets/manual/save";
 import type { capturePreset, Preset } from "../presets/snapshot/capture";
+import { mergeEntries } from "../presets/snapshot/merge";
 import type { restorePreset } from "../presets/snapshot/restore";
 import type { Surface } from "./ui/components/surface";
 import { presetPanel } from "./ui/presets";
@@ -149,6 +150,11 @@ async function store({
 		const previous = latest.find(
 			(entry) => entry.name === name && !entry.local,
 		);
+
+		if (previous?.pattern === preset.pattern && preset.pattern.includes("*")) {
+			preset.entries = mergeEntries(previous.entries, preset.entries);
+		}
+
 		preset.id = previous
 			? (previous.id ?? `name:${name}`)
 			: crypto.getRandomValues(new Uint32Array(idWords)).join("-");
