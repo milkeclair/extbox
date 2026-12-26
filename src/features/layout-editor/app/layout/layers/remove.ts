@@ -26,7 +26,10 @@ export function removeLayer<T>(
 	const members = new Set(flowMembers(result));
 
 	for (const [node, patch] of result) {
-		if (!members.has(node) && !Object.values(patch).some(Boolean)) {
+		if (
+			!members.has(node) &&
+			!Object.values(patch).some((value) => value !== undefined)
+		) {
 			result.delete(node);
 		}
 	}

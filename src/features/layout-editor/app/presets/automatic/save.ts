@@ -45,7 +45,7 @@ export async function saveLayout(layout: Layout | Preset, valid = () => true) {
 	if (!selection) {
 		await browser.storage.local.set({ [target]: { preset, revision } });
 
-		return;
+		return preset;
 	}
 
 	const latest = { selection, pattern: preset.pattern, revision: revision + 1 };

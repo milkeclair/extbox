@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { history } from "./editor/editing/history";
+import type { Preset } from "./presets/snapshot/capture";
 import { restorePreset } from "./presets/snapshot/restore";
 import { presetSelection } from "./session/selection";
 
@@ -7,7 +8,7 @@ const page = new URL("https://example.com/profile");
 const named = `layout-editor:${page.origin}`;
 
 function fixture() {
-	const shared = {
+	const shared: Preset = {
 		id: "desktop",
 		name: "共通",
 		pattern: "/*",
@@ -87,11 +88,11 @@ test("編集と取り消しの履歴に合わせて同名の共有配置と端�
 	const other = restored(device);
 
 	const edits = history(initial, selected.inherit);
-	selected.remember(initial, shared);
+	selected.remember(initial, { presets: [shared] });
 	const [feed] = initial.keys();
 	edits.commit(new Map([[feed, { box: { width: 600 } }]]));
 	edits.commit(other);
-	selected.remember(other, device);
+	selected.remember(other, { presets: [device] });
 	edits.undo();
 
 	await selected.save(edits.current, () => true);
@@ -113,10 +114,36 @@ test("編集中に削除された配置を完了操作で復活させない", as
 	const selected = presetSelection();
 	const initial = new Map();
 	const changed = new Map();
-	selected.remember(initial, store.shared);
+	selected.remember(initial, { presets: [store.shared] });
 	selected.inherit(initial, changed);
 	store.sync[named] = [];
 
 	await expect(selected.save(changed, () => true)).rejects.toThrow("削除");
 	expect(store.sync[named]).toEqual([]);
+});
+
+test("完了は編集先だけを更新し、継承した幅を保存しない", async () => {
+	using store = fixture();
+	const { shared, sync } = store;
+	const custom = {
+		...shared,
+		id: "page",
+		name: "個別",
+		pattern: "/profile",
+		entries: [],
+	};
+	sync[named] = [shared, custom];
+	const base = restored(shared);
+	const [feed] = base.keys();
+	const edit = new Map([[feed, { box: { width: 400, height: 300 } }]]);
+	const selected = presetSelection();
+	selected.remember(base, { presets: [shared, custom] });
+	selected.inherit(base, edit);
+	await selected.save(edit, () => true);
+
+	expect(sync[named][0]).toEqual(shared);
+	expect(sync[named][1]).toEqual({
+		...custom,
+		entries: [{ selector: "main#feed", patch: { height: 300 } }],
+	});
 });

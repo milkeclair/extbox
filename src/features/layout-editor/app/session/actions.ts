@@ -8,17 +8,14 @@ import { range } from "../layout/selection/range";
 import { saveLayout } from "../presets/automatic/save";
 import { listPresets } from "../presets/manual/list";
 import { writePresets } from "../presets/manual/save";
-import { capturePreset } from "../presets/snapshot/capture";
 import { restorePreset } from "../presets/snapshot/restore";
 import type { Session } from "./create";
 import { presetSelection } from "./selection";
 
 const selection = { choose, range, hoverSelection };
 const storage = {
-	capturePreset,
 	listPresets,
 	writePresets,
-	restorePreset,
 };
 
 function edit(session: Session) {
@@ -26,7 +23,7 @@ function edit(session: Session) {
 	const selected = presetSelection();
 
 	if (session.preset) {
-		selected.remember(view.layout, session.preset);
+		selected.remember(view.layout, { presets: session.preset.sources });
 	}
 
 	const close = openEditor({
@@ -35,7 +32,7 @@ function edit(session: Session) {
 		placement: { drag, boxBounds },
 		callbacks: {
 			interrupt: session.requests.invalidate,
-			inherit: selected.inherit,
+			selection: selected,
 			save: async (layout) => {
 				const editing = session.phase;
 
@@ -59,6 +56,10 @@ function edit(session: Session) {
 				session.phase = { kind: "viewing" };
 
 				session.preset = selected.current(view.layout);
+
+				if (session.preset) {
+					view.apply(restorePreset(session.preset) ?? new Map());
+				}
 			},
 			showPresets: (ui, apply) =>
 				void presets({
@@ -66,7 +67,6 @@ function edit(session: Session) {
 					layout: () => view.layout,
 					apply,
 					storage,
-					remember: selected.remember,
 				}).catch(() => ui.say("配置を読み込めません")),
 		},
 	});
@@ -90,7 +90,7 @@ export async function action(session: Session, name: string) {
 
 	if (name === "remember") {
 		if (phase.kind === "viewing" && view.layout.size) {
-			await saveLayout(session.preset ?? view.layout);
+			await saveLayout(session.preset?.sources.at(-1) ?? view.layout);
 		}
 
 		return;

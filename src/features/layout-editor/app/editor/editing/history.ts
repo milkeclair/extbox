@@ -17,8 +17,8 @@ export function history<ElementType = HTMLElement>(
 		get available() {
 			return { undo: past.length > 0, redo: future.length > 0 };
 		},
-		commit(next: Layout<ElementType>) {
-			if (sameLayout(next, timeline.current)) {
+		commit(next: Layout<ElementType>, mode?: "switch") {
+			if (!mode && sameLayout(next, timeline.current)) {
 				return;
 			}
 

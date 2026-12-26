@@ -1,63 +1,43 @@
 import type { Layout } from "../layout/render/canvas";
 import { saveLayout } from "../presets/automatic/save";
+import { choosePresets } from "../presets/choose";
 import { presetId } from "../presets/manual/identity";
-import { listPresets } from "../presets/manual/list";
-import { writePresets } from "../presets/manual/save";
-import { capturePreset, type Preset } from "../presets/snapshot/capture";
-import { mergeEntries } from "../presets/snapshot/merge";
+import type { Preset } from "../presets/snapshot/capture";
+import { compose } from "../presets/snapshot/compose";
+import { difference } from "../presets/snapshot/difference";
+import { restorePreset } from "../presets/snapshot/restore";
+import { updatePreset } from "./update";
 
-async function update({
-	preset,
-	layout,
-	valid,
-}: {
-	preset: Preset;
-	layout: Layout;
-	valid: () => boolean;
-}) {
-	const url = location.href;
-	const entries = layout.size
-		? capturePreset({ name: preset.name, pattern: preset.pattern, layout })
-				.entries
-		: [];
-	const presets = await listPresets();
-
-	if (!valid() || location.href !== url) {
-		throw Error("ページが変わったため保存を中止しました");
-	}
-
-	const current = presets.find((item) => presetId(item) === presetId(preset));
-
-	if (!current || JSON.stringify(current) !== JSON.stringify(preset)) {
-		throw Error(
-			"編集開始後に配置が変更または削除されました。配置を選び直してください",
-		);
-	}
-
-	const updated = {
-		...current,
-		entries: mergeEntries(current.entries, entries),
-	};
-	await writePresets(
-		presets.map((item) => (item === current ? updated : item)),
-		current.local ? "local" : "sync",
-	);
-
-	return updated;
+export interface Source {
+	original: Layout;
+	presets: Preset[];
+	target: Preset;
+	base: Layout;
 }
 
 export function presetSelection() {
-	// 編集ごとに Layout が変わる。履歴を戻した場合もその時点の保存先を使う。
-	const sources = new WeakMap<Layout, { preset: Preset; original: Layout }>();
+	const sources = new WeakMap<Layout, Source>();
 
-	function remember(layout: Layout, preset: Preset) {
-		sources.set(layout, { preset, original: layout });
+	function remember(
+		layout: Layout,
+		{
+			presets,
+			target = presets.at(-1),
+		}: { presets: Preset[]; target?: Preset },
+	) {
+		if (!target) {
+			sources.delete(layout);
+
+			return;
+		}
+
+		sources.set(layout, createSource({ layout, presets, target }));
 	}
 
 	function inherit(previous: Layout, next: Layout) {
 		const source = sources.get(previous);
 
-		if (source && presetId(source.preset)) {
+		if (source && !sources.has(next)) {
 			sources.set(next, source);
 		}
 	}
@@ -65,15 +45,14 @@ export function presetSelection() {
 	async function save(layout: Layout, valid: () => boolean) {
 		const source = sources.get(layout);
 
-		if (!source || source.original === layout) {
-			return saveLayout(source?.preset ?? layout, valid);
+		if (!source) {
+			return saveLayout(layout, valid);
 		}
 
-		const updated = await update({ preset: source.preset, layout, valid });
+		const next = await persist({ source, layout, valid });
 
-		if (valid()) {
-			remember(layout, updated);
-			await saveLayout(updated, valid);
+		if (next && valid()) {
+			remember(layout, next);
 		}
 	}
 
@@ -81,6 +60,60 @@ export function presetSelection() {
 		remember,
 		inherit,
 		save,
-		current: (layout: Layout) => sources.get(layout)?.preset,
+		source: (layout: Layout) => sources.get(layout),
+		current: (layout: Layout) => compose(sources.get(layout)?.presets ?? []),
 	};
+}
+
+function createSource({
+	layout,
+	presets,
+	target,
+}: {
+	layout: Layout;
+	presets: Preset[];
+	target: Preset;
+}): Source {
+	const lower = compose(presets.slice(0, presets.indexOf(target)));
+	const base = lower && restorePreset(lower);
+
+	return {
+		original: layout,
+		presets,
+		target,
+		base: base ?? new Map(),
+	};
+}
+
+async function persist({
+	source,
+	layout,
+	valid,
+}: {
+	source: Source;
+	layout: Layout;
+	valid: () => boolean;
+}) {
+	const { target: preset, presets, base, original } = source;
+
+	const delta = difference(layout, base);
+
+	if (!presetId(preset)) {
+		const page = await saveLayout(delta, valid);
+		const remaining = presets.filter((item) => item !== preset);
+
+		return { presets: page ? [...remaining, page] : remaining };
+	}
+
+	const updated =
+		original === layout
+			? preset
+			: await updatePreset({ preset, layout: delta, valid });
+	const stack = await choosePresets(presets, updated);
+
+	if (valid()) {
+		await saveLayout(updated, valid);
+
+		return { presets: stack, target: updated };
+	}
 }
