@@ -2,7 +2,9 @@ import { expect, test } from "bun:test";
 import { markers } from "./markers";
 
 function hints(attributes: Record<string, string>) {
-	return [...markers({ getAttribute: (name) => attributes[name] ?? null })];
+	return [
+		...markers({ getAttribute: (name) => attributes[name] ?? null }, "/"),
+	];
 }
 
 test("同じメニューのクエリやフラグメント違いは保存先を区別しない", () => {
@@ -19,4 +21,16 @@ test("外部リンクや識別番号を含むリンクではラベルやタイ�
 	expect(hints({ href: "/item/123456", "aria-label": "履歴" })).toEqual([
 		'[aria-label="履歴"]',
 	]);
+});
+
+test("パス由来の表示名とリンクを除き、共通の操作名を残す", () => {
+	const values: Record<string, string> = {
+		href: "/booklet/edit",
+		"aria-label": "Bookletを開く",
+		title: "編集",
+	};
+
+	expect([
+		...markers({ getAttribute: (key) => values[key] ?? null }, "/%40BOOKlet"),
+	]).toEqual(['[title="編集"]']);
 });

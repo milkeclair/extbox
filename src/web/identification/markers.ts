@@ -1,4 +1,6 @@
-function destination(node: Pick<Element, "getAttribute">) {
+import { stable } from "./stable";
+
+function destination(node: Pick<Element, "getAttribute">, pathname: string) {
 	const href = node.getAttribute("href");
 	const path = href?.split(/[?#]/, 1)[0];
 
@@ -6,7 +8,7 @@ function destination(node: Pick<Element, "getAttribute">) {
 	if (
 		!path ||
 		!/^\/(?:[a-zA-Z][a-zA-Z0-9_-]*\/)*[a-zA-Z0-9_-]*$/.test(path) ||
-		/\d{5}/.test(path)
+		!stable(path, pathname)
 	) {
 		return;
 	}
@@ -14,8 +16,11 @@ function destination(node: Pick<Element, "getAttribute">) {
 	return `:is([href="${path}"],[href^="${path}?"],[href^="${path}#"])`;
 }
 
-export function* markers(node: Pick<Element, "getAttribute">) {
-	const path = destination(node);
+export function* markers(
+	node: Pick<Element, "getAttribute">,
+	pathname = location.pathname,
+) {
+	const path = destination(node, pathname);
 
 	if (path) {
 		yield path;
@@ -24,7 +29,11 @@ export function* markers(node: Pick<Element, "getAttribute">) {
 	for (const name of ["aria-label", "title"]) {
 		const label = node.getAttribute(name);
 
-		if (label && /^[\p{L}][\p{L}\p{M} _-]{0,55}$/u.test(label)) {
+		if (
+			label &&
+			stable(label, pathname) &&
+			/^[\p{L}][\p{L}\p{M} _-]{0,55}$/u.test(label)
+		) {
 			yield `[${name}="${label}"]`;
 		}
 	}

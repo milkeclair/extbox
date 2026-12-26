@@ -37,6 +37,10 @@ export function retryRestore(
 		}
 	});
 	const timeout = window.setTimeout(stop, loadingWindowMs);
+	const dataKeys = entries.flatMap(({ selector }) =>
+		Array.from(selector.matchAll(/\[(data-[a-z-]+)=/g), (match) => match[1]),
+	);
+
 	observer.observe(document, {
 		childList: true,
 		subtree: true,
@@ -46,7 +50,7 @@ export function retryRestore(
 			"role",
 			"aria-label",
 			"title",
-			"data-testid",
+			...new Set(dataKeys),
 			"href",
 		],
 	});
