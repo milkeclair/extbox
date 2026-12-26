@@ -129,7 +129,7 @@ function placement(display: DragOptions["display"]) {
 		if (!next) {
 			return {
 				result: initial,
-				label: "移動先の中央で入れ替え・端で挿入（1秒）",
+				label: "移動先の中央で入れ替え、端で挿入（1秒）",
 			};
 		}
 

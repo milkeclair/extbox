@@ -104,7 +104,7 @@ function start(options: Options, group: Group & { close: () => void }) {
 		);
 		draw(items, excluded);
 		const count = items.filter((node) => !excluded.has(node)).length;
-		ui.say(gesture.width ? `${count}件 · ${gesture.width}px` : `${count}件`);
+		ui.say(gesture.width ? `${count}件（幅${gesture.width}px）` : `${count}件`);
 	}
 
 	function change(width: number) {
