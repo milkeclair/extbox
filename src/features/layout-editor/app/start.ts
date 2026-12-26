@@ -2,6 +2,7 @@ import { matchesScope } from "@web/navigation/path";
 import { watch } from "@web/navigation/watch";
 import { listenPresets } from "./presets/listen";
 import { retryRestore } from "./presets/retry";
+import { compose } from "./presets/snapshot/compose";
 import { restorePreset } from "./presets/snapshot/restore";
 import { action } from "./session/actions";
 import { createSession, type Session } from "./session/create";
@@ -104,13 +105,20 @@ function navigation({
 		requestState.url = location.href;
 		const { phase, preset } = session;
 
-		// 同じ範囲の配置は端末の選択を読み直す間も維持し、元の列幅を挟まない。
-		if (
-			phase.kind === "viewing" &&
-			preset &&
-			matchesScope(preset.pattern, location.pathname)
-		) {
-			resolve(session, { isRetry: true });
+		// ページ固有の上書きだけを外し、移動先にも一致する共通部分はそのまま使う。
+		const remaining = preset?.sources.filter((item) =>
+			matchesScope(item.pattern, location.pathname),
+		);
+
+		if (phase.kind === "viewing" && preset && remaining?.length) {
+			const unchanged = remaining.length === preset.sources.length;
+
+			if (!unchanged) {
+				session.preset = compose(remaining);
+				view.apply(new Map());
+			}
+
+			resolve(session, { isRetry: unchanged });
 		} else {
 			reset();
 		}
@@ -161,7 +169,7 @@ export function start(marker: symbol) {
 		Reflect.deleteProperty(globalThis, marker);
 	}
 
-	listenPresets(session, signal);
+	listenPresets(session, { signal, refresh: () => void load(session) });
 	lifetime({ action: (name) => action(session, name), stop, reset, signal });
 	watch({
 		signal,

@@ -8,6 +8,7 @@ import { combinePresets } from "../presets/manual/combine";
 import { presetId } from "../presets/manual/identity";
 import { key as manualKey } from "../presets/manual/key";
 import type { Preset } from "../presets/snapshot/capture";
+import { compose } from "../presets/snapshot/compose";
 
 export async function restore(valid: () => boolean) {
 	const { id, sites } = layoutKeys;
@@ -31,59 +32,62 @@ export async function restore(valid: () => boolean) {
 		return;
 	}
 
-	const list = matchingPresets(combinePresets(sync[named], local[named]));
+	const list = combinePresets(sync[named], local[named]);
 	const history: Selection[] = local[scopes] ?? [];
 	const saved: Saved | undefined = local[last];
-	const selected = history.find((item) =>
-		list.some(
-			(preset) =>
-				presetId(preset) === item.selection && preset.pattern === item.pattern,
-		),
-	);
+	const sources = matchingPresets(list, history);
 
-	if (
-		saved &&
-		"preset" in saved &&
-		saved.revision >= (selected?.revision ?? 0)
-	) {
-		return saved.preset;
-	}
-
-	if (selected) {
-		return list.find((item) => presetId(item) === selected.selection);
-	}
-
-	return fallback({ list, history, saved });
+	return compose(withPage({ sources, history, saved, list }));
 }
 
 type Saved =
 	Preset | { selection: string } | { preset: Preset; revision: number };
 
-function fallback({
-	list,
+function withPage({
+	sources,
 	history,
 	saved,
+	list,
 }: {
-	list: Preset[];
+	sources: Preset[];
 	history: Selection[];
 	saved?: Saved;
+	list: Preset[];
 }) {
-	if (saved && !("preset" in saved)) {
-		const previous = "selection" in saved ? saved.selection : presetId(saved);
-
-		if (!previous && "name" in saved) {
-			return saved;
-		}
-
-		const match = list.find((item) => presetId(item) === previous);
-
-		if (match) {
-			return match;
-		}
+	if (!saved) {
+		return sources;
 	}
 
-	// 削除された選択と同じ範囲の別プリセットに勝手に切り替えない。
-	return list.find(
-		(item) => !history.some((entry) => entry.pattern === item.pattern),
-	);
+	const exact = history.find((item) => item.pattern === location.pathname);
+
+	if ("preset" in saved) {
+		if (
+			exact &&
+			exact.revision > saved.revision &&
+			sources.some((preset) => presetId(preset) === exact.selection)
+		) {
+			return sources;
+		}
+
+		return [
+			...sources.filter((item) => item.pattern !== location.pathname),
+			saved.preset,
+		];
+	}
+
+	const id = "selection" in saved ? saved.selection : presetId(saved);
+	const previous = id ? list.find((item) => presetId(item) === id) : undefined;
+
+	if (previous && !history.some((item) => item.pattern === previous.pattern)) {
+		return matchingPresets([previous, ...list], history);
+	}
+
+	if (!id && "entries" in saved && !exact) {
+		return [
+			...sources.filter((item) => item.pattern !== location.pathname),
+			{ ...saved, pattern: location.pathname },
+		];
+	}
+
+	return sources;
 }

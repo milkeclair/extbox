@@ -71,10 +71,10 @@ test("名前付き配置だけ共有し、既存の端末内の配置と選択�
 	const other = { ...shared, name: "別ページ", pattern: "/other" };
 	await writePresets([other, shared]);
 	expect((await listPresets())[0]).toEqual(other);
-	expect(await restore(() => true)).toEqual(shared);
+	expect((await restore(() => true))?.sources.at(-1)).toEqual(shared);
 
 	await saveLayout(list[1]);
-	expect(await restore(() => true)).toEqual(list[1]);
+	expect((await restore(() => true))?.sources.at(-1)).toEqual(list[1]);
 	expect(sync[key()]).toEqual([other, shared]);
 });
 
@@ -107,10 +107,10 @@ test("他端末が同じ配置を更新したら選択を維持し、別の配�
 		entries: [{ selector: "#side", patch: { hidden: true } }],
 	};
 	await writePresets([{ ...shared, name: "別の配置" }, updated]);
-	expect(await restore(() => true)).toEqual(updated);
+	expect((await restore(() => true))?.sources.at(-1)).toMatchObject(updated);
 
 	await removePreset(location.origin, shared);
-	expect(await restore(() => true)).toBeUndefined();
+	expect((await restore(() => true))?.sources.at(-1)).toBeUndefined();
 });
 
 test("選択は ID で記録し、同名の別プリセットへは切り替えない", async () => {
@@ -123,10 +123,10 @@ test("選択は ID で記録し、同名の別プリセットへは切り替え�
 
 	const renamed = { ...selected, name: "新しい名前" };
 	sync[key()] = [{ ...shared, id: "second" }, renamed];
-	expect(await restore(() => true)).toEqual(renamed);
+	expect((await restore(() => true))?.sources.at(-1)).toEqual(renamed);
 
 	sync[key()] = [{ ...shared, id: "second" }];
-	expect(await restore(() => true)).toBeUndefined();
+	expect((await restore(() => true))?.sources.at(-1)).toBeUndefined();
 });
 
 test("旧形式の名前付きコピーは最新版を参照し、個別編集の自動保存はそのまま復元する", async () => {
@@ -136,14 +136,14 @@ test("旧形式の名前付きコピーは最新版を参照し、個別編集�
 	const updated = { ...shared, pattern: "/watch" };
 	local[lastKey()] = shared;
 	sync[key()] = [updated];
-	expect(await restore(() => true)).toEqual(updated);
+	expect((await restore(() => true))?.sources.at(-1)).toMatchObject(updated);
 
-	const automatic = { ...shared, name: "自動保存" };
+	const automatic = { ...updated, name: "自動保存" };
 	local[lastKey()] = automatic;
-	expect(await restore(() => true)).toEqual(automatic);
+	expect((await restore(() => true))?.sources.at(-1)).toMatchObject(automatic);
 });
 
-test("サイト全体・階層・カスタム・個別のうち直近の一致を使う", async () => {
+test("完全一致を優先し、階層とカスタムは固定部分の長さで選ぶ", async () => {
 	using fixture = setup();
 	const { shared } = fixture;
 
@@ -165,33 +165,24 @@ test("サイト全体・階層・カスタム・個別のうち直近の一致�
 	}
 
 	for (const [path, preset] of [
-		["/user/a/posts", custom],
+		["/user/a/posts", exact],
 		["/user/b/posts", custom],
 		["/user/b", folder],
 		["/home", site],
 	] as const) {
 		location.pathname = path;
-		expect(await restore(() => true)).toEqual(preset);
+		expect((await restore(() => true))?.sources.at(-1)).toMatchObject(preset);
 	}
 });
 
-test("後からの個別編集とサイト全体の再選択、削除を反映する", async () => {
+test("共通の再選択では個別を置き換えず、個別削除後は共通を使う", async () => {
 	using fixture = setup();
 	const { shared } = fixture;
 	const page = { ...shared, name: "個別", pattern: "/watch" };
-	const edited = { ...page, name: "自動保存" };
-
 	await writePresets([page, shared]);
 	await saveLayout(page);
 	await saveLayout(shared);
-	expect(await restore(() => true)).toEqual(shared);
-	await saveLayout(edited);
-	expect(await restore(() => true)).toEqual(edited);
-	await saveLayout(shared);
-	expect(await restore(() => true)).toEqual(shared);
-	await saveLayout(page);
+	expect((await restore(() => true))?.sources).toEqual([shared, page]);
 	await removePreset(location.origin, page);
-	expect(await restore(() => true)).toEqual(shared);
-	await removePreset(location.origin, shared);
-	expect(await restore(() => true)).toEqual(edited);
+	expect((await restore(() => true))?.sources.at(-1)).toEqual(shared);
 });
