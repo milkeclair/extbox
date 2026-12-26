@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 import { start } from "./start";
 
 function install(replacements: Record<string, unknown>) {
@@ -89,6 +89,12 @@ function setup() {
 		},
 	});
 	const cleanup = install({
+		MutationObserver: function Observer(callback: () => void) {
+			return {
+				observe: () => document.addEventListener("mutation", callback),
+				disconnect: () => document.removeEventListener("mutation", callback),
+			};
+		},
 		browser: { runtime, storage },
 		document,
 		window: Object.assign(window, { setInterval }),
@@ -142,6 +148,27 @@ test("配置名と保存元を区別し、遷移後のページには適用し�
 		expect(selectors).toEqual([]);
 		expect(await send(choice)).toContain("一致する領域");
 		expect(selectors).toEqual(["#video"]);
+	} finally {
+		stop();
+	}
+});
+
+test("SPAの描画で移動先をすぐ読み取り、同じURLの再描画では読み直さない", () => {
+	const { stop } = setup();
+	using read = spyOn(browser.storage.local, "get");
+
+	try {
+		start(Symbol());
+		location.pathname = "/profile";
+		document.dispatchEvent(new Event("mutation"));
+		document.dispatchEvent(new Event("mutation"));
+
+		expect(read).toHaveBeenCalledTimes(2);
+		expect(read).toHaveBeenLastCalledWith(
+			expect.arrayContaining([
+				"layout-editor:last:https://example.com/profile",
+			]),
+		);
 	} finally {
 		stop();
 	}

@@ -1,3 +1,4 @@
+import { matchesScope } from "@web/navigation/path";
 import { watch } from "@web/navigation/watch";
 import { listenPresets } from "./presets/listen";
 import { retryRestore } from "./presets/retry";
@@ -33,10 +34,17 @@ function resolve(session: Session, { isRetry = false } = {}) {
 
 async function load(session: Session) {
 	const valid = session.requests.request();
-	const preset = await restore(valid);
+	const preset = await restore(valid).catch(() => undefined);
 
 	if (!valid()) {
 		return;
+	}
+
+	if (
+		session.preset &&
+		JSON.stringify(preset) !== JSON.stringify(session.preset)
+	) {
+		session.view.apply(new Map());
 	}
 
 	session.preset = preset;
@@ -83,14 +91,65 @@ function fullscreen(session: Session) {
 	}
 }
 
+function navigation({
+	session,
+	requestState,
+}: ReturnType<typeof createSession>) {
+	const {
+		view,
+		requests: { reset },
+	} = session;
+
+	function reload() {
+		requestState.url = location.href;
+		const { phase, preset } = session;
+
+		// 同じ範囲の配置は端末の選択を読み直す間も維持し、元の列幅を挟まない。
+		if (
+			phase.kind === "viewing" &&
+			preset &&
+			matchesScope(preset.pattern, location.pathname)
+		) {
+			resolve(session, { isRetry: true });
+		} else {
+			reset();
+		}
+
+		void load(session);
+	}
+
+	function check(reason?: "mutation") {
+		if (location.href !== requestState.url) {
+			return reload();
+		}
+
+		if (!session.preset || session.phase.kind !== "viewing") {
+			return;
+		}
+
+		const incomplete = session.preset.entries.length !== view.layout.size;
+		const detached = [...view.layout.keys()].some((node) => !node.isConnected);
+
+		if (detached || (incomplete && !reason)) {
+			resolve(session, { isRetry: true });
+		}
+	}
+
+	return { check, reload };
+}
+
 export function start(marker: symbol) {
 	const controller = new AbortController();
 	const { signal } = controller;
-	const { session, requestState } = createSession(signal);
+
+	const context = createSession(signal);
+	const { session } = context;
+	const { check, reload } = navigation(context);
 	const {
 		view,
 		requests: { reset, invalidate },
 	} = session;
+
 	function stop() {
 		if (signal.aborted) {
 			return;
@@ -102,24 +161,6 @@ export function start(marker: symbol) {
 		Reflect.deleteProperty(globalThis, marker);
 	}
 
-	function reload() {
-		requestState.url = location.href;
-		reset();
-		void load(session).catch(() => undefined);
-	}
-
-	function check() {
-		if (location.href !== requestState.url) {
-			return reload();
-		}
-
-		if (
-			(session.preset && session.preset.entries.length !== view.layout.size) ||
-			[...view.layout.keys()].some((node) => !node.isConnected)
-		) {
-			resolve(session, { isRetry: true });
-		}
-	}
 	listenPresets(session, signal);
 	lifetime({ action: (name) => action(session, name), stop, reset, signal });
 	watch({
