@@ -8,6 +8,7 @@ import { range } from "../layout/selection/range";
 import { saveLayout } from "../presets/automatic/save";
 import { listPresets } from "../presets/manual/list";
 import { writePresets } from "../presets/manual/save";
+import { editLayout } from "../presets/snapshot/editLayout";
 import { restorePreset } from "../presets/snapshot/restore";
 import type { Session } from "./create";
 import { presetSelection } from "./selection";
@@ -23,7 +24,13 @@ function edit(session: Session) {
 	const selected = presetSelection();
 
 	if (session.preset) {
-		selected.remember(view.layout, { presets: session.preset.sources });
+		const { sources, target } = session.preset;
+
+		if (target !== sources.at(-1) && !view.apply(editLayout(sources, target))) {
+			return;
+		}
+
+		selected.remember(view.layout, { presets: sources, target });
 	}
 
 	const close = openEditor({
@@ -90,7 +97,7 @@ export async function action(session: Session, name: string) {
 
 	if (name === "remember") {
 		if (phase.kind === "viewing" && view.layout.size) {
-			await saveLayout(session.preset?.sources.at(-1) ?? view.layout);
+			await saveLayout(session.preset?.target ?? view.layout);
 		}
 
 		return;

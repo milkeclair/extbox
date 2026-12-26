@@ -117,6 +117,7 @@
 						"mergeEntries",
 						"capturePreset",
 						"restorePreset",
+						"editLayout",
 						"compose",
 						"difference",
 						"inheritLayer"

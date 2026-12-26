@@ -1,7 +1,10 @@
 import { expect, test } from "bun:test";
 import { history } from "./editor/editing/history";
+import { saveLayout } from "./presets/automatic/save";
 import type { Preset } from "./presets/snapshot/capture";
+import { editLayout } from "./presets/snapshot/editLayout";
 import { restorePreset } from "./presets/snapshot/restore";
+import { restore } from "./session/restore";
 import { presetSelection } from "./session/selection";
 
 const page = new URL("https://example.com/profile");
@@ -21,6 +24,9 @@ function fixture() {
 	const device = { ...shared, id: "other", local: true as const };
 	const local = { [named]: [device] };
 	const sync = { [named]: [shared] };
+
+	Object.assign(local, { "layout-editor:sites": [`${page.origin}/*`] });
+	Object.assign(sync, { "layout-editor": true });
 
 	function area(values: Record<string, unknown>) {
 		return {
@@ -146,4 +152,42 @@ test("完了は編集先だけを更新し、継承した幅を保存しない",
 		...custom,
 		entries: [{ selector: "main#feed", patch: { height: 300 } }],
 	});
+});
+
+test("再読込後の共通編集にページ別の高さを持ち込まない", async () => {
+	using store = fixture();
+	const auto = {
+		name: "自動保存",
+		pattern: page.pathname,
+		entries: [{ selector: "main#feed", patch: { height: 300 } }],
+	};
+
+	await saveLayout(auto);
+	await saveLayout(store.shared);
+	const active = await restore(() => true);
+
+	if (!active) {
+		throw Error("配置を復元できません");
+	}
+
+	expect(active.target).toEqual(store.shared);
+	const preview = editLayout(active.sources, active.target);
+	const [feed] = preview.keys();
+	expect(restored(active).get(feed)?.box?.height).toBe(
+		auto.entries[0].patch.height,
+	);
+	expect(preview.get(feed)?.box?.height).toBeUndefined();
+
+	const selected = presetSelection();
+	selected.remember(preview, {
+		presets: active.sources,
+		target: active.target,
+	});
+	const edit = new Map([[feed, { box: { width: 600 } }]]);
+	selected.inherit(preview, edit);
+	await selected.save(edit, () => true);
+
+	expect(store.sync[named][0].entries[0].patch).toEqual({ width: 600 });
+	await saveLayout(auto);
+	expect((await restore(() => true))?.target).toEqual(auto);
 });

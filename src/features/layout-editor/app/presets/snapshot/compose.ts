@@ -5,6 +5,7 @@ import { overlay } from "./overlay";
 
 export type ActivePreset = {
 	sources: Preset[];
+	target: Preset;
 	pattern: string;
 	entries: Preset["entries"];
 };
@@ -26,7 +27,10 @@ function serialized(preset: Pick<Preset, "entries">) {
 	return layout;
 }
 
-export function compose(sources: Preset[]): ActivePreset | undefined {
+export function compose(
+	sources: Preset[],
+	target?: Preset,
+): ActivePreset | undefined {
 	const top = sources.at(-1);
 
 	if (!top) {
@@ -41,6 +45,7 @@ export function compose(sources: Preset[]): ActivePreset | undefined {
 	return {
 		pattern: top.pattern,
 		sources,
+		target: target ?? top,
 		entries: savedEntries(layout, (selector) => selector),
 	};
 }

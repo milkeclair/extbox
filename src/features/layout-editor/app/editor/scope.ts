@@ -1,8 +1,7 @@
 import { createSelect } from "@ui/components/forms/select";
 import type { canvas } from "../layout/render/canvas";
 import type { Preset } from "../presets/snapshot/capture";
-import { compose } from "../presets/snapshot/compose";
-import { restorePreset } from "../presets/snapshot/restore";
+import { editLayout } from "../presets/snapshot/editLayout";
 import type { Source } from "../session/selection";
 import type { Callbacks } from "./callbacks";
 import type { history } from "./editing/history";
@@ -76,13 +75,7 @@ function switchTarget(
 	const { ui, edits, view } = editor;
 	const { selection } = session;
 
-	const preview = compose(sources.slice(0, sources.indexOf(target) + 1));
-
-	if (!preview) {
-		return false;
-	}
-
-	const layout = restorePreset(preview) ?? new Map();
+	const layout = editLayout(sources, target);
 
 	if (!view.apply(layout)) {
 		ui.say("現在の画面に配置が収まりません");
