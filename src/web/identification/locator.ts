@@ -1,6 +1,7 @@
 import { ancestors } from "@web/traversal/ancestors";
 import { attributes } from "./attributes";
 import { childHints } from "./childHints";
+import { context } from "./context";
 import { markers } from "./markers";
 import { stable } from "./stable";
 
@@ -78,11 +79,25 @@ function path(node: HTMLElement, leaf: string) {
 	}
 }
 
+function locate(node: HTMLElement, leaf: string) {
+	if (!leaf.includes(":has(") && unique(node, leaf)) {
+		return leaf;
+	}
+
+	for (const selector of context(node, leaf)) {
+		if (unique(node, selector)) {
+			return selector;
+		}
+	}
+
+	return unique(node, leaf) ? leaf : path(node, leaf);
+}
+
 function candidates(node: HTMLElement, hints: Iterable<string>) {
 	const selectors = new Set<string>();
 
 	for (const leaf of hints) {
-		const match = unique(node, leaf) ? leaf : path(node, leaf);
+		const match = locate(node, leaf);
 
 		if (match && [...selectors, match].join(",").length <= selectorLimit) {
 			selectors.add(match);

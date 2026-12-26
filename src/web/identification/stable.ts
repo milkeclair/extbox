@@ -1,15 +1,6 @@
-const minSubstring = 3;
+import { pathPart } from "./pathPart";
 
-function pathPart(part: string) {
-	try {
-		return decodeURIComponent(part)
-			.replace(/^@/, "")
-			.normalize("NFKC")
-			.toLowerCase();
-	} catch {
-		return part.toLowerCase();
-	}
-}
+const minSubstring = 3;
 
 export function stable(value: string, pathname = location.pathname) {
 	const text = value.normalize("NFKC").toLowerCase();
@@ -23,7 +14,7 @@ export function stable(value: string, pathname = location.pathname) {
 		.filter(Boolean)
 		.map(pathPart)
 		.some((part) =>
-			part.length >= minSubstring
+			part.length >= minSubstring || /\P{ASCII}/u.test(part)
 				? text.includes(part)
 				: text.split(/[^\p{L}\p{N}]+/u).includes(part),
 		);
