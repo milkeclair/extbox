@@ -114,6 +114,7 @@
 					"api": [
 						"entrySelectors",
 						"identify",
+						"mergeEntries",
 						"capturePreset",
 						"restorePreset"
 					]
