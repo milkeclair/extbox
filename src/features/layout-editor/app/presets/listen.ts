@@ -1,7 +1,7 @@
 import { layoutKeys } from "../../storage/storageKeys";
 import type { Session } from "../session/create";
 import { applyPreset } from "./apply";
-import { followPreset } from "./follow";
+import { choosePresets } from "./choose";
 import { key } from "./manual/key";
 import { listPresets } from "./manual/list";
 
@@ -36,12 +36,21 @@ async function select(session: Session, choice: Choice | null) {
 		return "保存した配置が見つかりません";
 	}
 
-	const error = await applyPreset(session, preset);
+	const sources = await choosePresets(all, preset);
+
+	if (!valid()) {
+		return "ページが変わりました。選び直してください";
+	}
+
+	const error = await applyPreset(session, { preset, sources });
 
 	return error ?? true;
 }
 
-export function listenPresets(session: Session, signal: AbortSignal) {
+export function listenPresets(
+	session: Session,
+	{ signal, refresh }: { signal: AbortSignal; refresh: () => void },
+) {
 	function receive(message: unknown) {
 		if (
 			!message ||
@@ -81,8 +90,13 @@ export function listenPresets(session: Session, signal: AbortSignal) {
 		changes: Record<string, { newValue?: unknown }>,
 		area: string,
 	) {
-		if (area === "sync" && changes[key()]) {
-			followPreset(session, changes[key()].newValue);
+		if (
+			(area === "sync" || area === "local") &&
+			changes[key()] &&
+			session.phase.kind === "viewing" &&
+			session.preset
+		) {
+			refresh();
 		}
 	}
 

@@ -3,9 +3,27 @@ import type { Tile } from "../../layout/flow/arrange";
 import { remap } from "../../layout/flow/remap";
 import type { Patch } from "../../layout/render/canvas";
 import type { Preset } from "./capture";
+import type { ActivePreset } from "./compose";
 import { linked } from "./linked";
+import { overlay } from "./overlay";
 
-export function restorePreset(preset: Pick<Preset, "entries">) {
+export function restorePreset(
+	preset: Pick<Preset, "entries"> & Partial<Pick<ActivePreset, "sources">>,
+) {
+	if (!preset.sources) {
+		return restoreSingle(preset);
+	}
+
+	// 異なるセレクターが同じ要素を指す場合も要素単位で合成する。
+	const layout = preset.sources.reduce<ReadonlyMap<HTMLElement, Patch>>(
+		(base, source) => overlay(base, restoreSingle(source) ?? new Map()),
+		new Map(),
+	);
+
+	return layout.size || !preset.entries.length ? layout : undefined;
+}
+
+function restoreSingle(preset: Pick<Preset, "entries">) {
 	const layout = new Map<HTMLElement, Patch>();
 
 	if (!Array.isArray(preset.entries)) {

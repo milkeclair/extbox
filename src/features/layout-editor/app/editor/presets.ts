@@ -1,30 +1,28 @@
 import type { Layout } from "../layout/render/canvas";
+import { choosePresets } from "../presets/choose";
 import type { listPresets } from "../presets/manual/list";
 import type { writePresets } from "../presets/manual/save";
-import type { capturePreset, Preset } from "../presets/snapshot/capture";
+import type { Preset } from "../presets/snapshot/capture";
 import { mergeEntries } from "../presets/snapshot/merge";
-import type { restorePreset } from "../presets/snapshot/restore";
+import { draftPreset } from "./draft";
 import type { Surface } from "./ui/components/surface";
 import { presetPanel } from "./ui/presets";
 
 interface PresetStore {
-	capturePreset: typeof capturePreset;
 	listPresets: typeof listPresets;
 	writePresets: typeof writePresets;
-	restorePreset: typeof restorePreset;
 }
 
 interface PresetsOptions {
 	ui: Surface;
 	layout: () => Layout;
-	apply: (layout: Layout) => boolean;
+	apply: (sources: Preset[], target: Preset) => boolean;
 	storage: PresetStore;
-	remember: (layout: Layout, preset: Preset) => void;
 }
 
 export async function presets(options: PresetsOptions) {
 	const { ui, layout, apply } = options;
-	const { capturePreset, listPresets, restorePreset } = options.storage;
+	const { listPresets } = options.storage;
 	const url = location.href;
 	const panel = presetPanel({ ui, submit });
 	const all = await listPresets();
@@ -37,34 +35,27 @@ export async function presets(options: PresetsOptions) {
 	}
 
 	const update = writer(options, active);
-	function submit(name: string, pattern: string) {
+	async function submit(name: string, pattern: string) {
 		try {
 			const current = layout();
-			const preset = capturePreset({ name, pattern, layout: current });
+			const preset = await draftPreset({ name, pattern, all, current });
 
-			if (!preset.entries.length) {
-				return ui.say("今回のみの領域はプリセットに保存できません");
+			if (active() && current === layout()) {
+				void update({ name: preset.name, preset });
 			}
-
-			void update({ name: preset.name, preset, current });
 		} catch (error) {
 			ui.say(String(error));
 		}
 	}
 
-	function load(preset: Preset) {
+	async function load(preset: Preset) {
 		try {
-			const result = restorePreset(preset);
+			const sources = await choosePresets(all, preset);
 
-			if (!result) {
-				return ui.say("一致する領域が見つかりません");
+			if (!active() || !apply(sources, preset)) {
+				return;
 			}
 
-			if (!apply(result)) {
-				return ui.say("現在の画面に配置が収まりません");
-			}
-
-			options.remember(layout(), preset);
 			ui.say("");
 		} catch {
 			ui.say("保存した配置を読み込めません");
@@ -82,11 +73,22 @@ export async function presets(options: PresetsOptions) {
 }
 
 type Change =
-	| { name: string; preset: Preset; current: Layout; local?: never }
+	| { name: string; preset: Preset; local?: never }
 	| { name: string; preset?: never; local?: boolean };
 
 function writer(options: PresetsOptions, active: () => boolean) {
-	const { ui } = options;
+	const {
+		ui,
+		storage: { listPresets },
+	} = options;
+
+	async function activate(preset: Preset) {
+		const sources = await choosePresets(await listPresets(), preset);
+
+		if (active()) {
+			options.apply(sources, preset);
+		}
+	}
 
 	return async function update(change: Change) {
 		if (ui.panel.inert || !active()) {
@@ -100,7 +102,7 @@ function writer(options: PresetsOptions, active: () => boolean) {
 			}
 
 			if (change.preset) {
-				options.remember(change.current, change.preset);
+				await activate(change.preset);
 			}
 
 			ui.say(change.preset ? "保存しました" : "削除しました");

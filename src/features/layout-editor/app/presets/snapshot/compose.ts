@@ -1,0 +1,46 @@
+import type { Layout, Patch } from "../../layout/render/canvas";
+import type { Preset } from "./capture";
+import { savedEntries } from "./entries";
+import { overlay } from "./overlay";
+
+export type ActivePreset = {
+	sources: Preset[];
+	pattern: string;
+	entries: Preset["entries"];
+};
+
+function serialized(preset: Pick<Preset, "entries">) {
+	const layout = new Map<string, Patch>();
+
+	for (const { selector, patch } of preset.entries) {
+		const { x, y, width, height, free, ...options } = patch;
+		const box = { x, y, width, height, free };
+		layout.set(
+			selector,
+			Object.values(box).some((value) => value !== undefined)
+				? { ...options, box }
+				: options,
+		);
+	}
+
+	return layout;
+}
+
+export function compose(sources: Preset[]): ActivePreset | undefined {
+	const top = sources.at(-1);
+
+	if (!top) {
+		return;
+	}
+
+	const layout = sources.reduce<Layout<string>>(
+		(base, preset) => overlay(base, serialized(preset)),
+		new Map(),
+	);
+
+	return {
+		pattern: top.pattern,
+		sources,
+		entries: savedEntries(layout, (selector) => selector),
+	};
+}

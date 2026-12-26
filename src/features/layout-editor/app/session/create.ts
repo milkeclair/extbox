@@ -1,6 +1,6 @@
 import type { openEditor } from "../editor/open";
 import { canvas, type Layout } from "../layout/render/canvas";
-import type { Preset } from "../presets/snapshot/capture";
+import type { ActivePreset } from "../presets/snapshot/compose";
 
 type Phase =
 	| { kind: "viewing" | "stopped" }
@@ -10,7 +10,7 @@ type Phase =
 export interface Session {
 	phase: Phase;
 	view: ReturnType<typeof canvas>;
-	preset?: Preset;
+	preset?: ActivePreset;
 	requests: {
 		request: () => () => boolean;
 		invalidate: () => void;

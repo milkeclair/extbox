@@ -7,6 +7,7 @@ import type { hoverSelection } from "../layout/hover";
 import type { canvas, Layout } from "../layout/render/canvas";
 import type { choose } from "../layout/selection/choose";
 import type { range } from "../layout/selection/range";
+import type { Callbacks } from "./callbacks";
 import { connectToolbar } from "./connectToolbar";
 import { changes } from "./editing/changes";
 import { history } from "./editing/history";
@@ -88,17 +89,6 @@ function rendering({ editor, signal, controls }: RenderingOptions) {
 	};
 }
 
-interface Callbacks {
-	interrupt: () => void;
-	inherit: (previous: Layout, next: Layout) => void;
-	save?: (layout: Layout) => Promise<void>;
-	onClose: () => void;
-	showPresets: (
-		ui: ReturnType<typeof surface>,
-		apply: (layout: Layout) => boolean,
-	) => void;
-}
-
 export interface EditorOptions {
 	selection: SelectionTools;
 	placement: {
@@ -113,7 +103,7 @@ export function openEditor(options: EditorOptions) {
 	const { view, callbacks } = options;
 
 	const initial = { layout: view.layout, focus: document.activeElement };
-	const edits = history(initial.layout, callbacks.inherit);
+	const edits = history(initial.layout, callbacks.selection.inherit);
 
 	const items: HTMLElement[] = [];
 	const controller = new AbortController();

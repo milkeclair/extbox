@@ -17,7 +17,7 @@ export function listLayers<T>(layout: Layout<T>) {
 
 	for (const [node, patch] of layout) {
 		for (const kind of individual) {
-			if (patch[kind]) {
+			if (patch[kind] !== undefined) {
 				layers.push({ kind, nodes: [node] });
 			}
 		}
