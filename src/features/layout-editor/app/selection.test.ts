@@ -1,0 +1,122 @@
+import { expect, test } from "bun:test";
+import { history } from "./editor/editing/history";
+import { restorePreset } from "./presets/snapshot/restore";
+import { presetSelection } from "./session/selection";
+
+const page = new URL("https://example.com/profile");
+const named = `layout-editor:${page.origin}`;
+
+function fixture() {
+	const shared = {
+		id: "desktop",
+		name: "共通",
+		pattern: "/*",
+		entries: [
+			{ selector: "aside#home", patch: { hidden: true } },
+			{ selector: "main#feed", patch: { width: 400 } },
+		],
+	};
+
+	const device = { ...shared, id: "other", local: true as const };
+	const local = { [named]: [device] };
+	const sync = { [named]: [shared] };
+
+	function area(values: Record<string, unknown>) {
+		return {
+			get: async () => structuredClone(values),
+			set: async (changes: object) => Object.assign(values, changes),
+		};
+	}
+
+	const feed = { localName: "main", id: "feed", isConnected: true };
+	const document = {
+		body: { contains: () => true },
+		querySelectorAll: (selector: string) =>
+			selector === "main#feed" ? [feed] : [],
+	};
+	const storage = { local: area(local), sync: area(sync) };
+	const entries: [string, unknown][] = [
+		["location", page],
+		["document", document],
+		["browser", { storage }],
+		["HTMLElement", Object],
+	];
+
+	const originals = entries.map(([name]) => ({
+		name,
+		descriptor: Object.getOwnPropertyDescriptor(globalThis, name),
+	}));
+
+	for (const [name, value] of entries) {
+		Object.defineProperty(globalThis, name, { value, configurable: true });
+	}
+
+	return {
+		shared,
+		device,
+		local,
+		sync,
+		[Symbol.dispose]() {
+			for (const { name, descriptor } of originals) {
+				if (descriptor) {
+					Object.defineProperty(globalThis, name, descriptor);
+				} else {
+					Reflect.deleteProperty(globalThis, name);
+				}
+			}
+		},
+	};
+}
+
+function restored(preset: Parameters<typeof restorePreset>[0]) {
+	const result = restorePreset(preset);
+
+	if (!result) {
+		throw Error("配置を復元できません");
+	}
+
+	return result;
+}
+
+test("編集と取り消しの履歴に合わせて同名の共有配置と端末内配置を区別する", async () => {
+	using store = fixture();
+	const { shared, device, local, sync } = store;
+
+	const selected = presetSelection();
+	const initial = restored(shared);
+	const other = restored(device);
+
+	const edits = history(initial, selected.inherit);
+	selected.remember(initial, shared);
+	const [feed] = initial.keys();
+	edits.commit(new Map([[feed, { box: { width: 600 } }]]));
+	edits.commit(other);
+	selected.remember(other, device);
+	edits.undo();
+
+	await selected.save(edits.current, () => true);
+	expect(sync[named][0].entries).toEqual([
+		{ selector: "main#feed", patch: { width: 600 } },
+		shared.entries[0],
+	]);
+	expect(local[named][0]).toEqual(device);
+
+	edits.redo();
+	edits.commit(new Map());
+	await selected.save(edits.current, () => true);
+	expect(local[named][0].entries).toEqual([device.entries[0]]);
+	expect(sync[named][0].entries).toHaveLength(2);
+});
+
+test("編集中に削除された配置を完了操作で復活させない", async () => {
+	using store = fixture();
+	const selected = presetSelection();
+	const initial = new Map();
+	const changed = new Map();
+	selected.remember(initial, store.shared);
+	selected.inherit(initial, changed);
+	store.sync[named] = [];
+
+	await expect(selected.save(changed, () => true)).rejects.toThrow("削除");
+	expect(store.sync[named]).toEqual([]);
+});

@@ -88,6 +88,17 @@ function rendering({ editor, signal, controls }: RenderingOptions) {
 	};
 }
 
+interface Callbacks {
+	interrupt: () => void;
+	inherit: (previous: Layout, next: Layout) => void;
+	save?: (layout: Layout) => Promise<void>;
+	onClose: () => void;
+	showPresets: (
+		ui: ReturnType<typeof surface>,
+		apply: (layout: Layout) => boolean,
+	) => void;
+}
+
 export interface EditorOptions {
 	selection: SelectionTools;
 	placement: {
@@ -95,23 +106,14 @@ export interface EditorOptions {
 		boxBounds: typeof boxBounds;
 	};
 	view: ReturnType<typeof canvas>;
-	callbacks: {
-		interrupt: () => void;
-
-		save?: (layout: Layout) => Promise<void>;
-		onClose: () => void;
-		showPresets: (
-			ui: ReturnType<typeof surface>,
-			apply: (layout: Layout) => boolean,
-		) => void;
-	};
+	callbacks: Callbacks;
 }
 
 export function openEditor(options: EditorOptions) {
 	const { view, callbacks } = options;
 
 	const initial = { layout: view.layout, focus: document.activeElement };
-	const edits = history(initial.layout);
+	const edits = history(initial.layout, callbacks.inherit);
 
 	const items: HTMLElement[] = [];
 	const controller = new AbortController();

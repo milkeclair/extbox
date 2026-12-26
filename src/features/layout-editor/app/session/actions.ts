@@ -3,15 +3,15 @@ import { openEditor } from "../editor/open";
 import { presets } from "../editor/presets";
 import { drag } from "../layout/drag";
 import { hoverSelection } from "../layout/hover";
-import type { Layout } from "../layout/render/canvas";
 import { choose } from "../layout/selection/choose";
 import { range } from "../layout/selection/range";
 import { saveLayout } from "../presets/automatic/save";
 import { listPresets } from "../presets/manual/list";
 import { writePresets } from "../presets/manual/save";
-import { capturePreset, type Preset } from "../presets/snapshot/capture";
+import { capturePreset } from "../presets/snapshot/capture";
 import { restorePreset } from "../presets/snapshot/restore";
 import type { Session } from "./create";
+import { presetSelection } from "./selection";
 
 const selection = { choose, range, hoverSelection };
 const storage = {
@@ -23,10 +23,10 @@ const storage = {
 
 function edit(session: Session) {
 	const { view } = session;
-	const selected = new WeakMap<Layout, Preset>();
+	const selected = presetSelection();
 
 	if (session.preset) {
-		selected.set(view.layout, session.preset);
+		selected.remember(view.layout, session.preset);
 	}
 
 	const close = openEditor({
@@ -35,6 +35,7 @@ function edit(session: Session) {
 		placement: { drag, boxBounds },
 		callbacks: {
 			interrupt: session.requests.invalidate,
+			inherit: selected.inherit,
 			save: async (layout) => {
 				const editing = session.phase;
 
@@ -46,10 +47,7 @@ function edit(session: Session) {
 				const saving = { kind: "saving" as const, close: editing.close };
 				session.phase = saving;
 				try {
-					await saveLayout(
-						selected.get(layout) ?? layout,
-						() => session.phase === saving,
-					);
+					await selected.save(layout, () => session.phase === saving);
 				} finally {
 					if (session.phase === saving) {
 						session.phase = editing;
@@ -60,7 +58,7 @@ function edit(session: Session) {
 				session.requests.invalidate();
 				session.phase = { kind: "viewing" };
 
-				session.preset = selected.get(view.layout);
+				session.preset = selected.current(view.layout);
 			},
 			showPresets: (ui, apply) =>
 				void presets({
@@ -68,7 +66,7 @@ function edit(session: Session) {
 					layout: () => view.layout,
 					apply,
 					storage,
-					remember: (layout, preset) => selected.set(layout, preset),
+					remember: selected.remember,
 				}).catch(() => ui.say("配置を読み込めません")),
 		},
 	});
