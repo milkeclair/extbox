@@ -11,7 +11,16 @@ copyFileSync("LICENSE", "dist/LICENSE.txt");
 copyFileSync("THIRD_PARTY_NOTICES.txt", "dist/THIRD_PARTY_NOTICES.txt");
 
 const manifest = createManifest(features);
-await Bun.write("dist/manifest.json", JSON.stringify(manifest, null, 2));
+
+// AMO が署名時に非 ASCII 文字をエスケープするため、提出前から同じ表記に揃える。
+const radix = 16;
+const escapeDigits = 4;
+const json = JSON.stringify(manifest, null, 2).replace(
+	/[\u0080-\uffff]/g,
+	(unit) =>
+		`\\u${unit.charCodeAt(0).toString(radix).padStart(escapeDigits, "0")}`,
+);
+await Bun.write("dist/manifest.json", json);
 
 await bundle({ file: "src/app/background/main.ts", name: "background" });
 
