@@ -2,18 +2,11 @@ import { toolIcon } from "@ui/components/actions/iconButton";
 import { gripIcon } from "@ui/components/icons/grip";
 import { bindPointer } from "@ui/interactions/pointer/bind";
 
-interface Controls {
-	toolbar: HTMLElement;
-	panel: HTMLElement;
-	status: HTMLElement;
-}
-
 type Point = Pick<DOMRect, "x" | "y">;
 const margin = 8;
 const step = 16;
 
-function place(controls: Controls, point?: Point) {
-	const { toolbar, panel, status } = controls;
+function place(toolbar: HTMLElement, point?: Point) {
 	const rect = toolbar.getBoundingClientRect();
 	const { width, height } = rect;
 	const position = point ?? rect;
@@ -34,28 +27,14 @@ function place(controls: Controls, point?: Point) {
 			transform: "none",
 		});
 	}
-
-	const below = innerHeight - top - height;
-	const gap = Math.min(top, below) + height + margin;
-	const edge =
-		top > below
-			? { bottom: `${gap}px`, top: "auto" }
-			: { top: `${gap}px`, bottom: "auto" };
-	Object.assign(panel.style, edge, {
-		maxHeight: `${Math.max(top, below) - 2 * margin}px`,
-	});
-
-	if (toolbar.style.left) {
-		Object.assign(status.style, edge);
-	}
 }
 
-function bindDrag(grip: HTMLButtonElement, controls: Controls) {
+function bindDrag(grip: HTMLButtonElement, toolbar: HTMLElement) {
 	const drag: { origin?: Point; offset?: Point } = {};
 
 	return bindPointer(grip, {
 		start(event) {
-			const origin = controls.toolbar.getBoundingClientRect();
+			const origin = toolbar.getBoundingClientRect();
 			drag.origin = origin;
 			drag.offset = {
 				x: event.clientX - origin.x,
@@ -66,7 +45,7 @@ function bindDrag(grip: HTMLButtonElement, controls: Controls) {
 		},
 		move(event) {
 			if (drag.offset) {
-				place(controls, {
+				place(toolbar, {
 					x: event.clientX - drag.offset.x,
 					y: event.clientY - drag.offset.y,
 				});
@@ -74,7 +53,7 @@ function bindDrag(grip: HTMLButtonElement, controls: Controls) {
 		},
 		finish(mode) {
 			if (mode === "cancel" && drag.origin) {
-				place(controls, drag.origin);
+				place(toolbar, drag.origin);
 			}
 
 			drag.offset = undefined;
@@ -82,14 +61,13 @@ function bindDrag(grip: HTMLButtonElement, controls: Controls) {
 	});
 }
 
-export function attachGrip(controls: Controls, signal: AbortSignal) {
-	const { toolbar } = controls;
+export function attachGrip(toolbar: HTMLElement, signal: AbortSignal) {
 	const grip = document.createElement("button");
 	grip.id = "grip";
 	grip.type = "button";
 	toolIcon(grip, { label: "編集バーを移動", icon: gripIcon });
 	toolbar.prepend(grip);
-	const drag = bindDrag(grip, controls);
+	const drag = bindDrag(grip, toolbar);
 
 	grip.onkeydown = (event) => {
 		if (event.key === "Escape" && drag.end(true)) {
@@ -109,13 +87,13 @@ export function attachGrip(controls: Controls, signal: AbortSignal) {
 
 		if (target && !drag.busy) {
 			event.preventDefault();
-			place(controls, target);
+			place(toolbar, target);
 		}
 	};
 
 	window.addEventListener("blur", () => drag.end(true), { signal });
-	const resize = new ResizeObserver(() => place(controls));
-	resize.observe(toolbar);
-	window.addEventListener("resize", () => place(controls), { signal });
-	signal.addEventListener("abort", () => resize.disconnect());
+	const fit = () => place(toolbar);
+	window.addEventListener("resize", fit, { signal });
+
+	return fit;
 }

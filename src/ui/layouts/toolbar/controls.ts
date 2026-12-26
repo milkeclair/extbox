@@ -15,7 +15,15 @@ export function createControls(label: string, signal: AbortSignal) {
 	const tools = document.createElement("div");
 	tools.id = "tools";
 	toolbar.append(tools);
-	attachGrip({ toolbar, panel, status }, signal);
+	const fit = attachGrip(toolbar, signal);
+
+	// 折り返しで変わるバーの高さだけをパネルの余白に反映する。
+	const resize = new ResizeObserver(() => {
+		fit();
+		panel.style.setProperty("--bar-height", `${toolbar.offsetHeight}px`);
+	});
+	resize.observe(toolbar);
+	signal.addEventListener("abort", () => resize.disconnect());
 
 	return { toolbar, tools, panel, status };
 }
