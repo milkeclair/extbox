@@ -43,7 +43,10 @@ function highlight(layer: HTMLElement, items: HTMLElement[]) {
 	};
 }
 
-export function layerPreview(layer: HTMLElement, { current, preview }: Layers) {
+export function layerPreview(
+	layer: HTMLElement,
+	{ current, preview }: Pick<Layers, "current" | "preview">,
+) {
 	const active: { end?: () => void } = {};
 
 	function clear() {
@@ -54,7 +57,7 @@ export function layerPreview(layer: HTMLElement, { current, preview }: Layers) {
 	function show(entry: Layer<HTMLElement>) {
 		clear();
 		const restore =
-			entry.kind === "hidden"
+			entry.kind === "hidden" && current.get(entry.nodes[0])?.hidden
 				? preview(removeLayer(current, entry))
 				: undefined;
 		const remove = highlight(layer, targets(entry));

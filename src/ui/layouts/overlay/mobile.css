@@ -36,3 +36,18 @@
 		width: 34px;
 	}
 }
+#scope {
+	max-width: min(160px, 54vw);
+	height: 36px;
+	padding: 0 8px;
+	text-overflow: ellipsis;
+}
+.layerRow small span {
+	display: block;
+}
+.layerSource {
+	color: var(--accent);
+	font-size: var(--small);
+	overflow-wrap: anywhere;
+	white-space: normal;
+}

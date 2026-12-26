@@ -1,10 +1,10 @@
-import type { Patch } from "../layout/render/canvas";
 import type { changes } from "./editing/changes";
 import type { history } from "./editing/history";
 import type { pointer } from "./events";
-import { bindKeyboard } from "./input/keyboard";
 import type { EditorOptions } from "./open";
-import { outline } from "./ui/components/outline";
+import { scopeControl } from "./scope";
+import { events } from "./shortcuts";
+
 import type { Surface } from "./ui/components/surface";
 import { toolbar } from "./ui/toolbar";
 
@@ -33,18 +33,14 @@ export function connectToolbar({
 }: Options) {
 	const { ui, items, edits } = editor;
 
-	for (const name of ["click", "keydown"]) {
-		ui.host.addEventListener(name, session.interrupt, {
-			capture: true,
-			signal,
-		});
-	}
+	interruptOnInput(ui.host, { interrupt: session.interrupt, signal });
 
 	function navigate(direction: "undo" | "redo") {
 		edits[direction]();
 		refresh();
 	}
 
+	const scope = scopeControl({ editor, session, refresh });
 	const tools = toolbar({
 		ui,
 		selection: {
@@ -58,13 +54,20 @@ export function connectToolbar({
 		},
 		layers: () => ({
 			current: edits.current,
+			source: session.selection.source(edits.current),
 			select,
 			commit,
 			preview: editor.view.preview,
 		}),
 		history: { undo: () => navigate("undo"), redo: () => navigate("redo") },
-		session: toolbarSession({ editor, session, commit }),
+		session: toolbarSession({
+			editor,
+			session,
+			commit,
+			showPresets: scope.showPresets,
+		}),
 	});
+	scope.bind(tools);
 	signal.addEventListener("abort", tools.closePanel);
 	events({
 		ui,
@@ -80,99 +83,30 @@ export function connectToolbar({
 		shortcuts: { navigate, modify, toggleGroup },
 	});
 
-	return tools;
-}
-interface EscapeActions {
-	items: HTMLElement[];
-	cancelDrag: () => boolean;
-	closePanel: () => void;
-	select: (nodes: HTMLElement[]) => void;
-	finish: (shouldCancel: boolean) => void;
-}
-
-interface Shortcuts {
-	navigate: (direction: "undo" | "redo") => void;
-	modify: (patch: Pick<Patch, "hidden">) => void;
-	toggleGroup: () => void;
-}
-
-interface Events {
-	ui: Surface;
-	controls: ReturnType<typeof pointer>;
-	signal: AbortSignal;
-	escape: EscapeActions;
-	shortcuts: Shortcuts;
-}
-
-function dismiss(
-	ui: Pick<Surface, "panel" | "overlay">,
-	{ items, closePanel, cancelDrag, select, finish }: EscapeActions,
-) {
-	const {
-		panel,
-		overlay: { layer },
-	} = ui;
-
-	if (cancelDrag()) {
-		return;
-	}
-
-	if (!panel.hidden) {
-		closePanel();
-		layer.focus();
-
-		return;
-	}
-
-	if (items.length) {
-		select([]);
-	} else {
-		finish(true);
-	}
-}
-
-function events(options: Events) {
-	const {
-		ui,
-		controls,
-		signal,
-		escape: { items, cancelDrag },
-	} = options;
-	const { layer } = ui.overlay;
-	const { shortcuts } = options;
-	bindKeyboard(ui.panel.getRootNode(), {
-		busy: () => controls.busy,
-		escape: () => dismiss(ui, options.escape),
-		history: shortcuts.navigate,
-		group: shortcuts.toggleGroup,
-		hide: () => shortcuts.modify({ hidden: true }),
-	});
-	layer.onlostpointercapture = cancelDrag;
-	layer.onpointercancel = cancelDrag;
-	window.addEventListener("blur", cancelDrag, { signal });
-	window.addEventListener(
-		"resize",
-		() => {
-			cancelDrag();
-			outline({ ui, items });
+	return {
+		...tools,
+		details: () => {
+			scope.update();
+			tools.details();
 		},
-		{ signal },
-	);
+	};
 }
 
 function toolbarSession({
 	editor,
 	session,
 	commit,
+	showPresets,
 }: Pick<Options["actions"], "commit"> & {
-	editor: Pick<Options["editor"], "ui" | "edits" | "view">;
-	session: Pick<Options["session"], "finish" | "save" | "showPresets">;
+	editor: Pick<Options["editor"], "ui" | "edits">;
+	showPresets: () => void;
+	session: Pick<Options["session"], "finish" | "save" | "selection">;
 }) {
 	const { ui, edits } = editor;
 
 	return {
 		finish: session.finish,
-		reset: () => commit(new Map()),
+		reset: () => commit(new Map(session.selection.source(edits.current)?.base)),
 		save: async () => {
 			ui.host.inert = true;
 			try {
@@ -181,15 +115,18 @@ function toolbarSession({
 				ui.host.inert = false;
 			}
 		},
-		showPresets: () =>
-			session.showPresets(ui, (layout) => {
-				if (!editor.view.apply(layout)) {
-					return false;
-				}
-
-				commit(layout);
-
-				return true;
-			}),
+		showPresets,
 	};
+}
+
+function interruptOnInput(
+	host: HTMLElement,
+	{ interrupt, signal }: { interrupt: () => void; signal: AbortSignal },
+) {
+	for (const name of ["click", "keydown"]) {
+		host.addEventListener(name, interrupt, {
+			capture: true,
+			signal,
+		});
+	}
 }

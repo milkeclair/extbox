@@ -100,7 +100,7 @@
 				},
 				"src/features/layout-editor/app/presets": {
 					"why": "復元の再試行と設定変更の監視をページの存続期間に合わせるため",
-					"api": ["listenPresets", "retryRestore"],
+					"api": ["listenPresets", "retryRestore", "choosePresets"],
 					"entry": ["listenPresets"]
 				},
 				"src/features/layout-editor/app/presets/automatic": {
@@ -116,7 +116,10 @@
 						"identify",
 						"mergeEntries",
 						"capturePreset",
-						"restorePreset"
+						"restorePreset",
+						"compose",
+						"difference",
+						"inheritLayer"
 					]
 				}
 			}
