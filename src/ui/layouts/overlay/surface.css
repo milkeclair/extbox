@@ -44,8 +44,14 @@
 	align-items: center;
 	gap: 2px;
 	font-size: var(--small);
-	justify-content: center;
 	padding: 7px;
+}
+#tools {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+	min-width: 0;
 	flex-wrap: wrap;
 }
 #bar .divider {
@@ -112,7 +118,6 @@ select:focus-visible {
 	display: grid;
 	place-items: center;
 	padding: 8px;
-
 	background: transparent;
 	border-color: transparent;
 	font-weight: 550;
@@ -125,7 +130,7 @@ select:focus-visible {
 #bar button[aria-pressed="true"] {
 	border-color: var(--line);
 }
-#bar button:last-child {
+#tools button:last-child {
 	background: var(--accent);
 	font-weight: bold;
 	color: var(--background);
@@ -177,4 +182,18 @@ select:focus-visible {
 #panel .layerRow button:last-child:hover {
 	color: var(--text);
 	background: var(--background);
+}
+#bar #grip {
+	cursor: grab;
+	color: var(--muted);
+	touch-action: none;
+	flex: none;
+	user-select: none;
+}
+#bar #grip:active {
+	cursor: grabbing;
+	color: var(--accent);
+}
+#bar #grip svg {
+	stroke-width: 4;
 }
