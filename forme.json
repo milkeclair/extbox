@@ -57,10 +57,6 @@
 					"entry": ["Settings.tsx#default"],
 					"why": "設定画面が保存先とプリセット管理をまとめ、ポップアップは現在のサイトの操作に限定するため"
 				},
-				"src/features/layout-editor/app": {
-					"kind": "unit",
-					"why": "ページごとに編集セッションを開始し、ページ遷移と復元を連動させるため"
-				},
 				"src/features/layout-editor/app/editor": {
 					"why": "編集開始とプリセット画面の表示をセッションの状態から切り離すため",
 					"api": ["openEditor", "presets"],
