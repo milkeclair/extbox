@@ -28,6 +28,7 @@ export function followPreset(session: Session, value: unknown) {
 		const layout = restorePreset(latest);
 
 		if (layout && session.view.apply(layout)) {
+			session.requests.invalidate();
 			session.preset = latest;
 		}
 	} catch {

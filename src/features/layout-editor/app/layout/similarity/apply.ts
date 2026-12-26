@@ -1,4 +1,5 @@
 import { inline } from "@web/style/inline";
+import { itemSize } from "../styles/itemSize";
 
 export interface WidthRule {
 	selector: string;
@@ -9,14 +10,7 @@ export interface WidthRule {
 
 function resize(node: HTMLElement, width: number) {
 	const { set, restore } = inline(node);
-	set("box-sizing", "border-box");
-	set("min-width", "0");
-	set("width", `${width}px`);
-	set("max-width", "100%");
-	set("height", "auto");
-	set("min-height", "0");
-	set("max-height", "none");
-	set("transition-property", "none");
+	itemSize(width, set);
 
 	return restore;
 }

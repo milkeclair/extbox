@@ -48,7 +48,7 @@ async function load(session: Session) {
 	}
 
 	session.preset = preset;
-	retryRestore(() => {
+	session.requests.stopRetry = retryRestore(preset?.entries, () => {
 		if (!valid() || !session.preset) {
 			return true;
 		}

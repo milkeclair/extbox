@@ -1,20 +1,55 @@
+import { initialStyles } from "./initial";
+import type { Preset } from "./snapshot/capture";
+
 const loadingWindowMs = 3000;
 
-export function retryRestore(done: () => boolean) {
-	if (done()) {
+function prepare(entries: Preset["entries"]) {
+	try {
+		return initialStyles(entries);
+	} catch {
+		// 先行スタイルを登録できない環境でも通常の復元は続ける。
+		return;
+	}
+}
+
+export function retryRestore(
+	entries: Preset["entries"] | undefined,
+	done: () => boolean,
+) {
+	if (!entries || done()) {
 		return;
 	}
 
-	// DOM に対象が揃った時点で反映し、次のフレームまで元の配置を残さない。
+	const release = prepare(entries);
+
+	function stop() {
+		observer.disconnect();
+		window.clearTimeout(timeout);
+		release?.(true);
+	}
+
 	const observer = new MutationObserver(() => {
+		// 元の寸法で計測し、自由配置の移動量を二重に足さない。
+		release?.();
+
 		if (document.body && done()) {
-			observer.disconnect();
-			window.clearTimeout(timeout);
+			stop();
 		}
 	});
-	const timeout = window.setTimeout(
-		() => observer.disconnect(),
-		loadingWindowMs,
-	);
-	observer.observe(document, { childList: true, subtree: true });
+	const timeout = window.setTimeout(stop, loadingWindowMs);
+	observer.observe(document, {
+		childList: true,
+		subtree: true,
+		attributeFilter: [
+			"id",
+			"class",
+			"role",
+			"aria-label",
+			"title",
+			"data-testid",
+			"href",
+		],
+	});
+
+	return stop;
 }

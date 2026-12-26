@@ -14,6 +14,7 @@ export interface Session {
 	requests: {
 		request: () => () => boolean;
 		invalidate: () => void;
+		stopRetry?: () => void;
 		reset: () => void;
 	};
 }
@@ -23,6 +24,8 @@ export function createSession(signal: AbortSignal) {
 	const requestState = { generation: 0, url: location.href };
 	function invalidate() {
 		requestState.generation++;
+		session.requests.stopRetry?.();
+		session.requests.stopRetry = undefined;
 	}
 
 	function request() {
