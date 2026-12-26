@@ -39,6 +39,7 @@
 	width: max-content;
 }
 #bar {
+	z-index: 1;
 	top: 16px;
 	display: flex;
 	align-items: center;
@@ -62,13 +63,14 @@
 }
 #panel {
 	right: 16px;
-	top: 92px;
+	--panel-top: calc(var(--bar-height, 53px) + var(--panel-gap, 24px));
+	top: var(--panel-top);
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 8px;
 	padding: 14px;
 	width: min(300px, 94vw);
-	max-height: calc(100% - 130px);
+	max-height: calc(100% - var(--panel-top) - 8px);
 	overflow: auto;
 }
 #panel strong,
@@ -156,7 +158,6 @@ select:focus-visible {
 	stroke-linecap: round;
 	stroke-linejoin: round;
 }
-
 #panel .layerRow {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
