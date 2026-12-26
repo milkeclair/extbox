@@ -4,6 +4,7 @@ const historyLimit = 50;
 
 export function history<ElementType = HTMLElement>(
 	initial: Layout<ElementType>,
+	inherit?: (previous: Layout<ElementType>, next: Layout<ElementType>) => void,
 ) {
 	const past: Layout<ElementType>[] = [];
 	const future: Layout<ElementType>[] = [];
@@ -21,6 +22,7 @@ export function history<ElementType = HTMLElement>(
 				return;
 			}
 
+			inherit?.(timeline.current, next);
 			past.push(timeline.current);
 
 			if (past.length > historyLimit) {

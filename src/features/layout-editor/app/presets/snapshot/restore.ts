@@ -8,7 +8,7 @@ import { linked } from "./linked";
 export function restorePreset(preset: Pick<Preset, "entries">) {
 	const layout = new Map<HTMLElement, Patch>();
 
-	if (!Array.isArray(preset.entries) || !preset.entries.length) {
+	if (!Array.isArray(preset.entries)) {
 		throw Error("保存した配置が空です");
 	}
 
@@ -43,7 +43,8 @@ export function restorePreset(preset: Pick<Preset, "entries">) {
 		layout.set(target, { ...options, widths, box });
 	}
 
-	return layout.size ? layout : undefined;
+	// 最後のレイヤーを削除した空の配置と、まだ対象が現れていない配置を区別する。
+	return layout.size || !preset.entries.length ? layout : undefined;
 }
 
 function resolveTargets(entries: Preset["entries"]) {
