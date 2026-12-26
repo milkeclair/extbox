@@ -95,6 +95,9 @@
 					"why": "一覧の変更操作と再描画で同じ幅指定を扱うため",
 					"api": ["applyWidth", "changeWidth"]
 				},
+				"src/features/layout-editor/app/layout/styles": {
+					"why": "初期表示と通常描画でサイズ指定を揃え、引き継ぐ瞬間の幅の変化を防ぐため"
+				},
 				"src/features/layout-editor/app/presets": {
 					"why": "復元の再試行と設定変更の監視をページの存続期間に合わせるため",
 					"api": ["listenPresets", "retryRestore"],
