@@ -1,5 +1,6 @@
 import type { Box } from "@web/geometry/snapshot";
 import { inline } from "@web/style/inline";
+import { dimensions } from "../styles/dimensions";
 import type { Patch } from "./canvas";
 import { fitPlayer } from "./player";
 
@@ -84,28 +85,6 @@ function position(
 	}
 
 	set("translate", `${x}px ${y}px`);
-}
-
-function dimensions(patch: Partial<Box>, set: SetStyle) {
-	if (patch.width || patch.height) {
-		set("box-sizing", "border-box");
-	}
-
-	for (const dim of ["width", "height"] as const) {
-		const value = patch[dim];
-
-		if (value) {
-			set(dim, `${value}px`);
-			set(`min-${dim}`, "0");
-			set(`max-${dim}`, "none");
-		}
-	}
-
-	if (patch.width) {
-		set("flex-grow", "0");
-		set("flex-shrink", "0");
-		set("flex-basis", "auto");
-	}
 }
 
 function appearance(patch: Pick<Patch, "hidden" | "scroll">, set: SetStyle) {
