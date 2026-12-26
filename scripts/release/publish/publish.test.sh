@@ -31,12 +31,30 @@ fi
 
 git() { echo test; }
 
+waits=0
+sleep() {
+  [[ "$1" == 5 ]] || exit 1
+  waits=$((waits + 1))
+  echo waiting
+}
+
 gh() {
   case "$1 $2" in
     'release upload') ;;
     'release view') echo 1 ;;
     'release edit') published=true; echo published ;;
-    'release verify') echo verified; return "$verify_status" ;;
+    'release verify')
+      if [[ "$scenario" == other_tag ]]; then
+        echo "no attestations for tag v0.0.9 (sha1:test)" >&2
+        return 1
+      fi
+      if [[ "$scenario" == absent || ( "$scenario" == delayed && "$waits" -lt 6 ) ]]; then
+        echo "no attestations for tag $3 (sha1:test)" >&2
+        return 1
+      fi
+      echo verified
+      return "$verify_status"
+      ;;
     'api repos/milkeclair/extbox/releases/1')
       if [[ "$published" == true ]]; then
         echo "$published_release"

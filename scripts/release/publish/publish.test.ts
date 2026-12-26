@@ -19,11 +19,16 @@ function publish({
 		String(verifyStatus),
 	]);
 
+	const waits = result.stdout.toString().match(/^waiting$/gm)?.length ?? 0;
+
 	return {
+		waits,
 		warning: result.stderr.toString().includes("::warning::"),
 		published: result.stdout.toString().includes("published"),
 		status: result.exitCode,
-		verified: result.stdout.toString().includes("verified"),
+		verified: /^verified$/m.test(
+			result.stdout.toString() + result.stderr.toString(),
+		),
 	};
 }
 
@@ -38,6 +43,7 @@ test("XPI と審査用ソースのチェックサムが実ファイルに一致�
 
 test("通常の公開は証明がなくても完了する", () => {
 	expect(publish({ release: { draft: false, immutable: false } })).toEqual({
+		waits: 0,
 		status: 0,
 		warning: false,
 		published: true,
@@ -47,6 +53,7 @@ test("通常の公開は証明がなくても完了する", () => {
 
 test("immutable な公開物はリリース証明も検証する", () => {
 	expect(publish({ release: { draft: false, immutable: true } })).toEqual({
+		waits: 0,
 		status: 0,
 		warning: false,
 		published: true,
@@ -58,6 +65,7 @@ test("リリース証明の検証失敗を伝える", () => {
 	expect(
 		publish({ release: { draft: false, immutable: true }, verifyStatus: 7 }),
 	).toEqual({
+		waits: 0,
 		status: 7,
 		warning: false,
 		published: true,
@@ -74,6 +82,7 @@ test("下書きのままなら失敗する", () => {
 for (const immutable of [undefined, "false"]) {
 	test(`immutable が不明なら公開後に未検証を警告する (${immutable})`, () => {
 		expect(publish({ release: { draft: false, immutable } })).toEqual({
+			waits: 0,
 			status: 0,
 			verified: false,
 			warning: true,
@@ -93,3 +102,34 @@ for (const scenario of ["missing", "corrupt", "changed"]) {
 		expect(result.published).toBe(false);
 	});
 }
+
+const maxRetries = 6;
+
+test("証明の反映が遅れても最後の再試行で検証できる", () => {
+	const result = publish({
+		release: { draft: false, immutable: true },
+		scenario: "delayed",
+	});
+	expect(result.waits).toBe(maxRetries);
+	expect(result.status).toBe(0);
+	expect(result.verified).toBe(true);
+});
+
+test("証明を取得できないまま再試行上限に達したら失敗する", () => {
+	const result = publish({
+		release: { draft: false, immutable: true },
+		scenario: "absent",
+	});
+	expect(result.waits).toBe(maxRetries);
+	expect(result.status).toBe(1);
+	expect(result.verified).toBe(false);
+});
+
+test("終了コードが同じでも別のタグの証明なら待機しない", () => {
+	const result = publish({
+		release: { draft: false, immutable: true },
+		scenario: "other_tag",
+	});
+	expect(result.status).toBe(1);
+	expect(result.waits).toBe(0);
+});
