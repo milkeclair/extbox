@@ -78,6 +78,7 @@ test("生成した React UI とページ用 CSS だけの機能を一緒にビ�
 		run("run", "forme", "check", "typescript/compiler");
 
 		const output = (file: string) => Bun.file(join(dir, "dist", file)).text();
+		expect(await output("manifest.json")).not.toMatch(/[\u0080-\uffff]/);
 		expect(await output("sample-ui.content.js")).toContain("sample-ui");
 		expect(await output("sample-ui.content.css")).toContain("--sample-ui");
 		expect(await output("sample-style.content.js")).toContain(".site-title");
