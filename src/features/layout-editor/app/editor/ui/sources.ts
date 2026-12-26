@@ -33,27 +33,37 @@ export function layerSources({
 		const origin = inherited
 			? parents.find((item) => includes(item.layout, entry))?.name
 			: source?.target.name;
-		const label =
+		const rows =
 			entry.kind === "box"
-				? boxOwners(entry.nodes[0], [
-						{ name: source?.target.name, layout: own },
-						...parents,
-					])
-				: origin;
+				? boxRows(entry.nodes[0], {
+						current,
+						layers: [{ name: source?.target.name, layout: own }, ...parents],
+					})
+				: [];
 		const reveal =
 			inherited &&
 			entry.kind === "hidden" &&
 			current.get(entry.nodes[0])?.hidden;
 
-		return { label, inherited, reveal };
+		return { label: origin, rows, inherited, reveal };
 	};
 }
 
-function boxOwners(
+export interface Measurement {
+	label: string;
+	value: number;
+	owner?: string;
+}
+
+function boxRows(
 	node: HTMLElement,
-	layers: { name?: string; layout: Layout }[],
+	{
+		current,
+		layers,
+	}: { current: Layout; layers: { name?: string; layout: Layout }[] },
 ) {
-	const names = new Map<string, string[]>();
+	const box = current.get(node)?.box;
+	const rows: Measurement[] = [];
 
 	for (const [key, label] of [
 		["width", "幅"],
@@ -61,20 +71,17 @@ function boxOwners(
 		["x", "横位置"],
 		["y", "縦位置"],
 	] as const) {
+		const value = box?.[key];
+
+		if (value === undefined) {
+			continue;
+		}
+
 		const owner = layers.find(
 			(item) => item.layout.get(node)?.box?.[key] !== undefined,
 		)?.name;
-
-		if (owner) {
-			names.set(owner, [...(names.get(owner) ?? []), label]);
-		}
+		rows.push({ label, value, owner });
 	}
 
-	if (names.size === 1) {
-		return names.keys().next().value;
-	}
-
-	return [...names]
-		.map(([name, keys]) => `${keys.join("と")}は${name}`)
-		.join("、");
+	return rows;
 }

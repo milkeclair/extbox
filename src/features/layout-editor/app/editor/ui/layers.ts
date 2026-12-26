@@ -8,7 +8,7 @@ import { entrySelectors } from "../../presets/snapshot/selectors";
 import type { Source } from "../../session/selection";
 import type { Surface } from "./components/surface";
 import { layerPreview } from "./preview";
-import { layerSources } from "./sources";
+import { layerSources, type Measurement } from "./sources";
 import { targets } from "./targets";
 
 export interface Layers {
@@ -29,49 +29,48 @@ const labels = {
 	scroll: "内部スクロール",
 };
 
-function describe(layer: Layer<HTMLElement>, layout: Layout) {
-	const node = layer.nodes[0];
-	const box = layout.get(node)?.box;
+function measure({ label, value, owner }: Measurement) {
+	const row = document.createElement("span");
+	row.className = "layerMeasure";
+
+	for (const text of [label, `${Math.round(value)}px`, owner]) {
+		const cell = document.createElement("span");
+		cell.textContent = text ?? "";
+		row.append(cell);
+	}
+
+	return row;
+}
+
+function layerDetail(
+	entry: Layer<HTMLElement>,
+	{
+		skipped,
+		label,
+		rows,
+	}: { skipped: Set<HTMLElement>; label?: string; rows: Measurement[] },
+) {
+	const detail = document.createElement("small");
+	const node = entry.nodes[0];
 	const name =
 		node.ariaLabel ||
 		node.id ||
 		node.getAttribute("data-testid") ||
 		node.role ||
 		node.localName;
-	const sizes =
-		layer.kind === "box" ? [box?.width, box?.height] : [layer.rule?.width];
-
-	const dimensions = sizes
-		.map((size) => (size ? `${Math.round(size)}px` : "自動"))
-		.join(" × ");
-	const count = layer.nodes.length > 1 ? `${layer.nodes.length}件` : "";
-	const detail = sizes.some(Boolean) ? dimensions : count;
-
-	return { name, detail };
-}
-
-function layerDetail(
-	entry: Layer<HTMLElement>,
-	{
-		current,
-		skipped,
-		label,
-	}: { current: Layout; skipped: Set<HTMLElement>; label?: string },
-) {
-	const detail = document.createElement("small");
-	const suffix = entry.nodes.some((node) => skipped.has(node))
+	const suffix = entry.nodes.some((item) => skipped.has(item))
 		? "（今回のみ）"
 		: "";
-	const item = describe(entry, current);
-	detail.textContent = item.name + suffix;
+	const count = entry.nodes.length > 1 ? `（${entry.nodes.length}件）` : "";
+	detail.textContent = name + count + suffix;
 
-	if (item.detail) {
-		const size = document.createElement("span");
-		size.textContent = item.detail;
-		detail.append(size);
-	}
-
-	if (label) {
+	if (entry.rule) {
+		detail.append(
+			measure({ label: "幅", value: entry.rule.width, owner: label }),
+		);
+	} else if (rows.length) {
+		detail.append(...rows.map(measure));
+	} else if (label) {
 		const origin = document.createElement("span");
 		origin.textContent = label;
 		origin.className = "layerSource";
@@ -113,7 +112,9 @@ export function layerPanel(ui: Surface, layers: Layers) {
 				pickLayer(entry, { select, ui });
 			},
 		});
-		pick.append(layerDetail(entry, { current, skipped, label: origin.label }));
+		pick.append(
+			layerDetail(entry, { skipped, label: origin.label, rows: origin.rows }),
+		);
 
 		const remove = button({
 			label: origin.reveal ? "この範囲で表示" : `${label}の変更を削除`,

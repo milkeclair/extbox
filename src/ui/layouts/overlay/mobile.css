@@ -42,9 +42,20 @@
 	padding: 0 8px;
 	text-overflow: ellipsis;
 }
-.layerRow small span {
+.layerMeasure {
+	display: grid;
+	grid-template-columns: 3.5em 5.5em minmax(0, 1fr);
+	gap: 6px;
+	margin-top: 2px;
+	font-variant-numeric: tabular-nums;
+}
+.layerMeasure span:nth-child(2) {
+	color: var(--text);
+}
+.layerSource {
 	display: block;
 }
+.layerMeasure span:last-child,
 .layerSource {
 	color: var(--accent);
 	font-size: var(--small);
