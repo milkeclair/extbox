@@ -29,9 +29,32 @@ gh release edit "$tag" --draft=false --latest
 published=$(gh api "$endpoint")
 jq -e '.draft == false' <<< "$published" >/dev/null
 
+# 公開直後は対象タグの証明が API にまだ反映されていないことがある。
+verify_release() {
+  local remaining=6 interval=5 output code
+  local pending="no attestations for tag $tag (sha1:$commit)"
+
+  while true; do
+    if output=$(gh release verify "$tag" 2>&1); then
+      printf '%s\n' "$output"
+      return 0
+    else
+      code=$?
+    fi
+
+    if [[ "$code" -ne 1 || "$output" != "$pending" || "$remaining" -eq 0 ]]; then
+      printf '%s\n' "$output" >&2
+      return "$code"
+    fi
+
+    remaining=$((remaining - 1))
+    sleep "$interval"
+  done
+}
+
 # GitHub がリリース証明を自動生成するのは immutable な公開物だけ。
 if jq -e '.immutable == true' <<< "$published" >/dev/null; then
-  gh release verify "$tag"
+  verify_release
 elif ! jq -e '.immutable == false' <<< "$published" >/dev/null; then
   echo "::warning::Release published. Immutable status unknown. Release attestation was not verified." >&2
 fi
