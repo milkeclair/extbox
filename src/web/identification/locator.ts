@@ -1,30 +1,46 @@
 import { ancestors } from "@web/traversal/ancestors";
+import { attributes } from "./attributes";
+import { childHints } from "./childHints";
 import { markers } from "./markers";
+import { stable } from "./stable";
 
 const maxDepth = 9;
 const selectorLimit = 1024;
+const candidateLimit = 3;
+const regions = "main,nav,aside,header,footer,section,ul,ol,table,tbody";
+const token = /^[a-zA-Z][a-zA-Z0-9_-]{0,55}$/;
 
-const stable = /^[a-zA-Z][a-zA-Z0-9_-]{0,55}$/;
+function id(node: HTMLElement) {
+	if (token.test(node.id) && stable(node.id)) {
+		return `${node.localName}#${node.id}`;
+	}
+}
+
 function segment(node: HTMLElement) {
 	const tag = node.localName;
+	const anchor = id(node);
 
-	if (stable.test(node.id) && !/[0-9]{5}/.test(node.id)) {
-		return `${tag}#${node.id}`;
+	if (anchor) {
+		return anchor;
 	}
 
-	for (const key of ["data-testid", "role", "aria-label"]) {
-		const value = node.getAttribute(key);
+	const attr = attributes(node).next().value;
 
-		if (value && stable.test(value) && !/[0-9]{5}/.test(value)) {
-			return `${tag}[${key}="${value}"]`;
-		}
+	if (attr) {
+		return tag + attr;
 	}
 
-	const token = [...node.classList].find(
-		(name) => stable.test(name) && !/[0-9]{3}/.test(name),
+	const role = node.getAttribute("role");
+
+	if (role && token.test(role)) {
+		return `${tag}[role="${role}"]`;
+	}
+
+	const name = [...node.classList].find(
+		(value) => token.test(value) && stable(value) && !/[0-9]{3}/.test(value),
 	);
 
-	return token ? `${tag}.${token}` : tag;
+	return name ? `${tag}.${name}` : tag;
 }
 
 function unique(node: HTMLElement, selector: string) {
@@ -37,27 +53,23 @@ function unique(node: HTMLElement, selector: string) {
 	return matches.length === 1 && matches[0] === node;
 }
 
-function uniquePath(node: HTMLElement, suffix = "") {
-	const parts: string[] = [];
+function path(node: HTMLElement, leaf: string) {
+	const parts = [leaf];
 
-	for (const ancestor of ancestors(node)) {
+	for (const parent of ancestors(node.parentElement ?? undefined)) {
 		if (parts.length === maxDepth) {
 			break;
 		}
 
-		parts.unshift(segment(ancestor));
-		const selector = parts.join(" > ") + suffix;
+		parts.unshift(segment(parent));
+		const selector = parts.join(" > ");
 
 		if (unique(node, selector)) {
 			return selector;
 		}
 
-		if (ancestor === node) {
-			continue;
-		}
-
-		for (const marker of markers(ancestor)) {
-			const scoped = `${parts[0]}${marker} > ${parts.slice(1).join(" > ")}${suffix}`;
+		for (const marker of markers(parent)) {
+			const scoped = `${parts[0]}${marker} > ${parts.slice(1).join(" > ")}`;
 
 			if (unique(node, scoped)) {
 				return scoped;
@@ -66,37 +78,47 @@ function uniquePath(node: HTMLElement, suffix = "") {
 	}
 }
 
-function labeledPath(node: HTMLElement) {
-	for (const marker of markers(node)) {
-		const selector = uniquePath(node, marker);
+function candidates(node: HTMLElement, hints: Iterable<string>) {
+	const selectors = new Set<string>();
 
-		if (selector) {
-			return selector;
+	for (const leaf of hints) {
+		const match = unique(node, leaf) ? leaf : path(node, leaf);
+
+		if (match && [...selectors, match].join(",").length <= selectorLimit) {
+			selectors.add(match);
+		}
+
+		if (selectors.size === candidateLimit) {
+			break;
 		}
 	}
 
-	// 大きな一覧で子孫の数だけページ全体を検索しないようにする。
-	const markerLimit = 12;
-	const children = node.querySelectorAll(
-		"a[href], [aria-label], [title], [data-testid]",
-	);
+	// セレクターリストの一致は同じ要素なら1件、候補が食い違えば複数件になる。
+	return [...selectors].join(",");
+}
 
-	for (const child of Array.from(children).slice(0, markerLimit)) {
-		if (!(child instanceof HTMLElement)) {
-			continue;
-		}
+function structural(node: HTMLElement) {
+	const leaf = segment(node);
 
-		const hints = [...markers(child)].map((marker) => child.localName + marker);
+	if (unique(node, leaf)) {
+		return leaf;
+	}
 
-		if (child.hasAttribute("data-testid")) {
-			hints.push(segment(child));
-		}
+	const selector = path(node, leaf);
 
-		for (const hint of hints) {
-			const selector = uniquePath(node, `:has(${hint})`);
+	if (selector) {
+		return selector;
+	}
 
-			if (selector) {
-				return selector;
+	for (const child of node.children) {
+		if (
+			child instanceof HTMLElement &&
+			child.matches("[role], [data-testid], main, section, nav, ul, ol, table")
+		) {
+			const nested = `${leaf}:has(> ${segment(child)})`;
+
+			if (unique(node, nested)) {
+				return nested;
 			}
 		}
 	}
@@ -107,27 +129,38 @@ export function locator(node: HTMLElement) {
 		return;
 	}
 
-	const path = uniquePath(node);
+	const anchor = id(node);
 
-	if (path) {
-		return path;
+	if (anchor && unique(node, anchor)) {
+		return anchor;
 	}
 
-	// 同じ構造の兄弟は表示順が変わるため、直下の領域を目印にする。
-	for (const child of node.children) {
-		if (
-			!(child instanceof HTMLElement) ||
-			!child.matches("[role], [data-testid], main, section, nav, ul, ol, table")
-		) {
-			continue;
-		}
+	const direct = Array.from(
+		attributes(node),
+		(marker) => node.localName + marker,
+	);
+	const role = node.getAttribute("role");
 
-		const selector = uniquePath(node, `:has(> ${segment(child)})`);
+	const semantic =
+		role && token.test(role) ? [`${node.localName}[role="${role}"]`] : [];
 
-		if (selector) {
-			return selector;
-		}
+	if (
+		!semantic.length &&
+		node.matches(regions) &&
+		unique(node, node.localName)
+	) {
+		semantic.push(node.localName);
 	}
 
-	return labeledPath(node);
+	return (
+		candidates(node, direct) ||
+		candidates(node, semantic) ||
+		candidates(node, childHints(node, attributes)) ||
+		candidates(
+			node,
+			Array.from(markers(node), (marker) => node.localName + marker),
+		) ||
+		candidates(node, childHints(node, markers)) ||
+		structural(node)
+	);
 }
