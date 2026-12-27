@@ -1,5 +1,7 @@
 import { locator } from "../identification/locator";
+import { shape } from "../structure/shape";
 import { ancestors } from "../traversal/ancestors";
+import { peers } from "./peers";
 
 const itemSelector = "article, li, [role=article], [role=listitem], tr";
 const listSelector =
@@ -69,11 +71,15 @@ export function findSimilar(node: HTMLElement) {
 	const prefix = root ? "" : ":scope > ";
 	const media = node.querySelector("img,video") ? ":has(img,video)" : "";
 	const selector = prefix + parts.join(" > ") + media;
-	const matches = group.root.querySelectorAll(selector);
+	const structure =
+		node !== group.item
+			? shape(node, { element: group.item, selector: prefix + parts[0] })
+			: undefined;
+	const matches = peers(group.root, { selector, structure });
 
 	if (matches.length < 2 || ![...matches].includes(node)) {
 		return;
 	}
 
-	return { root: group.root, selector };
+	return { root: group.root, selector, structure };
 }

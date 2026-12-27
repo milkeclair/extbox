@@ -1,3 +1,4 @@
+import { peers } from "@web/similarity/peers";
 import type { Layer } from "../../layout/layers/list";
 
 export function targets({ nodes, rule }: Layer<HTMLElement>) {
@@ -5,7 +6,5 @@ export function targets({ nodes, rule }: Layer<HTMLElement>) {
 		return nodes;
 	}
 
-	return [...nodes[0].querySelectorAll<HTMLElement>(rule.selector)].filter(
-		(node) => !rule.excluded?.has(node),
-	);
+	return [...peers(nodes[0], rule)].filter((node) => !rule.excluded?.has(node));
 }

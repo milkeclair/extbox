@@ -1,4 +1,5 @@
 import type { Box } from "@web/geometry/snapshot";
+import { preserve } from "@web/structure/preserve";
 import { inline } from "@web/style/inline";
 import { dimensions } from "../styles/dimensions";
 import type { Patch } from "./canvas";
@@ -10,6 +11,7 @@ export function paint(
 		reserve?: { right: number; bottom: number };
 	},
 ) {
+	const release = preserve(node);
 	const { set, restore } = inline(node);
 	const box = patch.box ?? {};
 	const player = fitPlayer(node, box);
@@ -37,6 +39,7 @@ export function paint(
 	appearance(patch, set);
 
 	return () => {
+		release();
 		wrapper?.restore();
 		restore();
 	};

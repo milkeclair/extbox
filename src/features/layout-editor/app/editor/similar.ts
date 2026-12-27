@@ -4,6 +4,7 @@ import { locator } from "@web/identification/locator";
 import { scroll } from "@web/scroll/forward";
 import { bindScroll } from "@web/scroll/listen";
 import { findSimilar } from "@web/similarity/find";
+import { peers } from "@web/similarity/peers";
 import type { canvas, Layout } from "../layout/render/canvas";
 import { changeWidth } from "../layout/similarity/change";
 import { bindDrag, type Drag } from "./input/bindDrag";
@@ -99,9 +100,7 @@ function start(options: Options, group: Group & { close: () => void }) {
 	const gesture: { drag?: Drag; width?: number } = { width: saved?.width };
 
 	function refresh() {
-		const items = [...root.querySelectorAll(selector)].filter(
-			(node): node is HTMLElement => node instanceof HTMLElement,
-		);
+		const items = peers(root, group);
 		draw(items, excluded);
 		const count = items.filter((node) => !excluded.has(node)).length;
 		ui.say(gesture.width ? `${count}件（幅${gesture.width}px）` : `${count}件`);
@@ -112,7 +111,13 @@ function start(options: Options, group: Group & { close: () => void }) {
 
 		return changeWidth(view.layout, {
 			root,
-			rule: { selector, scope, width, excluded: new Set(excluded) },
+			rule: {
+				selector,
+				structure: group.structure,
+				scope,
+				width,
+				excluded: new Set(excluded),
+			},
 		});
 	}
 

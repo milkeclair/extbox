@@ -1,24 +1,32 @@
+import { peers } from "@web/similarity/peers";
+import { preserve } from "@web/structure/preserve";
+import type { Shape } from "@web/structure/shape";
 import { inline } from "@web/style/inline";
 import { itemSize } from "../styles/itemSize";
 
 export interface WidthRule {
 	selector: string;
+	structure?: Shape;
 	scope?: { selector: string; page: string };
 	width: number;
 	excluded?: ReadonlySet<HTMLElement>;
 }
 
 function resize(node: HTMLElement, width: number) {
+	const release = preserve(node);
 	const { set, restore } = inline(node);
 	itemSize(width, set);
 
-	return restore;
+	return () => {
+		release();
+		restore();
+	};
 }
 
 export function applyWidth(root: HTMLElement, rule: WidthRule) {
 	const active = new Map<HTMLElement, () => void>();
 	function update() {
-		const matches = new Set(root.querySelectorAll(rule.selector));
+		const matches = new Set(peers(root, rule));
 
 		for (const [node, restore] of active) {
 			if (!matches.has(node)) {

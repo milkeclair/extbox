@@ -22,7 +22,11 @@ export function savedEntries<T>(
 		}
 
 		const { box, widths, flow, ...rest } = patch;
-		const rules = widths?.map(({ selector, width }) => ({ selector, width }));
+		const rules = widths?.map(({ selector, width, structure }) => ({
+			selector,
+			width,
+			...(structure && { structure }),
+		}));
 
 		return [
 			{
