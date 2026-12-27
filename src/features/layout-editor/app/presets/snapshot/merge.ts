@@ -24,16 +24,35 @@ export function mergeEntries(previous: Entries, current: Entries) {
 
 	// 新しい配置を先頭に置き、引き継いだ分割の参照番号だけを付け替える。
 	const order = [...current.map(() => -1), ...indices];
-	const result = [...current];
+	const resolved = resolveEntries(current);
+	const result = current.map((entry, index) => {
+		const target = resolved[index];
+		const prior = target && previous[targets.indexOf(target)];
+
+		if (!prior?.alternatives) {
+			return entry;
+		}
+
+		const alternatives = [prior, ...prior.alternatives]
+			.filter(
+				(item) =>
+					item.selector !== entry.selector ||
+					JSON.stringify(item.shape) !== JSON.stringify(entry.shape),
+			)
+			.map(({ selector, shape }) => ({ selector, shape }));
+
+		return { ...entry, alternatives };
+	});
 
 	for (const index of indices) {
-		const { selector, patch } = previous[index];
+		const entry = previous[index];
+		const { patch } = entry;
 		const flow = patch.flow;
 
 		result.push(
 			flow === undefined
 				? previous[index]
-				: { selector, patch: { ...patch, flow: remap(flow, order) } },
+				: { ...entry, patch: { ...patch, flow: remap(flow, order) } },
 		);
 	}
 
