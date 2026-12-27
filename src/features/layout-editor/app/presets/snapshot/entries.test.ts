@@ -20,14 +20,16 @@ function example(): Layout<string> {
 		[
 			"feed",
 			{
-				widths: [
-					{
-						selector: "article > figure",
-						width: 320,
-						scope: { selector: "main", page: "https://example.com/" },
-						excluded: new Set(),
-					},
-				],
+				collection: {
+					widths: [
+						{
+							selector: "article > figure",
+							width: 320,
+							scope: { selector: "main", page: "https://example.com/" },
+							excluded: new Set(),
+						},
+					],
+				},
 			},
 		],
 	]);

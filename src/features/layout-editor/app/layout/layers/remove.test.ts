@@ -7,7 +7,7 @@ test("類似要素の幅を一つだけ外し、同じ一覧の変更を保持�
 	const first = { selector: "article", width: 450 };
 	const second = { selector: "figure", width: 320 };
 	const layout: Layout<string> = new Map([
-		["feed", { locked: true, widths: [first, second] }],
+		["feed", { locked: true, collection: { widths: [first, second] } }],
 	]);
 	const layers = listLayers(layout);
 	expect(layers.map((layer) => layer.kind)).toEqual([
@@ -16,8 +16,11 @@ test("類似要素の幅を一つだけ外し、同じ一覧の変更を保持�
 		"widths",
 	]);
 	const result = removeLayer(layout, layers[1]);
-	expect(result.get("feed")).toEqual({ locked: true, widths: [second] });
-	expect(layout.get("feed")?.widths).toHaveLength(2);
+	expect(result.get("feed")).toEqual({
+		locked: true,
+		collection: { widths: [second] },
+	});
+	expect(layout.get("feed")?.collection?.widths).toHaveLength(2);
 });
 
 test("グループ解除後も分割を保ち、配置を外しても非表示設定を残す", () => {

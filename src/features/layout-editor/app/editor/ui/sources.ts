@@ -8,9 +8,15 @@ function includes(layout: Layout, entry: Layer<HTMLElement>) {
 	return entry.nodes.some((node) => {
 		const patch = layout.get(node);
 
-		return entry.rule
-			? patch?.widths?.some((item) => item.selector === entry.rule?.selector)
-			: patch?.[entry.kind] !== undefined;
+		if (entry.kind === "grid" || entry.kind === "widths") {
+			return entry.kind === "grid"
+				? !!patch?.collection?.grid
+				: patch?.collection?.widths?.some(
+						(item) => item.selector === entry.rule?.selector,
+					);
+		}
+
+		return patch?.[entry.kind] !== undefined;
 	});
 }
 

@@ -10,12 +10,16 @@ export function changeWidth(
 	const other =
 		layout
 			.get(root)
-			?.widths?.filter((item) => item.selector !== rule.selector) ?? [];
+			?.collection?.widths?.filter((item) => item.selector !== rule.selector) ??
+		[];
 	const matches = new Set(peers(root, rule));
 	const result = replaceSizes(
 		layout,
 		(node) => matches.has(node) && !rule.excluded?.has(node),
 	);
 
-	return result.set(root, { ...result.get(root), widths: [...other, rule] });
+	return result.set(root, {
+		...result.get(root),
+		collection: { ...result.get(root)?.collection, widths: [...other, rule] },
+	});
 }

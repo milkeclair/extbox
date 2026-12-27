@@ -1,5 +1,6 @@
 import type { Box } from "@web/geometry/snapshot";
 import { scrollPosition } from "@web/scroll/position";
+import { applyGrid } from "../grid/apply";
 import { applyWidth } from "../similarity/apply";
 import type { Layout, Patch } from "./canvas";
 
@@ -94,7 +95,11 @@ function renderNode(
 			}
 		: patch;
 
-	for (const rule of patch.widths ?? []) {
+	if (patch.collection?.grid) {
+		cleanups.push(applyGrid(node, patch.collection.grid));
+	}
+
+	for (const rule of patch.collection?.widths ?? []) {
 		cleanups.push(applyWidth(node, rule));
 	}
 

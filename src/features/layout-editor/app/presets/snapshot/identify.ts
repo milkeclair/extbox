@@ -8,10 +8,12 @@ export function identify(layout: Layout, node: HTMLElement) {
 	}
 
 	// 再描画後の一覧に引き継げるのは繰り返し条件だけ。個別の位置や寸法は移さない。
-	const { widths, ...other } = layout.get(node) ?? {};
+	const { collection, ...other } = layout.get(node) ?? {};
+	const widths = collection?.widths;
 	const scope = widths?.[0]?.scope;
 
 	if (
+		collection?.grid ||
 		!scope ||
 		scope.page !== location.href ||
 		Object.values(other).some((value) => value !== undefined) ||

@@ -26,6 +26,14 @@ function changes(patch: Properties, base: Properties) {
 	const result: Properties = {};
 	const box = changedBox(patch.box, base.box);
 
+	if (
+		patch.collection?.grid &&
+		JSON.stringify(patch.collection?.grid) !==
+			JSON.stringify(base.collection?.grid)
+	) {
+		result.collection = { grid: patch.collection.grid };
+	}
+
 	if (box) {
 		result.box = box;
 	}
@@ -36,16 +44,16 @@ function changes(patch: Properties, base: Properties) {
 		}
 	}
 
-	const rules = patch.widths?.filter(
+	const rules = patch.collection?.widths?.filter(
 		(rule) =>
-			!base.widths?.some(
+			!base.collection?.widths?.some(
 				(other) =>
 					other.selector === rule.selector && other.width === rule.width,
 			),
 	);
 
 	if (rules?.length) {
-		result.widths = rules;
+		result.collection = { ...result.collection, widths: rules };
 	}
 
 	return result;

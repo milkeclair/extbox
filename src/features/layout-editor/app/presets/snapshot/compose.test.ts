@@ -30,7 +30,7 @@ test("差分から共通の幅・類似要素のルールを除き、表示と�
 			{
 				box: { width: 900 },
 				hidden: true,
-				widths: [{ selector: "p", width: 150 }],
+				collection: { widths: [{ selector: "p", width: 150 }] },
 			},
 		],
 	]);
@@ -77,4 +77,40 @@ test("継承した非表示を明示的に表示し、上書き解除で非表�
 	const shown = inheritLayer(base, { base, layer });
 	expect(shown.get("side")?.hidden).toBe(false);
 	expect(inheritLayer(shown, { base, layer })).toEqual(base);
+});
+
+test("一覧は1レイヤーとして保存し、個別の配置を外すと共通の配置に戻る", () => {
+	const grid = {
+		selector: "article",
+		mode: "grid" as const,
+		direction: "vertical" as const,
+		gap: 12,
+		count: 2,
+	};
+	const masonry = { ...grid, mode: "masonry" as const, count: 3 };
+	const widths = [{ selector: "figure", width: 240 }];
+
+	const base: Layout<string> = new Map([
+		["feed", { collection: { grid, widths } }],
+	]);
+	const edit: Layout<string> = new Map([
+		["feed", { collection: { grid: masonry } }],
+	]);
+	const current = overlay(base, edit);
+
+	expect(difference(current, base)).toEqual(edit);
+	expect(current.get("feed")?.collection).toEqual({ grid: masonry, widths });
+	expect(
+		inheritLayer(current, { base, layer: { kind: "grid", nodes: ["feed"] } }),
+	).toEqual(base);
+	const active = compose([
+		{
+			name: "共通",
+			pattern: "/*",
+			entries: [{ selector: "#feed", patch: { grid, widths } }],
+		},
+	]);
+	expect(active?.entries).toEqual([
+		{ selector: "#feed", patch: { grid, widths } },
+	]);
 });

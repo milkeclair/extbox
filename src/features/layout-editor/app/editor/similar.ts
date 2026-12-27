@@ -95,7 +95,7 @@ function start(options: Options, group: Group & { close: () => void }) {
 	const scope = anchor ? { selector: anchor, page: location.href } : undefined;
 	const saved = view.layout
 		.get(root)
-		?.widths?.find((item) => item.selector === selector);
+		?.collection?.widths?.find((item) => item.selector === selector);
 	const excluded = new Set(saved?.excluded);
 	const gesture: { drag?: Drag; width?: number } = { width: saved?.width };
 

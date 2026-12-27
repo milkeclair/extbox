@@ -73,6 +73,10 @@
 					"entry": ["drag", "hoverSelection"],
 					"kind": "unit"
 				},
+				"src/features/layout-editor/app/layout/grid": {
+					"why": "一覧の配置計算と更新監視をまとめ、復元と描画で共通の入力条件を使うため",
+					"api": ["applyGrid", "validateGrid"]
+				},
 				"src/features/layout-editor/app/layout/flow": {
 					"why": "並べ替えとサイズ変更の両方で同じ分割木の構造と要素番号を保つため"
 				},

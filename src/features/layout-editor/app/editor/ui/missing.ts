@@ -17,6 +17,7 @@ function detail(entry: Preset["entries"][number]) {
 		patch.hidden === false && "表示",
 		patch.flow !== undefined && "並べ替え",
 		patch.group && "グループ",
+		patch.grid && "グリッド配置",
 		patch.widths && "類似要素の幅",
 		patch.locked && "位置固定",
 		patch.scroll && "内部スクロール",

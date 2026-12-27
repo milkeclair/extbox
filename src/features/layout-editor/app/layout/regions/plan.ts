@@ -33,7 +33,8 @@ export function plan(ctx: Region, tile: Tile) {
 
 	for (const index of positions.keys()) {
 		const node = nodes[index];
-		const { locked, hidden, group, scroll, widths } = layout.get(node) ?? {};
+		const { locked, hidden, group, scroll, collection } =
+			layout.get(node) ?? {};
 
 		if (locked) {
 			return;
@@ -41,7 +42,7 @@ export function plan(ctx: Region, tile: Tile) {
 
 		result.set(node, {
 			group,
-			widths,
+			collection,
 			hidden,
 			scroll,
 			flow: node === owner ? tile : undefined,

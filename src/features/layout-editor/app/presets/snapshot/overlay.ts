@@ -14,6 +14,10 @@ function combine(base: Properties, override: Properties) {
 		}
 	}
 
+	if (override.collection) {
+		result.collection = { ...base.collection, ...override.collection };
+	}
+
 	if (override.box) {
 		result.box = { ...base.box };
 
@@ -24,14 +28,16 @@ function combine(base: Properties, override: Properties) {
 		}
 	}
 
-	if (override.widths) {
-		const rules = new Map(base.widths?.map((rule) => [rule.selector, rule]));
+	if (override.collection?.widths) {
+		const rules = new Map(
+			base.collection?.widths?.map((rule) => [rule.selector, rule]),
+		);
 
-		for (const rule of override.widths) {
+		for (const rule of override.collection.widths) {
 			rules.set(rule.selector, rule);
 		}
 
-		result.widths = [...rules.values()];
+		result.collection = { ...result.collection, widths: [...rules.values()] };
 	}
 
 	return result;

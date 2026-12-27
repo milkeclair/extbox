@@ -1,0 +1,148 @@
+import { preserve } from "@web/structure/preserve";
+import { lanes } from "./lanes";
+import { type Cell, regular } from "./regular";
+import type { GridRule } from "./rule";
+import { styles } from "./styles";
+import { validateGrid } from "./validate";
+import { virtual } from "./virtual";
+
+type Saved = ReturnType<typeof styles>;
+const ignored = "style,script,template,link,meta";
+
+function visible(node: Element): node is HTMLElement {
+	return (
+		node instanceof HTMLElement &&
+		!node.matches(ignored) &&
+		getComputedStyle(node).display !== "none"
+	);
+}
+
+function draw(
+	root: HTMLElement,
+	{ cells, rule, parent }: { cells: Cell[]; rule: GridRule; parent: Saved },
+) {
+	const count = lanes(root.clientWidth, rule);
+	const configured = { ...rule, count };
+	const absolute = new Set(
+		cells.filter(({ node }) => getComputedStyle(node).position === "absolute"),
+	);
+
+	if (cells.every((cell) => cell.full || absolute.has(cell))) {
+		virtual(root, { cells: [...absolute], rule: configured });
+
+		return true;
+	}
+
+	regular(
+		cells.filter((cell) => !absolute.has(cell)),
+		{ set: parent.set, rule: configured },
+	);
+
+	return false;
+}
+
+function collect(
+	root: HTMLElement,
+	{
+		saved,
+		size,
+		rule,
+	}: {
+		saved: Map<HTMLElement, Saved>;
+		size: ResizeObserver;
+		rule: Pick<GridRule, "selector">;
+	},
+) {
+	const children = [...root.children].filter(visible);
+	const keep = new Set(children);
+
+	for (const [node, style] of saved) {
+		if (!keep.has(node)) {
+			style.restore();
+			size.unobserve(node);
+			saved.delete(node);
+		}
+	}
+
+	return children.map((node) => {
+		const style = saved.get(node) ?? styles(node);
+
+		if (!saved.has(node)) {
+			saved.set(node, style);
+			size.observe(node);
+		}
+
+		return { node, set: style.set, full: !node.matches(rule.selector) };
+	});
+}
+
+function observe(changes: MutationObserver, root: HTMLElement) {
+	changes.observe(root, { childList: true, subtree: true });
+
+	for (const node of root.children) {
+		changes.observe(node, {
+			attributes: true,
+			attributeFilter: ["style", "class", "hidden", "role", "data-testid"],
+		});
+	}
+}
+
+export function applyGrid(root: HTMLElement, rule: GridRule) {
+	validateGrid(rule);
+	const release = preserve(root);
+	const parent = styles(root);
+	const saved = new Map<HTMLElement, Saved>();
+
+	const pending = { id: 0 };
+	const size = new ResizeObserver(schedule);
+	const changes = new MutationObserver(schedule);
+
+	function schedule() {
+		if (!pending.id) {
+			pending.id = requestAnimationFrame(update);
+		}
+	}
+
+	function update() {
+		pending.id = 0;
+		changes.disconnect();
+		const cells = collect(root, { saved, size, rule });
+
+		if (root.clientWidth && cells.some((cell) => !cell.full)) {
+			const scrolling = draw(root, { cells, rule, parent });
+
+			if (scrolling) {
+				window.addEventListener("scroll", schedule, {
+					capture: true,
+					passive: true,
+				});
+			}
+		}
+
+		observe(changes, root);
+	}
+
+	function restore() {
+		cancelAnimationFrame(pending.id);
+		size.disconnect();
+		changes.disconnect();
+		window.removeEventListener("scroll", schedule, { capture: true });
+
+		for (const style of saved.values()) {
+			style.restore();
+		}
+
+		parent.restore();
+		release();
+	}
+
+	try {
+		size.observe(root);
+		update();
+
+		return restore;
+	} catch (error) {
+		restore();
+		throw error;
+	}
+}

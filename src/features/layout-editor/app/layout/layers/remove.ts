@@ -1,6 +1,6 @@
 import { reindex } from "../flow/reindex";
 import { flowMembers } from "../regions/members";
-import type { Layout } from "../render/canvas";
+import type { Collection, Layout } from "../render/canvas";
 import type { Layer } from "./list";
 
 export function removeLayer<T>(
@@ -12,9 +12,8 @@ export function removeLayer<T>(
 	for (const node of nodes) {
 		const patch = { ...layout.get(node) };
 
-		if (kind === "widths") {
-			const other = patch.widths?.filter((item) => item !== rule);
-			patch.widths = other?.length ? other : undefined;
+		if (kind === "grid" || kind === "widths") {
+			patch.collection = remaining(patch.collection, { kind, rule });
 		} else {
 			delete patch[kind];
 		}
@@ -35,4 +34,16 @@ export function removeLayer<T>(
 	}
 
 	return reindex(layout, result);
+}
+
+function remaining(
+	collection: Collection | undefined,
+	{ kind, rule }: Pick<Layer<HTMLElement>, "kind" | "rule">,
+) {
+	const grid = kind === "grid" ? undefined : collection?.grid;
+	const widths = collection?.widths?.filter((item) => item !== rule);
+
+	if (grid || widths?.length) {
+		return { ...(grid && { grid }), ...(widths?.length && { widths }) };
+	}
 }

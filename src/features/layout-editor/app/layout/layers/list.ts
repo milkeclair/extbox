@@ -3,7 +3,7 @@ import type { Layout, Patch } from "../render/canvas";
 import type { WidthRule } from "../similarity/apply";
 
 export interface Layer<T> {
-	kind: keyof Patch;
+	kind: Exclude<keyof Patch, "collection"> | "grid" | "widths";
 	nodes: T[];
 	rule?: WidthRule;
 }
@@ -22,9 +22,7 @@ export function listLayers<T>(layout: Layout<T>) {
 			}
 		}
 
-		for (const rule of patch.widths ?? []) {
-			layers.push({ kind: "widths", nodes: [node], rule });
-		}
+		layers.push(...collectionLayers(node, patch.collection));
 
 		if (patch.flow !== undefined) {
 			layers.push({
@@ -42,6 +40,20 @@ export function listLayers<T>(layout: Layout<T>) {
 
 	for (const members of groups.values()) {
 		layers.push({ kind: "group", nodes: members });
+	}
+
+	return layers;
+}
+
+function collectionLayers<T>(node: T, collection: Patch["collection"]) {
+	const layers: Layer<T>[] = [];
+
+	if (collection?.grid) {
+		layers.push({ kind: "grid", nodes: [node] });
+	}
+
+	for (const rule of collection?.widths ?? []) {
+		layers.push({ kind: "widths", nodes: [node], rule });
 	}
 
 	return layers;
