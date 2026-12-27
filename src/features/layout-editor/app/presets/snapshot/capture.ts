@@ -1,5 +1,6 @@
 import type { Box } from "@web/geometry/snapshot";
 import { matchesScope } from "@web/navigation/path";
+import { type Address, address } from "@web/structure/address";
 import type { Layout, Patch } from "../../layout/render/canvas";
 import { savedEntries } from "./entries";
 import { identify } from "./identify";
@@ -9,10 +10,10 @@ export interface Preset {
 	local?: true;
 	name: string;
 	pattern: string;
-	entries: {
-		selector: string;
+	entries: (Address & {
+		alternatives?: Address[];
 		patch: Omit<Patch, "box"> & Partial<Box> & { free?: boolean };
-	}[];
+	})[];
 }
 
 interface CaptureOptions {
@@ -38,7 +39,20 @@ export function capturePreset({
 		throw Error("配置を変更し、名前を入力してください");
 	}
 
-	const entries = savedEntries(layout, (node) => identify(layout, node));
+	const locations = new Map<string, Address>();
+	const captured = savedEntries(layout, (node) => {
+		const selector = identify(layout, node);
+
+		if (selector) {
+			locations.set(selector, address(node, selector));
+		}
+
+		return selector;
+	});
+	const entries = captured.map((entry) => ({
+		...entry,
+		...locations.get(entry.selector),
+	}));
 	const skipped = layout.size - entries.length;
 
 	if (!entries.length) {

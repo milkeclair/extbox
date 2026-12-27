@@ -56,6 +56,9 @@ export function initialStyles(entries: Preset["entries"]) {
 		const { selector, patch } = entry;
 
 		if (
+			patch.widths?.some((item) => item.structure) ||
+			entry.shape ||
+			entry.alternatives ||
 			patch.group ||
 			patch.flow !== undefined ||
 			linked.has(index) ||

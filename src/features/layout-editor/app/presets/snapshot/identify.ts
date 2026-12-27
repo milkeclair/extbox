@@ -1,4 +1,5 @@
 import { locator } from "@web/identification/locator";
+import { peers } from "@web/similarity/peers";
 import type { Layout } from "../../layout/render/canvas";
 
 export function identify(layout: Layout, node: HTMLElement) {
@@ -30,7 +31,7 @@ export function identify(layout: Layout, node: HTMLElement) {
 		roots.length === 1 &&
 		root instanceof HTMLElement &&
 		!layout.has(root) &&
-		widths.every((rule) => root.querySelector(rule.selector))
+		widths.every((rule) => peers(root, rule).length)
 	) {
 		return scope.selector;
 	}

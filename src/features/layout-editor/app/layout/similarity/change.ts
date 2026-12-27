@@ -1,3 +1,4 @@
+import { peers } from "@web/similarity/peers";
 import type { Layout } from "../render/canvas";
 import type { WidthRule } from "./apply";
 import { replaceSizes } from "./replaceSizes";
@@ -10,7 +11,7 @@ export function changeWidth(
 		layout
 			.get(root)
 			?.widths?.filter((item) => item.selector !== rule.selector) ?? [];
-	const matches = new Set(root.querySelectorAll<HTMLElement>(rule.selector));
+	const matches = new Set(peers(root, rule));
 	const result = replaceSizes(
 		layout,
 		(node) => matches.has(node) && !rule.excluded?.has(node),
