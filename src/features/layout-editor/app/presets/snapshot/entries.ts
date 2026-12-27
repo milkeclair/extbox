@@ -21,7 +21,8 @@ export function savedEntries<T>(
 			return [];
 		}
 
-		const { box, widths, flow, ...rest } = patch;
+		const { box, collection, flow, ...rest } = patch;
+		const { widths, grid } = collection ?? {};
 		const rules = widths?.map(({ selector, width, structure }) => ({
 			selector,
 			width,
@@ -33,6 +34,7 @@ export function savedEntries<T>(
 				selector,
 				patch: {
 					...rest,
+					...(grid && { grid }),
 					...box,
 					...(rules && { widths: rules }),
 					...(flow !== undefined && { flow: remap(flow, indices) }),

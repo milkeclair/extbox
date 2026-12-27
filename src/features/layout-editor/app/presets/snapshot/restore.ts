@@ -1,6 +1,7 @@
 import type { Tile } from "../../layout/flow/arrange";
 import { remap } from "../../layout/flow/remap";
-import type { Patch } from "../../layout/render/canvas";
+import { validateGrid } from "../../layout/grid/validate";
+import type { Collection, Patch } from "../../layout/render/canvas";
 import type { Preset } from "./capture";
 import type { ActivePreset } from "./compose";
 import { linked } from "./linked";
@@ -44,7 +45,16 @@ function restoreSingle(preset: Pick<Preset, "entries">) {
 			throw Error("配置対象が重複しています");
 		}
 
-		const { x, y, width, height, free, ...options } = patch;
+		const {
+			x,
+			y,
+			width,
+			height,
+			free,
+			widths: rules,
+			grid,
+			...options
+		} = patch;
 
 		if (!validBox(patch)) {
 			throw Error("保存した寸法が不正です");
@@ -54,11 +64,11 @@ function restoreSingle(preset: Pick<Preset, "entries">) {
 			options.flow = remap(patch.flow, kept);
 		}
 
-		const widths = restoreWidths(options.widths, selector);
+		const collection = restoreCollection({ widths: rules, grid }, selector);
 		const box = [x, y, width, height, free].some((value) => value !== undefined)
 			? { x, y, width, height, free }
 			: undefined;
-		layout.set(target, { ...options, widths, box });
+		layout.set(target, { ...options, collection, box });
 	}
 
 	// 最後のレイヤーを削除した空の配置と、まだ対象が現れていない配置を区別する。
@@ -72,7 +82,11 @@ function resolveTargets(entries: Preset["entries"]) {
 		group,
 	}));
 
-	for (const patch of patches) {
+	for (const { patch } of entries) {
+		if (patch.grid !== undefined) {
+			validateGrid(patch.grid);
+		}
+
 		if (patch.flow !== undefined) {
 			validate(patch.flow, { indices, length: entries.length });
 		}
@@ -81,7 +95,18 @@ function resolveTargets(entries: Preset["entries"]) {
 	return linked(patches, resolveEntries(entries));
 }
 
-function restoreWidths(widths: Patch["widths"], selector: string) {
+function restoreCollection(
+	{ widths: rules, grid }: Collection,
+	selector: string,
+) {
+	const widths = restoreWidths(rules, selector);
+
+	if (widths || grid) {
+		return { ...(widths && { widths }), ...(grid && { grid }) };
+	}
+}
+
+function restoreWidths(widths: Collection["widths"], selector: string) {
 	if (
 		widths &&
 		(!Array.isArray(widths) ||

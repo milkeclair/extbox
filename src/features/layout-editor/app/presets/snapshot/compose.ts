@@ -14,7 +14,13 @@ function serialized(preset: Pick<Preset, "entries">) {
 	const layout = new Map<string, Patch>();
 
 	for (const { selector, patch } of preset.entries) {
-		const { x, y, width, height, free, ...options } = patch;
+		const { x, y, width, height, free, widths, grid, ...other } = patch;
+		const options: Patch = other;
+
+		if (widths || grid) {
+			options.collection = { ...(widths && { widths }), ...(grid && { grid }) };
+		}
+
 		const box = { x, y, width, height, free };
 		layout.set(
 			selector,

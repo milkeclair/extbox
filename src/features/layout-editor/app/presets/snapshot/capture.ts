@@ -1,7 +1,7 @@
 import type { Box } from "@web/geometry/snapshot";
 import { matchesScope } from "@web/navigation/path";
 import { type Address, address } from "@web/structure/address";
-import type { Layout, Patch } from "../../layout/render/canvas";
+import type { Collection, Layout, Patch } from "../../layout/render/canvas";
 import { savedEntries } from "./entries";
 import { identify } from "./identify";
 
@@ -12,7 +12,9 @@ export interface Preset {
 	pattern: string;
 	entries: (Address & {
 		alternatives?: Address[];
-		patch: Omit<Patch, "box"> & Partial<Box> & { free?: boolean };
+		patch: Omit<Patch, "box" | "collection"> &
+			Collection &
+			Partial<Box> & { free?: boolean };
 	})[];
 }
 

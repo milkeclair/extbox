@@ -1,13 +1,19 @@
 import { settle } from "@ui/interactions/motion/settle";
 import type { Box } from "@web/geometry/snapshot";
 import type { Tile } from "../flow/arrange";
+import type { GridRule } from "../grid/rule";
 import type { WidthRule } from "../similarity/apply";
 import { align } from "./align";
 import { matches } from "./matches";
 import { viewport } from "./viewport";
 
-export interface Patch {
+export interface Collection {
 	widths?: WidthRule[];
+	grid?: GridRule;
+}
+
+export interface Patch {
+	collection?: Collection;
 	box?: Partial<Box> & { free?: boolean };
 	hidden?: boolean;
 	flow?: Tile;

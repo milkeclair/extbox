@@ -25,6 +25,7 @@ export interface Layers {
 
 const labels = {
 	box: "位置とサイズ",
+	grid: "グリッド配置",
 	flow: "並べ替え",
 	widths: "類似要素の幅",
 	hidden: "非表示",
@@ -157,6 +158,12 @@ function layerLabel({
 }) {
 	const shown =
 		entry.kind === "hidden" && current.get(entry.nodes[0])?.hidden === false;
+	const grid = current.get(entry.nodes[0])?.collection?.grid;
+
+	if (entry.kind === "grid" && grid) {
+		return `${index + 1}　${grid.mode === "grid" ? "Grid" : "Masonry"}　${grid.count}${grid.direction === "vertical" ? "列" : "段"}`;
+	}
+
 	const kind = shown ? "表示" : labels[entry.kind];
 
 	return `${index + 1}　${kind}`;

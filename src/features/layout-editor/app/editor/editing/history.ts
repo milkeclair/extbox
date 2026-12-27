@@ -76,7 +76,7 @@ function sameLayout<T>(next: Layout<T>, current: Layout<T>) {
 
 		if (
 			entry[1] !== patch &&
-			(entry[1].widths !== patch.widths ||
+			(entry[1].collection?.widths !== patch.collection?.widths ||
 				JSON.stringify(entry[1]) !== JSON.stringify(patch))
 		) {
 			return false;
