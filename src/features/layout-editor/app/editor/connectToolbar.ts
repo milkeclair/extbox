@@ -4,8 +4,8 @@ import type { pointer } from "./events";
 import type { EditorOptions } from "./open";
 import { scopeControl } from "./scope";
 import { events } from "./shortcuts";
-
 import type { Surface } from "./ui/components/surface";
+import type { Layers } from "./ui/layers";
 import { toolbar } from "./ui/toolbar";
 
 interface Options {
@@ -52,13 +52,14 @@ export function connectToolbar({
 				change: modify,
 			}),
 		},
-		layers: () => ({
-			current: edits.current,
-			source: session.selection.source(edits.current),
-			select,
-			commit,
-			preview: editor.view.preview,
-		}),
+		layers: () =>
+			readLayers({
+				editor,
+				selection: session.selection,
+				select,
+				refresh,
+				commit,
+			}),
 		history: { undo: () => navigate("undo"), redo: () => navigate("redo") },
 		session: toolbarSession({
 			editor,
@@ -88,6 +89,43 @@ export function connectToolbar({
 		details: () => {
 			scope.update();
 			tools.details();
+		},
+	};
+}
+
+function readLayers({
+	editor,
+	selection,
+	select,
+	refresh,
+	commit,
+}: Pick<Options, "editor"> &
+	Options["display"] &
+	Pick<Options["actions"], "commit"> & {
+		selection: Pick<Options["session"]["selection"], "source" | "attach">;
+	}): Layers {
+	const { edits, items, view } = editor;
+	const source = selection.source(edits.current);
+
+	return {
+		current: edits.current,
+		source,
+		actions: { select, commit },
+		preview: view.preview,
+		recovery: {
+			entries: source?.pending ?? source?.target.entries ?? [],
+			selected: items.length === 1 ? items[0] : undefined,
+			attach(index, node) {
+				const next = selection.attach(edits.current, { index, node });
+
+				if (!view.apply(next)) {
+					throw Error("現在の画面に配置が収まりません");
+				}
+
+				edits.commit(next, "switch");
+				select([]);
+				refresh();
+			},
 		},
 	};
 }

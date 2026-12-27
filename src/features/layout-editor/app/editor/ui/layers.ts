@@ -7,16 +7,20 @@ import { inheritLayer } from "../../presets/snapshot/inherit";
 import { entrySelectors } from "../../presets/snapshot/selectors";
 import type { Source } from "../../session/selection";
 import type { Surface } from "./components/surface";
+import { type Missing, missing } from "./missing";
 import { layerPreview } from "./preview";
 import { layerSources, type Measurement } from "./sources";
 import { targets } from "./targets";
 
 export interface Layers {
+	recovery: Missing;
 	current: Layout;
 	source: Source | undefined;
 	preview: (layout: Layout) => () => void;
-	select: (nodes: HTMLElement[]) => void;
-	commit: (layout: Layout) => void;
+	actions: {
+		select: (nodes: HTMLElement[]) => void;
+		commit: (layout: Layout) => void;
+	};
 }
 
 const labels = {
@@ -89,14 +93,16 @@ function skippedNodes(current: Layout) {
 }
 
 export function layerPanel(ui: Surface, layers: Layers) {
-	const { panel, button } = ui;
-	const { current, select, commit } = layers;
+	const {
+		current,
+		actions: { select, commit },
+	} = layers;
 	const preview = layerPreview(ui.overlay.layer, layers);
 	const entries = listLayers(current);
 	const owner = layerSources(layers);
 
 	const skipped = skippedNodes(current);
-	heading(panel, entries.length);
+	heading(ui.panel, entries.length);
 
 	for (const [index, entry] of entries.entries()) {
 		const label = layerLabel({ index, entry, current });
@@ -105,7 +111,7 @@ export function layerPanel(ui: Surface, layers: Layers) {
 		row.onpointerenter = () => preview.show(entry);
 		row.onpointerleave = preview.clear;
 		row.className = "wide layerRow";
-		const pick = button({
+		const pick = ui.button({
 			label,
 			parent: row,
 			action: () => {
@@ -116,7 +122,7 @@ export function layerPanel(ui: Surface, layers: Layers) {
 			layerDetail(entry, { skipped, label: origin.label, rows: origin.rows }),
 		);
 
-		const remove = button({
+		const remove = ui.button({
 			label: origin.reveal ? "この範囲で表示" : `${label}の変更を削除`,
 			icon: origin.reveal ? eyeIcon : trashIcon,
 			parent: row,
@@ -132,8 +138,10 @@ export function layerPanel(ui: Surface, layers: Layers) {
 			},
 		});
 		remove.disabled = origin.inherited && !origin.reveal;
-		panel.append(row);
+		ui.panel.append(row);
 	}
+
+	missing(ui, layers.recovery);
 
 	return preview.clear;
 }
@@ -156,7 +164,10 @@ function layerLabel({
 
 function pickLayer(
 	entry: Layer<HTMLElement>,
-	{ select, ui }: { select: Layers["select"]; ui: Pick<Surface, "say"> },
+	{
+		select,
+		ui,
+	}: { select: Layers["actions"]["select"]; ui: Pick<Surface, "say"> },
 ) {
 	const items = targets(entry).filter(
 		(node) => node.isConnected && !!node.getClientRects().length,
@@ -175,6 +186,6 @@ function pickLayer(
 
 function heading(panel: HTMLElement, count: number) {
 	const title = document.createElement("strong");
-	title.textContent = count ? `レイヤー（${count}）` : "変更はありません";
+	title.textContent = count ? `レイヤー（${count}）` : "レイヤー（0）";
 	panel.replaceChildren(title);
 }

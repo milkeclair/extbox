@@ -118,6 +118,8 @@
 						"capturePreset",
 						"restorePreset",
 						"editLayout",
+						"resolveEntries",
+						"reassign",
 						"compose",
 						"difference",
 						"inheritLayer"
