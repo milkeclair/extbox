@@ -42,10 +42,19 @@ export function compose(
 		new Map(),
 	);
 
+	const addresses = new Map(
+		sources.flatMap((source) =>
+			source.entries.map((entry) => [entry.selector, entry] as const),
+		),
+	);
+
 	return {
 		pattern: top.pattern,
 		sources,
 		target: target ?? top,
-		entries: savedEntries(layout, (selector) => selector),
+		entries: savedEntries(layout, (selector) => selector).map((entry) => ({
+			...addresses.get(entry.selector),
+			...entry,
+		})),
 	};
 }

@@ -1,7 +1,11 @@
-import { resolve } from "@web/identification/resolve";
+import { match } from "@web/structure/match";
 import type { Preset } from "./capture";
 
-function resolveEntry({ selector, patch }: Preset["entries"][number]) {
+function resolveEntry(
+	entry: Preset["entries"][number],
+	{ canInfer = true } = {},
+) {
+	const { patch } = entry;
 	const hasSize = patch.width !== undefined || patch.height !== undefined;
 	const isResize =
 		hasSize &&
@@ -9,11 +13,17 @@ function resolveEntry({ selector, patch }: Preset["entries"][number]) {
 			["width", "height", "x", "y"].includes(key),
 		);
 
-	return resolve(selector, isResize);
+	const matches = new Set(
+		[entry, ...(entry.alternatives ?? [])]
+			.map((item) => match(item, canInfer && isResize))
+			.filter((node) => node !== undefined),
+	);
+
+	return matches.size === 1 ? matches.values().next().value : undefined;
 }
 
 export function resolveEntries(entries: Preset["entries"]) {
-	const targets = entries.map(resolveEntry);
+	const targets = entries.map((entry) => resolveEntry(entry));
 	const seen = new Set<HTMLElement>();
 	const duplicates = new Set<HTMLElement>();
 
@@ -30,9 +40,17 @@ export function resolveEntries(entries: Preset["entries"]) {
 	}
 
 	// 同じ枠に複数の設定が集まった場合は、子要素まで一致した設定だけを使う。
-	return targets.map((target, index) =>
+	const resolved = targets.map((target, index) =>
 		target && duplicates.has(target)
-			? resolve(entries[index].selector)
+			? resolveEntry(entries[index], { canInfer: false })
 			: target,
+	);
+
+	return resolved.map((node) =>
+		node &&
+		duplicates.has(node) &&
+		resolved.indexOf(node) !== resolved.lastIndexOf(node)
+			? undefined
+			: node,
 	);
 }
