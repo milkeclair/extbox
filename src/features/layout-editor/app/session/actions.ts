@@ -8,6 +8,7 @@ import { range } from "../layout/selection/range";
 import { saveLayout } from "../presets/automatic/save";
 import { listPresets } from "../presets/manual/list";
 import { writePresets } from "../presets/manual/save";
+import { compose } from "../presets/snapshot/compose";
 import { editLayout } from "../presets/snapshot/editLayout";
 import { restorePreset } from "../presets/snapshot/restore";
 import type { Session } from "./create";
@@ -62,7 +63,8 @@ function edit(session: Session) {
 				session.requests.invalidate();
 				session.phase = { kind: "viewing" };
 
-				session.preset = selected.current(view.layout);
+				const source = selected.source(view.layout);
+				session.preset = source && compose(source.presets, source.target);
 
 				if (session.preset) {
 					view.apply(restorePreset(session.preset) ?? new Map());
@@ -72,6 +74,7 @@ function edit(session: Session) {
 				void presets({
 					ui,
 					layout: () => view.layout,
+					pending: () => selected.source(view.layout),
 					apply,
 					storage,
 				}).catch(() => ui.say("配置を読み込めません")),

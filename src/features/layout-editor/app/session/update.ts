@@ -7,10 +7,12 @@ import { mergeEntries } from "../presets/snapshot/merge";
 
 export async function updatePreset({
 	preset,
+	pending,
 	layout,
 	valid,
 }: {
 	preset: Preset;
+	pending?: Preset["entries"];
 	layout: Layout;
 	valid: () => boolean;
 }) {
@@ -35,7 +37,7 @@ export async function updatePreset({
 
 	const updated = {
 		...current,
-		entries: mergeEntries(current.entries, entries),
+		entries: mergeEntries(pending ?? current.entries, entries),
 	};
 	await writePresets(
 		presets.map((item) => (item === current ? updated : item)),

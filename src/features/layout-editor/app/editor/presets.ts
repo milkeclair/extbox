@@ -3,8 +3,9 @@ import { choosePresets } from "../presets/choose";
 import type { listPresets } from "../presets/manual/list";
 import type { writePresets } from "../presets/manual/save";
 import type { Preset } from "../presets/snapshot/capture";
-import { mergeEntries } from "../presets/snapshot/merge";
+import type { Source } from "../session/selection";
 import { draftPreset } from "./draft";
+import { keepTargets } from "./keepTargets";
 import type { Surface } from "./ui/components/surface";
 import { presetPanel } from "./ui/presets";
 
@@ -16,6 +17,7 @@ interface PresetStore {
 interface PresetsOptions {
 	ui: Surface;
 	layout: () => Layout;
+	pending: () => Pick<Source, "target" | "pending"> | undefined;
 	apply: (sources: Preset[], target: Preset) => boolean;
 	storage: PresetStore;
 }
@@ -97,7 +99,14 @@ function writer(options: PresetsOptions, active: () => boolean) {
 
 		ui.panel.inert = true;
 		try {
-			if (!(await store({ change, active, storage: options.storage }))) {
+			if (
+				!(await store({
+					change,
+					active,
+					storage: options.storage,
+					pending: options.pending,
+				}))
+			) {
 				return;
 			}
 
@@ -127,10 +136,12 @@ function overwrite(preset: Preset | undefined, isExisting: boolean) {
 
 async function store({
 	change: { name, preset, local },
+	pending,
 	active,
 	storage: { listPresets, writePresets },
 }: {
 	change: Change;
+	pending: PresetsOptions["pending"];
 	active: () => boolean;
 	storage: Pick<PresetStore, "listPresets" | "writePresets">;
 }) {
@@ -153,8 +164,8 @@ async function store({
 			(entry) => entry.name === name && !entry.local,
 		);
 
-		if (previous?.pattern === preset.pattern && preset.pattern.includes("*")) {
-			preset.entries = mergeEntries(previous.entries, preset.entries);
+		if (previous?.pattern === preset.pattern) {
+			keepTargets(preset, { previous, source: pending() });
 		}
 
 		preset.id = previous
