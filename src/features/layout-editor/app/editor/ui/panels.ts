@@ -1,8 +1,10 @@
 import { bookmarkIcon } from "@ui/components/icons/bookmark";
+import { gridIcon } from "@ui/components/icons/grid";
 import { layersIcon } from "@ui/components/icons/layers";
 import { slidersIcon } from "@ui/components/icons/sliders";
 import { type Properties, properties } from "./components/properties";
 import type { Surface } from "./components/surface";
+import { gridPanel } from "./grid";
 import { type Layers, layerPanel } from "./layers";
 
 export function panels(
@@ -18,17 +20,9 @@ export function panels(
 	},
 ) {
 	const { button, panel } = ui;
-	const active: { clear?: () => void } = {};
-	const adjust = button({
-		icon: slidersIcon,
-		label: "調整",
-		action: () => toggle(adjust),
-	});
-	const layers = button({
-		icon: layersIcon,
-		label: "レイヤー",
-		action: () => toggle(layers),
-	});
+	const active: { clear?: () => void; grid?: ReturnType<typeof gridPanel> } =
+		{};
+	const { adjust, grid, layers } = controls(button, toggle);
 	button({
 		icon: bookmarkIcon,
 		label: "プリセット",
@@ -53,6 +47,8 @@ export function panels(
 	function closePanel() {
 		active.clear?.();
 		active.clear = undefined;
+		active.grid = undefined;
+		grid.ariaPressed = "false";
 		panel.hidden = true;
 		adjust.ariaPressed = "false";
 		layers.ariaPressed = "false";
@@ -60,6 +56,12 @@ export function panels(
 	}
 
 	function details() {
+		if (grid.ariaPressed === "true") {
+			active.clear?.();
+			active.grid ??= gridPanel(ui);
+			active.clear = active.grid(readLayers(), readDetails().items);
+		}
+
 		if (layers.ariaPressed === "true") {
 			active.clear?.();
 			active.clear = layerPanel(ui, readLayers());
@@ -71,4 +73,27 @@ export function panels(
 	}
 
 	return { closePanel, details };
+}
+
+function controls(
+	button: Surface["button"],
+	toggle: (control: HTMLButtonElement) => void,
+) {
+	const adjust = button({
+		icon: slidersIcon,
+		label: "調整",
+		action: () => toggle(adjust),
+	});
+	const grid = button({
+		icon: gridIcon,
+		label: "グリッド配置",
+		action: () => toggle(grid),
+	});
+	const layers = button({
+		icon: layersIcon,
+		label: "レイヤー",
+		action: () => toggle(layers),
+	});
+
+	return { adjust, grid, layers };
 }
