@@ -1,4 +1,3 @@
-import { resolve } from "@web/identification/resolve";
 import type { Tile } from "../../layout/flow/arrange";
 import { remap } from "../../layout/flow/remap";
 import type { Patch } from "../../layout/render/canvas";
@@ -6,6 +5,7 @@ import type { Preset } from "./capture";
 import type { ActivePreset } from "./compose";
 import { linked } from "./linked";
 import { overlay } from "./overlay";
+import { resolveEntries } from "./resolveEntries";
 
 export function restorePreset(
 	preset: Pick<Preset, "entries"> & Partial<Pick<ActivePreset, "sources">>,
@@ -78,10 +78,7 @@ function resolveTargets(entries: Preset["entries"]) {
 		}
 	}
 
-	return linked(
-		patches,
-		entries.map(({ selector }) => resolve(selector)),
-	);
+	return linked(patches, resolveEntries(entries));
 }
 
 function restoreWidths(widths: Patch["widths"], selector: string) {

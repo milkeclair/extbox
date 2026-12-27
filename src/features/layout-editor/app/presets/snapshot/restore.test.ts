@@ -141,3 +141,52 @@ test("別ページの分割を保持して参照を振り直し、同じ対象�
 	const changed = { selector: "left", patch: { width: 550 } };
 	expect(mergeEntries(split, [changed])).toEqual([changed]);
 });
+
+test("中の操作が変わっても同じ枠の寸法を復元し、保存時に古い条件と重ねない", () => {
+	using view = page();
+	const root = 'main[data-component="workspace"] > div > section';
+	const old = ["add", "open"]
+		.map((key) => `${root}:has(button[data-action="${key}"])`)
+		.join(",");
+	const panel = new HTMLElement();
+	view.nodes.set(root, [panel]);
+	const entries = [{ selector: old, patch: { width: 700 } }];
+	expect(restorePreset({ entries })?.get(panel)?.box).toMatchObject({
+		width: 700,
+	});
+
+	const edit = { selector: root, patch: { width: 800 } };
+	expect(mergeEntries(entries, [edit])).toEqual([edit]);
+});
+
+test("曖昧な枠や非表示の操作を、別の操作がある枠に引き継がない", () => {
+	using view = page();
+	const root = "form#settings > div";
+	const selector = `${root}:has(button[data-action="save"])`;
+	view.nodes.set(root, [{}, {}]);
+	const entries = [{ selector, patch: { height: 160 } }];
+	expect(restorePreset({ entries })).toBeUndefined();
+
+	view.nodes.set(root, [{}]);
+	expect(
+		restorePreset({ entries: [{ selector, patch: { hidden: true } }] }),
+	).toBeUndefined();
+	view.nodes.set(selector, [{}, {}]);
+	expect(restorePreset({ entries })).toBeUndefined();
+});
+
+test("旧形式の推定先が別の設定と重なっても完全一致した幅は復元する", () => {
+	using view = page();
+	const root = "main#workspace > div";
+	const current = { selector: root, patch: { width: 800 } };
+	const older = {
+		selector: `${root}:has(button[data-action="save"])`,
+		patch: { width: 600 },
+	};
+	const panel = new HTMLElement();
+	view.nodes.set(root, [panel]);
+
+	expect(
+		restorePreset({ entries: [older, current] })?.get(panel)?.box,
+	).toMatchObject({ width: 800 });
+});
