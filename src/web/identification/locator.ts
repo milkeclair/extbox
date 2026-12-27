@@ -1,6 +1,7 @@
 import { ancestors } from "@web/traversal/ancestors";
 import { attributes } from "./attributes";
 import { childHints } from "./childHints";
+import { containers } from "./containers";
 import { context } from "./context";
 import { markers } from "./markers";
 import { stable } from "./stable";
@@ -112,6 +113,22 @@ function candidates(node: HTMLElement, hints: Iterable<string>) {
 	return [...selectors].join(",");
 }
 
+function container(node: HTMLElement) {
+	if (
+		!node.childElementCount ||
+		!containers.has(node.localName) ||
+		node.matches("[aria-label],[title],[role]")
+	) {
+		return;
+	}
+
+	for (const selector of context(node)) {
+		if (unique(node, selector)) {
+			return selector;
+		}
+	}
+}
+
 function structural(node: HTMLElement) {
 	const leaf = segment(node);
 
@@ -170,6 +187,7 @@ export function locator(node: HTMLElement) {
 	return (
 		candidates(node, direct) ||
 		candidates(node, semantic) ||
+		container(node) ||
 		candidates(node, childHints(node, attributes)) ||
 		candidates(
 			node,
