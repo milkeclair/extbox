@@ -1,7 +1,7 @@
-import { resolve } from "@web/identification/resolve";
 import { remap } from "../../layout/flow/remap";
 import type { Preset } from "./capture";
 import { linked } from "./linked";
+import { resolveEntries } from "./resolveEntries";
 
 type Entries = Preset["entries"];
 
@@ -10,10 +10,7 @@ export function mergeEntries(previous: Entries, current: Entries) {
 		flow,
 		group,
 	}));
-	const targets = linked(
-		patches,
-		previous.map(({ selector }) => resolve(selector)),
-	);
+	const targets = linked(patches, resolveEntries(previous));
 	const updated = new Set(current.map((entry) => entry.selector));
 
 	// このページで復元できなかった分割も、編集済みの対象と重なれば一式を置き換える。
