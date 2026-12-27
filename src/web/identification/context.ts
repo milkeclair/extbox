@@ -47,11 +47,29 @@ function* adjacent(node: HTMLElement, target: string) {
 	}
 }
 
-export function* context(node: HTMLElement, leaf: string) {
-	const child = leaf.match(/:has\(> (?:[a-z0-9-]+ > )*([^>]+)\)$/)?.[1];
-	const target = child ? `${node.localName}:has(${child})` : leaf;
+function* scoped(
+	parent: HTMLElement,
+	{ path, leaf, child }: { path: string[]; leaf?: string; child?: string },
+) {
+	for (const anchor of anchors(parent)) {
+		// 内容が入れ替わる領域では、親を識別できる場合にだけ位置を使う。
+		if (!leaf && !anchor.includes("#") && !anchor.includes("[")) {
+			continue;
+		}
 
-	if (!child && !leaf.includes("[")) {
+		yield leaf && !child
+			? `${anchor} ${leaf}`
+			: `${anchor} > ${path.join(" > ")}`;
+	}
+}
+
+export function* context(node: HTMLElement, leaf?: string) {
+	const child = leaf?.match(/:has\(> (?:[a-z0-9-]+ > )*([^>]+)\)$/)?.[1];
+	const target = child
+		? `${node.localName}:has(${child})`
+		: (leaf ?? node.localName);
+
+	if (leaf && !child && !leaf.includes("[")) {
 		return;
 	}
 
@@ -62,10 +80,7 @@ export function* context(node: HTMLElement, leaf: string) {
 			break;
 		}
 
-		for (const anchor of anchors(parent)) {
-			// 操作欄は外側からの位置を保ち、内部の装飾要素だけを読み飛ばす。
-			yield child ? `${anchor} > ${path.join(" > ")}` : `${anchor} ${target}`;
-		}
+		yield* scoped(parent, { path, leaf, child });
 
 		if (child && parent === node.parentElement) {
 			yield* adjacent(node, target);

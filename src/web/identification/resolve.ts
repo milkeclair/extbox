@@ -1,6 +1,8 @@
+import { containerPath } from "./containerPath";
+
 const selectorLimit = 1024;
 
-export function resolve(selector: string) {
+export function resolve(selector: string, canUseContainer = false) {
 	if (
 		typeof selector !== "string" ||
 		!selector ||
@@ -9,7 +11,9 @@ export function resolve(selector: string) {
 		throw Error("要素の識別情報が不正です");
 	}
 
-	const nodes = document.querySelectorAll(selector);
+	const exact = document.querySelectorAll(selector);
+	const path = canUseContainer && !exact.length && containerPath(selector);
+	const nodes = path ? document.querySelectorAll(path) : exact;
 
 	if (nodes.length !== 1) {
 		return;
