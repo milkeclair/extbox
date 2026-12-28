@@ -19,7 +19,17 @@ function visible(node: Element): node is HTMLElement {
 
 function draw(
 	root: HTMLElement,
-	{ cells, rule, parent }: { cells: Cell[]; rule: GridRule; parent: Saved },
+	{
+		cells,
+		rule,
+		parent,
+		arrange,
+	}: {
+		cells: Cell[];
+		rule: GridRule;
+		parent: Saved;
+		arrange: ReturnType<typeof virtual>;
+	},
 ) {
 	// 一時的に幅がゼロでも、横送りのクリップ領域は維持する。
 	if (!root.clientWidth && rule.direction !== "horizontal") {
@@ -33,7 +43,9 @@ function draw(
 	);
 
 	if (cells.every((cell) => cell.full || absolute.has(cell))) {
-		virtual(root, { cells: [...absolute], rule: configured });
+		// スクロール位置は仮想リスト側で管理する。ブラウザーの補正が重なると再配置が続く。
+		parent.set("overflow-anchor", "none");
+		arrange([...absolute], configured);
 
 		return true;
 	}
@@ -96,6 +108,7 @@ export function applyGrid(root: HTMLElement, rule: GridRule) {
 	validateGrid(rule);
 	const release = preserve(root);
 	const parent = styles(root);
+	const arrange = virtual(root);
 	const saved = new Map<HTMLElement, Saved>();
 
 	const pending = { id: 0 };
@@ -114,7 +127,7 @@ export function applyGrid(root: HTMLElement, rule: GridRule) {
 		const cells = collect(root, { saved, size, rule });
 
 		if (cells.some((cell) => !cell.full)) {
-			const scrolling = draw(root, { cells, rule, parent });
+			const scrolling = draw(root, { cells, rule, parent, arrange });
 
 			if (scrolling) {
 				window.addEventListener("scroll", schedule, {
