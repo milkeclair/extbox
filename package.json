@@ -16,8 +16,8 @@
 		"react-dom": "^19.3.1"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.6.11",
-		"@biomejs/runtime": "2.6.11",
+		"@biomejs/biome": "^2.6.12",
+		"@biomejs/runtime": "2.6.12",
 		"@milkeclair/forme": "0.6.0",
 		"@types/bun": "^1.5.0",
 		"@types/firefox-webext-browser": "^143.0.1",
