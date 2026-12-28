@@ -50,6 +50,7 @@ function draw(
 		return arrange([...absolute], configured);
 	}
 
+	arrange.close();
 	regular(
 		cells.filter((cell) => !absolute.has(cell)),
 		{ set: parent.set, rule: configured },
@@ -110,7 +111,17 @@ export function applyGrid(root: HTMLElement, rule: GridRule) {
 	const saved = new Map<HTMLElement, Saved>();
 
 	const { schedule, changes, update, stop } = frames(root, redraw);
-	const size = new ResizeObserver(schedule);
+	const measured = { width: 0 };
+	const size = new ResizeObserver((entries) => {
+		if (
+			!arrange.native() ||
+			root.clientWidth !== measured.width ||
+			entries.some((entry) => entry.target !== root)
+		) {
+			measured.width = root.clientWidth;
+			schedule();
+		}
+	});
 
 	function redraw() {
 		changes.disconnect();
@@ -120,11 +131,16 @@ export function applyGrid(root: HTMLElement, rule: GridRule) {
 			: undefined;
 		observe(changes, root);
 
+		if (arrange.native() && root.parentElement) {
+			changes.observe(root.parentElement, { childList: true });
+		}
+
 		return move;
 	}
 
 	function restore() {
 		stop();
+		arrange.close();
 		size.disconnect();
 
 		for (const style of saved.values()) {

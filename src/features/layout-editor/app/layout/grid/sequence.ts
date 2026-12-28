@@ -1,4 +1,5 @@
 import { motion } from "./motion";
+import { movement, type Saved } from "./movement";
 import { place } from "./place";
 import type { GridRule } from "./rule";
 import { stagger } from "./stagger";
@@ -15,15 +16,12 @@ interface Position {
 	offset: number;
 }
 
-interface Saved extends Position {
-	size: number;
-}
-
 interface View {
 	rule: GridRule;
 	top: number;
 	height: number;
 	bottom?: number;
+	native?: boolean;
 }
 
 function packed(
@@ -102,28 +100,31 @@ function align(
 	};
 }
 
-function movement() {
-	const last = { top: 0, moved: 0 };
+function placement(
+	range: ReturnType<typeof align>["range"],
+	{
+		view,
+		last,
+		shift,
+	}: { view: View; last: ReturnType<typeof movement>["last"]; shift?: number },
+) {
+	const scroll = motion(range, {
+		top: shift === undefined ? view.top : last.top,
+		shift: shift === undefined ? undefined : shift + last.moved,
+		bottom: view.bottom,
+	});
 
-	function record(top: number, moved: number) {
-		last.top = top;
-		last.moved = moved;
-
-		return moved;
+	if (!view.native) {
+		return { start: scroll(view.top, view.height), extent: range.span, scroll };
 	}
 
-	// 上に戻るときは、上端から一部だけ見えている項目も基準にする。
-	function reference(item: Saved, top: number) {
-		const edge = top < last.top ? item.offset + item.size : item.offset;
+	// 読み込み済みの部分は実寸、未取得の部分は現在の行の密度から見積もる。
+	const ratio = range.packed / (range.end - range.start);
+	const start =
+		range.start === 0 ? 0 : Math.max(0, shift ?? range.start * ratio);
+	const remaining = Math.max(0, (view.bottom ?? range.end) - range.end);
 
-		return {
-			track: item.track,
-			offset: item.offset,
-			visible: edge >= last.top - last.moved,
-		};
-	}
-
-	return { last, record, reference };
+	return { start, extent: start + range.span + remaining * ratio, scroll };
 }
 
 export function sequence() {
@@ -154,12 +155,7 @@ export function sequence() {
 		});
 
 		const { slots, range, shift } = align(items, { rule, prior });
-		const scroll = motion(range, {
-			top: shift === undefined ? top : last.top,
-			shift: shift === undefined ? undefined : shift + last.moved,
-			bottom: view.bottom,
-		});
-		const start = scroll(top, view.height);
+		const { start, extent, scroll } = placement(range, { view, last, shift });
 
 		windowCache.byNode.clear();
 		windowCache.byLine.clear();
@@ -181,6 +177,7 @@ export function sequence() {
 
 		return {
 			positions,
+			extent,
 			// 遅れて届いた項目の高さで、移動済みの距離まで計算し直さない。
 			delta: (next: number, height: number) =>
 				record(next, scroll(next, height) - start),
