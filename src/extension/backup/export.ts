@@ -1,14 +1,8 @@
 import type { Feature } from "@extension/feature/define";
-import { readSyncedSettings } from "@extension/settings/sync/read";
-import { currentTheme } from "@extension/theme/current";
+import { snapshot } from "./snapshot";
 
 export async function backup(features: Feature[]) {
-	const payload = {
-		version: 1,
-		theme: await currentTheme(),
-		settings: await readSyncedSettings(features),
-	};
-
+	const payload = await snapshot(features);
 	const json = JSON.stringify(payload, null, 2);
 	const file = new Blob([json], { type: "application/json" });
 

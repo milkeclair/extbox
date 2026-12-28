@@ -7,17 +7,23 @@ interface RegistryOptions {
 	name: string;
 }
 
-function panelRegistry({ ids, file, name }: RegistryOptions) {
+function registry({
+	ids,
+	file,
+	name,
+	type = "ComponentType<PanelProps>",
+}: RegistryOptions & { type?: string }) {
+	const ext = type === "Importer" ? "ts" : "tsx";
 	const custom = ids.filter((id) =>
-		existsSync(`src/features/${id}/${file}.tsx`),
+		existsSync(`src/features/${id}/${file}.${ext}`),
 	);
 
 	return [
 		...custom.map(
-			(id, index) => `import ${file}${index} from "../features/${id}/${file}";`,
+			(id, index) => `import ${name}${index} from "../features/${id}/${file}";`,
 		),
-		`export const ${name}: Partial<Record<string, ComponentType<PanelProps>>> = {`,
-		...custom.map((id, index) => `"${id}": ${file}${index},`),
+		`export const ${name}: Partial<Record<string, ${type}>> = {`,
+		...custom.map((id, index) => `"${id}": ${name}${index},`),
 		"};",
 	];
 }
@@ -38,8 +44,21 @@ export function generate() {
 		[
 			'import type { PanelProps } from "@extension/feature/panel";',
 			'import type { ComponentType } from "react";',
-			...panelRegistry({ ids, file: "Settings", name: "panels" }),
-			...panelRegistry({ ids, file: "Popup", name: "popups" }),
+			...registry({ ids, file: "Settings", name: "panels" }),
+			...registry({ ids, file: "Popup", name: "popups" }),
+		].join("\n"),
+	);
+
+	writeFileSync(
+		"src/generated/importers.ts",
+		[
+			'import type { Importer } from "@extension/backup/prepare";',
+			...registry({
+				ids,
+				file: "backup/importData",
+				name: "importers",
+				type: "Importer",
+			}),
 		].join("\n"),
 	);
 
