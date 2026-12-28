@@ -33,7 +33,7 @@ function draw(
 ) {
 	// 一時的に幅がゼロでも、横送りのクリップ領域は維持する。
 	if (!root.clientWidth && rule.direction !== "horizontal") {
-		return false;
+		return;
 	}
 
 	const count = lanes(root.clientWidth, rule);
@@ -45,17 +45,14 @@ function draw(
 	if (cells.every((cell) => cell.full || absolute.has(cell))) {
 		// スクロール位置は仮想リスト側で管理する。ブラウザーの補正が重なると再配置が続く。
 		parent.set("overflow-anchor", "none");
-		arrange([...absolute], configured);
 
-		return true;
+		return arrange([...absolute], configured);
 	}
 
 	regular(
 		cells.filter((cell) => !absolute.has(cell)),
 		{ set: parent.set, rule: configured },
 	);
-
-	return false;
 }
 
 function collect(
@@ -104,18 +101,16 @@ function observe(changes: MutationObserver, root: HTMLElement) {
 	}
 }
 
-export function applyGrid(root: HTMLElement, rule: GridRule) {
-	validateGrid(rule);
-	const release = preserve(root);
-	const parent = styles(root);
-	const arrange = virtual(root);
-	const saved = new Map<HTMLElement, Saved>();
-
-	const pending = { id: 0 };
-	const size = new ResizeObserver(schedule);
+function frames(redraw: () => (() => void) | undefined) {
+	const pending: { id: number; move?: () => void } = { id: 0 };
 	const changes = new MutationObserver(schedule);
 
 	function schedule() {
+		pending.move = undefined;
+		scroll();
+	}
+
+	function scroll() {
 		if (!pending.id) {
 			pending.id = requestAnimationFrame(update);
 		}
@@ -123,28 +118,60 @@ export function applyGrid(root: HTMLElement, rule: GridRule) {
 
 	function update() {
 		pending.id = 0;
-		changes.disconnect();
-		const cells = collect(root, { saved, size, rule });
 
-		if (cells.some((cell) => !cell.full)) {
-			const scrolling = draw(root, { cells, rule, parent, arrange });
+		if (pending.move) {
+			pending.move();
+			// translate の書き込みを次のレイアウト変更として扱わない。
+			changes.takeRecords();
 
-			if (scrolling) {
-				window.addEventListener("scroll", schedule, {
-					capture: true,
-					passive: true,
-				});
-			}
+			return;
 		}
 
+		pending.move = redraw();
+
+		if (pending.move) {
+			window.addEventListener("scroll", scroll, {
+				capture: true,
+				passive: true,
+			});
+		} else {
+			window.removeEventListener("scroll", scroll, { capture: true });
+		}
+	}
+
+	function stop() {
+		cancelAnimationFrame(pending.id);
+		changes.disconnect();
+		window.removeEventListener("scroll", scroll, { capture: true });
+	}
+
+	return { schedule, changes, update, stop };
+}
+
+export function applyGrid(root: HTMLElement, rule: GridRule) {
+	validateGrid(rule);
+	const release = preserve(root);
+	const parent = styles(root);
+	const arrange = virtual(root);
+	const saved = new Map<HTMLElement, Saved>();
+
+	const { schedule, changes, update, stop } = frames(redraw);
+	const size = new ResizeObserver(schedule);
+
+	function redraw() {
+		changes.disconnect();
+		const cells = collect(root, { saved, size, rule });
+		const move = cells.some((cell) => !cell.full)
+			? draw(root, { cells, rule, parent, arrange })
+			: undefined;
 		observe(changes, root);
+
+		return move;
 	}
 
 	function restore() {
-		cancelAnimationFrame(pending.id);
+		stop();
 		size.disconnect();
-		changes.disconnect();
-		window.removeEventListener("scroll", schedule, { capture: true });
 
 		for (const style of saved.values()) {
 			style.restore();
