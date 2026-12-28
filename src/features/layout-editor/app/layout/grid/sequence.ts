@@ -1,3 +1,4 @@
+import { motion } from "./motion";
 import { place } from "./place";
 import type { GridRule } from "./rule";
 
@@ -17,6 +18,7 @@ interface View {
 	rule: GridRule;
 	top: number;
 	height: number;
+	bottom?: number;
 }
 
 function stagger(
@@ -52,6 +54,29 @@ function stagger(
 	return tops.map((value) => value - top);
 }
 
+function packed(
+	items: Item[],
+	{ slots, rule }: { slots: Position[]; rule: GridRule },
+) {
+	const { gap, count } = rule;
+
+	if (rule.mode === "masonry") {
+		return items.reduce((sum, item) => sum + item.size + gap, 0) / count;
+	}
+
+	// 先頭と末尾の欠けた行は、項目が外れるだけで高さが変わる。
+	const rows = slots.filter((slot) => slot.track === 0);
+	const last = rows.length - 1;
+
+	if (last > 0) {
+		return (
+			(((rows[last].offset - rows[0].offset) / last) * items.length) / count
+		);
+	}
+
+	return Math.max(...items.map((item) => item.size)) + gap;
+}
+
 function align(
 	items: Item[],
 	{ rule, prior }: { rule: GridRule; prior: (Position | undefined)[] },
@@ -74,46 +99,28 @@ function align(
 	}));
 	const slots = place(entries, { ...rule, first, starts });
 
-	return { slots, shift: anchor && anchor.offset - slots[index].offset };
-}
-
-function origin(
-	{ top, height }: View,
-	{
-		items,
-		slots,
-		shift,
-		delta,
-	}: { items: Item[]; slots: Position[]; shift?: number; delta: number },
-) {
-	const start = items[0].y;
 	const last = items.length - 1;
-	const end = items[last].y + items[last].size;
 	const span = Math.max(
 		...slots.map((slot, index) => slot.offset + items[index].size),
 	);
-	const travel = end - start - height;
+	const stable = prior.findIndex(
+		(match, position) => match && position >= rule.count + index,
+	);
+	const reference = rule.mode === "grid" && stable >= 0 ? stable : index;
+	const saved = prior[reference];
 
-	if (travel <= 0 || span >= end - start) {
-		return start;
-	}
+	const range = {
+		start: items[0].y,
+		end: items[last].y + items[last].size,
+		span,
+		packed: packed(items, { slots, rule }),
+	};
 
-	const progress = Math.min(1, Math.max(0, (top - start) / travel));
-	const target = start + progress * (end - start - span);
-
-	if (
-		shift === undefined ||
-		span <= height ||
-		progress === 0 ||
-		progress === 1
-	) {
-		return target;
-	}
-
-	// 表示中の行を基準にし、描画範囲の上下に空白が出るときだけ補正する。
-	const speed = (end - start - span) / travel;
-
-	return Math.max(top + height - span, Math.min(top, shift + delta * speed));
+	return {
+		slots,
+		range,
+		shift: saved && saved.offset - slots[reference].offset,
+	};
 }
 
 export function sequence() {
@@ -142,19 +149,21 @@ export function sequence() {
 
 			return undefined;
 		});
-		const { slots, shift } = align(items, { rule, prior });
-		const start = origin(view, {
-			items,
-			slots,
+
+		const { slots, range, shift } = align(items, { rule, prior });
+		const scroll = motion(range, {
+			top: shift === undefined ? top : windowCache.top,
 			shift,
-			delta: top - windowCache.top,
+			bottom: view.bottom,
 		});
+		const start = scroll(top, view.height);
+
 		windowCache.byNode.clear();
 		windowCache.byLine.clear();
 		windowCache.count = rule.count;
 		windowCache.top = top;
 
-		return slots.map(({ track, offset }, index) => {
+		const positions = slots.map(({ track, offset }, index) => {
 			const item = items[index];
 			const position = { track, offset: offset + start };
 
@@ -165,5 +174,10 @@ export function sequence() {
 
 			return position;
 		});
+
+		return {
+			positions,
+			delta: (next: number, height: number) => scroll(next, height) - start,
+		};
 	};
 }
