@@ -1,3 +1,4 @@
+import { visibleBounds } from "@web/geometry/visible";
 import { addHandles } from "./handles";
 import css from "./peers.css" with { type: "text" };
 
@@ -16,21 +17,22 @@ export function peerFrames(layer: HTMLElement) {
 		const frames = [];
 		nodes.clear();
 
-		for (const item of items) {
-			const box = item.getBoundingClientRect();
+		const visible = visibleBounds();
 
-			if (
-				box.bottom <= 0 ||
-				box.top >= innerHeight ||
-				!box.width ||
-				!box.height
-			) {
+		for (const item of items) {
+			const box = visible(item);
+
+			if (!box) {
 				continue;
 			}
 
 			const frame = document.createElement("div");
 			nodes.set(frame, item);
-			drawFrame(frame, { box, excluded: excluded.has(item) });
+			drawFrame(frame, {
+				box,
+				excluded: excluded.has(item),
+				original: item.getBoundingClientRect(),
+			});
 
 			frames.push(frame);
 		}
@@ -60,7 +62,11 @@ export function peerFrames(layer: HTMLElement) {
 
 function drawFrame(
 	frame: HTMLElement,
-	{ box, excluded }: { box: DOMRect; excluded: boolean },
+	{
+		box,
+		excluded,
+		original,
+	}: { box: DOMRect; excluded: boolean; original: DOMRect },
 ) {
 	Object.assign(frame.style, {
 		left: `${box.x}px`,
@@ -75,6 +81,16 @@ function drawFrame(
 		const middle =
 			(Math.min(innerHeight, box.bottom) + Math.max(0, box.top)) / 2 - box.y;
 		frame.style.setProperty("--middle", `${middle}px`);
-		addHandles(frame, ["w", "e"]);
+		const edges = [];
+
+		if (box.left === original.left) {
+			edges.push("w");
+		}
+
+		if (box.right === original.right) {
+			edges.push("e");
+		}
+
+		addHandles(frame, edges);
 	}
 }

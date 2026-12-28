@@ -1,3 +1,5 @@
+import { visibleBounds } from "@web/geometry/visible";
+
 export function highlight(layer: HTMLElement, items: () => HTMLElement[]) {
 	const overlay = document.createElement("div");
 	overlay.id = "layerPreview";
@@ -5,16 +7,8 @@ export function highlight(layer: HTMLElement, items: () => HTMLElement[]) {
 	const controller = new AbortController();
 
 	function draw() {
-		const boxes = items()
-			.filter((node) => node.getClientRects().length)
-			.map((node) => node.getBoundingClientRect())
-			.filter(
-				(box) =>
-					box.bottom > 0 &&
-					box.top < innerHeight &&
-					box.right > 0 &&
-					box.left < innerWidth,
-			);
+		const visible = visibleBounds();
+		const boxes = items().flatMap((item) => visible(item) ?? []);
 		overlay.replaceChildren(
 			...boxes.map(({ x, y, width, height }) => {
 				const mark = document.createElement("div");
@@ -31,9 +25,25 @@ export function highlight(layer: HTMLElement, items: () => HTMLElement[]) {
 	}
 	draw();
 	const size = new ResizeObserver(draw);
+	const observed = new Set<HTMLElement>();
+	const positions = new MutationObserver(draw);
+
+	function watch(item: HTMLElement | null) {
+		if (!item || observed.has(item)) {
+			return;
+		}
+
+		observed.add(item);
+		size.observe(item);
+		positions.observe(item, {
+			attributes: true,
+			attributeFilter: ["style", "class"],
+		});
+		watch(item.parentElement);
+	}
 
 	for (const node of items()) {
-		size.observe(node);
+		watch(node);
 	}
 
 	for (const event of ["scroll", "resize"]) {
@@ -44,6 +54,7 @@ export function highlight(layer: HTMLElement, items: () => HTMLElement[]) {
 	}
 
 	return () => {
+		positions.disconnect();
 		size.disconnect();
 		controller.abort();
 		overlay.remove();

@@ -18,6 +18,7 @@
 }
 #layerPreview > div,
 #hints div.drop {
+	outline-offset: -2px;
 	background: #63f5c719;
 	outline: 2px solid var(--mint);
 }
