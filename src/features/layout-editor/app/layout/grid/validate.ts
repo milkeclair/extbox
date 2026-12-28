@@ -1,16 +1,19 @@
-import { type GridRule, limits } from "./rule";
+import { isRecord } from "@extension/backup/record";
+import { limits } from "./rule";
 
 // セレクターは直下の項目を表す、一覧検出で生成する形式だけを受け付ける。
 const item =
 	/^[a-z][\w-]*(?:\.[\w-]+|\[(?:data-testid|role)="[\w-]+"\])?(?::has\([a-z][\w-]*\))?$/;
 
-export function validateGrid(rule: GridRule) {
+export function validateGrid(rule: unknown) {
 	if (
-		!rule ||
-		!item.test(rule.selector) ||
+		!isRecord(rule) ||
 		typeof rule.selector !== "string" ||
-		!["grid", "masonry"].includes(rule.mode) ||
-		!["horizontal", "vertical"].includes(rule.direction) ||
+		!item.test(rule.selector) ||
+		(rule.mode !== "grid" && rule.mode !== "masonry") ||
+		(rule.direction !== "horizontal" && rule.direction !== "vertical") ||
+		typeof rule.count !== "number" ||
+		typeof rule.gap !== "number" ||
 		!Number.isInteger(rule.count) ||
 		rule.count < 1 ||
 		rule.count > limits.count ||
