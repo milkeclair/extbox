@@ -123,10 +123,23 @@ function align(
 	};
 }
 
+function movement() {
+	const last = { top: 0, moved: 0 };
+
+	function record(top: number, moved: number) {
+		last.top = top;
+		last.moved = moved;
+
+		return moved;
+	}
+
+	return { last, record };
+}
+
 export function sequence() {
+	const { last, record } = movement();
 	const windowCache = {
 		count: 0,
-		top: 0,
 		byNode: new Map<object, Position>(),
 		byLine: new Map<number, Position>(),
 	};
@@ -152,8 +165,8 @@ export function sequence() {
 
 		const { slots, range, shift } = align(items, { rule, prior });
 		const scroll = motion(range, {
-			top: shift === undefined ? top : windowCache.top,
-			shift,
+			top: shift === undefined ? top : last.top,
+			shift: shift === undefined ? undefined : shift + last.moved,
 			bottom: view.bottom,
 		});
 		const start = scroll(top, view.height);
@@ -161,7 +174,7 @@ export function sequence() {
 		windowCache.byNode.clear();
 		windowCache.byLine.clear();
 		windowCache.count = rule.count;
-		windowCache.top = top;
+		record(top, 0);
 
 		const positions = slots.map(({ track, offset }, index) => {
 			const item = items[index];
@@ -177,7 +190,9 @@ export function sequence() {
 
 		return {
 			positions,
-			delta: (next: number, height: number) => scroll(next, height) - start,
+			// 遅れて届いた項目の高さで、移動済みの距離まで計算し直さない。
+			delta: (next: number, height: number) =>
+				record(next, scroll(next, height) - start),
 		};
 	};
 }

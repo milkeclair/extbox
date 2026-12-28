@@ -110,3 +110,22 @@ test("先頭行の高いカードが消えても次の行は跳ねない", () =>
 		original.positions[rule.count],
 	);
 });
+
+for (const mode of ["grid", "masonry"] as const) {
+	test(`${mode}はスクロール停止後に末尾の高さが変わっても表示位置を保つ`, () => {
+		const arrange = sequence();
+		const rule = { ...common, mode, count: 2 };
+		const start = arrange(items, { ...view, top: 0, rule });
+		const moved = start.delta(view.top, view.height);
+		const longer = [
+			...items,
+			{ node: {}, size: size * 2, y: size * items.length, full: false },
+		];
+
+		const updated = arrange(longer, { ...view, rule });
+
+		expect(updated.positions[0].offset).toBeCloseTo(
+			start.positions[0].offset + moved,
+		);
+	});
+}

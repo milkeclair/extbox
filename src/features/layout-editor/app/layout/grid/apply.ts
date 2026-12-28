@@ -1,4 +1,5 @@
 import { preserve } from "@web/structure/preserve";
+import { frames } from "./frames";
 import { lanes } from "./lanes";
 import { type Cell, regular } from "./regular";
 import type { GridRule } from "./rule";
@@ -101,53 +102,6 @@ function observe(changes: MutationObserver, root: HTMLElement) {
 	}
 }
 
-function frames(redraw: () => (() => void) | undefined) {
-	const pending: { id: number; move?: () => void } = { id: 0 };
-	const changes = new MutationObserver(schedule);
-
-	function schedule() {
-		pending.move = undefined;
-		scroll();
-	}
-
-	function scroll() {
-		if (!pending.id) {
-			pending.id = requestAnimationFrame(update);
-		}
-	}
-
-	function update() {
-		pending.id = 0;
-
-		if (pending.move) {
-			pending.move();
-			// translate の書き込みを次のレイアウト変更として扱わない。
-			changes.takeRecords();
-
-			return;
-		}
-
-		pending.move = redraw();
-
-		if (pending.move) {
-			window.addEventListener("scroll", scroll, {
-				capture: true,
-				passive: true,
-			});
-		} else {
-			window.removeEventListener("scroll", scroll, { capture: true });
-		}
-	}
-
-	function stop() {
-		cancelAnimationFrame(pending.id);
-		changes.disconnect();
-		window.removeEventListener("scroll", scroll, { capture: true });
-	}
-
-	return { schedule, changes, update, stop };
-}
-
 export function applyGrid(root: HTMLElement, rule: GridRule) {
 	validateGrid(rule);
 	const release = preserve(root);
@@ -155,7 +109,7 @@ export function applyGrid(root: HTMLElement, rule: GridRule) {
 	const arrange = virtual(root);
 	const saved = new Map<HTMLElement, Saved>();
 
-	const { schedule, changes, update, stop } = frames(redraw);
+	const { schedule, changes, update, stop } = frames(root, redraw);
 	const size = new ResizeObserver(schedule);
 
 	function redraw() {
