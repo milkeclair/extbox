@@ -1,7 +1,11 @@
 import { positions } from "../regions/positions";
 import { render } from "./apply";
 import type { Layout } from "./canvas";
+import { flexible } from "./flexible";
+import { matches } from "./matches";
 import { overlaps } from "./overlaps";
+
+type Boxes = Map<HTMLElement, DOMRect>;
 
 interface Block {
 	node: HTMLElement;
@@ -9,7 +13,6 @@ interface Block {
 	after: DOMRect;
 }
 
-// ページ自身が作る重なりや横スクロールは、編集による崩れと区別する。
 function conflicts(blocks: Block[], width: number) {
 	const page = document.documentElement;
 
@@ -37,45 +40,80 @@ function conflicts(blocks: Block[], width: number) {
 	});
 }
 
-export function viewport(layout: Layout, referenceWidth: number) {
-	const boxes = new Map(
-		[...layout.keys()]
-			.filter((node) => node.isConnected)
-			.map((node) => [node, node.getBoundingClientRect()]),
-	);
+function overflow(node: HTMLElement) {
+	const parent = node.parentElement;
+
+	if (!parent?.clientWidth) {
+		return 0;
+	}
+
+	return Math.max(0, node.getBoundingClientRect().width - parent.clientWidth);
+}
+
+function attempt(layout: Layout, boxes: Boxes) {
 	const targets = positions(layout, boxes);
-	const check =
-		window.innerWidth < referenceWidth &&
-		[...layout.values()].some(
-			(patch) => (patch.box && !patch.box.free) || patch.flow !== undefined,
-		);
-	const width = check ? document.documentElement.scrollWidth : 0;
-	const restore = render(layout, targets);
-
-	if (!check) {
-		return { restore, targets };
-	}
-
-	const blocks = [...boxes]
+	const pageWidth = document.documentElement.scrollWidth;
+	const limits = [...boxes]
 		.filter(([node]) => !layout.get(node)?.box?.free)
-		.map(([node, before]) => ({
-			node,
-			before,
-			after: node.getBoundingClientRect(),
-		}));
+		.map(([node, before]) => ({ node, before, excess: overflow(node) }));
+	const restore = render(layout, targets);
+	const blocks = limits.map((block) => ({
+		...block,
+		after: block.node.getBoundingClientRect(),
+	}));
 
-	if (!conflicts(blocks, width)) {
+	if (
+		!conflicts(blocks, pageWidth) &&
+		!blocks.some(
+			({ node, excess }) => !targets.has(node) && overflow(node) > excess + 1,
+		) &&
+		matches(layout, { planned: targets })
+	) {
 		return { restore, targets };
 	}
 
-	// 元の寸法は履歴に残し、画面が広がったときに同じ配置を再試行する。
 	restore();
-	targets.clear();
-	const natural = new Map(
-		[...layout].map(
-			([node, { box, flow, ...patch }]) => [node, patch] as const,
-		),
-	);
+}
 
-	return { restore: render(natural, targets), targets };
+export function viewport(layout: Layout, mode: "preview" | "restore") {
+	const boxes: Boxes = new Map();
+
+	for (const node of layout.keys()) {
+		const box = node.getBoundingClientRect();
+
+		if (node.isConnected && box.width && box.height) {
+			boxes.set(node, box);
+		}
+	}
+
+	const changes = [...layout.values()];
+
+	if (
+		mode === "preview" ||
+		!changes.some(
+			(patch) => patch.flow !== undefined || (patch.box && !patch.box.free),
+		)
+	) {
+		const targets = positions(layout, boxes);
+
+		return { restore: render(layout, targets), targets };
+	}
+
+	// 復元時は初回表示も検査し、収まらないときだけ固定寸法を外して分割比を使う。
+	const fixed = attempt(layout, boxes);
+
+	if (fixed) {
+		return fixed;
+	}
+
+	const responsive = flexible(layout);
+	const resized = attempt(responsive, boxes);
+
+	if (resized) {
+		return resized;
+	}
+
+	const targets: ReturnType<typeof positions> = new Map();
+
+	return { restore: render(responsive, targets), targets };
 }

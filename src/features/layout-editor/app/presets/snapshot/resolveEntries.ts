@@ -1,4 +1,5 @@
 import { match } from "@web/structure/match";
+import { tileLeaves } from "../../layout/flow/arrange";
 import type { Preset } from "./capture";
 
 function resolveEntry(
@@ -22,8 +23,54 @@ function resolveEntry(
 	return matches.size === 1 ? matches.values().next().value : undefined;
 }
 
+// 同じ種類の領域が後から増えたときだけ、分割相手の直下の兄弟に絞り込む。
+function sibling(entry: Preset["entries"][number], parent: HTMLElement) {
+	if (
+		entry.shape ||
+		entry.alternatives?.length ||
+		!/^[a-z][a-z0-9-]*$/.test(entry.selector)
+	) {
+		return;
+	}
+
+	const matches = [...document.querySelectorAll(entry.selector)];
+	const peers = matches.filter((node) => node.parentElement === parent);
+
+	if (
+		matches.length > 1 &&
+		peers.length === 1 &&
+		peers[0] instanceof HTMLElement
+	) {
+		return peers[0];
+	}
+}
+
+function resolveSplit(
+	entries: Preset["entries"],
+	targets: (HTMLElement | undefined)[],
+) {
+	for (const { patch } of entries) {
+		if (patch.flow === undefined) {
+			continue;
+		}
+
+		const members = tileLeaves(patch.flow);
+		const missing = members.filter((index) => !targets[index]);
+		const parents = new Set(
+			members.flatMap((index) => targets[index]?.parentElement ?? []),
+		);
+		const [parent] = parents;
+		const entry = entries[missing[0]];
+
+		if (missing.length === 1 && parents.size === 1 && entry) {
+			targets[missing[0]] = sibling(entry, parent);
+		}
+	}
+}
+
 export function resolveEntries(entries: Preset["entries"]) {
 	const targets = entries.map((entry) => resolveEntry(entry));
+	resolveSplit(entries, targets);
 	const seen = new Set<HTMLElement>();
 	const duplicates = new Set<HTMLElement>();
 

@@ -1,5 +1,4 @@
 const intervalMs = 750;
-const restoreDelayMs = 180;
 
 interface Listeners {
 	signal: AbortSignal;
@@ -15,12 +14,16 @@ export function watch({ signal, check, fullscreen, resize, hide }: Listeners) {
 	window.addEventListener("popstate", () => check(), { signal });
 	window.addEventListener("hashchange", () => check(), { signal });
 	const interval = window.setInterval(check, intervalMs);
-	const pending: { timer?: number } = {};
+	const pending: { frame?: number } = {};
 	window.addEventListener(
 		"resize",
 		() => {
-			clearTimeout(pending.timer);
-			pending.timer = window.setTimeout(resize, restoreDelayMs);
+			if (!pending.frame) {
+				pending.frame = requestAnimationFrame(() => {
+					pending.frame = undefined;
+					resize();
+				});
+			}
 		},
 		{ signal },
 	);
@@ -40,6 +43,9 @@ export function watch({ signal, check, fullscreen, resize, hide }: Listeners) {
 	signal.addEventListener("abort", () => {
 		observer.disconnect();
 		clearInterval(interval);
-		clearTimeout(pending.timer);
+
+		if (pending.frame) {
+			cancelAnimationFrame(pending.frame);
+		}
 	});
 }

@@ -135,9 +135,7 @@ export function canvas() {
 }
 
 function painter(current: { layout: Layout }) {
-	const surface: { restore?: () => void; width: number } = {
-		width: window.innerWidth,
-	};
+	const surface: { restore?: () => void } = {};
 
 	function paint(layout: Layout, mode: "preview" | "restore" = "restore") {
 		const offsets = [...layout].flatMap(([node, patch]) =>
@@ -148,11 +146,7 @@ function painter(current: { layout: Layout }) {
 		surface.restore?.();
 		surface.restore = undefined;
 
-		if (mode === "preview" || !current.layout.size) {
-			surface.width = window.innerWidth;
-		}
-
-		const { restore, targets } = viewport(layout, surface.width);
+		const { restore, targets } = viewport(layout, mode);
 		surface.restore = restore;
 
 		for (const { node, left } of offsets) {
