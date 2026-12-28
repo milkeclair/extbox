@@ -1,4 +1,5 @@
 interface Slot {
+	visible: boolean;
 	track: number;
 	offset: number;
 }
@@ -7,13 +8,9 @@ interface Layout {
 	count: number;
 	items: { size: number; full: boolean }[];
 	gap: number;
-	edge: number;
 }
 
-function origins(
-	prior: (Slot | undefined)[],
-	{ count, items, gap, edge }: Layout,
-) {
+function origins(prior: (Slot | undefined)[], { count, items, gap }: Layout) {
 	const starts = Array<number | undefined>(count).fill(undefined);
 	const heights = Array<number>(count).fill(0);
 
@@ -33,7 +30,7 @@ function origins(
 		starts[track] = offset - heights[track];
 		heights[track] += items[index].size + gap;
 
-		if (offset >= edge) {
+		if (slot.visible) {
 			anchored.add(track);
 		}
 	}
@@ -61,7 +58,7 @@ export function stagger(prior: (Slot | undefined)[], layout: Layout) {
 	).reverse()) {
 		const track = tops.indexOf(Math.max(...tops));
 		tops[track] -= item.size + gap;
-		prior[index] = { track, offset: tops[track] };
+		prior[index] = { track, offset: tops[track], visible: false };
 	}
 
 	const top = Math.min(...tops);

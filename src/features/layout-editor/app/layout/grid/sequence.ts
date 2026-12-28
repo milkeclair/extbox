@@ -15,6 +15,10 @@ interface Position {
 	offset: number;
 }
 
+interface Saved extends Position {
+	size: number;
+}
+
 interface View {
 	rule: GridRule;
 	top: number;
@@ -50,8 +54,10 @@ function align(
 	{
 		rule,
 		prior,
-		edge,
-	}: { rule: GridRule; prior: (Position | undefined)[]; edge: number },
+	}: {
+		rule: GridRule;
+		prior: ((Position & { visible: boolean }) | undefined)[];
+	},
 ) {
 	const index = prior.findIndex(Boolean);
 	const anchor = prior[index];
@@ -61,9 +67,11 @@ function align(
 			: 0;
 	const starts =
 		rule.mode === "masonry"
-			? stagger(prior, { count: rule.count, gap: rule.gap, items, edge })
+			? stagger(prior, { count: rule.count, gap: rule.gap, items })
 			: undefined;
 
+	// 一覧の先頭に戻るまでは、各列の最初のカードが画面上端を覆うようにする。
+	const inset = starts && items[0].y > 0 ? Math.max(...starts) : 0;
 	const entries = items.map(({ size, full }, position) => ({
 		size,
 		full,
@@ -75,10 +83,7 @@ function align(
 	const span = Math.max(
 		...slots.map((slot, index) => slot.offset + items[index].size),
 	);
-	const stable = prior.findIndex(
-		(match, position) =>
-			match && match.offset >= edge && position >= rule.count + index,
-	);
+	const stable = prior.findIndex((match) => match?.visible);
 	const reference = stable >= 0 ? stable : index;
 	const saved = prior[reference];
 
@@ -86,6 +91,7 @@ function align(
 		start: items[0].y,
 		end: items[last].y + items[last].size,
 		span,
+		inset,
 		packed: packed(items, { slots, rule }),
 	};
 
@@ -106,15 +112,26 @@ function movement() {
 		return moved;
 	}
 
-	return { last, record };
+	// 上に戻るときは、上端から一部だけ見えている項目も基準にする。
+	function reference(item: Saved, top: number) {
+		const edge = top < last.top ? item.offset + item.size : item.offset;
+
+		return {
+			track: item.track,
+			offset: item.offset,
+			visible: edge >= last.top - last.moved,
+		};
+	}
+
+	return { last, record, reference };
 }
 
 export function sequence() {
-	const { last, record } = movement();
+	const { last, record, reference } = movement();
 	const windowCache = {
 		count: 0,
-		byNode: new Map<object, Position>(),
-		byLine: new Map<number, Position>(),
+		byNode: new Map<object, Saved>(),
+		byLine: new Map<number, Saved>(),
 	};
 
 	return (items: Item[], view: View) => {
@@ -130,14 +147,13 @@ export function sequence() {
 			if (match && !used.has(match)) {
 				used.add(match);
 
-				return match;
+				return reference(match, top);
 			}
 
 			return undefined;
 		});
 
-		const edge = last.top - last.moved;
-		const { slots, range, shift } = align(items, { rule, prior, edge });
+		const { slots, range, shift } = align(items, { rule, prior });
 		const scroll = motion(range, {
 			top: shift === undefined ? top : last.top,
 			shift: shift === undefined ? undefined : shift + last.moved,
@@ -155,8 +171,9 @@ export function sequence() {
 			const position = { track, offset: offset + start };
 
 			if (!item.full) {
-				windowCache.byNode.set(item.node, position);
-				windowCache.byLine.set(item.y, position);
+				const saved = { ...position, size: item.size };
+				windowCache.byNode.set(item.node, saved);
+				windowCache.byLine.set(item.y, saved);
 			}
 
 			return position;
