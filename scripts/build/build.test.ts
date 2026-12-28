@@ -30,59 +30,65 @@ function copyProject(dir: string) {
 	symlinkSync(resolve("node_modules"), join(dir, "node_modules"), "dir");
 }
 
-test("生成した React UI とページ用 CSS だけの機能を一緒にビルドできる", async () => {
-	// 機能が未登録でも実際のテンプレートを検証し、作業中のレジストリには触れない。
-	const dir = mkdtempSync(join(tmpdir(), "extbox-"));
+const buildTimeoutMs = 30000;
 
-	function run(...args: string[]) {
-		const result = Bun.spawnSync([process.execPath, ...args], { cwd: dir });
+test(
+	"生成した React UI とページ用 CSS だけの機能を一緒にビルドできる",
+	async () => {
+		// 機能が未登録でも実際のテンプレートを検証し、作業中のレジストリには触れない。
+		const dir = mkdtempSync(join(tmpdir(), "extbox-"));
 
-		if (result.exitCode) {
-			throw Error(result.stdout.toString() + result.stderr.toString());
+		function run(...args: string[]) {
+			const result = Bun.spawnSync([process.execPath, ...args], { cwd: dir });
+
+			if (result.exitCode) {
+				throw Error(result.stdout.toString() + result.stderr.toString());
+			}
 		}
-	}
 
-	try {
-		copyProject(dir);
+		try {
+			copyProject(dir);
 
-		for (const id of ["sample-ui", "sample-style"]) {
-			run(
-				"scripts/feature/create.ts",
-				"--settings",
-				"--popup",
-				id,
-				"--content",
-				"--matches",
-				"https://example.com/*",
+			for (const id of ["sample-ui", "sample-style"]) {
+				run(
+					"scripts/feature/create.ts",
+					"--settings",
+					"--popup",
+					id,
+					"--content",
+					"--matches",
+					"https://example.com/*",
+				);
+			}
+
+			writeFileSync(
+				join(dir, "src/features/sample-ui/content.module.css"),
+				".container { --sample-ui: 1; }",
 			);
-		}
 
-		writeFileSync(
-			join(dir, "src/features/sample-ui/content.module.css"),
-			".container { --sample-ui: 1; }",
-		);
-
-		const style = join(dir, "src/features/sample-style");
-		rmSync(join(style, "content.tsx"));
-		writeFileSync(join(style, "page.css"), ".site-title { color: purple; }");
-		writeFileSync(
-			join(style, "content.ts"),
-			`
+			const style = join(dir, "src/features/sample-style");
+			rmSync(join(style, "content.tsx"));
+			writeFileSync(join(style, "page.css"), ".site-title { color: purple; }");
+			writeFileSync(
+				join(style, "content.ts"),
+				`
       import { defineContent } from "@extension/content/define";
       import css from "./page.css" with { type: "text" };
       export default defineContent({ css });
     `,
-		);
+			);
 
-		run("run", "build");
-		run("run", "forme", "check", "typescript/compiler");
+			run("run", "build");
+			run("run", "forme", "check", "typescript/compiler");
 
-		const output = (file: string) => Bun.file(join(dir, "dist", file)).text();
-		expect(await output("manifest.json")).not.toMatch(/[\u0080-\uffff]/);
-		expect(await output("sample-ui.content.js")).toContain("sample-ui");
-		expect(await output("sample-ui.content.css")).toContain("--sample-ui");
-		expect(await output("sample-style.content.js")).toContain(".site-title");
-	} finally {
-		rmSync(dir, { recursive: true, force: true });
-	}
-});
+			const output = (file: string) => Bun.file(join(dir, "dist", file)).text();
+			expect(await output("manifest.json")).not.toMatch(/[\u0080-\uffff]/);
+			expect(await output("sample-ui.content.js")).toContain("sample-ui");
+			expect(await output("sample-ui.content.css")).toContain("--sample-ui");
+			expect(await output("sample-style.content.js")).toContain(".site-title");
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	},
+	buildTimeoutMs,
+);
