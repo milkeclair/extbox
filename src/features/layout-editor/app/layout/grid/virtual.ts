@@ -58,6 +58,10 @@ function measure(
 	return { items, column };
 }
 
+function translate({ set, x, y }: { set: Cell["set"]; x: number; y: number }) {
+	return (shift: number) => set("translate", `${x}px ${y + shift}px`);
+}
+
 export function virtual(root: HTMLElement) {
 	const arrange = sequence();
 
@@ -70,12 +74,33 @@ export function virtual(root: HTMLElement) {
 
 		const area = viewport(root);
 		const top = root.scrollTop + area.top - root.getBoundingClientRect().top;
-		const slots = arrange(items, { rule, top, height: area.height });
+		const { positions, delta } = arrange(items, {
+			rule,
+			top,
+			height: area.height,
+			bottom: root.scrollHeight,
+		});
 
-		for (const [index, { set, y, node }] of items.entries()) {
-			const slot = slots[index];
+		const layers = items.map(({ set, y, node }, index) => {
+			const slot = positions[index];
 			const x = slot.track * (column + rule.gap) - node.offsetLeft;
-			set("translate", `${x}px ${slot.offset - y}px`);
+
+			return translate({ set, x, y: slot.offset - y });
+		});
+
+		for (const draw of layers) {
+			draw(0);
 		}
+
+		return () => {
+			const current = viewport(root);
+			const next =
+				root.scrollTop + current.top - root.getBoundingClientRect().top;
+			const shift = delta(next, current.height);
+
+			for (const draw of layers) {
+				draw(shift);
+			}
+		};
 	};
 }
