@@ -1,16 +1,23 @@
 import type { GridRule } from "./rule";
 
-type Options = Pick<GridRule, "count" | "mode" | "gap">;
+type Options = Pick<GridRule, "count" | "mode" | "gap"> & {
+	first?: number;
+	starts?: number[];
+};
 interface Slot {
 	size: number;
 	full?: boolean;
+	previous?: number;
 }
 
-export function place(items: Slot[], { count, mode, gap }: Options) {
-	const ends = Array<number>(count).fill(0);
-	const row = { next: 0 };
+export function place(
+	items: Slot[],
+	{ count, mode, gap, first = 0, starts }: Options,
+) {
+	const ends = starts ?? Array<number>(count).fill(0);
+	const row = { next: first };
 
-	return items.map(({ size, full }) => {
+	return items.map(({ size, full, previous }) => {
 		if (full) {
 			const offset = Math.max(...ends);
 			ends.fill(offset + size + gap);
@@ -19,7 +26,10 @@ export function place(items: Slot[], { count, mode, gap }: Options) {
 			return { track: 0, offset };
 		}
 
-		const track = mode === "grid" ? row.next : ends.indexOf(Math.min(...ends));
+		const track =
+			mode === "grid"
+				? row.next
+				: (previous ?? ends.indexOf(Math.min(...ends)));
 
 		if (mode === "grid" && !track) {
 			ends.fill(Math.max(...ends));
