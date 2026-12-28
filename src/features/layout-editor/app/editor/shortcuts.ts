@@ -76,7 +76,11 @@ export function events(options: Events) {
 		"resize",
 		() => {
 			cancelDrag();
-			outline({ ui, items });
+			requestAnimationFrame(() => {
+				if (!signal.aborted && !controls.busy) {
+					outline({ ui, items });
+				}
+			});
 		},
 		{ signal },
 	);
