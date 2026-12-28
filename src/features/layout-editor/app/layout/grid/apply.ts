@@ -21,6 +21,11 @@ function draw(
 	root: HTMLElement,
 	{ cells, rule, parent }: { cells: Cell[]; rule: GridRule; parent: Saved },
 ) {
+	// 一時的に幅がゼロでも、横送りのクリップ領域は維持する。
+	if (!root.clientWidth && rule.direction !== "horizontal") {
+		return false;
+	}
+
 	const count = lanes(root.clientWidth, rule);
 	const configured = { ...rule, count };
 	const absolute = new Set(
@@ -108,7 +113,7 @@ export function applyGrid(root: HTMLElement, rule: GridRule) {
 		changes.disconnect();
 		const cells = collect(root, { saved, size, rule });
 
-		if (root.clientWidth && cells.some((cell) => !cell.full)) {
+		if (cells.some((cell) => !cell.full)) {
 			const scrolling = draw(root, { cells, rule, parent });
 
 			if (scrolling) {

@@ -140,6 +140,11 @@ function painter(current: { layout: Layout }) {
 	};
 
 	function paint(layout: Layout, mode: "preview" | "restore" = "restore") {
+		const offsets = [...layout].flatMap(([node, patch]) =>
+			patch.collection?.grid?.direction === "horizontal" && node.scrollLeft
+				? [{ node, left: node.scrollLeft }]
+				: [],
+		);
 		surface.restore?.();
 		surface.restore = undefined;
 
@@ -149,6 +154,10 @@ function painter(current: { layout: Layout }) {
 
 		const { restore, targets } = viewport(layout, surface.width);
 		surface.restore = restore;
+
+		for (const { node, left } of offsets) {
+			node.scrollLeft = left;
+		}
 
 		return targets;
 	}
