@@ -129,3 +129,36 @@ for (const mode of ["grid", "masonry"] as const) {
 		);
 	});
 }
+
+for (const mode of ["grid", "masonry"] as const) {
+	test(`${mode}で画面外の項目が伸びても表示中のカードが逆行しない`, () => {
+		const arrange = sequence();
+		const rule = { ...common, mode, count: 2 };
+		const step = 70;
+		const original = arrange(items, { ...view, rule });
+		const movement = original.delta(view.top + step, view.height);
+
+		// 伸びた分だけ後続の座標が一つ隣の項目の旧座標と重なる。
+		const changed = rule.count + 1;
+		const taller = items.map((item, index) => ({
+			...item,
+			size: index === changed ? size * 2 : size,
+			y: index > changed ? item.y + size : item.y,
+		}));
+		const updated = arrange(taller, {
+			...view,
+			rule,
+			top: view.top + step * 2,
+		});
+
+		const firstVisible = items.length / 2;
+
+		for (const index of [firstVisible, firstVisible + 1]) {
+			const before = original.positions[index];
+			const after = updated.positions[index];
+
+			expect(after.track).toBe(before.track);
+			expect(after.offset - before.offset - movement).toBeLessThan(step);
+		}
+	});
+}

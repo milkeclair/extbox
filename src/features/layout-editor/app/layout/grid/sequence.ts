@@ -1,6 +1,7 @@
 import { motion } from "./motion";
 import { place } from "./place";
 import type { GridRule } from "./rule";
+import { stagger } from "./stagger";
 
 interface Item {
 	node: object;
@@ -19,39 +20,6 @@ interface View {
 	top: number;
 	height: number;
 	bottom?: number;
-}
-
-function stagger(
-	prior: (Position | undefined)[],
-	{ count, items, gap }: { count: number; items: Item[]; gap: number },
-) {
-	const starts = Array.from(
-		{ length: count },
-		(_value, track) => prior.find((slot) => slot?.track === track)?.offset,
-	);
-	const anchor = prior.findIndex(Boolean);
-
-	if (
-		starts.includes(undefined) ||
-		items.slice(0, anchor).some((item) => item.full)
-	) {
-		return;
-	}
-
-	// 上へ戻るときは既存の列の先頭から逆向きに積む。
-	const tops = starts.map((value) => value ?? 0);
-
-	for (const [index, item] of Array.from(
-		items.slice(0, anchor).entries(),
-	).reverse()) {
-		const track = tops.indexOf(Math.max(...tops));
-		tops[track] -= item.size + gap;
-		prior[index] = { track, offset: tops[track] };
-	}
-
-	const top = Math.min(...tops);
-
-	return tops.map((value) => value - top);
 }
 
 function packed(
@@ -79,7 +47,11 @@ function packed(
 
 function align(
 	items: Item[],
-	{ rule, prior }: { rule: GridRule; prior: (Position | undefined)[] },
+	{
+		rule,
+		prior,
+		edge,
+	}: { rule: GridRule; prior: (Position | undefined)[]; edge: number },
 ) {
 	const index = prior.findIndex(Boolean);
 	const anchor = prior[index];
@@ -89,7 +61,7 @@ function align(
 			: 0;
 	const starts =
 		rule.mode === "masonry"
-			? stagger(prior, { count: rule.count, gap: rule.gap, items })
+			? stagger(prior, { count: rule.count, gap: rule.gap, items, edge })
 			: undefined;
 
 	const entries = items.map(({ size, full }, position) => ({
@@ -104,9 +76,10 @@ function align(
 		...slots.map((slot, index) => slot.offset + items[index].size),
 	);
 	const stable = prior.findIndex(
-		(match, position) => match && position >= rule.count + index,
+		(match, position) =>
+			match && match.offset >= edge && position >= rule.count + index,
 	);
-	const reference = rule.mode === "grid" && stable >= 0 ? stable : index;
+	const reference = stable >= 0 ? stable : index;
 	const saved = prior[reference];
 
 	const range = {
@@ -152,7 +125,7 @@ export function sequence() {
 				return undefined;
 			}
 
-			const match = windowCache.byLine.get(y) ?? windowCache.byNode.get(node);
+			const match = windowCache.byNode.get(node) ?? windowCache.byLine.get(y);
 
 			if (match && !used.has(match)) {
 				used.add(match);
@@ -163,7 +136,8 @@ export function sequence() {
 			return undefined;
 		});
 
-		const { slots, range, shift } = align(items, { rule, prior });
+		const edge = last.top - last.moved;
+		const { slots, range, shift } = align(items, { rule, prior, edge });
 		const scroll = motion(range, {
 			top: shift === undefined ? top : last.top,
 			shift: shift === undefined ? undefined : shift + last.moved,

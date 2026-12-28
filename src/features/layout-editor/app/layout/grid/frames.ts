@@ -11,11 +11,12 @@ export function frames(
 				(change) => change.target === root && change.addedNodes.length,
 			)
 		) {
-			cancelAnimationFrame(pending.id);
-			pending.move = undefined;
-			update();
+			// 同じフレーム内に続くスクロールも反映するため、予約済みの更新は残す。
+			pending.move = redraw();
 
-			return;
+			if (pending.move) {
+				return;
+			}
 		}
 
 		schedule();
