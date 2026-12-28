@@ -12,9 +12,9 @@ https://github.com/user-attachments/assets/b8922f9c-7381-4201-8de1-75926cd991f9
 
 ## インストール
 
-初回公開後、[Firefox Add-ons](https://addons.mozilla.org/ja/firefox/addon/extbox/) からインストールできます。
+[Firefox Add-ons](https://addons.mozilla.org/ja/firefox/addon/extbox/) 
 
-[GitHub Releases](https://github.com/milkeclair/extbox/releases/latest) でも同じ署名済み XPI を配布します。どちらからインストールしても更新は Firefox Add-ons から届きます。
+[GitHub Releases](https://github.com/milkeclair/extbox/releases/latest) 
 
 [プライバシーポリシー](PRIVACY.md)
 
@@ -25,10 +25,6 @@ bun run create-feature my-tool
 bun run create-feature site-tools --content --matches 'https://example.com/*' --settings
 bun run create-feature link-tool --popup --menu --command --background
 ```
-
-[ページ操作](docs/content.md) 
-
-[設定とショートカット](docs/settings.md)
 
 ## Reviewer build
 
