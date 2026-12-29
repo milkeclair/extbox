@@ -1,0 +1,46 @@
+.panel {
+	display: grid;
+	gap: 10px;
+	padding-block: 12px;
+}
+.tools {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	justify-content: space-between;
+}
+.list {
+	overflow-y: auto;
+	max-height: min(40vh, 260px);
+	min-width: 0;
+}
+.item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding-block: 9px;
+	font-size: var(--small);
+	border-bottom: 1px solid var(--line);
+}
+.item label {
+	display: flex;
+	align-items: center;
+	flex: 1;
+	gap: 8px;
+	min-width: 0;
+	cursor: pointer;
+}
+.item span {
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	min-width: 0;
+}
+.item small {
+	display: block;
+	color: var(--muted);
+}
+.item input {
+	accent-color: var(--accent);
+}

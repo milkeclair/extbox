@@ -49,9 +49,13 @@
 					"why": "同期値と端末固有の停止設定を合成した結果を各実行経路で共有するため",
 					"kind": "unit"
 				},
-				"src/features": {
-					"kind": "group",
-					"why": "各機能を独立して追加し、ビルド時に一覧を生成するため"
+				"src/features/media": {
+					"kind": "unit",
+					"why": "ページで見つかったメディアを右クリックとポップアップから保存するため"
+				},
+				"src/features/media/detect": {
+					"api": ["kind", "page", "collect"],
+					"why": "ページの要素と配信URLを同じ基準で分類するため"
 				},
 				"src/features/layout-editor": {
 					"entry": ["Settings.tsx#default"],
