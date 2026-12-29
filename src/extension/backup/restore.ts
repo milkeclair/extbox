@@ -10,9 +10,7 @@ export async function restore(registry: Registry, file: File) {
 		return "追加するデータはありません";
 	}
 
-	const prompt = `同期データ ${shared} 項目と端末データ ${device} 項目を取り込みます。\n既存の設定は更新し、同名または同じIDのプリセットは残します。同期データは他の端末にも反映されます。\nインポートしますか？`;
-
-	if (!confirm(prompt)) {
+	if (!confirm("設定をインポートしますか？")) {
 		return "";
 	}
 
