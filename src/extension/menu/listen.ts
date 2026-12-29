@@ -9,7 +9,10 @@ export function listenMenus(features: Feature[]) {
 			executeAction({
 				features,
 				feature,
-				url: info.linkUrl ?? info.pageUrl,
+				url:
+					feature.action?.menu === "media"
+						? info.srcUrl
+						: (info.linkUrl ?? info.pageUrl),
 			}).catch(console.error);
 		}
 	});

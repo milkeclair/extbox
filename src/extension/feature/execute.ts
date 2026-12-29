@@ -27,7 +27,12 @@ export async function executeAction({
 		throw Error("設定で機能を有効にしてください");
 	}
 
-	if (!url || !/^https?:/.test(url)) {
+	const allowed =
+		action.menu === "media"
+			? /^(?:blob:)?https?:|^data:(?:image|video|audio)\//
+			: /^https?:/;
+
+	if (!url || !allowed.test(url)) {
 		throw Error("Web ページで実行してください");
 	}
 
