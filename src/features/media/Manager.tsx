@@ -6,11 +6,10 @@ import { inspect } from "./stream/inspect";
 import type { Variant } from "./stream/playlist";
 import { sourceUrl } from "./stream/source";
 import { Transfer } from "./Transfer";
-import { Watch } from "./Watch";
 
 export function Manager() {
 	const [source, setSource] = useState<Awaited<ReturnType<typeof sourceUrl>>>();
-	const url = source?.url ?? "";
+	const url = source ?? "";
 
 	const [choices, setChoices] = useState<Variant[]>([]);
 	const [message, setMessage] = useState("");
@@ -37,16 +36,6 @@ export function Manager() {
 		} finally {
 			setBusy(false);
 		}
-	}
-
-	if (source?.tabId !== undefined) {
-		return (
-			<main className={styles.page}>
-				<h1>メディア保存</h1>
-				<strong>{new URL(url).hostname}</strong>
-				<Watch origin={new URL(url).origin} tabId={source.tabId} />
-			</main>
-		);
 	}
 
 	return (
