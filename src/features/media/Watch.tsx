@@ -38,7 +38,9 @@ export function Watch({
 
 	return (
 		<List
-			items={collect(visible, result.pageTitle)}
+			items={collect(visible, result.pageTitle).filter(
+				(item) => !result.unavailable.includes(item.url),
+			)}
 			tabId={tabId}
 			resources={result.resources}
 			run={run}
