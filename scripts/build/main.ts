@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { createManifest } from "@app/manifest/create";
 import { features } from "@generated/features";
 import { bundle } from "./bundle";
@@ -53,4 +53,16 @@ const html = [
 
 for (const page of ["popup", "options"]) {
 	await Bun.write(`dist/${page}.html`, html);
+}
+
+for (const { id } of features) {
+	const file = `src/features/${id}/Page.tsx`;
+
+	if (existsSync(file)) {
+		await bundle({ file, name: id });
+		await Bun.write(
+			`dist/${id}.html`,
+			html.replace("app.js", `${id}.js`).replace("app.css", `${id}.css`),
+		);
+	}
 }
