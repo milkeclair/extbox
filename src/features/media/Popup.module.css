@@ -4,11 +4,6 @@
 	gap: 10px;
 	padding-block: 12px;
 }
-.panel > button {
-	border: 0;
-	color: var(--muted);
-	justify-self: center;
-}
 .list {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);

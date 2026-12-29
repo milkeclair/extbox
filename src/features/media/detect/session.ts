@@ -1,11 +1,10 @@
 import type { Media } from "./collect";
 
+export type Hit = Pick<Media, "url" | "kind" | "bytes">;
+
 export interface Session {
-	tabId: number;
-	origin: string;
-	created: number;
-	items?: Media[];
+	page: string;
+	items: Hit[];
 }
 
-const prefix = "media-watch:";
-export const sessionKey = (id: number | "") => `${prefix}${id}`;
+export const sessionKey = (id: number | "") => `media-watch:${id}`;

@@ -6,13 +6,13 @@ export default defineFeature({
 	background: watch,
 	info: {
 		name: "メディア保存",
-		description: "ページ内の画像、動画、音声、字幕を保存します。",
+		description: "すべてのタブで動画、画像、音声、字幕を自動検出します。",
 		keywords: ["ダウンロード", "画像", "動画", "音声", "字幕"],
 	},
 	access: {
-		page: true,
-		permissions: ["downloads"],
-		optional: ["webRequest", "webRequestBlocking", "webRequestFilterResponse"],
+		origins: ["https://*/*", "http://*/*"],
+		permissions: ["downloads", "webRequest"],
+		optional: ["webRequestBlocking", "webRequestFilterResponse"],
 	},
 	action: {
 		menu: "media",

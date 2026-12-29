@@ -7,13 +7,12 @@ export function network(
 		browser.webRequest._OnHeadersReceivedDetails,
 		"url" | "statusCode" | "documentUrl" | "responseHeaders" | "method"
 	>,
-	origin: string,
 ): Pick<Candidate, "url" | "kind" | "bytes"> | undefined {
 	const success = 200;
 	const partial = 206;
 
 	if (
-		!response.documentUrl?.startsWith(`${origin}/`) ||
+		!response.documentUrl?.match(/^https?:\/\//) ||
 		![success, partial].includes(response.statusCode) ||
 		response.method !== "GET"
 	) {
