@@ -54,7 +54,10 @@ async function verify(
 		if (file.state === "complete") {
 			if (!output.complete || output.size !== file.fileSize) {
 				await browser.downloads.removeFile(id);
-				break;
+				throw new DOMException(
+					"MP4の出力が不完全なため保存できませんでした",
+					"MediaError",
+				);
 			}
 
 			return;
@@ -63,14 +66,18 @@ async function verify(
 		await wait();
 	}
 
-	throw Error("保存を完了できませんでした");
+	signal.throwIfAborted();
+	throw new DOMException(
+		"ブラウザーでダウンロードが中断されました",
+		"MediaError",
+	);
 }
 
 export async function save(source: Source, task: Transfer) {
 	const { output, run } = writer(source, task);
 	const channel = pipe(source.url, {
 		run,
-		fail: () => task.controller.abort(),
+		fail: (error) => task.controller.abort(error),
 	});
 
 	const current: { id?: number } = {};
@@ -84,21 +91,28 @@ export async function save(source: Source, task: Transfer) {
 	source.signal.addEventListener("abort", cancel);
 
 	try {
-		current.id = await browser.downloads.download({
-			url: source.url,
-			headers: channel.headers,
-			filename: task.filename,
-			conflictAction: "uniquify",
-		});
+		current.id = await browser.downloads
+			.download({
+				url: source.url,
+				headers: channel.headers,
+				filename: task.filename,
+				conflictAction: "uniquify",
+			})
+			.catch(() => {
+				throw new DOMException(
+					"ダウンロードを開始できませんでした。保存先を確認してください",
+					"MediaError",
+				);
+			});
 
 		await verify(current.id, { output, signal: source.signal });
 	} catch (error) {
 		if (source.signal.aborted) {
 			cancel();
-		} else {
-			task.controller.abort();
+			throw source.signal.reason;
 		}
 
+		task.controller.abort(error);
 		throw error;
 	} finally {
 		source.signal.removeEventListener("abort", cancel);

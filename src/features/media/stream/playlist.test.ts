@@ -36,3 +36,12 @@ test("保護された配信と欠落したリストを拒否する", () => {
 		expect(() => playlist(source, `#EXTM3U\n${line}`)).toThrow();
 	}
 });
+
+test("配信終了済みの一覧だけを再利用しライブは再取得する", () => {
+	const live = "#EXTM3U\n#EXTINF:4,\npart.ts";
+	const recorded = `${live}\n#EXT-X-ENDLIST`;
+
+	expect(playlist(source, recorded)[0].files.get(source)).toBe(recorded);
+	expect(playlist(source, live)[0].files.has(source)).toBe(false);
+	expect(() => playlist(source, "#EXTM3U")).toThrow();
+});

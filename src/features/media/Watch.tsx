@@ -7,8 +7,10 @@ import { List } from "./List";
 
 export function Watch({
 	result,
+	open,
 	run,
 }: {
+	open: (source: { url: string; filename: string }) => void;
 	result: Awaited<ReturnType<typeof page>>;
 	run: PanelProps["run"];
 }) {
@@ -38,9 +40,12 @@ export function Watch({
 
 	return (
 		<List
-			items={collect(visible, result.pageTitle)}
+			items={collect(visible, result.pageTitle).filter(
+				(item) => !result.unavailable.includes(item.url),
+			)}
 			tabId={tabId}
 			resources={result.resources}
+			open={open}
 			run={run}
 		/>
 	);

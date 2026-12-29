@@ -10,6 +10,7 @@ import {
 } from "mediabunny";
 import { mediaUrl } from "../detect/url";
 import { checkPlaylist } from "./check";
+import { fetchMedia } from "./fetch";
 
 export interface Source {
 	url: string;
@@ -19,6 +20,23 @@ export interface Source {
 	live: () => void;
 }
 
+// リダイレクト先の再生リストにある相対パスは、最後に応答したURLが基準になる。
+function relocate(text: string, base: string) {
+	return text
+		.split(/\r?\n/)
+		.map((line) => {
+			if (line.startsWith("#")) {
+				return line.replace(
+					/(?<=URI=")[^"]+/g,
+					(path) => mediaUrl(path, base).href,
+				);
+			}
+
+			return line.trim() ? mediaUrl(line, base).href : line;
+		})
+		.join("\n");
+}
+
 async function read(path: string, source: Source) {
 	const fixed = source.files.get(path);
 
@@ -26,23 +44,16 @@ async function read(path: string, source: Source) {
 		return new BufferSource(new TextEncoder().encode(fixed));
 	}
 
-	const response = await fetch(mediaUrl(path), {
-		signal: source.signal,
-		credentials: "omit",
-		cache: "no-store",
-		redirect: "error",
-	});
-
-	if (!response.ok) {
-		throw Error("取得できませんでした");
-	}
-
+	const response = await fetchMedia(path, source.signal);
 	const raw = new Uint8Array(await response.arrayBuffer());
 	const prefix = "#EXTM3U";
 	const signature = new TextDecoder().decode(raw.subarray(0, prefix.length));
 
 	if (signature.startsWith("#EXTM3U")) {
-		const text = new TextDecoder().decode(raw);
+		const content = new TextDecoder().decode(raw);
+		const text = response.redirected
+			? relocate(content, response.url)
+			: content;
 		checkPlaylist(text);
 		const isLive =
 			text.includes("#EXTINF:") && !text.includes("#EXT-X-ENDLIST");
@@ -96,7 +107,10 @@ export async function convert(
 		});
 
 		if (!conversion.isValid || conversion.discardedTracks.length) {
-			throw Error("すべてのトラックを保存できません");
+			throw new DOMException(
+				"この映像または音声をMP4に変換できません",
+				"MediaError",
+			);
 		}
 
 		await conversion.execute();

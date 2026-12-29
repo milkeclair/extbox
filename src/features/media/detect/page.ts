@@ -1,6 +1,23 @@
 import { activeTab } from "@extension/content/active";
 import { assets } from "./assets";
 import { scan } from "./scan";
+import { unavailable } from "./unavailable";
+
+async function blocked(tabId: number, urls: string[]) {
+	const blobs = [...new Set(urls.filter((url) => url.startsWith("blob:")))];
+
+	if (!blobs.length) {
+		return [];
+	}
+
+	const [result] = await browser.scripting.executeScript({
+		target: { tabId },
+		func: unavailable,
+		args: [blobs],
+	});
+
+	return result?.result ?? blobs;
+}
 
 export async function page() {
 	const tab = await activeTab();
@@ -20,12 +37,17 @@ export async function page() {
 	}
 
 	const { found, protectedUrls, pageTitle } = media.result;
+	const items = [...pictures.result.found, ...found];
 
 	return {
 		tabId: tab.id,
 		url: tab.url.split("#")[0],
 		protectedUrls,
-		items: [...pictures.result.found, ...found],
+		items,
+		unavailable: await blocked(
+			tab.id,
+			items.map((item) => item.url),
+		),
 		pageTitle,
 		resources: new Set(pictures.result.resources),
 	};

@@ -11,7 +11,6 @@
 		],
 		"publicEntries": [
 			"src/features/*/content.{ts,tsx}",
-			"src/features/*/Page.tsx",
 			"scripts/biome/{components,imports,storageKeys}.ts",
 			"src/extension/content/mount.ts",
 			"src/extension/content/define.ts",
@@ -51,13 +50,16 @@
 					"kind": "unit"
 				},
 				"src/features/media": {
-					"entry": ["Popup.tsx#default", "feature.ts#default", "Manager"],
 					"kind": "unit",
 					"why": "ページで見つかったメディアを右クリックとポップアップから保存するため"
 				},
+				"src/features/media/output": {
+					"api": ["save"],
+					"why": "ダウンロードへの書き込みと完了確認を配信の進捗管理から分けるため"
+				},
 				"src/features/media/stream": {
 					"entry": ["inspect"],
-					"api": ["inspect", "convert", "sourceUrl", "summary"],
+					"api": ["inspect", "convert", "summary"],
 					"why": "配信情報を解析して選択されたトラックをMP4の断片に変換するため"
 				},
 				"src/features/media/stream/dash": {
