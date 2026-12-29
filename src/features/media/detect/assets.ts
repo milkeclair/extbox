@@ -40,17 +40,5 @@ export function assets() {
 		}
 	}
 
-	const images = document.querySelectorAll<HTMLMetaElement>(
-		'meta[property="og:image"],meta[name="twitter:image"]',
-	);
-	const posters = [
-		navigator.mediaSession?.metadata?.artwork[0]?.src,
-		...Array.from(images, (image) => image.content),
-	].flatMap((value) =>
-		value && URL.canParse(value, document.baseURI)
-			? [new URL(value, document.baseURI).href]
-			: [],
-	);
-
-	return { found, posters, resources: resources.map((entry) => entry.name) };
+	return { found, resources: resources.map((entry) => entry.name) };
 }

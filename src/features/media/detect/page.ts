@@ -20,14 +20,13 @@ export async function page() {
 	}
 
 	const { found, protectedUrls, pageTitle } = media.result;
-	const { posters, resources } = pictures.result;
 
 	return {
 		tabId: tab.id,
 		url: tab.url.split("#")[0],
 		protectedUrls,
 		items: [...pictures.result.found, ...found],
-		publication: { title: pageTitle, posters },
-		resources: new Set(resources),
+		pageTitle,
+		resources: new Set(pictures.result.resources),
 	};
 }

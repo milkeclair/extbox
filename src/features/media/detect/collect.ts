@@ -78,12 +78,7 @@ function parse(item: Pick<Candidate, "url" | "kind">) {
 	return { parsed, url, type };
 }
 
-interface Publication {
-	title: string;
-	posters?: string[];
-}
-
-function present(items: Media[], publication?: Publication) {
+function present(items: Media[], pageTitle?: string) {
 	const streams = items.filter(({ kind }) => kind === "hls" || kind === "dash");
 	const players = items.filter(
 		(item) => item.kind === "video" && item.url.startsWith("blob:"),
@@ -92,19 +87,15 @@ function present(items: Media[], publication?: Publication) {
 		players.length === 1 && streams.length === 1 ? players[0] : undefined;
 
 	for (const stream of streams) {
-		const name = label(new URL(stream.url), publication?.title || "メディア");
-		const title = publication?.title || player?.label;
+		const name = label(new URL(stream.url), pageTitle || "メディア");
+		const title = pageTitle || player?.label;
 
 		if (title && (stream.label === name || streams.length === 1)) {
 			stream.label = streams.length === 1 ? title : `${title} - ${name}`;
 		}
 
-		if (streams.length === 1) {
-			stream.preview = previews([
-				stream.preview,
-				player?.preview,
-				{ posters: publication?.posters ?? [] },
-			]);
+		if (player?.preview) {
+			stream.preview = previews([stream.preview, player.preview]);
 		}
 
 		stream.dimensions ??= player?.dimensions;
@@ -114,7 +105,7 @@ function present(items: Media[], publication?: Publication) {
 	return items;
 }
 
-export function collect(candidates: Candidate[], publication?: Publication) {
+export function collect(candidates: Candidate[], pageTitle?: string) {
 	const results = new Map<string, Media>();
 
 	for (const item of candidates) {
@@ -126,7 +117,7 @@ export function collect(candidates: Candidate[], publication?: Publication) {
 
 		const { url, parsed, type } = match;
 		const previous = results.get(url);
-		const fallback = publication?.title.trim() || parsed.hostname || "メディア";
+		const fallback = pageTitle?.trim() || parsed.hostname || "メディア";
 		results.set(url, {
 			url,
 			kind: type,
@@ -145,5 +136,5 @@ export function collect(candidates: Candidate[], publication?: Publication) {
 		});
 	}
 
-	return present([...results.values()], publication);
+	return present([...results.values()], pageTitle);
 }

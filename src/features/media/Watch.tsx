@@ -38,7 +38,7 @@ export function Watch({
 
 	return (
 		<List
-			items={collect(visible, result.publication)}
+			items={collect(visible, result.pageTitle)}
 			tabId={tabId}
 			resources={result.resources}
 			run={run}
