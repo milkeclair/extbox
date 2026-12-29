@@ -52,11 +52,13 @@ function Controls({
 }
 
 export function Transfer({
+	filename,
 	url,
 	variant,
 	onSaving,
 }: {
 	url: string;
+	filename: string;
 	variant: Variant;
 	onSaving: (isActive: boolean) => void;
 }) {
@@ -92,7 +94,12 @@ export function Transfer({
 					stopping: () => current.stopping,
 					live: () => setLive(true),
 				},
-				{ controller, paused: () => current.paused, progress: setSize },
+				{
+					filename,
+					controller,
+					paused: () => current.paused,
+					progress: setSize,
+				},
 			);
 			setMessage("保存しました");
 		} catch {

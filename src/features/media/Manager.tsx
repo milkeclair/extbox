@@ -9,7 +9,7 @@ import { Transfer } from "./Transfer";
 
 export function Manager() {
 	const [source, setSource] = useState<Awaited<ReturnType<typeof sourceUrl>>>();
-	const url = source ?? "";
+	const url = source?.url ?? "";
 
 	const [choices, setChoices] = useState<Variant[]>([]);
 	const [message, setMessage] = useState("");
@@ -41,7 +41,7 @@ export function Manager() {
 	return (
 		<main className={styles.page}>
 			<h1>メディア保存</h1>
-			{url && <strong>{new URL(url).hostname}</strong>}
+			{source && <strong>{source.filename}</strong>}
 			{choices.length ? (
 				<>
 					<SelectInput
@@ -58,6 +58,7 @@ export function Manager() {
 					</SelectInput>
 					<Transfer
 						url={url}
+						filename={source?.filename ?? "media.mp4"}
 						variant={choices[selected]}
 						onSaving={setSaving}
 					/>

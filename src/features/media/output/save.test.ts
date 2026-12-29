@@ -52,7 +52,12 @@ test("結合を経由しなかったダウンロードは完了表示を信用�
 	};
 
 	await expect(
-		save(source, { controller, progress: () => {}, paused: () => false }),
+		save(source, {
+			filename: "media.mp4",
+			controller,
+			progress: () => {},
+			paused: () => false,
+		}),
 	).rejects.toThrow();
 	expect(view.removed).toEqual([1]);
 	expect(view.callbacks.size).toBe(0);

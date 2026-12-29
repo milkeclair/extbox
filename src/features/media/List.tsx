@@ -3,8 +3,10 @@ import { Tabs } from "@ui/components/forms/Tabs";
 import { useState } from "react";
 import { Card } from "./Card";
 import type { Media } from "./detect/collect";
+import { kind } from "./detect/kind";
 import styles from "./Popup.module.css";
 import { download } from "./save/download";
+import { filename } from "./save/filename";
 import { openStream } from "./save/open";
 
 const labels = {
@@ -25,6 +27,21 @@ const options: { value: Media["kind"]; label: string }[] = [
 
 function isStream(kind: Media["kind"]) {
 	return kind === "hls" || kind === "dash";
+}
+
+function fileInfo(item: Pick<Media, "url" | "label" | "kind">) {
+	const source = new URL(item.url);
+	const ext =
+		/^https?:$/.test(source.protocol) && kind(item.url)
+			? source.pathname.match(/\.([a-z0-9]+)$/i)?.[1].toLowerCase()
+			: undefined;
+	const stream = isStream(item.kind);
+	const output = stream ? "mp4" : ext;
+
+	return {
+		extension: ext || labels[item.kind],
+		name: output ? filename(item.label, output) : undefined,
+	};
 }
 
 export function List({
@@ -56,14 +73,19 @@ export function List({
 				{!visible.length && <p>メディアが見つかりません</p>}
 				{visible.map((item) => {
 					const stream = isStream(item.kind);
+					const { extension, name } = fileInfo(item);
 
 					return (
 						<Card
 							key={item.url}
-							item={item}
-							label={labels[item.kind]}
+							item={name ? { ...item, label: name } : item}
+							label={extension}
 							save={() =>
-								run(stream ? openStream(item.url) : download(item.url, tabId))
+								run(
+									stream
+										? openStream(item.url, name)
+										: download(item.url, { tabId, filename: name }),
+								)
 							}
 						/>
 					);

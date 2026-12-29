@@ -5,6 +5,7 @@ const pollMs = 300;
 const wait = () => new Promise<void>((resolve) => setTimeout(resolve, pollMs));
 
 interface Transfer {
+	filename: string;
 	controller: AbortController;
 	progress: (size: number) => void;
 	paused: () => boolean;
@@ -86,7 +87,7 @@ export async function save(source: Source, task: Transfer) {
 		current.id = await browser.downloads.download({
 			url: source.url,
 			headers: channel.headers,
-			filename: `media-${Date.now()}.mp4`,
+			filename: task.filename,
 			conflictAction: "uniquify",
 		});
 

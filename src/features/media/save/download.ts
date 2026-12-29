@@ -21,9 +21,12 @@ async function saveBlob(url: string) {
 	return true;
 }
 
-export async function download(url: string, source?: number) {
+export async function download(
+	url: string,
+	options?: { tabId: number; filename?: string },
+) {
 	if (/^(?:blob:|data:)/.test(url)) {
-		const tabId = source ?? (await activeTab())?.id;
+		const tabId = options?.tabId ?? (await activeTab())?.id;
 
 		if (tabId === undefined) {
 			throw Error("元のタブを開いてください");
@@ -52,5 +55,9 @@ export async function download(url: string, source?: number) {
 		throw Error("単体のメディアファイルを選択してください");
 	}
 
-	await browser.downloads.download({ url, conflictAction: "uniquify" });
+	await browser.downloads.download({
+		url,
+		filename: options?.filename,
+		conflictAction: "uniquify",
+	});
 }

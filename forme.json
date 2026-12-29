@@ -57,11 +57,11 @@
 				},
 				"src/features/media/stream": {
 					"entry": ["inspect"],
-					"api": ["inspect", "convert", "sourceUrl"],
+					"api": ["inspect", "convert", "sourceUrl", "summary"],
 					"why": "配信情報を解析して選択されたトラックをMP4の断片に変換するため"
 				},
 				"src/features/media/stream/dash": {
-					"api": ["variants"],
+					"api": ["variants", "dashSummary"],
 					"why": "静的なDASHの時間軸を音声と映像の再生リストに変換するため"
 				},
 				"src/features/media/detect": {

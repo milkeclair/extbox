@@ -9,10 +9,10 @@ export function Preview({
 	item: Pick<Media, "url" | "kind" | "preview">;
 	label: string;
 }) {
-	const [failed, setFailed] = useState(false);
+	const [failed, setFailed] = useState<string>();
 	const src = item.kind === "image" ? item.url : item.preview;
 
-	if (!src || failed) {
+	if (!src || src === failed) {
 		return <span className={styles.placeholder}>{label}</span>;
 	}
 
@@ -22,7 +22,7 @@ export function Preview({
 			alt=""
 			loading="lazy"
 			referrerPolicy="no-referrer"
-			onError={() => setFailed(true)}
+			onError={() => setFailed(src)}
 		/>
 	);
 }
