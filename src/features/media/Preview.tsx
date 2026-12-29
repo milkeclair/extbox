@@ -2,7 +2,13 @@ import { useState } from "react";
 import type { Media } from "./detect/collect";
 import styles from "./Popup.module.css";
 
-export function Preview({ item, label }: { item: Media; label: string }) {
+export function Preview({
+	item,
+	label,
+}: {
+	item: Pick<Media, "url" | "kind" | "preview">;
+	label: string;
+}) {
 	const [failed, setFailed] = useState(false);
 	const src = item.kind === "image" ? item.url : item.preview;
 

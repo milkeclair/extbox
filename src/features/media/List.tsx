@@ -16,14 +16,15 @@ const labels = {
 	dash: "DASH",
 };
 
-function types(items: Media[]) {
-	return [
-		{ value: "", label: "すべて" },
-		...Array.from(new Set(items.map((item) => item.kind)), (value) => ({
-			value,
-			label: labels[value],
-		})),
-	];
+const options: { value: Media["kind"]; label: string }[] = [
+	{ value: "video", label: labels.video },
+	{ value: "image", label: labels.image },
+	{ value: "audio", label: labels.audio },
+	{ value: "subtitle", label: labels.subtitle },
+];
+
+function isStream(kind: Media["kind"]) {
+	return kind === "hls" || kind === "dash";
 }
 
 export function List({
@@ -36,23 +37,25 @@ export function List({
 	run: PanelProps["run"];
 }) {
 	const [filter, setFilter] = useState("");
-	const visible = items.filter((item) => !filter || item.kind === filter);
-
-	if (!items.length) {
-		return <p>メディアが見つかりません</p>;
-	}
+	const groups = Map.groupBy<string, Media>(items, ({ kind }) =>
+		isStream(kind) ? "video" : kind,
+	);
+	const first = options.find((option) => groups.has(option.value))?.value;
+	const current = filter || first || "video";
+	const visible = groups.get(current) ?? [];
 
 	return (
 		<>
 			<Tabs
 				label="種類"
-				value={filter}
+				value={current}
 				onChange={setFilter}
-				options={types(items)}
+				options={options}
 			/>
-			<div className={styles.list} key={filter}>
+			<div className={styles.list} key={current}>
+				{!visible.length && <p>メディアが見つかりません</p>}
 				{visible.map((item) => {
-					const stream = item.kind === "hls" || item.kind === "dash";
+					const stream = isStream(item.kind);
 
 					return (
 						<Card

@@ -1,5 +1,6 @@
 import { Button } from "@ui/components/actions/Button";
 import { DownloadIcon } from "@ui/components/icons/Download";
+import { Details } from "./Details";
 import type { Media } from "./detect/collect";
 import styles from "./Popup.module.css";
 import { Preview } from "./Preview";
@@ -21,7 +22,10 @@ export function Card({
 			<div className={styles.preview}>
 				<Preview item={item} label={label} />
 			</div>
-			<strong title={item.label}>{item.label}</strong>
+			<div>
+				<strong title={item.label}>{item.label}</strong>
+				<Details item={item} />
+			</div>
 			<Button
 				className={styles.download}
 				aria-label={title}
