@@ -1,6 +1,4 @@
-import { useEffect, useRef, useState } from "react";
 import type { Media } from "./detect/collect";
-import { fileBytes } from "./detect/length";
 import styles from "./Popup.module.css";
 
 function duration(seconds: number) {
@@ -26,64 +24,24 @@ function capacity(bytes: number) {
 	return `${Number((bytes / base ** index).toFixed(1))} ${units[index]}`;
 }
 
-async function measure(url: string, signal: AbortSignal) {
-	try {
-		const response = await fetch(url, {
-			method: "HEAD",
-			credentials: "omit",
-			redirect: "error",
-			referrerPolicy: "no-referrer",
-			signal,
-		});
-
-		return fileBytes(response.status, response.headers);
-	} catch {
-		return;
-	}
-}
-
 export function Details({
 	item,
+	extension,
+	estimate,
 }: {
-	item: Pick<Media, "url" | "kind" | "dimensions" | "duration" | "bytes">;
+	item: Pick<Media, "dimensions" | "duration" | "bytes">;
+	extension: string;
+	estimate?: number;
 }) {
-	const node = useRef<HTMLDivElement>(null);
-	const [size, setSize] = useState<number>();
-	const { url, kind, bytes, dimensions } = item;
-	const length = bytes ?? size;
-
-	useEffect(() => {
-		const target = node.current;
-
-		if (
-			!target ||
-			bytes ||
-			!["image", "video", "audio"].includes(kind) ||
-			!/^https?:/.test(url)
-		) {
-			return;
-		}
-
-		const controller = new AbortController();
-		const observer = new IntersectionObserver(([entry]) => {
-			if (entry.isIntersecting) {
-				observer.disconnect();
-				void measure(url, controller.signal).then(setSize);
-			}
-		});
-		observer.observe(target);
-
-		return () => {
-			observer.disconnect();
-			controller.abort();
-		};
-	}, [url, kind, bytes]);
+	const { dimensions, bytes } = item;
 
 	return (
-		<div ref={node} className={styles.details}>
+		<div className={styles.details}>
+			<span>{extension}</span>
 			{item.duration !== undefined && <span>{duration(item.duration)}</span>}
 			{dimensions && <span>{dimensions}</span>}
-			{length && <span>{capacity(length)}</span>}
+			{bytes && <span>{capacity(bytes)}</span>}
+			{!bytes && estimate && <span>約{capacity(estimate)}</span>}
 		</div>
 	);
 }
