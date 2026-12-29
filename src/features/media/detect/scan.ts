@@ -16,7 +16,7 @@ export function scan() {
 	const protectedUrls = new Set<string>();
 
 	function thumbnail(video: HTMLVideoElement) {
-		if (video.poster || !video.videoWidth || !video.videoHeight) {
+		if (video.poster || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
 			return video.poster;
 		}
 
