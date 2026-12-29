@@ -41,5 +41,11 @@ export function assets() {
 		}
 	}
 
-	return found;
+	const image = document.querySelector<HTMLMetaElement>(
+		'meta[property="og:image"],meta[name="twitter:image"]',
+	);
+	const poster =
+		navigator.mediaSession?.metadata?.artwork[0]?.src || image?.content;
+
+	return { found, poster };
 }

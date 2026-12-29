@@ -67,7 +67,38 @@ function parse(item: Pick<Candidate, "url" | "kind">) {
 	return { parsed, url, type };
 }
 
-export function collect(candidates: Candidate[], pageTitle = "") {
+interface Publication {
+	title: string;
+	poster?: string;
+}
+
+function present(items: Media[], publication?: Publication) {
+	const streams = items.filter(({ kind }) => kind === "hls" || kind === "dash");
+	const players = items.filter(
+		(item) => item.kind === "video" && item.url.startsWith("blob:"),
+	);
+	const player =
+		players.length === 1 && streams.length === 1 ? players[0] : undefined;
+
+	for (const stream of streams) {
+		const name = label(new URL(stream.url), publication?.title || "メディア");
+		const title = publication?.title || player?.label;
+
+		if (title && (stream.label === name || streams.length === 1)) {
+			stream.label = streams.length === 1 ? title : `${title} - ${name}`;
+		}
+
+		stream.preview ??=
+			player?.preview ??
+			(streams.length === 1 ? thumbnail(publication?.poster) : undefined);
+		stream.dimensions ??= player?.dimensions;
+		stream.duration ??= player?.duration;
+	}
+
+	return items;
+}
+
+export function collect(candidates: Candidate[], publication?: Publication) {
 	const results = new Map<string, Media>();
 
 	for (const item of candidates) {
@@ -79,7 +110,7 @@ export function collect(candidates: Candidate[], pageTitle = "") {
 
 		const { url, parsed, type } = match;
 		const previous = results.get(url);
-		const fallback = pageTitle.trim() || parsed.hostname || "メディア";
+		const fallback = publication?.title.trim() || parsed.hostname || "メディア";
 		results.set(url, {
 			url,
 			kind: type,
@@ -96,5 +127,5 @@ export function collect(candidates: Candidate[], pageTitle = "") {
 		});
 	}
 
-	return [...results.values()];
+	return present([...results.values()], publication);
 }

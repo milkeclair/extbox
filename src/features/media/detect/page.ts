@@ -1,6 +1,5 @@
 import { activeTab } from "@extension/content/active";
 import { assets } from "./assets";
-import { collect } from "./collect";
 import { scan } from "./scan";
 
 export async function page() {
@@ -21,12 +20,13 @@ export async function page() {
 	}
 
 	const { found, protectedUrls, pageTitle } = media.result;
-	const candidates = [...pictures.result, ...found];
+	const { poster } = pictures.result;
 
 	return {
 		tabId: tab.id,
 		url: tab.url.split("#")[0],
 		protectedUrls,
-		items: collect(candidates, pageTitle),
+		items: [...pictures.result.found, ...found],
+		publication: { title: pageTitle, poster },
 	};
 }

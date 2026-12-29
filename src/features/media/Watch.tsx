@@ -36,5 +36,11 @@ export function Watch({
 		(item) => !protectedUrls.includes(item.url),
 	);
 
-	return <List items={collect(visible)} tabId={tabId} run={run} />;
+	return (
+		<List
+			items={collect(visible, result.publication)}
+			tabId={tabId}
+			run={run}
+		/>
+	);
 }

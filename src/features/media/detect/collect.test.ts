@@ -72,9 +72,47 @@ test("名前のない動画にはページ名を使い、配信リストの容�
 			{ url: "blob:https://example.com/id", kind: "video" },
 			{ url: "https://example.com/stream.m3u8", bytes: 150 },
 		],
-		"イベント",
+		{ title: "イベント" },
 	);
 
 	expect(video.label).toBe("イベント");
 	expect(stream.bytes).toBeUndefined();
+});
+
+test("単一の配信にページのタイトルとblobプレイヤーの表示情報を使う", () => {
+	const stream = { url: "https://example.com/index.m3u8" };
+	const player = {
+		url: "blob:https://example.com/video",
+		kind: "video",
+		dimensions: "640 × 360",
+		duration: 90,
+		preview: "https://example.com/frame.jpg",
+	} as const;
+	const [item] = collect([stream, player], { title: "紹介映像" });
+
+	expect(item).toMatchObject({
+		url: stream.url,
+		label: "紹介映像",
+		dimensions: player.dimensions,
+		duration: player.duration,
+		preview: player.preview,
+	});
+});
+
+test("無関係な動画のフレームを複数配信に使い回さない", () => {
+	const items = collect(
+		[
+			{ url: "https://example.com/main.m3u8" },
+			{ url: "https://example.com/other.mpd" },
+			{
+				url: "blob:https://example.com/video",
+				kind: "video",
+				preview: "https://example.com/frame.jpg",
+			},
+		],
+		{ title: "一覧" },
+	);
+
+	expect(items[0].preview).toBeUndefined();
+	expect(items[1].preview).toBeUndefined();
 });
