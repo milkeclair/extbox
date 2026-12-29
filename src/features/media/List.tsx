@@ -45,10 +45,12 @@ function fileInfo(item: Pick<Media, "url" | "label" | "kind">) {
 }
 
 export function List({
+	resources,
 	items,
 	tabId,
 	run,
 }: {
+	resources: ReadonlySet<string>;
 	items: Media[];
 	tabId: number;
 	run: PanelProps["run"];
@@ -78,6 +80,7 @@ export function List({
 					return (
 						<Card
 							key={item.url}
+							resources={resources}
 							item={name ? { ...item, label: name } : item}
 							label={extension}
 							save={() =>

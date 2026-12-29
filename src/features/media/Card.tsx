@@ -7,15 +7,17 @@ import { Preview } from "./Preview";
 import { useDetails } from "./useDetails";
 
 export function Card({
+	resources,
 	item,
 	label,
 	save,
 }: {
+	resources: ReadonlySet<string>;
 	item: Media;
 	label: string;
 	save: () => void;
 }) {
-	const { node, extra } = useDetails(item);
+	const { node, extra, src, failed } = useDetails(item, resources);
 	const stream = item.kind === "hls" || item.kind === "dash";
 	const title = stream ? `${item.label} の画質を選択` : `${item.label} を保存`;
 
@@ -23,7 +25,8 @@ export function Card({
 		<article ref={node} className={styles.card}>
 			<div className={styles.preview}>
 				<Preview
-					item={{ ...item, preview: item.preview || extra.preview }}
+					src={src}
+					failed={failed}
 					label={stream ? item.kind.toUpperCase() : label}
 				/>
 			</div>
