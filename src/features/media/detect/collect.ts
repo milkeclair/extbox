@@ -38,6 +38,17 @@ function thumbnail(value?: string) {
 	}
 }
 
+function previews(sources: Candidate["preview"][]) {
+	const posters = sources
+		.flatMap((source) => source?.posters ?? [])
+		.filter((value) => thumbnail(value));
+	const frame = sources.find((source) => source?.frame)?.frame;
+
+	if (posters.length || frame) {
+		return { posters: [...new Set(posters)], frame };
+	}
+}
+
 function parse(item: Pick<Candidate, "url" | "kind">) {
 	if (
 		!/^(?:blob:)?https?:\/\/|^data:(?:image|audio|video)\//i.test(item.url) ||
@@ -69,7 +80,7 @@ function parse(item: Pick<Candidate, "url" | "kind">) {
 
 interface Publication {
 	title: string;
-	poster?: string;
+	posters?: string[];
 }
 
 function present(items: Media[], publication?: Publication) {
@@ -88,9 +99,14 @@ function present(items: Media[], publication?: Publication) {
 			stream.label = streams.length === 1 ? title : `${title} - ${name}`;
 		}
 
-		stream.preview ??=
-			player?.preview ??
-			(streams.length === 1 ? thumbnail(publication?.poster) : undefined);
+		if (streams.length === 1) {
+			stream.preview = previews([
+				stream.preview,
+				player?.preview,
+				{ posters: publication?.posters ?? [] },
+			]);
+		}
+
 		stream.dimensions ??= player?.dimensions;
 		stream.duration ??= player?.duration;
 	}
@@ -123,7 +139,9 @@ export function collect(candidates: Candidate[], publication?: Publication) {
 				type === "hls" || type === "dash"
 					? undefined
 					: (item.bytes ?? previous?.bytes),
-			preview: thumbnail(item.preview) ?? previous?.preview,
+			preview: item.preview
+				? previews([item.preview, previous?.preview])
+				: previous?.preview,
 		});
 	}
 

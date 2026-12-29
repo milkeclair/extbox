@@ -21,15 +21,22 @@ async function measure(url: string, signal: AbortSignal) {
 
 type Info = Awaited<ReturnType<typeof summary>>;
 
-export function useDetails({
-	url,
-	kind,
-	preview,
-	bytes,
-}: Pick<Media, "url" | "kind" | "preview" | "bytes">) {
+export function useDetails(
+	{
+		url,
+		kind,
+		preview,
+		bytes,
+	}: Pick<Media, "url" | "kind" | "preview" | "bytes">,
+	resources: ReadonlySet<string>,
+) {
 	const node = useRef<HTMLElement>(null);
 	const [extra, setExtra] = useState<Partial<Info> & { bytes?: number }>({});
-	const hasPoster = Boolean(preview);
+	const [errors, setErrors] = useState(new Set<string>());
+
+	const poster = preview?.posters.find((value) => !errors.has(value));
+	const image = kind === "image" ? url : poster || preview?.frame;
+	const hasPoster = Boolean(image && !errors.has(image));
 
 	useEffect(() => {
 		const target = node.current;
@@ -45,7 +52,7 @@ export function useDetails({
 			try {
 				const info =
 					kind === "hls" || kind === "dash"
-						? await summary(url, { signal, hasPoster })
+						? await summary(url, { signal, hasPoster, resources })
 						: { bytes: await measure(url, signal) };
 
 				if (!signal.aborted) {
@@ -69,7 +76,18 @@ export function useDetails({
 			observer.disconnect();
 			controller.abort();
 		};
-	}, [url, kind, hasPoster, bytes]);
+	}, [url, kind, hasPoster, bytes, resources]);
 
-	return { node, extra };
+	function failed(value: string) {
+		setErrors((previous) => new Set(previous).add(value));
+	}
+
+	const src = hasPoster ? image : extra.preview;
+
+	return {
+		node,
+		extra,
+		src: src && !errors.has(src) ? src : undefined,
+		failed,
+	};
 }

@@ -33,16 +33,16 @@ test("ページのスクリプトやメディア断片を除き、動画・音�
 
 test("通信で先に見つけた配信にも動画要素のプレビューを付ける", () => {
 	const url = "https://example.com/movie.m3u8";
-	const preview = "https://example.com/poster.jpg";
+	const preview = { posters: ["https://example.com/poster.jpg"] };
 	const [item] = collect([{ url }, { url, kind: "video", preview }]);
 
 	expect(item.kind).toBe("hls");
-	expect(item.preview).toBe(preview);
+	expect(item.preview).toEqual(preview);
 });
 
 test("認証情報付きのポスターをプレビューに使わない", () => {
 	const url = "https://example.com/movie.mp4";
-	const preview = "https://user@example.com/poster.jpg";
+	const preview = { posters: ["https://user@example.com/poster.jpg"] };
 
 	expect(collect([{ url, preview }])[0].preview).toBeUndefined();
 });
@@ -86,7 +86,7 @@ test("単一の配信にページのタイトルとblobプレイヤーの表示�
 		kind: "video",
 		dimensions: "640 × 360",
 		duration: 90,
-		preview: "https://example.com/frame.jpg",
+		preview: { posters: [], frame: "data:image/jpeg;base64,YQ==" },
 	} as const;
 	const [item] = collect([stream, player], { title: "紹介映像" });
 
@@ -107,7 +107,7 @@ test("無関係な動画のフレームを複数配信に使い回さない", ()
 			{
 				url: "blob:https://example.com/video",
 				kind: "video",
-				preview: "https://example.com/frame.jpg",
+				preview: { posters: [], frame: "data:image/jpeg;base64,YQ==" },
 			},
 		],
 		{ title: "一覧" },
@@ -115,4 +115,23 @@ test("無関係な動画のフレームを複数配信に使い回さない", ()
 
 	expect(items[0].preview).toBeUndefined();
 	expect(items[1].preview).toBeUndefined();
+});
+
+test("動画とページの掲載画像を重複なく残し、リンク切れに備えて映像も保持する", () => {
+	const poster = "https://example.com/poster.jpg";
+	const cover = "https://example.com/cover.jpg";
+	const frame = "data:image/jpeg;base64,YQ==";
+	const [item] = collect(
+		[
+			{ url: "https://example.com/live.m3u8" },
+			{
+				url: "blob:https://example.com/video",
+				kind: "video",
+				preview: { posters: [poster], frame },
+			},
+		],
+		{ title: "番組", posters: [poster, cover] },
+	);
+
+	expect(item.preview).toEqual({ posters: [poster, cover], frame });
 });

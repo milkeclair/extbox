@@ -6,7 +6,7 @@ export interface Candidate {
 	dimensions?: string;
 	duration?: number;
 	bytes?: number;
-	preview?: string;
+	preview?: { posters: readonly string[]; frame?: string };
 	label?: string;
 }
 
@@ -16,8 +16,8 @@ export function scan() {
 	const protectedUrls: string[] = [];
 
 	function thumbnail(video: HTMLVideoElement) {
-		if (video.poster || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
-			return video.poster;
+		if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+			return;
 		}
 
 		const canvas = document.createElement("canvas");
@@ -54,7 +54,7 @@ export function scan() {
 			url: node.currentSrc || node.src,
 			kind,
 			label: node.ariaLabel ?? node.title,
-			preview: video && thumbnail(video),
+			preview: video && { posters: [video.poster], frame: thumbnail(video) },
 			dimensions: video?.videoWidth
 				? `${video.videoWidth} × ${video.videoHeight}`
 				: undefined,

@@ -40,6 +40,7 @@ export function Watch({
 		<List
 			items={collect(visible, result.publication)}
 			tabId={tabId}
+			resources={result.resources}
 			run={run}
 		/>
 	);
