@@ -6,6 +6,7 @@ export interface Media {
 	kind: Kind;
 	label: string;
 	dimensions?: string;
+	preview?: string;
 }
 
 function label(url: URL, type: Kind) {
@@ -22,7 +23,23 @@ function label(url: URL, type: Kind) {
 	}
 }
 
-function dimensions(item: Candidate) {
+function thumbnail(value?: string) {
+	if (!value || !URL.canParse(value)) {
+		return;
+	}
+
+	const url = new URL(value);
+
+	if (url.username || url.password) {
+		return;
+	}
+
+	if (/^https?:|^data:image\//i.test(value)) {
+		return value;
+	}
+}
+
+function dimensions(item: Pick<Candidate, "width" | "height">) {
 	return item.width && item.height
 		? `${item.width} × ${item.height}`
 		: undefined;
@@ -53,12 +70,15 @@ export function collect(candidates: Candidate[]) {
 			continue;
 		}
 
-		if (type && (!results.has(url) || item.width)) {
+		const preview = thumbnail(item.preview);
+
+		if (type && (!results.has(url) || item.width || preview)) {
 			results.set(url, {
 				url,
 				kind: type,
 				label: label(parsed, type),
 				dimensions: dimensions(item),
+				preview,
 			});
 		}
 	}

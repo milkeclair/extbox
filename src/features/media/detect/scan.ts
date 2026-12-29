@@ -5,55 +5,60 @@ export interface Candidate {
 	kind?: Kind;
 	width?: number;
 	height?: number;
+	preview?: string;
 }
 
 // executeScript は関数を単独でページに渡すため、外側の変数に依存させない。
 export function scan() {
-	const found: Candidate[] = [];
+	const found: Candidate[] = performance
+		.getEntriesByType("resource")
+		.map(({ name }) => ({ url: name }));
+	const protectedUrls = new Set<string>();
 
-	const protectedUrls = new Set(
-		Array.from(document.querySelectorAll<HTMLMediaElement>("video,audio"))
-			.filter((node) => node.mediaKeys)
-			.map((node) => node.currentSrc),
-	);
+	function thumbnail(video: HTMLVideoElement) {
+		if (video.poster || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+			return video.poster;
+		}
 
-	for (const asset of performance.getEntriesByType("resource")) {
-		found.push({ url: asset.name });
-	}
+		const canvas = document.createElement("canvas");
+		const edge = 240;
+		const ratio = edge / Math.max(video.videoWidth, video.videoHeight);
+		canvas.width = Math.round(video.videoWidth * ratio);
+		canvas.height = Math.round(video.videoHeight * ratio);
 
-	for (const image of document.images) {
-		found.push({
-			url: image.currentSrc || image.src,
-			kind: "image",
-			width: image.naturalWidth,
-			height: image.naturalHeight,
-		});
-	}
+		try {
+			const context = canvas.getContext("2d");
 
-	function inspect(node: HTMLMediaElement) {
-		if (node.mediaKeys) {
+			if (context) {
+				context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+				return canvas.toDataURL("image/jpeg");
+			}
+		} catch {
+			// 別オリジンの映像はフレームを読み出せない。
 			return;
+		}
+	}
+
+	for (const node of document.querySelectorAll<HTMLMediaElement>(
+		"video,audio",
+	)) {
+		if (node.mediaKeys) {
+			protectedUrls.add(node.currentSrc);
+			continue;
 		}
 
 		const kind = node instanceof HTMLVideoElement ? "video" : "audio";
-		found.push({ url: node.currentSrc || node.src, kind });
+		const preview =
+			node instanceof HTMLVideoElement ? thumbnail(node) : undefined;
+		found.push({ url: node.currentSrc || node.src, kind, preview });
 
 		for (const source of node.querySelectorAll("source")) {
-			found.push({ url: source.src, kind });
+			found.push({ url: source.src, kind, preview });
 		}
 
 		for (const track of node.querySelectorAll("track")) {
 			found.push({ url: track.src, kind: "subtitle" });
-		}
-	}
-
-	document.querySelectorAll<HTMLMediaElement>("video,audio").forEach(inspect);
-
-	for (const node of document.querySelectorAll("*")) {
-		const background = getComputedStyle(node).backgroundImage;
-
-		for (const [, url] of background.matchAll(/url\("([^"]+)"\)/g)) {
-			found.push({ url, kind: "image" });
 		}
 	}
 

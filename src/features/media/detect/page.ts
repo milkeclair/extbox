@@ -1,5 +1,6 @@
 import { activeTab } from "@extension/content/active";
 import { collect } from "./collect";
+import { images } from "./images";
 import { scan } from "./scan";
 
 export async function page() {
@@ -9,18 +10,19 @@ export async function page() {
 		throw Error("Webページを開いてください");
 	}
 
-	const [injection] = await browser.scripting.executeScript({
-		target: { tabId: tab.id },
-		func: scan,
-	});
+	const target = { tabId: tab.id };
+	const [[media], [pictures]] = await Promise.all([
+		browser.scripting.executeScript({ target, func: scan }),
+		browser.scripting.executeScript({ target, func: images }),
+	]);
 
-	if (!injection?.result) {
+	if (!media?.result || !pictures?.result) {
 		throw Error("このページのメディアを取得できません");
 	}
 
 	return {
 		tabId: tab.id,
 		origin: new URL(tab.url).origin,
-		items: collect(injection.result),
+		items: collect([...media.result, ...pictures.result]),
 	};
 }
