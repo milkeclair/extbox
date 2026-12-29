@@ -1,20 +1,10 @@
-import type { Feature } from "@extension/feature/define";
+import { features } from "@generated/features";
 
-const running = new Map<string, undefined | (() => void)>();
+// イベントでバックグラウンドが再起動したとき、設定の読み込みを待つと最初の通信を取り逃がす。
+const listeners = new Map(
+	features.map((feature) => [feature.id, feature.background?.()]),
+);
 
-export function updateBackground(
-	{ id, background }: Pick<Feature, "id" | "background">,
-	isActive: boolean,
-) {
-	if (isActive) {
-		if (background && !running.has(id)) {
-			running.set(id, background());
-		}
-
-		return;
-	}
-
-	const cleanup = running.get(id);
-	cleanup?.();
-	running.delete(id);
+export function updateBackground(id: string, isActive: boolean) {
+	listeners.get(id)?.(isActive);
 }

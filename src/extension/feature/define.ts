@@ -21,7 +21,7 @@ interface FeatureInfo {
 
 interface Access {
 	onDemand?: boolean;
-	page?: boolean;
+	origins?: string[];
 	optional?: browser._manifest.OptionalPermission[];
 	runAt?: browser.extensionTypes.RunAt;
 	matches?: string[];
@@ -32,7 +32,7 @@ export interface Feature<T extends Preferences = Preferences> {
 	id: string;
 	info: FeatureInfo;
 	access?: Access;
-	background?: () => undefined | (() => void);
+	background?: () => (isActive: boolean) => void;
 	settings?: T;
 	commands?: Record<string, Command<T>>;
 	action?: Action<T>;

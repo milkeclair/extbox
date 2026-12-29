@@ -2,8 +2,10 @@ import type { Feature } from "@extension/feature/define";
 import { requiredPermissions } from "./required";
 
 export async function hasPermissions(feature: Pick<Feature, "access">) {
+	const required = requiredPermissions(feature);
+
 	return (
-		!(feature.access?.matches?.length || feature.access?.permissions?.length) ||
-		browser.permissions.contains(requiredPermissions(feature))
+		!(required.origins.length || required.permissions.length) ||
+		browser.permissions.contains(required)
 	);
 }

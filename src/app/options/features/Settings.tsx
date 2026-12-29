@@ -1,5 +1,6 @@
 import { CommandSettings } from "@app/shortcut/Settings";
 import { requestPermissions } from "@extension/permission/request";
+import { requiredPermissions } from "@extension/permission/required";
 import { setLocallyDisabled } from "@extension/settings/device/setDisabled";
 import { features } from "@generated/features";
 import { panels } from "@generated/panels";
@@ -18,16 +19,16 @@ export function FeatureSettings({
 	const {
 		id,
 		info: { name },
-		access: { permissions = [], matches = [] } = {},
 	} = feature;
 	const Panel = panels[id];
+	const { permissions, origins } = requiredPermissions(feature);
 
 	return (
 		<>
 			{!granted && (
 				<SettingRow
 					label="権限が必要です"
-					detail={[...permissions, ...matches].join(", ")}
+					detail={[...permissions, ...origins].join(", ")}
 				>
 					<Button onClick={() => run(requestPermissions(feature))}>許可</Button>
 				</SettingRow>

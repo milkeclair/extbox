@@ -62,7 +62,8 @@ function useSettingsSnapshot(onError: (message: string) => void) {
 		}
 
 		const events = [
-			browser.storage.onChanged,
+			browser.storage.sync.onChanged,
+			browser.storage.local.onChanged,
 			browser.permissions.onAdded,
 			browser.permissions.onRemoved,
 		];

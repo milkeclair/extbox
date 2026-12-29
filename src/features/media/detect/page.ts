@@ -21,13 +21,12 @@ export async function page() {
 	}
 
 	const { found, protectedUrls, pageTitle } = media.result;
-	const candidates = [...pictures.result, ...found].filter(
-		(item) => !protectedUrls.includes(item.url),
-	);
+	const candidates = [...pictures.result, ...found];
 
 	return {
 		tabId: tab.id,
-		origin: new URL(tab.url).origin,
+		url: tab.url.split("#")[0],
+		protectedUrls,
 		items: collect(candidates, pageTitle),
 	};
 }

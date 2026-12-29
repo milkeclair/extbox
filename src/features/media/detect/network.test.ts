@@ -15,16 +15,16 @@ const response = {
 };
 
 test("拡張子がない動画をレスポンスから識別して全体の容量を返す", () => {
-	expect(network(response, origin)).toEqual({
+	expect(network(response)).toEqual({
 		url: response.url,
 		kind: "video",
 		bytes: 8192,
 	});
 });
 
-test("別サイトのページと容量確認のリクエストは検出しない", () => {
-	const documentUrl = `${origin}.example.org/page`;
+test("拡張内部のページと容量確認のリクエストは検出しない", () => {
+	const documentUrl = "moz-extension://example/popup.html";
 
-	expect(network({ ...response, documentUrl }, origin)).toBeUndefined();
-	expect(network({ ...response, method: "HEAD" }, origin)).toBeUndefined();
+	expect(network({ ...response, documentUrl })).toBeUndefined();
+	expect(network({ ...response, method: "HEAD" })).toBeUndefined();
 });

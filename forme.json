@@ -72,7 +72,6 @@
 						"fileBytes",
 						"mediaUrl",
 						"watch",
-						"start",
 						"sessionKey"
 					],
 					"why": "ページの要素と配信URLを同じ基準で分類するため"

@@ -1,3 +1,5 @@
-export function background(): undefined {
-	console.info("{{id}}");
+export function background() {
+	return (isActive: boolean) => {
+		console.info("{{id}}", isActive);
+	};
 }
