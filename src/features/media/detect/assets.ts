@@ -2,16 +2,15 @@ import type { Candidate } from "./scan";
 
 export function assets() {
 	const success = 200;
-	const found: Candidate[] = performance
-		.getEntriesByType("resource")
-		.map((entry) => ({
-			url: entry.name,
-			bytes:
-				entry instanceof PerformanceResourceTiming &&
-				entry.responseStatus === success
-					? entry.decodedBodySize || undefined
-					: undefined,
-		}));
+	const resources = performance.getEntriesByType("resource");
+	const found: Candidate[] = resources.map((entry) => ({
+		url: entry.name,
+		bytes:
+			entry instanceof PerformanceResourceTiming &&
+			entry.responseStatus === success
+				? entry.decodedBodySize || undefined
+				: undefined,
+	}));
 
 	for (const track of document.querySelectorAll("track")) {
 		if (
@@ -41,11 +40,17 @@ export function assets() {
 		}
 	}
 
-	const image = document.querySelector<HTMLMetaElement>(
+	const images = document.querySelectorAll<HTMLMetaElement>(
 		'meta[property="og:image"],meta[name="twitter:image"]',
 	);
-	const poster =
-		navigator.mediaSession?.metadata?.artwork[0]?.src || image?.content;
+	const posters = [
+		navigator.mediaSession?.metadata?.artwork[0]?.src,
+		...Array.from(images, (image) => image.content),
+	].flatMap((value) =>
+		value && URL.canParse(value, document.baseURI)
+			? [new URL(value, document.baseURI).href]
+			: [],
+	);
 
-	return { found, poster };
+	return { found, posters, resources: resources.map((entry) => entry.name) };
 }
