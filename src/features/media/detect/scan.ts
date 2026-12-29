@@ -3,17 +3,17 @@ import type { Kind } from "./kind";
 export interface Candidate {
 	url: string;
 	kind?: Kind;
-	width?: number;
-	height?: number;
+	dimensions?: string;
+	duration?: number;
+	bytes?: number;
 	preview?: string;
+	label?: string;
 }
 
 // executeScript は関数を単独でページに渡すため、外側の変数に依存させない。
 export function scan() {
-	const found: Candidate[] = performance
-		.getEntriesByType("resource")
-		.map(({ name }) => ({ url: name }));
-	const protectedUrls = new Set<string>();
+	const found: Candidate[] = [];
+	const protectedUrls: string[] = [];
 
 	function thumbnail(video: HTMLVideoElement) {
 		if (video.poster || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
@@ -44,23 +44,27 @@ export function scan() {
 		"video,audio",
 	)) {
 		if (node.mediaKeys) {
-			protectedUrls.add(node.currentSrc);
+			protectedUrls.push(node.currentSrc);
 			continue;
 		}
 
-		const kind = node instanceof HTMLVideoElement ? "video" : "audio";
-		const preview =
-			node instanceof HTMLVideoElement ? thumbnail(node) : undefined;
-		found.push({ url: node.currentSrc || node.src, kind, preview });
+		const video = node instanceof HTMLVideoElement ? node : undefined;
+		const kind = video ? "video" : "audio";
+		found.push({
+			url: node.currentSrc || node.src,
+			kind,
+			label: node.ariaLabel ?? node.title,
+			preview: video && thumbnail(video),
+			dimensions: video?.videoWidth
+				? `${video.videoWidth} × ${video.videoHeight}`
+				: undefined,
+			duration: node.duration,
+		});
 
 		for (const source of node.querySelectorAll("source")) {
-			found.push({ url: source.src, kind, preview });
-		}
-
-		for (const track of node.querySelectorAll("track")) {
-			found.push({ url: track.src, kind: "subtitle" });
+			found.push({ url: source.src, kind });
 		}
 	}
 
-	return found.filter((item) => !protectedUrls.has(item.url));
+	return { found, protectedUrls, pageTitle: document.title };
 }

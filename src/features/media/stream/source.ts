@@ -14,10 +14,5 @@ export async function sourceUrl() {
 		throw Error("ポップアップから配信を選び直してください");
 	}
 
-	const tabId =
-		"tabId" in entry && typeof entry.tabId === "number"
-			? entry.tabId
-			: undefined;
-
-	return { url: mediaUrl(entry.url).href, tabId };
+	return mediaUrl(entry.url).href;
 }

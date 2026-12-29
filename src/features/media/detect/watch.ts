@@ -1,62 +1,164 @@
-import { sitePattern } from "@extension/site/pattern";
-import { collect, type Media } from "./collect";
-import { kind } from "./kind";
+import { collect } from "./collect";
+import { network } from "./network";
+import { permissions } from "./permissions";
+import { type Session, sessionKey } from "./session";
 
-interface Watch {
-	tabId: number;
-	origin: string;
-	signal: AbortSignal;
-	update: (items: Media[]) => void;
-}
+const prefix = sessionKey("");
 
-export async function watch({ tabId, origin, signal, update }: Watch) {
-	const access: browser.permissions.Permissions = {
-		origins: [sitePattern(new URL(origin))],
-		permissions: ["webRequest"],
-	};
-	const granted = await browser.permissions
-		.request(access)
-		.catch(() => browser.permissions.contains(access));
-
-	if (!granted) {
-		throw Error("対象サイトへのアクセスが必要です");
-	}
-
-	signal.throwIfAborted();
-	const found = new Map<string, Media>();
-	const success = 200;
-	const partial = 206;
+function listen(session: Session) {
+	const { tabId, origin } = session;
+	const key = sessionKey(tabId);
+	const found = new Map(session.items?.map((item) => [item.url, item]));
+	const limit = 300;
 
 	function received(response: browser.webRequest._OnHeadersReceivedDetails) {
-		if (
-			!response.documentUrl?.startsWith(`${origin}/`) ||
-			![success, partial].includes(response.statusCode)
-		) {
+		const candidate = network(response, origin);
+
+		if (!candidate) {
 			return;
 		}
 
-		const mime = response.responseHeaders?.find(
-			(header) => header.name.toLowerCase() === "content-type",
-		)?.value;
-		const type = kind(response.url, mime);
+		const [item] = collect([candidate]);
 
-		if (!type || found.has(response.url)) {
+		if (!item || found.has(item.url)) {
 			return;
 		}
 
-		const [item] = collect([{ url: response.url, kind: type }]);
+		found.set(item.url, item);
+		const items = [...found.values()].slice(-limit);
 
-		if (item) {
-			found.set(item.url, item);
-			update([...found.values()]);
+		if (found.size > limit) {
+			found.delete(found.keys().next().value ?? "");
 		}
+
+		void browser.storage.session.set({ [key]: { ...session, items } });
 	}
 
 	const event = browser.webRequest.onHeadersReceived;
-	event.addListener(received, { tabId, urls: ["https://*/*", "http://*/*"] }, [
+	event.addListener(received, { tabId, urls: ["http://*/*", "https://*/*"] }, [
 		"responseHeaders",
 	]);
-	signal.addEventListener("abort", () => event.removeListener(received), {
-		once: true,
-	});
+
+	return () => event.removeListener(received);
+}
+
+async function authorized(key: string) {
+	const session: Session | undefined = (await browser.storage.session.get(key))[
+		key
+	];
+
+	if (!session) {
+		return;
+	}
+
+	const pendingMs = 60000;
+	const expired = !session.items && Date.now() - session.created > pendingMs;
+	const granted = await browser.permissions.contains(
+		permissions(session.origin),
+	);
+
+	if (!expired && granted) {
+		return session;
+	}
+
+	if (session.items || expired) {
+		await browser.storage.session.remove(key);
+	}
+}
+
+function subscriptions() {
+	const active = new Map<string, { origin: string; close: () => void }>();
+
+	function stop(key: string) {
+		active.get(key)?.close();
+		active.delete(key);
+	}
+
+	async function sync(key: string) {
+		const session = await authorized(key);
+
+		if (!session) {
+			stop(key);
+
+			return;
+		}
+
+		if (!active.has(key)) {
+			active.set(key, { origin: session.origin, close: listen(session) });
+		}
+
+		if (!session.items) {
+			await browser.storage.session.set({ [key]: { ...session, items: [] } });
+		}
+	}
+
+	function removed(tabId: number) {
+		const key = sessionKey(tabId);
+		stop(key);
+		void browser.storage.session.remove(key);
+	}
+
+	function navigated(tabId: number, change: browser.tabs._OnUpdatedChangeInfo) {
+		const target = active.get(sessionKey(tabId));
+
+		if (target && change.status === "complete") {
+			void browser.tabs.get(tabId).then(
+				(tab) => {
+					if (!tab.url?.startsWith(`${target.origin}/`)) {
+						removed(tabId);
+					}
+				},
+				() => removed(tabId),
+			);
+		}
+	}
+
+	return { sync, stop, active, removed, navigated };
+}
+
+export function watch() {
+	const { sync, stop, active, removed, navigated } = subscriptions();
+
+	function changed(changes: Record<string, browser.storage.StorageChange>) {
+		for (const [key, change] of Object.entries(changes)) {
+			if (!key.startsWith(prefix)) {
+				continue;
+			}
+
+			if (!change.newValue) {
+				stop(key);
+			} else if (!change.newValue.items) {
+				stop(key);
+				void sync(key);
+			}
+		}
+	}
+
+	async function restore() {
+		const keys = await browser.storage.session.getKeys();
+
+		for (const key of keys.filter((key) => key.startsWith(prefix))) {
+			await sync(key);
+		}
+	}
+
+	browser.tabs.onUpdated.addListener(navigated);
+	browser.storage.session.onChanged.addListener(changed);
+	browser.tabs.onRemoved.addListener(removed);
+	browser.permissions.onAdded.addListener(restore);
+	browser.permissions.onRemoved.addListener(restore);
+	void restore();
+
+	return () => {
+		browser.tabs.onUpdated.removeListener(navigated);
+		browser.storage.session.onChanged.removeListener(changed);
+		browser.tabs.onRemoved.removeListener(removed);
+		browser.permissions.onAdded.removeListener(restore);
+		browser.permissions.onRemoved.removeListener(restore);
+
+		for (const key of active.keys()) {
+			stop(key);
+			void browser.storage.session.remove(key);
+		}
+	};
 }

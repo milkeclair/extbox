@@ -1,63 +1,49 @@
+import type { PanelProps } from "@extension/feature/panel";
 import { Button } from "@ui/components/actions/Button";
-import { useEffect, useRef, useState } from "react";
-import type { Media } from "./detect/collect";
-import { watch } from "./detect/watch";
+import { useEffect, useState } from "react";
+import { collect } from "./detect/collect";
+import type { page } from "./detect/page";
+import { type Session, sessionKey } from "./detect/session";
+import { start } from "./detect/start";
 import { List } from "./List";
 
-export function Watch({ tabId, origin }: { tabId: number; origin: string }) {
-	const current = useRef<AbortController | null>(null);
-	const [running, setRunning] = useState(false);
-	const [items, setItems] = useState<Media[]>([]);
-	const [message, setMessage] = useState("");
-
-	function stop() {
-		current.current?.abort();
-		setRunning(false);
-	}
+export function Watch({
+	result,
+	run,
+}: {
+	result: Awaited<ReturnType<typeof page>>;
+	run: PanelProps["run"];
+}) {
+	const { tabId, origin, items } = result;
+	const [session, setSession] = useState<Session>();
+	const key = sessionKey(tabId);
+	const current = session?.origin === origin ? session.items : undefined;
 
 	useEffect(() => {
-		function removed(id: number) {
-			if (id === tabId) {
-				stop();
+		const storage = browser.storage.session;
+		function changed(changes: Record<string, browser.storage.StorageChange>) {
+			if (key in changes) {
+				setSession(changes[key].newValue);
 			}
 		}
-		browser.tabs.onRemoved.addListener(removed);
+		storage.onChanged.addListener(changed);
+		void storage.get(key).then((values) => setSession(values[key]));
 
-		return () => {
-			current.current?.abort();
-			browser.tabs.onRemoved.removeListener(removed);
-		};
-	}, [tabId]);
+		return () => storage.onChanged.removeListener(changed);
+	}, [key]);
 
-	function start() {
-		const controller = new AbortController();
-		current.current = controller;
-		setRunning(true);
-		setMessage("");
-		watch({ tabId, origin, signal: controller.signal, update: setItems }).catch(
-			() => {
-				stop();
-				setMessage("対象サイトへのアクセスを確認してください");
-			},
-		);
+	function toggle() {
+		run(current ? browser.storage.session.remove(key) : start(tabId, origin));
 	}
 
 	return (
 		<>
-			<Button onClick={running ? stop : start}>
-				{running ? "検出を停止" : "通信から検出を開始"}
-			</Button>
-			{running && <p>元のタブでメディアを再生してください。</p>}
-			{items.length > 0 && (
-				<List
-					items={items}
-					tabId={tabId}
-					run={(task) =>
-						void task.catch(() => setMessage("保存できませんでした"))
-					}
-				/>
-			)}
-			{message && <p role="status">{message}</p>}
+			<List
+				items={current ? collect([...current, ...items]) : items}
+				tabId={tabId}
+				run={run}
+			/>
+			<Button onClick={toggle}>{current ? "検出を停止" : "通信の検出"}</Button>
 		</>
 	);
 }
