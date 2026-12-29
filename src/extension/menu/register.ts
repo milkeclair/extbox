@@ -10,7 +10,10 @@ export function registerMenu(
 	browser.menus.create({
 		id: feature.id,
 		title: feature.action.title,
-		contexts: ["page", "link"],
+		contexts:
+			feature.action.menu === "media"
+				? ["image", "audio", "video"]
+				: ["page", "link"],
 		documentUrlPatterns: feature.access?.matches ?? [
 			"http://*/*",
 			"https://*/*",

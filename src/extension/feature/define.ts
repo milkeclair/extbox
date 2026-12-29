@@ -7,7 +7,7 @@ interface Command<T> {
 }
 
 interface Action<T> extends Command<T> {
-	menu?: boolean;
+	menu?: boolean | "media";
 	popup?: boolean;
 	command?: boolean;
 }
@@ -19,15 +19,19 @@ interface FeatureInfo {
 	keywords?: string[];
 }
 
+interface Access {
+	onDemand?: boolean;
+	page?: boolean;
+	optional?: browser._manifest.OptionalPermission[];
+	runAt?: browser.extensionTypes.RunAt;
+	matches?: string[];
+	permissions?: browser._manifest.OptionalPermission[];
+}
+
 export interface Feature<T extends Preferences = Preferences> {
 	id: string;
 	info: FeatureInfo;
-	access?: {
-		onDemand?: boolean;
-		runAt?: browser.extensionTypes.RunAt;
-		matches?: string[];
-		permissions?: browser._manifest.OptionalPermission[];
-	};
+	access?: Access;
 	background?: () => undefined | (() => void);
 	settings?: T;
 	commands?: Record<string, Command<T>>;

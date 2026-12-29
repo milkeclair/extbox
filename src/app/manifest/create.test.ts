@@ -58,3 +58,21 @@ test("プライベートウィンドウを除外し、プリセットの共有�
 	expect(platforms?.gecko?.strict_min_version).toBe("140.0");
 	expect(platforms?.gecko_android?.strict_min_version).toBe("142.0");
 });
+
+test("ページ単位の操作では、追加権限を有効化に必須の権限と分けて宣言する", () => {
+	const manifest = createManifest([
+		{
+			...feature,
+			access: {
+				page: true,
+				permissions: ["downloads"],
+				optional: ["webRequest"],
+			},
+		},
+	]);
+
+	expect(manifest.permissions).toContain("scripting");
+	expect(manifest.optional_permissions).toEqual(["downloads", "webRequest"]);
+	expect(manifest.optional_host_permissions).toContain("https://*/*");
+	expect(manifest.web_accessible_resources).toEqual([]);
+});
