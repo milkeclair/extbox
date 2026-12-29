@@ -1,7 +1,7 @@
 import { mediaUrl } from "../detect/url";
 import { checkPlaylist } from "./check";
 
-export interface Variant {
+interface Variant {
 	title: string;
 	files: Map<string, string>;
 }
@@ -44,7 +44,22 @@ export function playlist(source: string, text: string): Variant[] {
 		return [{ title: title(line), files: new Map([[source, single]]) }];
 	});
 
-	return variants.length
-		? variants
-		: [{ title: "オリジナル", files: new Map() }];
+	if (variants.length) {
+		return variants;
+	}
+
+	if (!text.includes("#EXTINF:")) {
+		throw new DOMException(
+			"再生リストに保存できる映像や音声がありません",
+			"MediaError",
+		);
+	}
+
+	const files = new Map<string, string>();
+
+	if (text.includes("#EXT-X-ENDLIST")) {
+		files.set(source, text);
+	}
+
+	return [{ title: "オリジナル", files }];
 }

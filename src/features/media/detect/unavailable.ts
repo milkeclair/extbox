@@ -16,7 +16,9 @@ export async function unavailable(urls: string[]) {
 		}
 	}
 
-	const results = await Promise.all(urls.map(readable));
+	const results = await Promise.all(
+		urls.map(async (url) => ((await readable(url)) ? [] : [url])),
+	);
 
-	return urls.filter((_, index) => !results[index]);
+	return results.flat();
 }

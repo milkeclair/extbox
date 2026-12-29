@@ -24,7 +24,10 @@ export function tracks(text: string) {
 		root.getAttribute("type") === "dynamic" ||
 		doc.getElementsByTagNameNS("*", "ContentProtection").length
 	) {
-		throw Error("保護された配信または未対応のDASH形式です");
+		throw new DOMException(
+			"保護された配信または未対応のDASH形式です",
+			"MediaError",
+		);
 	}
 
 	const period = periods[0];

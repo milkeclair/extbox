@@ -3,11 +3,13 @@ import { sitePattern } from "@extension/site/pattern";
 type Filter = browser.webRequest.StreamFilter;
 interface Handler {
 	run: (stream: Filter) => Promise<void>;
-	fail: () => void;
+	fail: (error: unknown) => void;
 }
 
 const success = 200;
 const name = "X-Extbox-Download";
+const filterError =
+	"ダウンロードを開始できません。配信保存の権限を確認してください";
 
 function received(
 	response: browser.webRequest._OnHeadersReceivedDetails,
@@ -18,7 +20,12 @@ function received(
 	}
 
 	if (response.statusCode !== success) {
-		handler.fail();
+		handler.fail(
+			new DOMException(
+				`配信元への接続に失敗しました（HTTP ${response.statusCode}）`,
+				"MediaError",
+			),
+		);
 
 		return { cancel: true };
 	}
@@ -41,7 +48,10 @@ function requests(url: string): browser.webRequest.RequestFilter {
 
 function attach(id: string, handler: Handler) {
 	const stream = browser.webRequest.filterResponseData(id);
-	stream.onerror = handler.fail;
+	stream.onerror = () =>
+		handler.fail(
+			new DOMException("ダウンロードへの書き込みに失敗しました", "MediaError"),
+		);
 	// 元の再生リストは保存先に混ぜない。
 	stream.ondata = () => {};
 	stream.onstop = () => {
@@ -75,7 +85,7 @@ export function pipe(url: string, handler: Handler) {
 			active.id = request.requestId;
 			attach(active.id, handler);
 		} catch {
-			handler.fail();
+			handler.fail(new DOMException(filterError, "MediaError"));
 
 			return { cancel: true };
 		}

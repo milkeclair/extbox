@@ -11,11 +11,14 @@ export function checkPlaylist(text: string) {
 			(method !== "NONE" && method !== "AES-128") ||
 			(format && format !== "identity")
 		) {
-			throw Error("保護された配信には対応していません");
+			throw new DOMException(
+				"保護された配信には対応していません",
+				"MediaError",
+			);
 		}
 	}
 
 	if (/^#EXT-X-GAP\s*$/m.test(text)) {
-		throw Error("配信に欠落があります");
+		throw new DOMException("配信に欠落があります", "MediaError");
 	}
 }
