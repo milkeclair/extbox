@@ -2,7 +2,7 @@ import { mediaUrl } from "../detect/url";
 import { checkPlaylist } from "./check";
 import { dashSummary } from "./dash/summary";
 import { frame } from "./frame";
-import { readPreview } from "./read";
+import { type PreviewRequest, readPreview } from "./read";
 
 const bitsPerByte = 8;
 const timeoutMs = 9000;
@@ -19,10 +19,7 @@ function elapsed(text: string) {
 	return Number.isFinite(seconds) && seconds > 0 ? seconds : undefined;
 }
 
-async function describe(
-	text: string,
-	request: { base: string; signal: AbortSignal },
-) {
+async function describe(text: string, request: PreviewRequest) {
 	if (!text.trimStart().startsWith("#EXTM3U")) {
 		return dashSummary(request.base, text);
 	}
@@ -50,7 +47,7 @@ async function describe(
 
 	const url = mediaUrl(choice[2], request.base).href;
 	const playlist = await readPreview(url, request)
-		.then((file) => file.text())
+		.then((file) => file.blob.text())
 		.catch(() => undefined);
 
 	if (playlist) {
@@ -66,10 +63,7 @@ async function describe(
 	};
 }
 
-async function sample(
-	text: string | undefined,
-	request: { base: string; signal: AbortSignal },
-) {
+async function sample(text: string | undefined, request: PreviewRequest) {
 	if (!text || /#EXT-X-(KEY|BYTERANGE):/.test(text)) {
 		return;
 	}
@@ -81,24 +75,36 @@ async function sample(
 	}
 
 	const init = text.match(/#EXT-X-MAP:URI="([^"]+)"/)?.[1];
-	const chunk = await readPreview(part[2], request);
+	const { blob: chunk, total } = await readPreview(part[2], {
+		...request,
+		isSample: true,
+	});
 	const file = init
-		? new Blob([await readPreview(init, request), chunk])
+		? new Blob([(await readPreview(init, request)).blob, chunk])
 		: chunk;
 	const still = await frame(file).catch(() => undefined);
 
-	return { ...still, rate: (chunk.size * bitsPerByte) / Number(part[1]) };
+	return { ...still, rate: total && (total * bitsPerByte) / Number(part[1]) };
 }
 
 export async function summary(
 	url: string,
-	{ signal, hasPoster }: { signal: AbortSignal; hasPoster: boolean },
+	{
+		signal,
+		hasPoster,
+		resources,
+	}: {
+		signal: AbortSignal;
+		hasPoster: boolean;
+		resources?: ReadonlySet<string>;
+	},
 ) {
 	const request = {
 		base: url,
+		resources,
 		signal: AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]),
 	};
-	const text = await (await readPreview(url, request)).text();
+	const text = await (await readPreview(url, request)).blob.text();
 	const info = await describe(text, request);
 	const { duration } = info;
 
