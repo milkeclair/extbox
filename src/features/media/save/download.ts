@@ -1,0 +1,51 @@
+import { activeTab } from "@extension/content/active";
+import { kind } from "../detect/kind";
+
+async function saveBlob(url: string) {
+	const response = await fetch(url);
+	const blob = await response.blob();
+
+	if (!/^(image|audio|video)\//.test(blob.type)) {
+		return false;
+	}
+
+	const link = document.createElement("a");
+	link.href = URL.createObjectURL(blob);
+	link.download = "media";
+	link.click();
+
+	const lifetimeMs = 60000;
+	setTimeout(() => URL.revokeObjectURL(link.href), lifetimeMs);
+
+	return true;
+}
+
+export async function download(url: string, source?: number) {
+	if (/^(?:blob:|data:)/.test(url)) {
+		const tabId = source ?? (await activeTab())?.id;
+
+		if (tabId === undefined) {
+			throw Error("元のタブを開いてください");
+		}
+
+		const [result] = await browser.scripting.executeScript({
+			target: { tabId },
+			func: saveBlob,
+			args: [url],
+		});
+
+		if (!result?.result) {
+			throw Error("配信元のファイルを選択してください");
+		}
+
+		return;
+	}
+
+	const type = kind(url);
+
+	if (!/^https?:\/\//.test(url) || type === "hls" || type === "dash") {
+		throw Error("単体のメディアファイルを選択してください");
+	}
+
+	await browser.downloads.download({ url, conflictAction: "uniquify" });
+}
