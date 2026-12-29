@@ -2,11 +2,13 @@ import type { Feature } from "@extension/feature/define";
 import { allowedSites } from "@extension/site/sites";
 import { features } from "@generated/features";
 
-async function scriptSites({ id, access }: Pick<Feature, "id" | "access">) {
+type Sites = Pick<NonNullable<Feature["access"]>, "matches" | "onDemand">;
+
+async function scriptSites({ id, access }: { id: string; access?: Sites }) {
 	return access?.onDemand ? allowedSites(id) : access?.matches;
 }
 
-function needsScript(access: Feature["access"]) {
+function needsScript(access: Sites | undefined) {
 	return access?.onDemand || access?.matches?.length;
 }
 

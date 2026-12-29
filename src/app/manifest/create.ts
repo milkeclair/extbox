@@ -49,7 +49,10 @@ export function createManifest(
 		],
 		optional_permissions: [
 			...new Set(
-				features.flatMap((feature) => feature.access?.permissions ?? []),
+				features.flatMap(({ access }) => [
+					...(access?.permissions ?? []),
+					...(access?.optional ?? []),
+				]),
 			),
 		],
 		optional_host_permissions: origins,
@@ -61,7 +64,7 @@ function hostPermissions(features: Feature[]) {
 	return [
 		...new Set(
 			features.flatMap(({ access }) =>
-				access?.onDemand
+				access?.onDemand || access?.page
 					? ["https://*/*", "http://*/*"]
 					: (access?.matches ?? []),
 			),
