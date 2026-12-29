@@ -31,3 +31,19 @@ test("ページのスクリプトやメディア断片を除き、動画・音�
 	]);
 	expect(collect([{ url: "javascript:void(0)", kind: "audio" }])).toEqual([]);
 });
+
+test("通信で先に見つけた配信にも動画要素のプレビューを付ける", () => {
+	const url = "https://example.com/movie.m3u8";
+	const preview = "https://example.com/poster.jpg";
+	const [item] = collect([{ url }, { url, kind: "video", preview }]);
+
+	expect(item.kind).toBe("hls");
+	expect(item.preview).toBe(preview);
+});
+
+test("認証情報付きのポスターをプレビューに使わない", () => {
+	const url = "https://example.com/movie.mp4";
+	const preview = "https://user@example.com/poster.jpg";
+
+	expect(collect([{ url, preview }])[0].preview).toBeUndefined();
+});
