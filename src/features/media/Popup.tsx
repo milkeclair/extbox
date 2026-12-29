@@ -4,6 +4,7 @@ import { useState } from "react";
 import { page } from "./detect/page";
 import { List } from "./List";
 import styles from "./Popup.module.css";
+import { openStream } from "./save/open";
 
 export default function Popup({ run }: Pick<PanelProps, "run">) {
 	const [result, setResult] = useState<Awaited<ReturnType<typeof page>>>();
@@ -26,7 +27,14 @@ export default function Popup({ run }: Pick<PanelProps, "run">) {
 			<Button disabled={busy} onClick={() => run(load())}>
 				{busy ? "検索中…" : title}
 			</Button>
-			{result && <List {...result} run={run} />}
+			{result && (
+				<>
+					<List {...result} run={run} />
+					<Button onClick={() => run(openStream(result.origin, result.tabId))}>
+						通信から探す
+					</Button>
+				</>
+			)}
 		</div>
 	);
 }

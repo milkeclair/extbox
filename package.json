@@ -12,6 +12,7 @@
 		"check": "bun scripts/build/registry.ts && forme check && bun test"
 	},
 	"dependencies": {
+		"mediabunny": "1.66.8",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1"
 	},

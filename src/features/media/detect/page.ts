@@ -20,8 +20,7 @@ export async function page() {
 
 	return {
 		tabId: tab.id,
-		items: collect(injection.result).filter(
-			(item) => item.kind !== "hls" && item.kind !== "dash",
-		),
+		origin: new URL(tab.url).origin,
+		items: collect(injection.result),
 	};
 }
