@@ -1,7 +1,7 @@
-export async function openStream(url: string) {
+export async function openStream(url: string, filename?: string) {
 	const id = crypto.randomUUID();
 	const key = `media:${id}`;
-	await browser.storage.session.set({ [key]: { url } });
+	await browser.storage.session.set({ [key]: { url, filename } });
 
 	try {
 		await browser.tabs.create({

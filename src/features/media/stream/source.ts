@@ -14,5 +14,11 @@ export async function sourceUrl() {
 		throw Error("ポップアップから配信を選び直してください");
 	}
 
-	return mediaUrl(entry.url).href;
+	const url = mediaUrl(entry.url);
+	const filename =
+		"filename" in entry && typeof entry.filename === "string"
+			? entry.filename
+			: "media.mp4";
+
+	return { url: url.href, filename };
 }
