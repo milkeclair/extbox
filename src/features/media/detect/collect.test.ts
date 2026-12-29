@@ -72,23 +72,25 @@ test("名前のない動画にはページ名を使い、配信リストの容�
 			{ url: "blob:https://example.com/id", kind: "video" },
 			{ url: "https://example.com/stream.m3u8", bytes: 150 },
 		],
-		{ title: "イベント" },
+		"イベント",
 	);
 
 	expect(video.label).toBe("イベント");
 	expect(stream.bytes).toBeUndefined();
+	expect(stream.preview).toBeUndefined();
 });
 
-test("単一の配信にページのタイトルとblobプレイヤーの表示情報を使う", () => {
+test("単一の配信にページ名と動画のポスター、再生フレームを引き継ぐ", () => {
 	const stream = { url: "https://example.com/index.m3u8" };
+	const poster = "https://example.com/poster.jpg";
 	const player = {
 		url: "blob:https://example.com/video",
 		kind: "video",
 		dimensions: "640 × 360",
 		duration: 90,
-		preview: { posters: [], frame: "data:image/jpeg;base64,YQ==" },
+		preview: { posters: [poster], frame: "data:image/jpeg;base64,YQ==" },
 	} as const;
-	const [item] = collect([stream, player], { title: "紹介映像" });
+	const [item] = collect([stream, player], "紹介映像");
 
 	expect(item).toMatchObject({
 		url: stream.url,
@@ -110,28 +112,9 @@ test("無関係な動画のフレームを複数配信に使い回さない", ()
 				preview: { posters: [], frame: "data:image/jpeg;base64,YQ==" },
 			},
 		],
-		{ title: "一覧" },
+		"一覧",
 	);
 
 	expect(items[0].preview).toBeUndefined();
 	expect(items[1].preview).toBeUndefined();
-});
-
-test("動画とページの掲載画像を重複なく残し、リンク切れに備えて映像も保持する", () => {
-	const poster = "https://example.com/poster.jpg";
-	const cover = "https://example.com/cover.jpg";
-	const frame = "data:image/jpeg;base64,YQ==";
-	const [item] = collect(
-		[
-			{ url: "https://example.com/live.m3u8" },
-			{
-				url: "blob:https://example.com/video",
-				kind: "video",
-				preview: { posters: [poster], frame },
-			},
-		],
-		{ title: "番組", posters: [poster, cover] },
-	);
-
-	expect(item.preview).toEqual({ posters: [poster, cover], frame });
 });
