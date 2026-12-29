@@ -1,23 +1,22 @@
 import { type Kind, kind } from "./kind";
 import type { Candidate } from "./scan";
 
-export interface Media {
-	url: string;
+export interface Media extends Candidate {
 	kind: Kind;
 	label: string;
-	dimensions?: string;
-	preview?: string;
 }
 
-function label(url: URL, type: Kind) {
+function label(url: URL, fallback: string) {
 	if (url.protocol === "blob:" || url.protocol === "data:") {
-		return type;
+		return fallback;
 	}
 
 	const name = url.pathname.split("/").at(-1);
 
 	try {
-		return name ? decodeURIComponent(name) : url.hostname;
+		return !name || /^(video|audio|image|blob)$/i.test(name)
+			? fallback
+			: decodeURIComponent(name);
 	} catch {
 		return name || url.hostname;
 	}
@@ -39,48 +38,62 @@ function thumbnail(value?: string) {
 	}
 }
 
-function dimensions(item: Pick<Candidate, "width" | "height">) {
-	return item.width && item.height
-		? `${item.width} × ${item.height}`
-		: undefined;
+function parse(item: Pick<Candidate, "url" | "kind">) {
+	if (
+		!/^(?:blob:)?https?:\/\/|^data:(?:image|audio|video)\//i.test(item.url) ||
+		!URL.canParse(item.url)
+	) {
+		return;
+	}
+
+	const parsed = new URL(item.url);
+
+	if (parsed.username || parsed.password) {
+		return;
+	}
+
+	parsed.hash = "";
+	const url = parsed.href;
+	const type = kind(url) ?? item.kind;
+
+	if (!item.kind && parsed.pathname === "/favicon.ico") {
+		return;
+	}
+
+	if (!type) {
+		return;
+	}
+
+	return { parsed, url, type };
 }
 
-export function collect(candidates: Candidate[]) {
+export function collect(candidates: Candidate[], pageTitle = "") {
 	const results = new Map<string, Media>();
 
 	for (const item of candidates) {
-		if (
-			!/^(?:blob:)?https?:\/\/|^data:(?:image|audio|video)\//i.test(item.url) ||
-			!URL.canParse(item.url)
-		) {
+		const match = parse(item);
+
+		if (!match) {
 			continue;
 		}
 
-		const parsed = new URL(item.url);
-
-		if (parsed.username || parsed.password) {
-			continue;
-		}
-
-		parsed.hash = "";
-		const url = parsed.href;
-		const type = kind(url) ?? item.kind;
-
-		if (!item.kind && parsed.pathname === "/favicon.ico") {
-			continue;
-		}
-
-		const preview = thumbnail(item.preview);
-
-		if (type && (!results.has(url) || item.width || preview)) {
-			results.set(url, {
-				url,
-				kind: type,
-				label: label(parsed, type),
-				dimensions: dimensions(item),
-				preview,
-			});
-		}
+		const { url, parsed, type } = match;
+		const previous = results.get(url);
+		const fallback = pageTitle.trim() || parsed.hostname || "メディア";
+		results.set(url, {
+			url,
+			kind: type,
+			label: item.label?.trim() || previous?.label || label(parsed, fallback),
+			dimensions: item.dimensions ?? previous?.dimensions,
+			duration: Number.isFinite(item.duration)
+				? item.duration
+				: previous?.duration,
+			bytes:
+				type === "hls" || type === "dash"
+					? undefined
+					: (item.bytes ?? previous?.bytes),
+			preview: thumbnail(item.preview) ?? previous?.preview,
+		});
 	}
 
 	return [...results.values()];

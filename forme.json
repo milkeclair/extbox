@@ -65,7 +65,7 @@
 					"why": "静的なDASHの時間軸を音声と映像の再生リストに変換するため"
 				},
 				"src/features/media/detect": {
-					"api": ["kind", "page", "collect", "mediaUrl", "watch"],
+					"api": ["kind", "page", "collect", "fileBytes", "mediaUrl", "watch"],
 					"why": "ページの要素と配信URLを同じ基準で分類するため"
 				},
 				"src/features/layout-editor": {
