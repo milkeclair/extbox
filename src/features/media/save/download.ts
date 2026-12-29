@@ -1,5 +1,6 @@
 import { activeTab } from "@extension/content/active";
 import { kind } from "../detect/kind";
+import { openStream } from "./open";
 
 async function saveBlob(url: string) {
 	const response = await fetch(url);
@@ -43,7 +44,11 @@ export async function download(url: string, source?: number) {
 
 	const type = kind(url);
 
-	if (!/^https?:\/\//.test(url) || type === "hls" || type === "dash") {
+	if (type === "hls" || type === "dash") {
+		return openStream(url);
+	}
+
+	if (!/^https?:\/\//.test(url)) {
 		throw Error("単体のメディアファイルを選択してください");
 	}
 

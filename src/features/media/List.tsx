@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { Media } from "./detect/collect";
 import styles from "./Popup.module.css";
 import { download } from "./save/download";
+import { openStream } from "./save/open";
 
 const labels = {
 	image: "画像",
@@ -39,7 +40,14 @@ export function List({
 }) {
 	const [filter, setFilter] = useState("");
 	const [selected, setSelected] = useState(new Set<string>());
-	const files = items.filter((item) => !filter || item.kind === filter);
+	const visible = items.filter((item) => !filter || item.kind === filter);
+	const files = visible.filter(
+		(item) => item.kind !== "hls" && item.kind !== "dash",
+	);
+	const streams = visible.filter(
+		(item) => item.kind === "hls" || item.kind === "dash",
+	);
+
 	const chosen = files.filter((item) => selected.has(item.url));
 
 	async function save() {
@@ -69,6 +77,17 @@ export function List({
 				))}
 			</SelectInput>
 			<div className={styles.list}>
+				{streams.map((item) => (
+					<div key={item.url} className={styles.item}>
+						<span title={item.label}>
+							{item.label}
+							<small>{labels[item.kind]}</small>
+						</span>
+						<Button onClick={() => run(openStream(item.url))}>
+							配信を開く
+						</Button>
+					</div>
+				))}
 				{files.map((item) => (
 					<div key={item.url} className={styles.item}>
 						<Checkbox
@@ -86,22 +105,24 @@ export function List({
 					</div>
 				))}
 			</div>
-			<div className={styles.tools}>
-				<Button
-					onClick={() =>
-						setSelected(
-							chosen.length === files.length
-								? new Set()
-								: new Set(files.map((file) => file.url)),
-						)
-					}
-				>
-					{chosen.length === files.length ? "選択解除" : "すべて選択"}
-				</Button>
-				<Button disabled={!chosen.length} onClick={() => run(save())}>
-					選択を保存 ({chosen.length})
-				</Button>
-			</div>
+			{files.length > 0 && (
+				<div className={styles.tools}>
+					<Button
+						onClick={() =>
+							setSelected(
+								chosen.length === files.length
+									? new Set()
+									: new Set(files.map((file) => file.url)),
+							)
+						}
+					>
+						{chosen.length === files.length ? "選択解除" : "すべて選択"}
+					</Button>
+					<Button disabled={!chosen.length} onClick={() => run(save())}>
+						選択を保存 ({chosen.length})
+					</Button>
+				</div>
+			)}
 		</>
 	);
 }
