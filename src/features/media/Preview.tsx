@@ -1,0 +1,22 @@
+import { useState } from "react";
+import type { Media } from "./detect/collect";
+import styles from "./Popup.module.css";
+
+export function Preview({ item, label }: { item: Media; label: string }) {
+	const [failed, setFailed] = useState(false);
+	const src = item.kind === "image" ? item.url : item.preview;
+
+	if (!src || failed) {
+		return <span className={styles.placeholder}>{label}</span>;
+	}
+
+	return (
+		<img
+			src={src}
+			alt=""
+			loading="lazy"
+			referrerPolicy="no-referrer"
+			onError={() => setFailed(true)}
+		/>
+	);
+}

@@ -1,14 +1,14 @@
 .tabs {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 4px;
+	gap: 2px;
 	font-size: var(--small);
 	font-weight: 600;
 	color: var(--muted);
 }
 .tabs label {
 	position: relative;
-	padding: 5px 9px;
+	padding: 5px 6px;
 	border-radius: var(--radius);
 	cursor: pointer;
 }
