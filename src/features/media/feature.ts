@@ -1,9 +1,18 @@
 import { defineFeature } from "@extension/feature/define";
 import { watch } from "./detect/watch";
 import { download } from "./save/download";
+import { listen } from "./transfer/listen";
 
 export default defineFeature({
-	background: watch,
+	background() {
+		const detect = watch();
+		const transfers = listen();
+
+		return (isActive: boolean) => {
+			detect(isActive);
+			transfers(isActive);
+		};
+	},
 	info: {
 		name: "メディア保存",
 		description: "すべてのタブで動画、画像、音声、字幕を自動検出します。",

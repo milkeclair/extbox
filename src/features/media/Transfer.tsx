@@ -1,126 +1,84 @@
 import { Button } from "@ui/components/actions/Button";
-import { useEffect, useState } from "react";
-import styles from "./Manager.module.css";
-import { save } from "./output/save";
-import type { Variant } from "./stream/playlist";
+import { SelectInput } from "@ui/components/forms/SelectInput";
+import { useState } from "react";
+import styles from "./Popup.module.css";
+import type { Action, Progress } from "./transfer/job";
 
 const mib = 1048576;
-
-function transfer() {
-	return { controller: new AbortController(), paused: false, stopping: false };
-}
-
-function Controls({
-	job,
-	size,
-	isLive,
-}: {
-	isLive: boolean;
-	job: ReturnType<typeof transfer>;
-	size: number;
-}) {
-	const [paused, setPaused] = useState(false);
-	const [stopping, setStopping] = useState(false);
-
-	function pause() {
-		job.paused = !paused;
-		setPaused(!paused);
-	}
-
-	function finish() {
-		job.stopping = true;
-		job.paused = false;
-		setStopping(true);
-	}
-
-	return (
-		<>
-			<strong>{(size / mib).toFixed(1)} MiB</strong>
-			<div className={styles.actions}>
-				<Button disabled={stopping} onClick={pause}>
-					{paused ? "再開" : "一時停止"}
-				</Button>
-				{isLive && (
-					<Button disabled={stopping} onClick={finish}>
-						{stopping ? "終了中…" : "録画を終了"}
-					</Button>
-				)}
-				<Button onClick={() => job.controller.abort()}>キャンセル</Button>
-			</div>
-		</>
-	);
-}
+const access: browser.permissions.Permissions = {
+	permissions: ["webRequestBlocking", "webRequestFilterResponse"],
+};
 
 export function Transfer({
-	filename,
-	url,
-	variant,
-	onSaving,
+	progress,
+	send,
 }: {
-	url: string;
-	filename: string;
-	variant: Variant;
-	onSaving: (isActive: boolean) => void;
+	progress: Progress;
+	send: (action: Action) => void;
 }) {
-	const [job, setJob] = useState<ReturnType<typeof transfer>>();
+	const [selected, setSelected] = useState(0);
 	const [message, setMessage] = useState("");
-	const [isLive, setLive] = useState(false);
-	const [size, setSize] = useState(0);
-
-	useEffect(
-		() => () => {
-			job?.controller.abort();
-		},
-		[job],
-	);
+	const {
+		phase,
+		file: { name: filename, choices },
+		output: { size, isLive },
+	} = progress;
+	const running = ["saving", "paused", "finishing"].includes(phase);
 
 	async function start() {
-		const current = transfer();
-		const { controller } = current;
-		const abort = () => controller.abort();
-		setLive(false);
-		setSize(0);
-		setMessage("");
-		setJob(current);
-		onSaving(true);
-		window.addEventListener("pagehide", abort);
+		const granted = await browser.permissions
+			.request(access)
+			.catch(() => browser.permissions.contains(access));
 
-		try {
-			await save(
-				{
-					url,
-					files: variant.files,
-					signal: controller.signal,
-					stopping: () => current.stopping,
-					live: () => setLive(true),
-				},
-				{
-					filename,
-					controller,
-					paused: () => current.paused,
-					progress: setSize,
-				},
-			);
-			setMessage("保存しました");
-		} catch {
-			setMessage(
-				"保存を中止しました。配信形式やアクセス権限を確認してください。",
-			);
-		} finally {
-			window.removeEventListener("pagehide", abort);
-			setJob(undefined);
-			onSaving(false);
+		if (granted) {
+			send(selected);
+		} else {
+			setMessage("MP4保存の権限を許可してください");
 		}
 	}
 
 	return (
-		<>
-			{job ? (
-				<Controls job={job} size={size} isLive={isLive} />
-			) : (
-				<Button onClick={() => void start()}>MP4で保存</Button>
+		<section className={styles.transfer}>
+			<strong>{filename}</strong>
+			{phase === "loading" && <p>画質を取得中…</p>}
+			{phase === "ready" && choices.length > 1 && (
+				<SelectInput
+					aria-label="画質"
+					value={selected}
+					onChange={(event) => setSelected(Number(event.currentTarget.value))}
+				>
+					{choices.map((choice, index) => (
+						<option key={choice} value={index}>
+							{choice}
+						</option>
+					))}
+				</SelectInput>
 			)}
-			<p role="status">{message}</p>
-		</>
+			{phase === "failed" && <p role="alert">{progress.message}</p>}
+			{phase === "done" && <p>保存しました</p>}
+			{phase === "ready" && message && <p role="alert">{message}</p>}
+			{running && (
+				<p>{size ? `${(size / mib).toFixed(1)} MiB` : "配信データを取得中…"}</p>
+			)}
+			<div className={styles.actions}>
+				{phase === "ready" && (
+					<Button onClick={() => void start()}>MP4で保存</Button>
+				)}
+				{phase === "paused" && (
+					<Button onClick={() => send("resume")}>再開</Button>
+				)}
+				{phase === "saving" && (
+					<Button onClick={() => send("pause")}>一時停止</Button>
+				)}
+				{running && isLive && phase !== "finishing" && (
+					<Button onClick={() => send("finish")}>録画を終了</Button>
+				)}
+				{running ? (
+					<Button onClick={() => send("cancel")}>キャンセル</Button>
+				) : (
+					<Button onClick={() => send("close")}>閉じる</Button>
+				)}
+			</div>
+		</section>
 	);
 }

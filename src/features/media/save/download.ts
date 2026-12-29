@@ -1,6 +1,5 @@
 import { activeTab } from "@extension/content/active";
 import { kind } from "../detect/kind";
-import { openStream } from "./open";
 
 async function saveBlob(url: string) {
 	const response = await fetch(url);
@@ -39,7 +38,15 @@ export async function download(
 		});
 
 		if (!result?.result) {
-			throw Error("配信元のファイルを選択してください");
+			if (!options) {
+				await browser.action.openPopup();
+
+				return;
+			}
+
+			throw Error(
+				"このファイルは読み込めません。元のタブで再生し直してください",
+			);
 		}
 
 		return;
@@ -48,7 +55,9 @@ export async function download(
 	const type = kind(url);
 
 	if (type === "hls" || type === "dash") {
-		return openStream(url);
+		await browser.action.openPopup();
+
+		return;
 	}
 
 	if (!/^https?:\/\//.test(url)) {

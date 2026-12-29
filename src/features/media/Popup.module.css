@@ -82,3 +82,16 @@
 	color: var(--muted);
 	font-variant-numeric: tabular-nums;
 }
+.transfer {
+	display: grid;
+	gap: 8px;
+	padding: 10px;
+	background: var(--background);
+	border-radius: var(--radius);
+	font-size: var(--small);
+}
+.actions {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+}

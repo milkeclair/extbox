@@ -7,7 +7,6 @@ import { kind } from "./detect/kind";
 import styles from "./Popup.module.css";
 import { download } from "./save/download";
 import { filename } from "./save/filename";
-import { openStream } from "./save/open";
 
 const labels = {
 	image: "画像",
@@ -44,17 +43,15 @@ function fileInfo(item: Pick<Media, "url" | "label" | "kind">) {
 	};
 }
 
-export function List({
-	resources,
-	items,
-	tabId,
-	run,
-}: {
+interface ListProps {
 	resources: ReadonlySet<string>;
 	items: Media[];
 	tabId: number;
 	run: PanelProps["run"];
-}) {
+	open: (source: { url: string; filename: string }) => void;
+}
+
+export function List({ resources, items, tabId, run, open }: ListProps) {
 	const [filter, setFilter] = useState("");
 	const groups = Map.groupBy<string, Media>(items, ({ kind }) =>
 		isStream(kind) ? "video" : kind,
@@ -84,11 +81,9 @@ export function List({
 							item={name ? { ...item, label: name } : item}
 							label={extension}
 							save={() =>
-								run(
-									stream
-										? openStream(item.url, name)
-										: download(item.url, { tabId, filename: name }),
-								)
+								stream
+									? open({ url: item.url, filename: name ?? "media.mp4" })
+									: run(download(item.url, { tabId, filename: name }))
 							}
 						/>
 					);
