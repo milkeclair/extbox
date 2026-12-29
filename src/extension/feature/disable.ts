@@ -29,7 +29,7 @@ async function releaseUnusedPermissions({
 	);
 
 	const sharedOrigins = new Set(
-		otherEnabledFeatures.flatMap((other) => other.access?.matches ?? []),
+		otherEnabledFeatures.flatMap((other) => requiredPermissions(other).origins),
 	);
 	const sharedPermissions = new Set(
 		otherEnabledFeatures.flatMap((other) => other.access?.permissions ?? []),

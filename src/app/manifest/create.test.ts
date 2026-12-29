@@ -59,12 +59,12 @@ test("プライベートウィンドウを除外し、プリセットの共有�
 	expect(platforms?.gecko_android?.strict_min_version).toBe("142.0");
 });
 
-test("ページ単位の操作では、追加権限を有効化に必須の権限と分けて宣言する", () => {
+test("通信の対象サイトを任意権限として申告し、常時注入用のファイルは公開しない", () => {
 	const manifest = createManifest([
 		{
 			...feature,
 			access: {
-				page: true,
+				origins: ["https://*/*"],
 				permissions: ["downloads"],
 				optional: ["webRequest"],
 			},

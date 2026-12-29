@@ -1,5 +1,6 @@
 import { featureCommands } from "@extension/commands/commands";
 import type { Feature } from "@extension/feature/define";
+import { requiredPermissions } from "@extension/permission/required";
 import { version } from "../../../package.json";
 
 export function createManifest(
@@ -63,10 +64,10 @@ export function createManifest(
 function hostPermissions(features: Feature[]) {
 	return [
 		...new Set(
-			features.flatMap(({ access }) =>
-				access?.onDemand || access?.page
+			features.flatMap((feature) =>
+				feature.access?.onDemand
 					? ["https://*/*", "http://*/*"]
-					: (access?.matches ?? []),
+					: requiredPermissions(feature).origins,
 			),
 		),
 	];

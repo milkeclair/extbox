@@ -22,7 +22,7 @@ export async function reconcile() {
 				activeIds.add(feature.id);
 			}
 
-			updateBackground(feature, active);
+			updateBackground(feature.id, active);
 
 			if (browser.menus && active && settings.menus) {
 				registerMenu(feature);
