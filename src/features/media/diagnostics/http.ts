@@ -48,6 +48,13 @@ export function httpFailure(request: RequestInfo, response: ResponseInfo) {
 	);
 
 	const time = Date.now();
+	const entry: [string, string][] =
+		stage === "保存準備用の配信リスト" && resource(url.pathname) === "m3u8"
+			? [
+					["失敗した対象", "最初のリスト（種類不明）"],
+					["リストの再利用", "なし"],
+				]
+			: [];
 	const compare = stage !== "配信データ" && !response.redirected;
 	reports.set(error, {
 		comparison: compare
@@ -57,6 +64,7 @@ export function httpFailure(request: RequestInfo, response: ResponseInfo) {
 		fields: [
 			["発生時刻", new Date(time).toISOString()],
 			["処理", stage],
+			...entry,
 			["通信", `HTTP ${response.status} (GET)`],
 			["対象形式", resource(url.pathname)],
 			["クエリ", url.search ? "あり" : "なし"],

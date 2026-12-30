@@ -4,6 +4,9 @@ import { inspect, type RequestSource } from "../stream/inspect";
 import { saveAccess } from "./access";
 import { authorize } from "./authorize";
 
+const conversionFailure =
+	"MP4の作成に失敗しました。映像または音声の形式が未対応の可能性があります";
+
 type Phase = "loading" | "ready" | "saving" | "paused" | "finishing" | "failed";
 
 export interface Progress {
@@ -19,7 +22,15 @@ export type Action =
 
 function failure(
 	error: unknown,
-	{ page, fallback }: { page?: RequestSource["page"]; fallback: string },
+	{
+		page,
+		fallback,
+		entry,
+	}: {
+		page?: RequestSource["page"];
+		fallback: string;
+		entry?: [string, string][];
+	},
 ) {
 	if (!(error instanceof DOMException) || error.name !== "MediaError") {
 		return { message: fallback };
@@ -29,6 +40,10 @@ function failure(
 
 	if (report?.comparison && page?.playback) {
 		report.comparison.page = page.playback;
+	}
+
+	if (report?.comparison && entry) {
+		report.fields.push(...entry, ["リストの再利用", "なし"]);
 	}
 
 	if (report && page) {
@@ -132,6 +147,7 @@ export function job(request: RequestSource, complete: (id: string) => void) {
 						index,
 						loginOrigin: source.loginOrigin,
 						lists: page?.lists,
+						observed: page?.observed,
 					},
 					signal: controller.signal,
 					stopping: () => progress.phase === "finishing",
@@ -153,8 +169,8 @@ export function job(request: RequestSource, complete: (id: string) => void) {
 			progress.phase = "failed";
 			progress.failure = failure(error, {
 				page: source.url === url ? page : undefined,
-				fallback:
-					"MP4の作成に失敗しました。映像または音声の形式が未対応の可能性があります",
+				entry: source.entry,
+				fallback: conversionFailure,
 			});
 		}
 	}

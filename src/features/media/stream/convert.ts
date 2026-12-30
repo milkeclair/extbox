@@ -9,18 +9,23 @@ import {
 	StreamTarget,
 } from "mediabunny";
 import { mediaUrl } from "../detect/url";
+import { reports } from "../diagnostics/reports";
 import { checkPlaylist } from "./check";
 import { choices } from "./choices";
 import { fetchMedia } from "./fetch";
+import { playlistReport } from "./playlistReport";
+
+interface Selection {
+	index: number;
+	title: string;
+	loginOrigin?: string;
+	lists?: ReadonlyMap<string, string>;
+	observed?: ReadonlySet<string>;
+}
 
 export interface Source {
 	url: string;
-	selection: {
-		index: number;
-		title: string;
-		loginOrigin?: string;
-		lists?: ReadonlyMap<string, string>;
-	};
+	selection: Selection;
 	signal: AbortSignal;
 	stopping: () => boolean;
 	live: () => void;
@@ -45,7 +50,11 @@ function relocate(text: string, base: string) {
 
 async function read(
 	path: string,
-	{ source, files }: { source: Source; files: Map<string, string> },
+	{
+		source,
+		files,
+		reused,
+	}: { source: Source; files: Map<string, string>; reused: Set<string> },
 ) {
 	const fixed = files.get(path);
 
@@ -57,6 +66,7 @@ async function read(
 
 	if (cached?.trimStart().startsWith("#EXTM3U")) {
 		checkPlaylist(cached);
+		reused.add(path);
 
 		return new BufferSource(new TextEncoder().encode(cached));
 	}
@@ -97,6 +107,40 @@ async function fetchPart(path: string, source: Source) {
 	return new BufferSource(raw);
 }
 
+function createInput(source: Source, manifest: string) {
+	const variant = choices(source.url, manifest)[source.selection.index];
+
+	if (!variant || variant.title !== source.selection.title) {
+		throw new DOMException(
+			"音声の一覧が変わりました。配信を選び直してください",
+			"MediaError",
+		);
+	}
+
+	const reused = new Set<string>();
+	const { master } = variant;
+
+	async function load({ path }: { path: string }) {
+		try {
+			return await read(path, { source, files: variant.files, reused });
+		} catch (error) {
+			const report =
+				error instanceof DOMException ? reports.get(error) : undefined;
+
+			if (report && manifest.trimStart().startsWith("#EXTM3U")) {
+				report.fields.push(...playlistReport(source, { path, master, reused }));
+			}
+
+			throw error;
+		}
+	}
+
+	return new Input({
+		formats: HLS_FORMATS,
+		source: new CustomPathedSource(source.url, load),
+	});
+}
+
 export async function convert(
 	source: Source,
 	{
@@ -107,21 +151,7 @@ export async function convert(
 		write: (bytes: Uint8Array<ArrayBuffer>) => Promise<void>;
 	},
 ) {
-	const variant = choices(source.url, manifest)[source.selection.index];
-
-	if (!variant || variant.title !== source.selection.title) {
-		throw new DOMException(
-			"音声の一覧が変わりました。配信を選び直してください",
-			"MediaError",
-		);
-	}
-
-	const input = new Input({
-		formats: HLS_FORMATS,
-		source: new CustomPathedSource(source.url, ({ path }) =>
-			read(path, { source, files: variant.files }),
-		),
-	});
+	const input = createInput(source, manifest);
 	const cursor = { position: 0 };
 	const output = new Output({
 		format: new Mp4OutputFormat({ fastStart: "fragmented" }),
