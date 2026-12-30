@@ -12,24 +12,47 @@ function merge(previous: Session | undefined, batch: Session) {
 		}
 	}
 
+	const success = 200;
 	const failure = 400;
 
 	for (const item of batch.items) {
 		const prior = items.get(item.url);
 
-		if (item.playback && item.playback.status >= failure) {
-			items.set(
-				item.url,
-				prior
-					? { ...prior, playback: item.playback }
-					: { ...item, failedOnly: true },
-			);
+		if (item.manifest) {
+			if (prior?.playback?.status === success) {
+				prior.manifest = item.manifest;
+			}
+		} else if (item.playback && item.playback.status >= failure) {
+			const failedOnly = !prior || prior.playback?.failedOnly;
+			const playback = { ...item.playback, failedOnly };
+			items.set(item.url, {
+				...(prior ?? item),
+				playback,
+				manifest: undefined,
+			});
 		} else {
 			items.set(item.url, item);
 		}
 	}
 
-	return { page: batch.page, items: [...items.values()].slice(-limit) };
+	return { page: batch.page, items: bounded([...items.values()]) };
+}
+
+function bounded(items: Hit[]) {
+	const recent = items.slice(-limit);
+	const budget = { remaining: 524288 };
+
+	for (const item of recent.toReversed()) {
+		if (item.manifest) {
+			budget.remaining -= item.manifest.length;
+
+			if (budget.remaining < 0) {
+				delete item.manifest;
+			}
+		}
+	}
+
+	return recent;
 }
 
 export function cache() {

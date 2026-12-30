@@ -1,11 +1,12 @@
 import { defineFeature } from "@extension/feature/define";
 import { watch } from "./detect/watch";
 import { download } from "./save/download";
+import { saveAccess } from "./transfer/access";
 import { listen } from "./transfer/listen";
 
 export default defineFeature({
 	background() {
-		const detect = watch();
+		const detect = watch(saveAccess);
 		const transfers = listen();
 
 		return (isActive: boolean) => {
