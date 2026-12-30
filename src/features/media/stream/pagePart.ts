@@ -1,5 +1,4 @@
 import { mediaUrl } from "../detect/url";
-import { httpFailure } from "../diagnostics/http";
 import type { Source } from "./convert";
 
 export interface PageContext {
@@ -21,7 +20,6 @@ async function request(page: string, path: string) {
 
 	return {
 		status: response.status,
-		type: response.headers.get("content-type"),
 		bytes: response.ok ? await response.arrayBuffer() : undefined,
 	};
 }
@@ -57,14 +55,9 @@ async function read(
 	}
 
 	if (!result.bytes) {
-		throw httpFailure(
-			{
-				url,
-				stage: "配信データ",
-				shouldUseLogin: false,
-				referrer: "ページの設定に従う",
-			},
-			{ status: result.status, type: result.type, redirected: false },
+		throw new DOMException(
+			`配信データの取得に失敗しました（HTTP ${result.status}）`,
+			"MediaError",
 		);
 	}
 

@@ -12,24 +12,17 @@ function merge(previous: Session | undefined, batch: Session) {
 		}
 	}
 
-	const success = 200;
-	const failure = 400;
-
 	for (const item of batch.items) {
 		const prior = items.get(item.url);
 
-		if (item.manifest) {
-			if (prior?.playback?.status === success) {
+		if (item.invalidate) {
+			if (prior) {
+				delete prior.manifest;
+			}
+		} else if (item.manifest) {
+			if (prior) {
 				prior.manifest = item.manifest;
 			}
-		} else if (item.playback && item.playback.status >= failure) {
-			const failedOnly = !prior || prior.playback?.failedOnly;
-			const playback = { ...item.playback, failedOnly };
-			items.set(item.url, {
-				...(prior ?? item),
-				playback,
-				manifest: undefined,
-			});
 		} else {
 			items.set(item.url, item);
 		}

@@ -8,20 +8,6 @@ import type { RequestSource } from "./stream/inspect";
 import type { Selection } from "./transfer/listen";
 import { canUseLogin } from "./transfer/login";
 
-function observedLists(items: Session["items"]) {
-	const success = 200;
-	const partial = 206;
-
-	return new Set(
-		items
-			.filter(
-				({ playback }) =>
-					playback && [success, partial].includes(playback.status),
-			)
-			.map(({ url }) => url),
-	);
-}
-
 const emptySession: Session = { page: "", items: [] };
 
 function useDetected(tabId: number, url: string) {
@@ -79,8 +65,7 @@ export function Watch({
 		return null;
 	}
 
-	const detected = current.filter((item) => !item.playback?.failedOnly);
-	const visible = [...detected, ...items].filter(
+	const visible = [...current, ...items].filter(
 		(item) => !protectedUrls.includes(item.url),
 	);
 
@@ -89,15 +74,7 @@ export function Watch({
 	);
 
 	const select = (source: RequestSource) => {
-		const origin = new URL(url).origin;
-		const playback = current.find((item) => item.url === source.url)?.playback;
-		const page = {
-			origin,
-			playback,
-			lists,
-			observed: observedLists(current),
-			context: { tabId, url },
-		};
+		const page = { lists, context: { tabId, url } };
 
 		open({
 			tabId,
