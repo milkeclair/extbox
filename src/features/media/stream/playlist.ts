@@ -64,7 +64,8 @@ export function playlist(source: string, text: string) {
 
 	checkPlaylist(text);
 	const lines = text.trim().split(/\r?\n/);
-	const [video] = renditions(lines);
+	const videos = renditions(lines);
+	const [video] = videos;
 
 	if (!video) {
 		return direct(source, text);
@@ -91,6 +92,8 @@ export function playlist(source: string, text: string) {
 			.filter(Boolean)
 			.join("\n");
 
-		return { title: track.label, files: new Map([[source, single]]) };
+		const master = { videos, audio: attributes(track.line).get("URI") };
+
+		return { title: track.label, files: new Map([[source, single]]), master };
 	});
 }

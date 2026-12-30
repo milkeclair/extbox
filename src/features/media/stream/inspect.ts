@@ -2,6 +2,7 @@ import { mediaUrl } from "../detect/url";
 import type { Observation } from "../diagnostics/reports";
 import { choices } from "./choices";
 import { fetchMedia } from "./fetch";
+import { playlistReport } from "./playlistReport";
 
 export interface RequestSource {
 	url: string;
@@ -12,6 +13,7 @@ export interface RequestSource {
 		origin: string;
 		playback?: Observation;
 		lists?: ReadonlyMap<string, string>;
+		observed?: ReadonlySet<string>;
 	};
 }
 
@@ -25,12 +27,26 @@ export async function inspect(
 	const cached = source.page?.lists?.get(path.href);
 	const manifest = cached ?? (loginOrigin ? undefined : source.manifest);
 
-	if (manifest) {
+	function describe(url: string, text: string) {
+		const tracks = choices(url, text);
+		const entry =
+			!cached && text.trimStart().startsWith("#EXTM3U")
+				? playlistReport(
+						{ url, selection: source.page ?? {} },
+						{ path: url, master: tracks[0].master, reused: new Set() },
+					)
+				: undefined;
+
 		return {
-			url: path.href,
+			url,
 			loginOrigin,
-			titles: choices(path.href, manifest).map((choice) => choice.title),
+			entry,
+			titles: tracks.map((choice) => choice.title),
 		};
+	}
+
+	if (manifest) {
+		return describe(path.href, manifest);
 	}
 
 	const response = await fetchMedia(path.href, {
@@ -39,11 +55,6 @@ export async function inspect(
 		stage: "保存準備用の配信リスト",
 	});
 	const url = mediaUrl(response.url).href;
-	const text = await response.text();
 
-	return {
-		url,
-		loginOrigin,
-		titles: choices(url, text).map((choice) => choice.title),
-	};
+	return describe(url, await response.text());
 }
