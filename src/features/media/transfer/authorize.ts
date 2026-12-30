@@ -1,5 +1,5 @@
 import type { RequestSource } from "../stream/inspect";
-import { loginOrigin } from "./login";
+import { canUseLogin } from "./login";
 
 export async function authorize({
 	url,
@@ -11,7 +11,7 @@ export async function authorize({
 
 	const tab = await browser.tabs.get(loginTab).catch(() => undefined);
 
-	if (!tab || loginOrigin(tab) !== new URL(url).origin) {
+	if (!tab || !canUseLogin(tab, url)) {
 		throw new DOMException(
 			"このタブではログイン状態を利用できません",
 			"MediaError",
