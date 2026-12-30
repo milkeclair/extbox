@@ -7,6 +7,7 @@ import { kind } from "./detect/kind";
 import styles from "./Popup.module.css";
 import { download } from "./save/download";
 import { filename } from "./save/filename";
+import type { Resources } from "./useDetails";
 
 const labels = {
 	image: "画像",
@@ -44,7 +45,7 @@ function fileInfo(item: Pick<Media, "url" | "label" | "kind">) {
 }
 
 interface ListProps {
-	resources: ReadonlySet<string>;
+	resources: Resources;
 	items: Media[];
 	tabId: number;
 	run: PanelProps["run"];

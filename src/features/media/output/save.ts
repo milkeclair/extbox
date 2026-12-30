@@ -1,5 +1,6 @@
 import { convert, type Source } from "../stream/convert";
 import { pipe } from "./pipe";
+import { temporary } from "./temporary";
 
 const pollMs = 300;
 const wait = () => new Promise<void>((resolve) => setTimeout(resolve, pollMs));
@@ -15,7 +16,7 @@ function writer(source: Source, task: Transfer) {
 	const output = { size: 0, complete: false };
 
 	async function run(
-		stream: browser.webRequest.StreamFilter,
+		write: (bytes: Uint8Array<ArrayBuffer>) => void | Promise<void>,
 		manifest: string,
 	) {
 		const bytes = await convert(source, {
@@ -26,7 +27,7 @@ function writer(source: Source, task: Transfer) {
 				}
 
 				source.signal.throwIfAborted();
-				stream.write(chunk);
+				await write(chunk);
 				output.size += chunk.byteLength;
 				task.progress(output.size);
 			},
@@ -37,7 +38,6 @@ function writer(source: Source, task: Transfer) {
 		}
 
 		output.complete = true;
-		stream.close();
 	}
 
 	return { output, run };
@@ -79,14 +79,32 @@ async function verify(
 	);
 }
 
-export async function save(source: Source, task: Transfer) {
+async function open(source: Source, task: Transfer) {
 	const { output, run } = writer(source, task);
+	const manifest = source.selection.lists?.get(source.url);
+
+	if (manifest) {
+		const channel = await temporary((file) =>
+			run((chunk) => file.write(chunk), manifest),
+		);
+
+		return { output, channel };
+	}
+
 	const channel = pipe(source.url, {
 		shouldUseLogin: source.selection.loginOrigin === new URL(source.url).origin,
-		run,
+		run: async (stream, text) => {
+			await run((chunk) => stream.write(chunk), text);
+			stream.close();
+		},
 		fail: (error) => task.controller.abort(error),
 	});
 
+	return { output, channel: { ...channel, url: source.url } };
+}
+
+export async function save(source: Source, task: Transfer) {
+	const { output, channel } = await open(source, task);
 	const current: { id?: number } = {};
 
 	function cancel() {
@@ -98,9 +116,10 @@ export async function save(source: Source, task: Transfer) {
 	source.signal.addEventListener("abort", cancel);
 
 	try {
+		source.signal.throwIfAborted();
 		current.id = await browser.downloads
 			.download({
-				url: source.url,
+				url: channel.url,
 				headers: channel.headers,
 				filename: task.filename,
 				conflictAction: "uniquify",
@@ -123,6 +142,6 @@ export async function save(source: Source, task: Transfer) {
 		throw error;
 	} finally {
 		source.signal.removeEventListener("abort", cancel);
-		channel.dispose();
+		await channel.dispose();
 	}
 }

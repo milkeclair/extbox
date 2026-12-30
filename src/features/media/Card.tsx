@@ -4,7 +4,7 @@ import { Details } from "./Details";
 import type { Media } from "./detect/collect";
 import styles from "./Popup.module.css";
 import { Preview } from "./Preview";
-import { useDetails } from "./useDetails";
+import { type Resources, useDetails } from "./useDetails";
 
 export function Card({
 	resources,
@@ -12,7 +12,7 @@ export function Card({
 	label,
 	save,
 }: {
-	resources: ReadonlySet<string>;
+	resources: Resources;
 	item: Media;
 	label: string;
 	save: (manifest?: string) => void;

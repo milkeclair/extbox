@@ -131,6 +131,7 @@ export function job(request: RequestSource, complete: (id: string) => void) {
 						title: source.titles[index],
 						index,
 						loginOrigin: source.loginOrigin,
+						lists: page?.lists,
 					},
 					signal: controller.signal,
 					stopping: () => progress.phase === "finishing",
@@ -158,11 +159,7 @@ export function job(request: RequestSource, complete: (id: string) => void) {
 		}
 	}
 
-	void prepared.then(async (result) => {
-		if (result?.shouldStart) {
-			await start(0);
-		}
-	});
+	void prepared.then((result) => (result?.shouldStart ? start(0) : undefined));
 
 	const control = controls(progress, { controller, start });
 

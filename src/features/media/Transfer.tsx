@@ -1,12 +1,40 @@
 import { Button } from "@ui/components/actions/Button";
 import { SelectInput } from "@ui/components/forms/SelectInput";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Diagnostics } from "./Diagnostics";
 import styles from "./Popup.module.css";
 import { saveAccess } from "./transfer/access";
 import type { Action, Progress } from "./transfer/job";
 
 const mib = 1048576;
+
+function CapturePermission() {
+	const [needed, setNeeded] = useState(false);
+	const [granted, setGranted] = useState(false);
+
+	useEffect(() => {
+		void browser.permissions
+			.contains(saveAccess)
+			.then((allowed) => setNeeded(!allowed));
+	}, []);
+
+	async function grant() {
+		const allowed = await browser.permissions
+			.request(saveAccess)
+			.catch(() => false);
+		setGranted(allowed);
+	}
+
+	if (granted) {
+		return <p role="status">ページを再読み込みして再生してください</p>;
+	}
+
+	return (
+		needed && (
+			<Button onClick={() => void grant()}>配信リストの再利用を許可</Button>
+		)
+	);
+}
 
 export function Transfer({
 	progress,
@@ -54,6 +82,7 @@ export function Transfer({
 				</SelectInput>
 			)}
 			{phase === "failed" && <p role="alert">{progress.failure?.message}</p>}
+			{progress.failure?.report?.comparison && <CapturePermission />}
 			{progress.failure?.report && (
 				<Diagnostics report={progress.failure.report} />
 			)}

@@ -7,6 +7,7 @@ export interface PreviewRequest {
 	base: string;
 	signal: AbortSignal;
 	resources?: ReadonlySet<string>;
+	lists?: ReadonlyMap<string, string>;
 }
 
 async function readBody(
@@ -51,6 +52,14 @@ export async function readPreview(
 ) {
 	const { base, signal, resources, isSample = false } = request;
 	const url = mediaUrl(path, base);
+
+	const cached = request.lists?.get(url.href);
+
+	if (!isSample && cached) {
+		const blob = new Blob([cached]);
+
+		return { blob, total: blob.size };
+	}
 
 	if (url.origin !== new URL(base).origin && !resources?.has(url.href)) {
 		throw Error("未確認の配信元です");
