@@ -4,8 +4,8 @@ import { ast, defineRule, registerDiagnostic } from "@biomejs/runtime/plugin";
 const infrastructure = new Map([
 	["ui/layouts/overlay/host.ts", "div"],
 	["features/layout-editor/app/layout/grid/port.ts", "div"],
-	["features/media/save/download.ts", "a"],
-	["features/media/detect/scan.ts", "canvas"],
+	["features/media-downloader/save/download.ts", "a"],
+	["features/media-downloader/detect/scan.ts", "canvas"],
 ]);
 
 export const components = defineRule({

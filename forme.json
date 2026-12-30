@@ -49,27 +49,27 @@
 					"why": "同期値と端末固有の停止設定を合成した結果を各実行経路で共有するため",
 					"kind": "unit"
 				},
-				"src/features/media": {
+				"src/features/media-downloader": {
 					"kind": "unit",
 					"why": "ページで見つかったメディアを右クリックとポップアップから保存するため"
 				},
-				"src/features/media/output": {
+				"src/features/media-downloader/output": {
 					"api": ["save"],
 					"why": "ダウンロードへの書き込みと完了確認を配信の進捗管理から分けるため"
 				},
-				"src/features/media/stream": {
+				"src/features/media-downloader/stream": {
 					"entry": ["inspect"],
 					"api": ["inspect", "convert", "summary"],
 					"why": "配信情報を解析して選択されたトラックをMP4の断片に変換するため"
 				},
-				"src/features/media/stream/quality": {
+				"src/features/media-downloader/stream/quality": {
 					"why": "HLSとDASHのプレビューと保存画面で同じ基準で画質を選ぶため"
 				},
-				"src/features/media/stream/dash": {
+				"src/features/media-downloader/stream/dash": {
 					"api": ["variants", "dashSummary"],
 					"why": "静的なDASHの時間軸を音声と映像の再生リストに変換するため"
 				},
-				"src/features/media/detect": {
+				"src/features/media-downloader/detect": {
 					"api": [
 						"kind",
 						"page",
