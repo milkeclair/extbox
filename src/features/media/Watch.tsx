@@ -52,11 +52,19 @@ export function Watch({
 	);
 
 	function select(source: RequestSource) {
-		open(
-			canUseLogin(tab, source.url)
-				? { tabId, url: source.url, filename: source.filename, loginTab: tabId }
-				: { ...source, tabId },
-		);
+		const pageOrigin = new URL(url).origin;
+
+		open({
+			tabId,
+			source: canUseLogin(tab, source.url)
+				? {
+						pageOrigin,
+						url: source.url,
+						filename: source.filename,
+						loginTab: tabId,
+					}
+				: { ...source, pageOrigin },
+		});
 	}
 
 	return (

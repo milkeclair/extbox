@@ -1,3 +1,4 @@
+import { reports } from "../diagnostics/reports";
 import { save } from "../output/save";
 import { inspect, type RequestSource } from "../stream/inspect";
 import { saveAccess } from "./access";
@@ -10,16 +11,30 @@ export interface Progress {
 	file: { name: string; choices: string[] };
 	phase: Phase;
 	output: { size: number; isLive: boolean };
-	message: string;
+	failure?: ReturnType<typeof failure>;
 }
 
 export type Action =
 	"pause" | "resume" | "finish" | "cancel" | "close" | number;
 
-function failure(error: unknown, fallback: string) {
-	return error instanceof DOMException && error.name === "MediaError"
-		? error.message
-		: fallback;
+function failure(
+	error: unknown,
+	{ pageOrigin, fallback }: { pageOrigin?: string; fallback: string },
+) {
+	if (!(error instanceof DOMException) || error.name !== "MediaError") {
+		return { message: fallback };
+	}
+
+	const report = reports.get(error);
+
+	if (report && pageOrigin) {
+		report.fields.push([
+			"閲覧ページとの比較",
+			pageOrigin === report.origin ? "同一オリジン" : "別オリジン",
+		]);
+	}
+
+	return { message: error.message, report };
 }
 
 function prepare(
@@ -29,7 +44,7 @@ function prepare(
 		progress,
 	}: {
 		signal: AbortSignal;
-		progress: Pick<Progress, "file" | "phase" | "message">;
+		progress: Pick<Progress, "file" | "phase" | "failure">;
 	},
 ) {
 	return authorize(source)
@@ -45,10 +60,10 @@ function prepare(
 		})
 		.catch((error: unknown) => {
 			progress.phase = "failed";
-			progress.message = failure(
-				error,
-				"配信情報を読み取れません。配信形式を確認してください",
-			);
+			progress.failure = failure(error, {
+				pageOrigin: source.pageOrigin,
+				fallback: "配信情報を読み取れません。配信形式を確認してください",
+			});
 		});
 }
 
@@ -80,12 +95,11 @@ function initial(filename: string): Progress {
 		file: { name: filename, choices: [] },
 		phase: "loading",
 		output: { size: 0, isLive: false },
-		message: "",
 	};
 }
 
 export function job(request: RequestSource, complete: (id: string) => void) {
-	const { filename, url, loginTab } = request;
+	const { filename, url, loginTab, pageOrigin } = request;
 	const controller = new AbortController();
 	const progress = initial(filename);
 	const prepared = prepare(request, { signal: controller.signal, progress });
@@ -132,10 +146,11 @@ export function job(request: RequestSource, complete: (id: string) => void) {
 			complete(progress.id);
 		} catch (error) {
 			progress.phase = "failed";
-			progress.message = failure(
-				error,
-				"MP4の作成に失敗しました。映像または音声の形式が未対応の可能性があります",
-			);
+			progress.failure = failure(error, {
+				pageOrigin,
+				fallback:
+					"MP4の作成に失敗しました。映像または音声の形式が未対応の可能性があります",
+			});
 		}
 	}
 
