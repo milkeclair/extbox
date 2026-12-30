@@ -7,6 +7,7 @@ export interface RequestSource {
 	filename: string;
 	manifest?: string;
 	loginTab?: number;
+	pageOrigin?: string;
 }
 
 export async function inspect(

@@ -1,26 +1,34 @@
 import type { RequestSource } from "../stream/inspect";
 import { type Action, job } from "./job";
 
-export type Selection = RequestSource & { tabId: number };
+export type Selection = { source: RequestSource; tabId: number };
 export type Command = Selection | { id: string; action: Action };
 
 const intervalMs = 350;
 const tasks = new Map<string, ReturnType<typeof job>>();
 
 function isCommand(value: object): value is Command {
-	if ("url" in value) {
+	if (
+		"source" in value &&
+		"tabId" in value &&
+		typeof value.tabId === "number"
+	) {
+		const source = value.source;
+
 		return (
-			typeof value.url === "string" &&
-			"tabId" in value &&
-			typeof value.tabId === "number" &&
-			"filename" in value &&
-			typeof value.filename === "string" &&
-			(!("manifest" in value) ||
-				value.manifest === undefined ||
-				typeof value.manifest === "string") &&
-			(!("loginTab" in value) ||
-				value.loginTab === undefined ||
-				value.loginTab === value.tabId)
+			!!source &&
+			typeof source === "object" &&
+			"url" in source &&
+			typeof source.url === "string" &&
+			"filename" in source &&
+			typeof source.filename === "string" &&
+			(!("pageOrigin" in source) || typeof source.pageOrigin === "string") &&
+			(!("manifest" in source) ||
+				source.manifest === undefined ||
+				typeof source.manifest === "string") &&
+			(!("loginTab" in source) ||
+				source.loginTab === undefined ||
+				source.loginTab === value.tabId)
 		);
 	}
 
@@ -40,17 +48,17 @@ function handle(command: object) {
 		return;
 	}
 
-	if ("url" in command) {
-		const key = `${command.tabId}:${command.url}`;
+	if ("source" in command) {
+		const key = `${command.tabId}:${command.source.url}`;
 		const current = tasks.get(key);
 
 		if (
 			!current ||
 			current.progress.phase === "failed" ||
 			(current.progress.phase === "ready" &&
-				current.loginTab !== command.loginTab)
+				current.loginTab !== command.source.loginTab)
 		) {
-			const task = job(command, (id) => {
+			const task = job(command.source, (id) => {
 				if (tasks.get(key)?.progress.id === id) {
 					tasks.delete(key);
 				}

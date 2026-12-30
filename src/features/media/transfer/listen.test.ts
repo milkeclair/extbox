@@ -53,14 +53,20 @@ test("同じタブでの連打だけをまとめ、別URLと別タブは独立�
 		const source = {
 			url: "https://example.com/a.m3u8",
 			filename: "a.mp4",
-			tabId: 1,
 			manifest: "#EXTM3U\n#EXTINF:1,\none.ts\n#EXT-X-ENDLIST",
 		};
 
-		send(source);
-		send(source);
-		send({ ...source, url: "https://example.com/b.m3u8", filename: "b.mp4" });
-		send({ ...source, tabId: 2 });
+		send({ tabId: 1, source });
+		send({ tabId: 1, source });
+		send({
+			tabId: 1,
+			source: {
+				...source,
+				url: "https://example.com/b.m3u8",
+				filename: "b.mp4",
+			},
+		});
+		send({ source, tabId: 2 });
 
 		const items = await view.received;
 

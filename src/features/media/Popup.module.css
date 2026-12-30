@@ -95,3 +95,29 @@
 	gap: 6px;
 	flex-wrap: wrap;
 }
+.diagnostics {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.diagnostics summary {
+	cursor: pointer;
+	color: var(--accent);
+	font-weight: 600;
+}
+.diagnostics dl {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	gap: 6px 10px;
+	margin: 10px 0;
+	user-select: text;
+}
+.diagnostics dl div {
+	display: contents;
+}
+.diagnostics dt {
+	color: var(--muted);
+}
+.diagnostics dd {
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
