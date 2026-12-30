@@ -25,8 +25,13 @@ function isCommand(value: object): value is Command {
 			(!("page" in source) ||
 				(!!source.page &&
 					typeof source.page === "object" &&
-					"origin" in source.page &&
-					typeof source.page.origin === "string")) &&
+					"context" in source.page &&
+					!!source.page.context &&
+					typeof source.page.context === "object" &&
+					"tabId" in source.page.context &&
+					source.page.context.tabId === value.tabId &&
+					"url" in source.page.context &&
+					typeof source.page.context.url === "string")) &&
 			(!("manifest" in source) ||
 				source.manifest === undefined ||
 				typeof source.manifest === "string") &&

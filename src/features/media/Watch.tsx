@@ -8,20 +8,6 @@ import type { RequestSource } from "./stream/inspect";
 import type { Selection } from "./transfer/listen";
 import { canUseLogin } from "./transfer/login";
 
-function observedLists(items: Session["items"]) {
-	const success = 200;
-	const partial = 206;
-
-	return new Set(
-		items
-			.filter(
-				({ playback }) =>
-					playback && [success, partial].includes(playback.status),
-			)
-			.map(({ url }) => url),
-	);
-}
-
 const emptySession: Session = { page: "", items: [] };
 
 function useDetected(tabId: number, url: string) {
@@ -48,6 +34,18 @@ function useDetected(tabId: number, url: string) {
 	return session?.page === url ? session.items : session && emptySession.items;
 }
 
+function useLists(current: Session["items"] | undefined) {
+	return useMemo(
+		() =>
+			new Map(
+				current?.flatMap((item) =>
+					item.manifest ? [[item.url, item.manifest] as const] : [],
+				),
+			),
+		[current],
+	);
+}
+
 export function Watch({
 	result,
 	open,
@@ -61,22 +59,13 @@ export function Watch({
 	const { id: tabId, url } = tab;
 	const current = useDetected(tabId, url);
 
-	const lists = useMemo(
-		() =>
-			new Map(
-				current?.flatMap((item) =>
-					item.manifest ? [[item.url, item.manifest] as const] : [],
-				),
-			),
-		[current],
-	);
+	const lists = useLists(current);
 
 	if (!current) {
 		return null;
 	}
 
-	const detected = current.filter((item) => !item.playback?.failedOnly);
-	const visible = [...detected, ...items].filter(
+	const visible = [...current, ...items].filter(
 		(item) => !protectedUrls.includes(item.url),
 	);
 
@@ -85,9 +74,7 @@ export function Watch({
 	);
 
 	const select = (source: RequestSource) => {
-		const origin = new URL(url).origin;
-		const playback = current.find((item) => item.url === source.url)?.playback;
-		const page = { origin, playback, lists, observed: observedLists(current) };
+		const page = { lists, context: { tabId, url } };
 
 		open({
 			tabId,

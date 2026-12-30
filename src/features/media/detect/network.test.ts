@@ -29,7 +29,7 @@ test("拡張内部のページと容量確認のリクエストは検出しな�
 	expect(network({ ...response, method: "HEAD" })).toBeUndefined();
 });
 
-test("拒否された配信リストは比較用に識別し、通常ファイルのエラーは無視する", () => {
+test("拒否された配信リストはキャッシュの無効化用に識別し、通常ファイルのエラーは無視する", () => {
 	const failed = {
 		...response,
 		statusCode: 403,

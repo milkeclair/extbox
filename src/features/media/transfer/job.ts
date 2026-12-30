@@ -1,4 +1,3 @@
-import { reports } from "../diagnostics/reports";
 import { save } from "../output/save";
 import { inspect, type RequestSource } from "../stream/inspect";
 import { saveAccess } from "./access";
@@ -20,40 +19,17 @@ export interface Progress {
 export type Action =
 	"pause" | "resume" | "finish" | "cancel" | "close" | number;
 
-function failure(
-	error: unknown,
-	{
-		page,
-		fallback,
-		entry,
-	}: {
-		page?: RequestSource["page"];
-		fallback: string;
-		entry?: [string, string][];
-	},
-) {
-	if (!(error instanceof DOMException) || error.name !== "MediaError") {
-		return { message: fallback };
+function failure(error: unknown, fallback: string) {
+	if (error instanceof DOMException && error.name === "PlaylistError") {
+		return { message: error.message, canRequestAccess: true };
 	}
 
-	const report = reports.get(error);
+	const message =
+		error instanceof DOMException && error.name === "MediaError"
+			? error.message
+			: fallback;
 
-	if (report?.comparison && page?.playback) {
-		report.comparison.page = page.playback;
-	}
-
-	if (report?.comparison && entry) {
-		report.fields.push(...entry, ["リストの再利用", "なし"]);
-	}
-
-	if (report && page) {
-		report.fields.push([
-			"閲覧ページとの比較",
-			page.origin === report.origin ? "同一オリジン" : "別オリジン",
-		]);
-	}
-
-	return { message: error.message, report };
+	return { message };
 }
 
 function prepare(
@@ -79,10 +55,10 @@ function prepare(
 		})
 		.catch((error: unknown) => {
 			progress.phase = "failed";
-			progress.failure = failure(error, {
-				page: source.page,
-				fallback: "配信情報を読み取れません。配信形式を確認してください",
-			});
+			progress.failure = failure(
+				error,
+				"配信情報を読み取れません。配信形式を確認してください",
+			);
 		});
 }
 
@@ -147,7 +123,7 @@ export function job(request: RequestSource, complete: (id: string) => void) {
 						index,
 						loginOrigin: source.loginOrigin,
 						lists: page?.lists,
-						observed: page?.observed,
+						context: page?.context,
 					},
 					signal: controller.signal,
 					stopping: () => progress.phase === "finishing",
@@ -167,11 +143,7 @@ export function job(request: RequestSource, complete: (id: string) => void) {
 			complete(progress.id);
 		} catch (error) {
 			progress.phase = "failed";
-			progress.failure = failure(error, {
-				page: source.url === url ? page : undefined,
-				entry: source.entry,
-				fallback: conversionFailure,
-			});
+			progress.failure = failure(error, conversionFailure);
 		}
 	}
 

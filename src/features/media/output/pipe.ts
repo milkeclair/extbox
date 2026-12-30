@@ -1,6 +1,4 @@
 import { sitePattern } from "@extension/site/pattern";
-import { headerFlags } from "../diagnostics/headers";
-import { httpFailure } from "../diagnostics/http";
 
 type Filter = browser.webRequest.StreamFilter;
 interface Handler {
@@ -15,34 +13,19 @@ const maxManifestBytes = 4_194_304;
 const filterError =
 	"ダウンロードを開始できません。配信保存の権限を確認してください";
 
-interface Active {
-	headers?: ReturnType<typeof headerFlags>;
-	id: string;
-	referrer: "あり" | "なし" | "不明";
-}
-
 function received(
 	response: browser.webRequest._OnHeadersReceivedDetails,
-	{ active, handler }: { active: Active; handler: Handler },
+	{ active, handler }: { active: { id: string }; handler: Handler },
 ) {
 	if (response.requestId !== active.id) {
 		return;
 	}
 
 	if (response.statusCode !== success) {
-		const type = response.responseHeaders?.find(
-			(header) => header.name.toLowerCase() === "content-type",
-		)?.value;
 		handler.fail(
-			httpFailure(
-				{
-					url: new URL(response.url),
-					stage: "保存開始時の配信リスト",
-					shouldUseLogin: handler.shouldUseLogin,
-					referrer: active.referrer,
-					headers: active.headers,
-				},
-				{ status: response.statusCode, type, redirected: false },
+			new DOMException(
+				`保存開始時の配信リストの取得に失敗しました（HTTP ${response.statusCode}）`,
+				"MediaError",
 			),
 		);
 
@@ -93,25 +76,6 @@ function attach(id: string, handler: Handler) {
 	};
 }
 
-function observe(active: Active, scope: browser.webRequest.RequestFilter) {
-	const event = browser.webRequest.onSendHeaders;
-	function sent(request: browser.webRequest._OnSendHeadersDetails) {
-		if (request.requestId === active.id) {
-			active.headers = headerFlags(request.requestHeaders);
-		}
-	}
-
-	event.addListener(sent, scope, ["requestHeaders"]);
-
-	return () => event.removeListener(sent);
-}
-
-function referrer(headers: browser.webRequest.HttpHeaders) {
-	return headers.some((header) => header.name.toLowerCase() === "referer")
-		? "あり"
-		: "なし";
-}
-
 function outgoing(
 	headers: browser.webRequest.HttpHeaders,
 	shouldUseLogin: boolean,
@@ -127,7 +91,7 @@ export function pipe(url: string, handler: Handler) {
 	const token = crypto.randomUUID();
 
 	const scope = requests(url);
-	const active: Active = { id: "", referrer: "不明" };
+	const active = { id: "" };
 
 	function before(request: browser.webRequest._OnBeforeSendHeadersDetails) {
 		const headers = request.requestHeaders ?? [];
@@ -147,7 +111,6 @@ export function pipe(url: string, handler: Handler) {
 
 		try {
 			active.id = request.requestId;
-			active.referrer = referrer(headers);
 			attach(active.id, handler);
 		} catch {
 			handler.fail(new DOMException(filterError, "MediaError"));
@@ -163,7 +126,6 @@ export function pipe(url: string, handler: Handler) {
 		received(response, { active, handler });
 
 	const api = browser.webRequest;
-	const stop = observe(active, scope);
 	api.onBeforeSendHeaders.addListener(before, scope, [
 		"requestHeaders",
 		"blocking",
@@ -176,7 +138,6 @@ export function pipe(url: string, handler: Handler) {
 	return {
 		headers: [{ name, value: token }],
 		dispose() {
-			stop();
 			api.onBeforeSendHeaders.removeListener(before);
 			api.onHeadersReceived.removeListener(headers);
 		},

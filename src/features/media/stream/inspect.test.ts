@@ -51,7 +51,7 @@ test("保存時に音声が変わっていたら別の音声で保存しない",
 
 test("ページの配信リストから音声を選び、後続のログイン利用先を維持する", async () => {
 	const origin = new URL(url).origin;
-	const page = { origin, lists: new Map([[url, manifest]]) };
+	const page = { lists: new Map([[url, manifest]]) };
 	const result = await inspect({ url, page, loginTab: 1 }, signal);
 
 	expect(result).toMatchObject({
@@ -62,9 +62,7 @@ test("ページの配信リストから音声を選び、後続のログイン�
 });
 
 test("別クエリの配信リストは使わず、対象の保護判定を維持する", async () => {
-	const origin = new URL(url).origin;
 	const page = {
-		origin,
 		lists: new Map([[`${url}?version=1`, manifest]]),
 	};
 	const protectedList = `#EXTM3U\n#EXT-X-KEY:METHOD=SAMPLE-AES\n#EXTINF:2,\npart.ts\n#EXT-X-ENDLIST`;

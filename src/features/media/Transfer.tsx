@@ -1,7 +1,6 @@
 import { Button } from "@ui/components/actions/Button";
 import { SelectInput } from "@ui/components/forms/SelectInput";
 import { useEffect, useState } from "react";
-import { Diagnostics } from "./Diagnostics";
 import styles from "./Popup.module.css";
 import { saveAccess } from "./transfer/access";
 import type { Action, Progress } from "./transfer/job";
@@ -82,10 +81,7 @@ export function Transfer({
 				</SelectInput>
 			)}
 			{phase === "failed" && <p role="alert">{progress.failure?.message}</p>}
-			{progress.failure?.report?.comparison && <CapturePermission />}
-			{progress.failure?.report && (
-				<Diagnostics report={progress.failure.report} />
-			)}
+			{progress.failure?.canRequestAccess && <CapturePermission />}
 			{phase === "ready" && message && <p role="alert">{message}</p>}
 			{running && (
 				<p>{size ? `${(size / mib).toFixed(1)} MiB` : "配信データを取得中…"}</p>

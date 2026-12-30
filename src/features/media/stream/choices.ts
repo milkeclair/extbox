@@ -1,14 +1,7 @@
 import { variants } from "./dash/variants";
 import { playlist } from "./playlist";
-import type { renditions } from "./quality/renditions";
 
-export interface Track {
-	title: string;
-	files: Map<string, string>;
-	master?: { videos: ReturnType<typeof renditions>; audio?: string };
-}
-
-export function choices(url: string, text: string): Track[] {
+export function choices(url: string, text: string) {
 	const tracks = text.trimStart().startsWith("#EXTM3U")
 		? playlist(url, text)
 		: variants(url, text);
