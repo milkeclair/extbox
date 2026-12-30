@@ -30,26 +30,6 @@
 	font-size: var(--small);
 	font-weight: 550;
 }
-.preview {
-	display: grid;
-	aspect-ratio: 16 / 10;
-	place-items: center;
-	background: var(--background);
-	position: relative;
-	border-radius: calc(var(--radius) - 6px);
-	overflow: hidden;
-}
-.preview img {
-	position: absolute;
-	width: 100%;
-	height: 100%;
-	object-fit: contain;
-}
-.placeholder {
-	color: var(--muted);
-	font-size: var(--small);
-	font-weight: 600;
-}
 .download {
 	display: grid;
 	place-items: center;

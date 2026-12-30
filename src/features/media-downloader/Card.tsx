@@ -1,9 +1,9 @@
 import { IconButton } from "@ui/components/actions/IconButton";
 import { DownloadIcon } from "@ui/components/icons/Download";
+import { Thumbnail } from "@ui/components/images/Thumbnail";
 import { Details } from "./Details";
 import type { Media } from "./detect/collect";
 import styles from "./Popup.module.css";
-import { Preview } from "./Preview";
 import { type Resources, useDetails } from "./useDetails";
 
 export function Card({
@@ -23,13 +23,11 @@ export function Card({
 
 	return (
 		<article ref={node} className={styles.card}>
-			<div className={styles.preview}>
-				<Preview
-					src={src}
-					failed={failed}
-					label={stream ? item.kind.toUpperCase() : label}
-				/>
-			</div>
+			<Thumbnail
+				src={src}
+				onError={failed}
+				fallback={stream ? item.kind.toUpperCase() : label}
+			/>
 			<div>
 				<strong title={item.label}>{item.label}</strong>
 				<Details
