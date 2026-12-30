@@ -48,7 +48,7 @@ interface ListProps {
 	items: Media[];
 	tabId: number;
 	run: PanelProps["run"];
-	open: (source: { url: string; filename: string }) => void;
+	open: (source: { url: string; filename: string; manifest?: string }) => void;
 }
 
 export function List({ resources, items, tabId, run, open }: ListProps) {
@@ -80,9 +80,13 @@ export function List({ resources, items, tabId, run, open }: ListProps) {
 							resources={resources}
 							item={name ? { ...item, label: name } : item}
 							label={extension}
-							save={() =>
+							save={(manifest) =>
 								stream
-									? open({ url: item.url, filename: name ?? "media.mp4" })
+									? open({
+											url: item.url,
+											filename: name ?? "media.mp4",
+											manifest,
+										})
 									: run(download(item.url, { tabId, filename: name }))
 							}
 						/>

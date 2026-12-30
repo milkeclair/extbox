@@ -1,19 +1,39 @@
 import { mediaUrl } from "../detect/url";
-import { variants } from "./dash/variants";
+import { choices } from "./choices";
 import { fetchMedia } from "./fetch";
-import { playlist } from "./playlist";
 
-export async function inspect(path: string, signal: AbortSignal) {
-	const response = await fetchMedia(path, signal);
-	const url = mediaUrl(response.url).href;
-	const text = await response.text();
-	const choices = text.trimStart().startsWith("#EXTM3U")
-		? playlist(url, text)
-		: variants(url, text);
+export interface RequestSource {
+	url: string;
+	filename: string;
+	manifest?: string;
+	loginTab?: number;
+}
 
-	if (!choices.length) {
-		throw Error("保存できるトラックがありません");
+export async function inspect(
+	source: Omit<RequestSource, "filename">,
+	signal: AbortSignal,
+) {
+	const path = mediaUrl(source.url);
+	const loginOrigin = source.loginTab === undefined ? undefined : path.origin;
+
+	if (!loginOrigin && source.manifest) {
+		return {
+			url: path.href,
+			titles: choices(path.href, source.manifest).map((choice) => choice.title),
+		};
 	}
 
-	return { url, choices };
+	const response = await fetchMedia(path.href, {
+		signal,
+		loginOrigin,
+		stage: "画質選択用の配信リスト",
+	});
+	const url = mediaUrl(response.url).href;
+	const text = await response.text();
+
+	return {
+		url,
+		loginOrigin,
+		titles: choices(url, text).map((choice) => choice.title),
+	};
 }

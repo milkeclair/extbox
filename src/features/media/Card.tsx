@@ -15,7 +15,7 @@ export function Card({
 	resources: ReadonlySet<string>;
 	item: Media;
 	label: string;
-	save: () => void;
+	save: (manifest?: string) => void;
 }) {
 	const { node, extra, src, failed } = useDetails(item, resources);
 	const stream = item.kind === "hls" || item.kind === "dash";
@@ -46,7 +46,7 @@ export function Card({
 				className={styles.download}
 				aria-label={title}
 				title={title}
-				onClick={save}
+				onClick={() => save(extra.manifest)}
 			>
 				<DownloadIcon />
 			</Button>

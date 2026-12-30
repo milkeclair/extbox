@@ -10,11 +10,12 @@ import {
 } from "mediabunny";
 import { mediaUrl } from "../detect/url";
 import { checkPlaylist } from "./check";
+import { choices } from "./choices";
 import { fetchMedia } from "./fetch";
 
 export interface Source {
 	url: string;
-	files: Map<string, string>;
+	selection: { index: number; title: string; loginOrigin?: string };
 	signal: AbortSignal;
 	stopping: () => boolean;
 	live: () => void;
@@ -37,14 +38,21 @@ function relocate(text: string, base: string) {
 		.join("\n");
 }
 
-async function read(path: string, source: Source) {
-	const fixed = source.files.get(path);
+async function read(
+	path: string,
+	{ source, files }: { source: Source; files: Map<string, string> },
+) {
+	const fixed = files.get(path);
 
 	if (fixed !== undefined) {
 		return new BufferSource(new TextEncoder().encode(fixed));
 	}
 
-	const response = await fetchMedia(path, source.signal);
+	const response = await fetchMedia(path, {
+		signal: source.signal,
+		loginOrigin: source.selection.loginOrigin,
+		stage: "配信データ",
+	});
 	const raw = new Uint8Array(await response.arrayBuffer());
 	const prefix = "#EXTM3U";
 	const signature = new TextDecoder().decode(raw.subarray(0, prefix.length));
@@ -74,12 +82,27 @@ async function read(path: string, source: Source) {
 
 export async function convert(
 	source: Source,
-	write: (bytes: Uint8Array<ArrayBuffer>) => Promise<void>,
+	{
+		manifest,
+		write,
+	}: {
+		manifest: string;
+		write: (bytes: Uint8Array<ArrayBuffer>) => Promise<void>;
+	},
 ) {
+	const variant = choices(source.url, manifest)[source.selection.index];
+
+	if (!variant || variant.title !== source.selection.title) {
+		throw new DOMException(
+			"画質の一覧が変わりました。配信を選び直してください",
+			"MediaError",
+		);
+	}
+
 	const input = new Input({
 		formats: HLS_FORMATS,
 		source: new CustomPathedSource(source.url, ({ path }) =>
-			read(path, source),
+			read(path, { source, files: variant.files }),
 		),
 	});
 	const cursor = { position: 0 };

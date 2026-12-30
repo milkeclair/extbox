@@ -40,8 +40,12 @@ export async function page() {
 	const items = [...pictures.result.found, ...found];
 
 	return {
-		tabId: tab.id,
-		url: tab.url.split("#")[0],
+		tab: {
+			id: tab.id,
+			cookieStoreId: tab.cookieStoreId,
+			incognito: tab.incognito,
+			url: tab.url.split("#")[0],
+		},
 		protectedUrls,
 		items,
 		unavailable: await blocked(

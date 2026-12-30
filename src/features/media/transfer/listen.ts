@@ -1,7 +1,7 @@
+import type { RequestSource } from "../stream/inspect";
 import { type Action, job } from "./job";
 
-export type Command =
-	{ url: string; filename: string } | { id: string; action: Action };
+export type Command = RequestSource | { id: string; action: Action };
 
 const intervalMs = 350;
 const tasks = new Map<string, ReturnType<typeof job>>();
@@ -11,7 +11,13 @@ function isCommand(value: object): value is Command {
 		return (
 			typeof value.url === "string" &&
 			"filename" in value &&
-			typeof value.filename === "string"
+			typeof value.filename === "string" &&
+			(!("manifest" in value) ||
+				value.manifest === undefined ||
+				typeof value.manifest === "string") &&
+			(!("loginTab" in value) ||
+				value.loginTab === undefined ||
+				typeof value.loginTab === "number")
 		);
 	}
 
@@ -32,11 +38,16 @@ function handle(command: object) {
 	}
 
 	if ("url" in command) {
-		const { url, filename } = command;
+		const { url } = command;
 		const current = tasks.get(url)?.progress;
 
-		if (!current || current.phase === "failed" || current.phase === "done") {
-			tasks.set(url, job(url, filename));
+		if (
+			!current ||
+			["failed", "done"].includes(current.phase) ||
+			(current.phase === "ready" &&
+				current.file.shouldUseLogin !== (command.loginTab !== undefined))
+		) {
+			tasks.set(url, job(command));
 		}
 
 		return;

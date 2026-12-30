@@ -45,7 +45,7 @@ test("結合を経由しなかったダウンロードは完了表示を信用�
 	const controller = new AbortController();
 	const source = {
 		url: "https://example.com/master.m3u8",
-		files: new Map(),
+		selection: { index: 0, title: "オリジナル" },
 		signal: controller.signal,
 		stopping: () => false,
 		live: () => {},

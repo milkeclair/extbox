@@ -1,12 +1,13 @@
 import { save } from "../output/save";
-import { inspect } from "../stream/inspect";
+import { inspect, type RequestSource } from "../stream/inspect";
+import { authorize } from "./authorize";
 
 type Phase =
 	"loading" | "ready" | "saving" | "paused" | "finishing" | "done" | "failed";
 
 export interface Progress {
 	id: string;
-	file: { name: string; choices: string[] };
+	file: { name: string; choices: string[]; shouldUseLogin: boolean };
 	phase: Phase;
 	output: { size: number; isLive: boolean };
 	message: string;
@@ -22,7 +23,7 @@ function failure(error: unknown, fallback: string) {
 }
 
 function prepare(
-	url: string,
+	source: Omit<RequestSource, "filename">,
 	{
 		signal,
 		progress,
@@ -31,9 +32,10 @@ function prepare(
 		progress: Pick<Progress, "file" | "phase" | "message">;
 	},
 ) {
-	return inspect(url, signal)
+	return authorize(source)
+		.then(() => inspect(source, signal))
 		.then((result) => {
-			progress.file.choices = result.choices.map((choice) => choice.title);
+			progress.file.choices = result.titles;
 			progress.phase = "ready";
 
 			return result;
@@ -47,20 +49,21 @@ function prepare(
 		});
 }
 
-function initial(filename: string): Progress {
+function initial(filename: string, shouldUseLogin: boolean): Progress {
 	return {
 		id: crypto.randomUUID(),
-		file: { name: filename, choices: [] },
+		file: { name: filename, choices: [], shouldUseLogin },
 		phase: "loading",
 		output: { size: 0, isLive: false },
 		message: "",
 	};
 }
 
-export function job(url: string, filename: string) {
+export function job(request: RequestSource) {
+	const { filename, url, loginTab } = request;
 	const controller = new AbortController();
-	const progress = initial(filename);
-	const prepared = prepare(url, { signal: controller.signal, progress });
+	const progress = initial(filename, request.loginTab !== undefined);
+	const prepared = prepare(request, { signal: controller.signal, progress });
 
 	async function start(index: number) {
 		if (progress.phase !== "ready" || !progress.file.choices[index]) {
@@ -75,10 +78,15 @@ export function job(url: string, filename: string) {
 		}
 
 		try {
+			await authorize({ url, loginTab });
 			await save(
 				{
 					url: source.url,
-					files: source.choices[index].files,
+					selection: {
+						title: source.titles[index],
+						index,
+						loginOrigin: source.loginOrigin,
+					},
 					signal: controller.signal,
 					stopping: () => progress.phase === "finishing",
 					live: () => {

@@ -2,12 +2,14 @@ import { sitePattern } from "@extension/site/pattern";
 
 type Filter = browser.webRequest.StreamFilter;
 interface Handler {
-	run: (stream: Filter) => Promise<void>;
+	run: (stream: Filter, manifest: string) => Promise<void>;
+	shouldUseLogin: boolean;
 	fail: (error: unknown) => void;
 }
 
 const success = 200;
 const name = "X-Extbox-Download";
+const maxManifestBytes = 4_194_304;
 const filterError =
 	"ダウンロードを開始できません。配信保存の権限を確認してください";
 
@@ -22,7 +24,7 @@ function received(
 	if (response.statusCode !== success) {
 		handler.fail(
 			new DOMException(
-				`配信元への接続に失敗しました（HTTP ${response.statusCode}）`,
+				`保存開始時の配信リストの取得に失敗しました（HTTP ${response.statusCode}）`,
 				"MediaError",
 			),
 		);
@@ -52,11 +54,37 @@ function attach(id: string, handler: Handler) {
 		handler.fail(
 			new DOMException("ダウンロードへの書き込みに失敗しました", "MediaError"),
 		);
-	// 元の再生リストは保存先に混ぜない。
-	stream.ondata = () => {};
-	stream.onstop = () => {
-		void handler.run(stream).catch(handler.fail);
+	// 保存用の応答を再利用し、画質選択後に更新された断片のURLをそのまま使う。
+	const chunks: ArrayBuffer[] = [];
+	const total = { bytes: 0 };
+	stream.ondata = (event) => {
+		total.bytes += event.data.byteLength;
+
+		if (total.bytes > maxManifestBytes) {
+			handler.fail(new DOMException("配信リストが大きすぎます", "MediaError"));
+
+			return;
+		}
+
+		chunks.push(event.data);
 	};
+	stream.onstop = () => {
+		void new Blob(chunks)
+			.text()
+			.then((text) => handler.run(stream, text))
+			.catch(handler.fail);
+	};
+}
+
+function outgoing(
+	headers: browser.webRequest.HttpHeaders,
+	shouldUseLogin: boolean,
+) {
+	return headers.filter(
+		(header) =>
+			header.name.toLowerCase() !== name.toLowerCase() &&
+			(shouldUseLogin || !/^(cookie|authorization)$/i.test(header.name)),
+	);
 }
 
 export function pipe(url: string, handler: Handler) {
@@ -91,7 +119,7 @@ export function pipe(url: string, handler: Handler) {
 		}
 
 		// 保存要求の識別子は配信元に送信しない。
-		return { requestHeaders: headers.filter((header) => header !== marker) };
+		return { requestHeaders: outgoing(headers, handler.shouldUseLogin) };
 	}
 
 	const headers = (response: browser.webRequest._OnHeadersReceivedDetails) =>
