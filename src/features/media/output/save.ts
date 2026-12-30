@@ -14,16 +14,22 @@ interface Transfer {
 function writer(source: Source, task: Transfer) {
 	const output = { size: 0, complete: false };
 
-	async function run(stream: browser.webRequest.StreamFilter) {
-		const bytes = await convert(source, async (chunk) => {
-			while (task.paused() && !source.signal.aborted) {
-				await wait();
-			}
+	async function run(
+		stream: browser.webRequest.StreamFilter,
+		manifest: string,
+	) {
+		const bytes = await convert(source, {
+			manifest,
+			write: async (chunk) => {
+				while (task.paused() && !source.signal.aborted) {
+					await wait();
+				}
 
-			source.signal.throwIfAborted();
-			stream.write(chunk);
-			output.size += chunk.byteLength;
-			task.progress(output.size);
+				source.signal.throwIfAborted();
+				stream.write(chunk);
+				output.size += chunk.byteLength;
+				task.progress(output.size);
+			},
 		});
 
 		if (!bytes || output.size !== bytes) {
@@ -76,6 +82,7 @@ async function verify(
 export async function save(source: Source, task: Transfer) {
 	const { output, run } = writer(source, task);
 	const channel = pipe(source.url, {
+		shouldUseLogin: source.selection.loginOrigin === new URL(source.url).origin,
 		run,
 		fail: (error) => task.controller.abort(error),
 	});

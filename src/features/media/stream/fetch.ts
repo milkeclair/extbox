@@ -1,19 +1,36 @@
 import { mediaUrl } from "../detect/url";
 
-export async function fetchMedia(path: string, signal?: AbortSignal) {
-	const response = await fetch(mediaUrl(path), {
+export async function fetchMedia(
+	path: string,
+	{
 		signal,
-		credentials: "omit",
+		loginOrigin,
+		stage,
+	}: {
+		signal?: AbortSignal;
+		loginOrigin?: string;
+		stage: "画質選択用の配信リスト" | "配信データ";
+	},
+) {
+	const url = mediaUrl(path);
+	const loggedIn = url.origin === loginOrigin;
+	const response = await fetch(url, {
+		signal,
+		credentials: loggedIn ? "include" : "omit",
 		referrerPolicy: "no-referrer",
+		// ログインを許可した送信先から別のサイトに認証付きリクエストを転送させない。
+		redirect: loggedIn ? "error" : "follow",
 		cache: "no-store",
-		redirect: "follow",
 	}).catch(() => {
-		throw new DOMException("配信元に接続できませんでした", "MediaError");
+		throw new DOMException(
+			`${stage}の取得時に接続できませんでした`,
+			"MediaError",
+		);
 	});
 
 	if (!response.ok) {
 		throw new DOMException(
-			`配信データの取得に失敗しました（HTTP ${response.status}）`,
+			`${stage}の取得に失敗しました（HTTP ${response.status}）`,
 			"MediaError",
 		);
 	}

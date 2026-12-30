@@ -124,6 +124,7 @@ export async function summary(
 			: undefined;
 
 	return {
+		manifest: text,
 		duration,
 		dimensions: info.dimensions ?? still?.dimensions,
 		preview: still?.preview,
