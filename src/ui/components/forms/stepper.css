@@ -1,13 +1,13 @@
-#panel .gridStep {
+#panel .stepper {
 	display: grid;
 	grid-template-columns: 1fr 34px 52px 34px;
 	align-items: center;
 	gap: 5px;
 }
-.gridStep output {
+.stepper output {
 	text-align: center;
 	font-variant-numeric: tabular-nums;
 }
-#panel .gridStep button {
+#panel .stepper button {
 	padding: 6px;
 }

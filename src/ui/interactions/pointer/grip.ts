@@ -1,5 +1,3 @@
-import { toolIcon } from "@ui/components/actions/toolIcon";
-import { gripIcon } from "@ui/components/icons/gripPath";
 import { bindPointer } from "@ui/interactions/pointer/bind";
 
 type Point = Pick<DOMRect, "x" | "y">;
@@ -61,12 +59,15 @@ function bindDrag(grip: HTMLButtonElement, toolbar: HTMLElement) {
 	});
 }
 
-export function attachGrip(toolbar: HTMLElement, signal: AbortSignal) {
-	const grip = document.createElement("button");
-	grip.id = "grip";
-	grip.type = "button";
-	toolIcon(grip, { label: "編集バーを移動", icon: gripIcon });
-	toolbar.prepend(grip);
+export function attachGrip({
+	grip,
+	toolbar,
+	signal,
+}: {
+	grip: HTMLButtonElement;
+	toolbar: HTMLElement;
+	signal: AbortSignal;
+}) {
 	const drag = bindDrag(grip, toolbar);
 
 	grip.onkeydown = (event) => {
