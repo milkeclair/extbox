@@ -41,17 +41,24 @@ export function variants(url: string, text: string) {
 		return [{ title: "音声", files: manifest(url, { audio: sound }) }];
 	}
 
-	return videos.flatMap(({ rep, group }) => {
+	return videos.flatMap(({ rep, group, quality }) => {
 		if (!group) {
 			return [];
 		}
 
 		const video = segments([root, period, group, rep], { url, seconds });
-		const height = rep.getAttribute("height");
+		const { height, rate } = quality;
+		const kilo = 1000;
+		const title = [
+			height && `${height}p`,
+			rate && `${Math.round(rate / kilo)} kbps`,
+		]
+			.filter(Boolean)
+			.join(" ");
 
 		return [
 			{
-				title: height ? `${height}p` : "オリジナル",
+				title: title || "オリジナル",
 				files: manifest(url, { audio: sound, video }),
 			},
 		];

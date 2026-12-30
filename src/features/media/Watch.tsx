@@ -5,6 +5,7 @@ import type { page } from "./detect/page";
 import { type Session, sessionKey } from "./detect/session";
 import { List } from "./List";
 import type { RequestSource } from "./stream/inspect";
+import type { Selection } from "./transfer/listen";
 import { canUseLogin } from "./transfer/login";
 
 function useDetected(tabId: number, url: string) {
@@ -34,7 +35,7 @@ export function Watch({
 	open,
 	run,
 }: {
-	open: (source: RequestSource) => void;
+	open: (source: Selection) => void;
 	result: Awaited<ReturnType<typeof page>>;
 	run: PanelProps["run"];
 }) {
@@ -53,8 +54,8 @@ export function Watch({
 	function select(source: RequestSource) {
 		open(
 			canUseLogin(tab, source.url)
-				? { url: source.url, filename: source.filename, loginTab: tabId }
-				: source,
+				? { tabId, url: source.url, filename: source.filename, loginTab: tabId }
+				: { ...source, tabId },
 		);
 	}
 

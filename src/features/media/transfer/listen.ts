@@ -1,7 +1,8 @@
 import type { RequestSource } from "../stream/inspect";
 import { type Action, job } from "./job";
 
-export type Command = RequestSource | { id: string; action: Action };
+export type Selection = RequestSource & { tabId: number };
+export type Command = Selection | { id: string; action: Action };
 
 const intervalMs = 350;
 const tasks = new Map<string, ReturnType<typeof job>>();
@@ -10,6 +11,8 @@ function isCommand(value: object): value is Command {
 	if ("url" in value) {
 		return (
 			typeof value.url === "string" &&
+			"tabId" in value &&
+			typeof value.tabId === "number" &&
 			"filename" in value &&
 			typeof value.filename === "string" &&
 			(!("manifest" in value) ||
@@ -17,7 +20,7 @@ function isCommand(value: object): value is Command {
 				typeof value.manifest === "string") &&
 			(!("loginTab" in value) ||
 				value.loginTab === undefined ||
-				typeof value.loginTab === "number")
+				value.loginTab === value.tabId)
 		);
 	}
 
@@ -38,8 +41,8 @@ function handle(command: object) {
 	}
 
 	if ("url" in command) {
-		const { url } = command;
-		const current = tasks.get(url);
+		const key = `${command.tabId}:${command.url}`;
+		const current = tasks.get(key);
 
 		if (
 			!current ||
@@ -47,18 +50,18 @@ function handle(command: object) {
 			(current.progress.phase === "ready" &&
 				current.loginTab !== command.loginTab)
 		) {
-			tasks.set(url, job(command));
+			tasks.set(key, job(command));
 		}
 
 		return;
 	}
 
-	for (const [url, task] of tasks) {
+	for (const [key, task] of tasks) {
 		if (task.progress.id === command.id) {
 			task.control(command.action);
 
 			if (command.action === "cancel" || command.action === "close") {
-				tasks.delete(url);
+				tasks.delete(key);
 			}
 		}
 	}
