@@ -43,7 +43,8 @@ export function Watch({
 	const { id: tabId, url } = tab;
 	const current = useDetected(tabId, url);
 
-	const visible = [...current, ...items].filter(
+	const detected = current.filter((item) => !item.failedOnly);
+	const visible = [...detected, ...items].filter(
 		(item) => !protectedUrls.includes(item.url),
 	);
 
@@ -53,17 +54,18 @@ export function Watch({
 
 	function select(source: RequestSource) {
 		const pageOrigin = new URL(url).origin;
+		const playback = current.find((item) => item.url === source.url)?.playback;
 
 		open({
 			tabId,
 			source: canUseLogin(tab, source.url)
 				? {
-						pageOrigin,
+						page: { origin: pageOrigin, playback },
 						url: source.url,
 						filename: source.filename,
 						loginTab: tabId,
 					}
-				: { ...source, pageOrigin },
+				: { ...source, page: { origin: pageOrigin, playback } },
 		});
 	}
 

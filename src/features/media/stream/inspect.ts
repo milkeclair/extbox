@@ -1,4 +1,5 @@
 import { mediaUrl } from "../detect/url";
+import type { Observation } from "../diagnostics/reports";
 import { choices } from "./choices";
 import { fetchMedia } from "./fetch";
 
@@ -7,7 +8,7 @@ export interface RequestSource {
 	filename: string;
 	manifest?: string;
 	loginTab?: number;
-	pageOrigin?: string;
+	page?: { origin: string; playback?: Observation };
 }
 
 export async function inspect(
