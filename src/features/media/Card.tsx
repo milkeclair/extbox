@@ -1,4 +1,4 @@
-import { Button } from "@ui/components/actions/Button";
+import { IconButton } from "@ui/components/actions/IconButton";
 import { DownloadIcon } from "@ui/components/icons/Download";
 import { Details } from "./Details";
 import type { Media } from "./detect/collect";
@@ -42,14 +42,12 @@ export function Card({
 					estimate={extra.estimate}
 				/>
 			</div>
-			<Button
+			<IconButton
 				className={styles.download}
-				aria-label={title}
-				title={title}
+				label={title}
+				icon={DownloadIcon}
 				onClick={() => save(extra.manifest)}
-			>
-				<DownloadIcon />
-			</Button>
+			/>
 		</article>
 	);
 }
