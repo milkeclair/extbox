@@ -33,34 +33,26 @@ function manifest(
 
 export function variants(url: string, text: string) {
 	const { root, period, seconds, audio, videos } = tracks(text);
-	const sound = audio?.group
-		? segments([root, period, audio.group, audio.rep], { url, seconds })
+	const [best] = videos;
+	const video = best?.group
+		? segments([root, period, best.group, best.rep], { url, seconds })
 		: undefined;
 
-	if (!videos.length && sound) {
-		return [{ title: "音声", files: manifest(url, { audio: sound }) }];
+	if (!audio.length) {
+		return video
+			? [{ title: "オリジナル", files: manifest(url, { video }) }]
+			: [];
 	}
 
-	return videos.flatMap(({ rep, group, quality }) => {
+	return audio.flatMap(({ language, group, rep }) => {
 		if (!group) {
 			return [];
 		}
 
-		const video = segments([root, period, group, rep], { url, seconds });
-		const { height, rate } = quality;
-		const kilo = 1000;
-		const title = [
-			height && `${height}p`,
-			rate && `${Math.round(rate / kilo)} kbps`,
-		]
-			.filter(Boolean)
-			.join(" ");
+		const sound = segments([root, period, group, rep], { url, seconds });
 
 		return [
-			{
-				title: title || "オリジナル",
-				files: manifest(url, { audio: sound, video }),
-			},
+			{ title: language.label, files: manifest(url, { audio: sound, video }) },
 		];
 	});
 }

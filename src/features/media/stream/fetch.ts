@@ -9,7 +9,7 @@ export async function fetchMedia(
 	}: {
 		signal?: AbortSignal;
 		loginOrigin?: string;
-		stage: "画質選択用の配信リスト" | "配信データ";
+		stage: "保存準備用の配信リスト" | "配信データ";
 	},
 ) {
 	const url = mediaUrl(path);

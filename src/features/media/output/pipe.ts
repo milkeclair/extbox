@@ -54,7 +54,7 @@ function attach(id: string, handler: Handler) {
 		handler.fail(
 			new DOMException("ダウンロードへの書き込みに失敗しました", "MediaError"),
 		);
-	// 保存用の応答を再利用し、画質選択後に更新された断片のURLをそのまま使う。
+	// 保存用の応答を再利用し、保存準備後に更新された断片のURLをそのまま使う。
 	const chunks: ArrayBuffer[] = [];
 	const total = { bytes: 0 };
 	stream.ondata = (event) => {

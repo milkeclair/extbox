@@ -94,7 +94,7 @@ export async function convert(
 
 	if (!variant || variant.title !== source.selection.title) {
 		throw new DOMException(
-			"画質の一覧が変わりました。配信を選び直してください",
+			"音声の一覧が変わりました。配信を選び直してください",
 			"MediaError",
 		);
 	}
