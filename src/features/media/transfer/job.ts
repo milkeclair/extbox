@@ -7,7 +7,7 @@ type Phase =
 
 export interface Progress {
 	id: string;
-	file: { name: string; choices: string[]; shouldUseLogin: boolean };
+	file: { name: string; choices: string[] };
 	phase: Phase;
 	output: { size: number; isLive: boolean };
 	message: string;
@@ -49,10 +49,10 @@ function prepare(
 		});
 }
 
-function initial(filename: string, shouldUseLogin: boolean): Progress {
+function initial(filename: string): Progress {
 	return {
 		id: crypto.randomUUID(),
-		file: { name: filename, choices: [], shouldUseLogin },
+		file: { name: filename, choices: [] },
 		phase: "loading",
 		output: { size: 0, isLive: false },
 		message: "",
@@ -62,7 +62,7 @@ function initial(filename: string, shouldUseLogin: boolean): Progress {
 export function job(request: RequestSource) {
 	const { filename, url, loginTab } = request;
 	const controller = new AbortController();
-	const progress = initial(filename, request.loginTab !== undefined);
+	const progress = initial(filename);
 	const prepared = prepare(request, { signal: controller.signal, progress });
 
 	async function start(index: number) {
@@ -126,5 +126,5 @@ export function job(request: RequestSource) {
 		}
 	}
 
-	return { progress, control };
+	return { progress, control, loginTab };
 }

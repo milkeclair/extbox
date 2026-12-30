@@ -20,7 +20,7 @@ test("匿名の画質選択ではプレビューで読んだ再生リストを�
 	expect(result.titles).toEqual(["オリジナル"]);
 });
 
-test("ログインを選んだ場合は匿名のプレビューを使わず、拒否された段階を伝える", async () => {
+test("ログイン状態を使う場合は匿名のプレビューを使わず、拒否された段階を伝える", async () => {
 	Reflect.set(
 		globalThis,
 		"fetch",

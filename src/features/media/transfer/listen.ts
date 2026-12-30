@@ -39,13 +39,13 @@ function handle(command: object) {
 
 	if ("url" in command) {
 		const { url } = command;
-		const current = tasks.get(url)?.progress;
+		const current = tasks.get(url);
 
 		if (
 			!current ||
-			["failed", "done"].includes(current.phase) ||
-			(current.phase === "ready" &&
-				current.file.shouldUseLogin !== (command.loginTab !== undefined))
+			["failed", "done"].includes(current.progress.phase) ||
+			(current.progress.phase === "ready" &&
+				current.loginTab !== command.loginTab)
 		) {
 			tasks.set(url, job(command));
 		}

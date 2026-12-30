@@ -20,7 +20,7 @@ export function Transfer({
 	const [message, setMessage] = useState("");
 	const {
 		phase,
-		file: { name: filename, choices, shouldUseLogin },
+		file: { name: filename, choices },
 		output: { size, isLive },
 	} = progress;
 	const running = ["saving", "paused", "finishing"].includes(phase);
@@ -40,7 +40,6 @@ export function Transfer({
 	return (
 		<section className={styles.transfer}>
 			<strong>{filename}</strong>
-			{shouldUseLogin && <p>ログイン状態を使用</p>}
 			{phase === "loading" && <p>画質を取得中…</p>}
 			{phase === "ready" && choices.length > 1 && (
 				<SelectInput
