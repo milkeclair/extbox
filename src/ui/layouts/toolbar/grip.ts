@@ -1,5 +1,5 @@
-import { toolIcon } from "@ui/components/actions/iconButton";
-import { gripIcon } from "@ui/components/icons/grip";
+import { toolIcon } from "@ui/components/actions/toolIcon";
+import { gripIcon } from "@ui/components/icons/gripPath";
 import { bindPointer } from "@ui/interactions/pointer/bind";
 
 type Point = Pick<DOMRect, "x" | "y">;

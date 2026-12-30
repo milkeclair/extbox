@@ -1,4 +1,4 @@
-import { toolIcon } from "@ui/components/actions/iconButton";
+import { toolIcon } from "@ui/components/actions/toolIcon";
 import { groupIcon } from "@ui/components/icons/group";
 import { ungroupIcon } from "@ui/components/icons/ungroup";
 import type { boxBounds } from "@web/geometry/bounds";

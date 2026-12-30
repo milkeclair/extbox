@@ -31,8 +31,6 @@
 .grip {
 	width: 12px;
 	height: 18px;
-	background:
-		radial-gradient(circle, currentColor 1.3px, transparent 1.5px) 0 0 / 6px 6px;
 	color: var(--muted);
 	flex: none;
 	margin-right: 6px;

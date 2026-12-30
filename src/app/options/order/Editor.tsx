@@ -2,6 +2,10 @@ import type { RunTask } from "@app/settings/useSettings";
 import type { Feature } from "@extension/feature/define";
 import { keys } from "@extension/settings/schema/keys";
 import { Button } from "@ui/components/actions/Button";
+import { IconButton } from "@ui/components/actions/IconButton";
+import { ArrowDownIcon } from "@ui/components/icons/ArrowDown";
+import { ArrowUpIcon } from "@ui/components/icons/ArrowUp";
+import { GripIcon } from "@ui/components/icons/Grip";
 import { useState } from "react";
 import styles from "./Editor.module.css";
 import { move } from "./move";
@@ -94,22 +98,20 @@ export function OrderEditor({
 						}}
 						onDragEnd={() => setDrag(undefined)}
 					>
-						<span className={styles.grip} aria-hidden="true" />
+						<GripIcon className={styles.grip} />
 						<span className={styles.name}>{info.name}</span>
-						<Button
-							aria-label={`${info.name}を上へ`}
+						<IconButton
+							icon={ArrowUpIcon}
+							label={`${info.name}を上へ`}
 							disabled={index === 0}
 							onClick={() => place(index, index - 1)}
-						>
-							↑
-						</Button>
-						<Button
-							aria-label={`${info.name}を下へ`}
+						/>
+						<IconButton
+							icon={ArrowDownIcon}
+							label={`${info.name}を下へ`}
 							disabled={index === items.length - 1}
 							onClick={() => place(index, index + 1)}
-						>
-							↓
-						</Button>
+						/>
 					</li>
 				))}
 			</ol>
