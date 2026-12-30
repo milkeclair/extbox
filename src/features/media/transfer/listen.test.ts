@@ -40,7 +40,10 @@ test("同じタブでの連打だけをまとめ、別URLと別タブは独立�
 	const view = popup();
 	Object.defineProperty(globalThis, "browser", {
 		configurable: true,
-		value: { runtime: view.runtime },
+		value: {
+			runtime: view.runtime,
+			permissions: { contains: async () => false },
+		},
 	});
 	const activate = listen();
 	activate(true);

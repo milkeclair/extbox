@@ -46,11 +46,16 @@ function handle(command: object) {
 
 		if (
 			!current ||
-			["failed", "done"].includes(current.progress.phase) ||
+			current.progress.phase === "failed" ||
 			(current.progress.phase === "ready" &&
 				current.loginTab !== command.loginTab)
 		) {
-			tasks.set(key, job(command));
+			const task = job(command, (id) => {
+				if (tasks.get(key)?.progress.id === id) {
+					tasks.delete(key);
+				}
+			});
+			tasks.set(key, task);
 		}
 
 		return;

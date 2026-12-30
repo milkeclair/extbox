@@ -1,9 +1,9 @@
 import { save } from "../output/save";
 import { inspect, type RequestSource } from "../stream/inspect";
+import { saveAccess } from "./access";
 import { authorize } from "./authorize";
 
-type Phase =
-	"loading" | "ready" | "saving" | "paused" | "finishing" | "done" | "failed";
+type Phase = "loading" | "ready" | "saving" | "paused" | "finishing" | "failed";
 
 export interface Progress {
 	id: string;
@@ -34,11 +34,14 @@ function prepare(
 ) {
 	return authorize(source)
 		.then(() => inspect(source, signal))
-		.then((result) => {
+		.then(async (result) => {
+			const shouldStart =
+				result.titles.length === 1 &&
+				(await browser.permissions.contains(saveAccess));
 			progress.file.choices = result.titles;
 			progress.phase = "ready";
 
-			return result;
+			return { ...result, shouldStart };
 		})
 		.catch((error: unknown) => {
 			progress.phase = "failed";
@@ -47,6 +50,28 @@ function prepare(
 				"配信情報を読み取れません。配信形式を確認してください",
 			);
 		});
+}
+
+function controls(
+	progress: Pick<Progress, "phase" | "output">,
+	{
+		controller,
+		start,
+	}: { controller: AbortController; start: (index: number) => Promise<void> },
+) {
+	return (action: Action) => {
+		if (typeof action === "number") {
+			void start(action);
+		} else if (action === "cancel" || action === "close") {
+			controller.abort();
+		} else if (action === "finish" && progress.output.isLive) {
+			progress.phase = "finishing";
+		} else if (action === "pause" && progress.phase === "saving") {
+			progress.phase = "paused";
+		} else if (action === "resume" && progress.phase === "paused") {
+			progress.phase = "saving";
+		}
+	};
 }
 
 function initial(filename: string): Progress {
@@ -59,23 +84,25 @@ function initial(filename: string): Progress {
 	};
 }
 
-export function job(request: RequestSource) {
+export function job(request: RequestSource, complete: (id: string) => void) {
 	const { filename, url, loginTab } = request;
 	const controller = new AbortController();
 	const progress = initial(filename);
 	const prepared = prepare(request, { signal: controller.signal, progress });
 
 	async function start(index: number) {
-		if (progress.phase !== "ready" || !progress.file.choices[index]) {
+		const source = await prepared;
+
+		if (
+			!source ||
+			progress.phase !== "ready" ||
+			!source.titles[index] ||
+			controller.signal.aborted
+		) {
 			return;
 		}
 
 		progress.phase = "saving";
-		const source = await prepared;
-
-		if (!source) {
-			return;
-		}
 
 		try {
 			await authorize({ url, loginTab });
@@ -102,7 +129,7 @@ export function job(request: RequestSource) {
 					},
 				},
 			);
-			progress.phase = "done";
+			complete(progress.id);
 		} catch (error) {
 			progress.phase = "failed";
 			progress.message = failure(
@@ -112,19 +139,13 @@ export function job(request: RequestSource) {
 		}
 	}
 
-	function control(action: Action) {
-		if (typeof action === "number") {
-			void start(action);
-		} else if (action === "cancel" || action === "close") {
-			controller.abort();
-		} else if (action === "finish" && progress.output.isLive) {
-			progress.phase = "finishing";
-		} else if (action === "pause" && progress.phase === "saving") {
-			progress.phase = "paused";
-		} else if (action === "resume" && progress.phase === "paused") {
-			progress.phase = "saving";
+	void prepared.then(async (result) => {
+		if (result?.shouldStart) {
+			await start(0);
 		}
-	}
+	});
+
+	const control = controls(progress, { controller, start });
 
 	return { progress, control, loginTab };
 }

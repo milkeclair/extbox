@@ -19,7 +19,7 @@ export function Card({
 }) {
 	const { node, extra, src, failed } = useDetails(item, resources);
 	const stream = item.kind === "hls" || item.kind === "dash";
-	const title = stream ? `${item.label} の画質を選択` : `${item.label} を保存`;
+	const title = `${item.label} を保存`;
 
 	return (
 		<article ref={node} className={styles.card}>
