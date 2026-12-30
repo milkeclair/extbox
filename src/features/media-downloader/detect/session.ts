@@ -10,4 +10,4 @@ export interface Session {
 	items: Hit[];
 }
 
-export const sessionKey = (id: number | "") => `media-watch:${id}`;
+export const sessionKey = (id: number | "") => `media-downloader:watch:${id}`;

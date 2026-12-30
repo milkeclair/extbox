@@ -94,3 +94,26 @@ test("以前のバックアップから同期設定だけを取り込める", as
 	expect(page.sync.reader).toBe(true);
 	expect(page.local).toEqual(local);
 });
+
+test("改名前のバックアップから有効状態、並び順、端末の停止設定を引き継ぐ", async () => {
+	using page = fixture();
+	const renamed = [
+		{ ...features[0], info: { ...features[0].info, previousId: "old" } },
+	];
+	await restore(
+		{ features: renamed, importers: {} },
+		file({
+			version: 2,
+			sync: { old: true, "@order": "old" },
+			local: { disabled: ["old"] },
+		}),
+	);
+
+	expect(page.sync).toEqual({ reader: true, "@order": "reader" });
+	expect(page.local.disabled).toEqual(["reader"]);
+
+	Object.assign(page.sync, { old: false });
+	const backup = await snapshot(renamed);
+	expect(backup.sync).toMatchObject({ reader: true });
+	expect(backup.sync).not.toHaveProperty("old");
+});

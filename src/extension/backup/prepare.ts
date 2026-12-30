@@ -1,6 +1,7 @@
 import type { Feature } from "@extension/feature/define";
 import { defaultSettings } from "@extension/settings/schema/defaults";
 import { keys } from "@extension/settings/schema/keys";
+import { normalizeIds } from "@extension/settings/schema/rename";
 import { validateValue } from "@extension/settings/schema/validate";
 import { siteKey } from "@extension/site/siteKey";
 import { parseTheme } from "@extension/theme/parse";
@@ -82,11 +83,15 @@ function validate(
 
 export async function prepare(registry: Registry, payload: unknown) {
 	if (isRecord(payload) && payload.version === 2) {
-		const { sync, local } = payload;
+		const { sync: storedSync, local: storedLocal } = payload;
 
-		if (!isRecord(sync) || !isRecord(local)) {
+		if (!isRecord(storedSync) || !isRecord(storedLocal)) {
 			throw Error("バックアップの形式が不正です");
 		}
+
+		const sync = { ...storedSync };
+		const local = { ...storedLocal };
+		normalizeIds(registry.features, { sync, local });
 
 		const [shared, deviceData] = await Promise.all([
 			browser.storage.sync.get(Object.keys(sync)),

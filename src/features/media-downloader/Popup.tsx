@@ -5,6 +5,7 @@ import styles from "./Popup.module.css";
 import { Transfer } from "./Transfer";
 import type { Progress } from "./transfer/job";
 import type { Command } from "./transfer/listen";
+import { portName } from "./transfer/portName";
 import { Watch } from "./Watch";
 
 export default function Popup({ run }: Pick<PanelProps, "run">) {
@@ -14,7 +15,7 @@ export default function Popup({ run }: Pick<PanelProps, "run">) {
 	const connection = useRef<browser.runtime.Port | null>(null);
 
 	useEffect(() => {
-		const port = browser.runtime.connect({ name: "media" });
+		const port = browser.runtime.connect({ name: portName });
 		connection.current = port;
 		port.onMessage.addListener((items) => {
 			if (Array.isArray(items)) {

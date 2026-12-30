@@ -9,7 +9,7 @@ function popup() {
 	const closed = Promise.withResolvers<() => void>();
 
 	const port = {
-		name: "media",
+		name: "media-downloader",
 		sender: { url: popupUrl },
 		postMessage(items: Progress[]) {
 			if (items.length) {

@@ -1,5 +1,6 @@
 import type { RequestSource } from "../stream/inspect";
 import { type Action, job } from "./job";
+import { portName } from "./portName";
 
 export type Selection = { source: RequestSource; tabId: number };
 export type Command = Selection | { id: string; action: Action };
@@ -95,7 +96,7 @@ function connect(
 ) {
 	const popup = browser.runtime.getURL("popup.html");
 
-	if (port.name !== "media" || port.sender?.url?.split("#")[0] !== popup) {
+	if (port.name !== portName || port.sender?.url?.split("#")[0] !== popup) {
 		return;
 	}
 

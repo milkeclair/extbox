@@ -13,6 +13,7 @@ interface Action<T> extends Command<T> {
 }
 
 interface FeatureInfo {
+	previousId?: string;
 	name: string;
 	category?: string;
 	description: string;
