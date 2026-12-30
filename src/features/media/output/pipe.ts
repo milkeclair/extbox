@@ -1,4 +1,5 @@
 import { sitePattern } from "@extension/site/pattern";
+import { headerFlags } from "../diagnostics/headers";
 import { httpFailure } from "../diagnostics/http";
 
 type Filter = browser.webRequest.StreamFilter;
@@ -15,6 +16,7 @@ const filterError =
 	"ダウンロードを開始できません。配信保存の権限を確認してください";
 
 interface Active {
+	headers?: ReturnType<typeof headerFlags>;
 	id: string;
 	referrer: "あり" | "なし" | "不明";
 }
@@ -38,6 +40,7 @@ function received(
 					stage: "保存開始時の配信リスト",
 					shouldUseLogin: handler.shouldUseLogin,
 					referrer: active.referrer,
+					headers: active.headers,
 				},
 				{ status: response.statusCode, type, redirected: false },
 			),
@@ -88,6 +91,19 @@ function attach(id: string, handler: Handler) {
 			.then((text) => handler.run(stream, text))
 			.catch(handler.fail);
 	};
+}
+
+function observe(active: Active, scope: browser.webRequest.RequestFilter) {
+	const event = browser.webRequest.onSendHeaders;
+	function sent(request: browser.webRequest._OnSendHeadersDetails) {
+		if (request.requestId === active.id) {
+			active.headers = headerFlags(request.requestHeaders);
+		}
+	}
+
+	event.addListener(sent, scope, ["requestHeaders"]);
+
+	return () => event.removeListener(sent);
 }
 
 function referrer(headers: browser.webRequest.HttpHeaders) {
@@ -147,6 +163,7 @@ export function pipe(url: string, handler: Handler) {
 		received(response, { active, handler });
 
 	const api = browser.webRequest;
+	const stop = observe(active, scope);
 	api.onBeforeSendHeaders.addListener(before, scope, [
 		"requestHeaders",
 		"blocking",
@@ -159,6 +176,7 @@ export function pipe(url: string, handler: Handler) {
 	return {
 		headers: [{ name, value: token }],
 		dispose() {
+			stop();
 			api.onBeforeSendHeaders.removeListener(before);
 			api.onHeadersReceived.removeListener(headers);
 		},

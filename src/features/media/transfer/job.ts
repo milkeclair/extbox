@@ -19,7 +19,7 @@ export type Action =
 
 function failure(
 	error: unknown,
-	{ pageOrigin, fallback }: { pageOrigin?: string; fallback: string },
+	{ page, fallback }: { page?: RequestSource["page"]; fallback: string },
 ) {
 	if (!(error instanceof DOMException) || error.name !== "MediaError") {
 		return { message: fallback };
@@ -27,10 +27,14 @@ function failure(
 
 	const report = reports.get(error);
 
-	if (report && pageOrigin) {
+	if (report?.comparison && page?.playback) {
+		report.comparison.page = page.playback;
+	}
+
+	if (report && page) {
 		report.fields.push([
 			"閲覧ページとの比較",
-			pageOrigin === report.origin ? "同一オリジン" : "別オリジン",
+			page.origin === report.origin ? "同一オリジン" : "別オリジン",
 		]);
 	}
 
@@ -61,7 +65,7 @@ function prepare(
 		.catch((error: unknown) => {
 			progress.phase = "failed";
 			progress.failure = failure(error, {
-				pageOrigin: source.pageOrigin,
+				page: source.page,
 				fallback: "配信情報を読み取れません。配信形式を確認してください",
 			});
 		});
@@ -99,7 +103,7 @@ function initial(filename: string): Progress {
 }
 
 export function job(request: RequestSource, complete: (id: string) => void) {
-	const { filename, url, loginTab, pageOrigin } = request;
+	const { filename, url, loginTab, page } = request;
 	const controller = new AbortController();
 	const progress = initial(filename);
 	const prepared = prepare(request, { signal: controller.signal, progress });
@@ -147,7 +151,7 @@ export function job(request: RequestSource, complete: (id: string) => void) {
 		} catch (error) {
 			progress.phase = "failed";
 			progress.failure = failure(error, {
-				pageOrigin,
+				page: source.url === url ? page : undefined,
 				fallback:
 					"MP4の作成に失敗しました。映像または音声の形式が未対応の可能性があります",
 			});

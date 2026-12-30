@@ -10,10 +10,13 @@ export function network(
 ): Pick<Candidate, "url" | "kind" | "bytes"> | undefined {
 	const success = 200;
 	const partial = 206;
+	const failure = 400;
+	const isList = /\.(m3u8|mpd)$/i.test(new URL(response.url).pathname);
 
 	if (
 		!response.documentUrl?.match(/^https?:\/\//) ||
-		![success, partial].includes(response.statusCode) ||
+		(![success, partial].includes(response.statusCode) &&
+			!(isList && response.statusCode >= failure)) ||
 		response.method !== "GET"
 	) {
 		return;

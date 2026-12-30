@@ -22,7 +22,11 @@ function isCommand(value: object): value is Command {
 			typeof source.url === "string" &&
 			"filename" in source &&
 			typeof source.filename === "string" &&
-			(!("pageOrigin" in source) || typeof source.pageOrigin === "string") &&
+			(!("page" in source) ||
+				(!!source.page &&
+					typeof source.page === "object" &&
+					"origin" in source.page &&
+					typeof source.page.origin === "string")) &&
 			(!("manifest" in source) ||
 				source.manifest === undefined ||
 				typeof source.manifest === "string") &&

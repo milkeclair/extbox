@@ -19,7 +19,10 @@ function fixture() {
 		cancel: async () => {},
 	};
 	const webRequest = Object.fromEntries(
-		["onBeforeSendHeaders", "onHeadersReceived"].map((key) => [key, event]),
+		["onBeforeSendHeaders", "onHeadersReceived", "onSendHeaders"].map((key) => [
+			key,
+			event,
+		]),
 	);
 
 	Object.defineProperty(globalThis, "browser", {

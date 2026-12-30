@@ -121,3 +121,24 @@
 	margin: 0;
 	font-variant-numeric: tabular-nums;
 }
+.diagnostics table {
+	width: 100%;
+	margin-top: 8px;
+	border-collapse: collapse;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+	user-select: text;
+}
+.diagnostics th,
+.diagnostics td {
+	padding: 3px 0;
+}
+.diagnostics th:first-child {
+	text-align: left;
+	color: var(--muted);
+	font-weight: normal;
+}
+.diagnostics thead {
+	background: var(--surface);
+}

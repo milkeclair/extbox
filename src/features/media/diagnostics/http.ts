@@ -1,4 +1,4 @@
-import { reports } from "./reports";
+import { type Observation, reports } from "./reports";
 
 interface ResponseInfo {
 	status: number;
@@ -11,6 +11,7 @@ interface RequestInfo {
 	stage: "保存準備用の配信リスト" | "配信データ" | "保存開始時の配信リスト";
 	shouldUseLogin: boolean;
 	referrer: "あり" | "なし" | "送信しない" | "不明";
+	headers?: Observation["headers"];
 }
 
 function resource(path: string) {
@@ -46,10 +47,15 @@ export function httpFailure(request: RequestInfo, response: ResponseInfo) {
 		"MediaError",
 	);
 
+	const time = Date.now();
+	const compare = stage !== "配信データ" && !response.redirected;
 	reports.set(error, {
+		comparison: compare
+			? { extbox: { time, status: response.status, headers: request.headers } }
+			: undefined,
 		origin: url.origin,
 		fields: [
-			["発生時刻", new Date().toISOString()],
+			["発生時刻", new Date(time).toISOString()],
 			["処理", stage],
 			["通信", `HTTP ${response.status} (GET)`],
 			["対象形式", resource(url.pathname)],
