@@ -1,4 +1,5 @@
 import { sitePattern } from "@extension/site/pattern";
+import { httpFailure } from "../diagnostics/http";
 
 type Filter = browser.webRequest.StreamFilter;
 interface Handler {
@@ -13,19 +14,32 @@ const maxManifestBytes = 4_194_304;
 const filterError =
 	"ダウンロードを開始できません。配信保存の権限を確認してください";
 
+interface Active {
+	id: string;
+	referrer: "あり" | "なし" | "不明";
+}
+
 function received(
 	response: browser.webRequest._OnHeadersReceivedDetails,
-	{ active, handler }: { active: { id: string }; handler: Handler },
+	{ active, handler }: { active: Active; handler: Handler },
 ) {
 	if (response.requestId !== active.id) {
 		return;
 	}
 
 	if (response.statusCode !== success) {
+		const type = response.responseHeaders?.find(
+			(header) => header.name.toLowerCase() === "content-type",
+		)?.value;
 		handler.fail(
-			new DOMException(
-				`保存開始時の配信リストの取得に失敗しました（HTTP ${response.statusCode}）`,
-				"MediaError",
+			httpFailure(
+				{
+					url: new URL(response.url),
+					stage: "保存開始時の配信リスト",
+					shouldUseLogin: handler.shouldUseLogin,
+					referrer: active.referrer,
+				},
+				{ status: response.statusCode, type, redirected: false },
 			),
 		);
 
@@ -76,6 +90,12 @@ function attach(id: string, handler: Handler) {
 	};
 }
 
+function referrer(headers: browser.webRequest.HttpHeaders) {
+	return headers.some((header) => header.name.toLowerCase() === "referer")
+		? "あり"
+		: "なし";
+}
+
 function outgoing(
 	headers: browser.webRequest.HttpHeaders,
 	shouldUseLogin: boolean,
@@ -91,7 +111,7 @@ export function pipe(url: string, handler: Handler) {
 	const token = crypto.randomUUID();
 
 	const scope = requests(url);
-	const active = { id: "" };
+	const active: Active = { id: "", referrer: "不明" };
 
 	function before(request: browser.webRequest._OnBeforeSendHeadersDetails) {
 		const headers = request.requestHeaders ?? [];
@@ -111,6 +131,7 @@ export function pipe(url: string, handler: Handler) {
 
 		try {
 			active.id = request.requestId;
+			active.referrer = referrer(headers);
 			attach(active.id, handler);
 		} catch {
 			handler.fail(new DOMException(filterError, "MediaError"));

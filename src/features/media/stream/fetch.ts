@@ -1,4 +1,5 @@
 import { mediaUrl } from "../detect/url";
+import { httpFailure } from "../diagnostics/http";
 
 export async function fetchMedia(
 	path: string,
@@ -29,9 +30,18 @@ export async function fetchMedia(
 	});
 
 	if (!response.ok) {
-		throw new DOMException(
-			`${stage}の取得に失敗しました（HTTP ${response.status}）`,
-			"MediaError",
+		throw httpFailure(
+			{
+				url: response.url ? new URL(response.url) : url,
+				stage,
+				shouldUseLogin: loggedIn,
+				referrer: "送信しない",
+			},
+			{
+				status: response.status,
+				type: response.headers.get("content-type"),
+				redirected: response.redirected,
+			},
 		);
 	}
 
