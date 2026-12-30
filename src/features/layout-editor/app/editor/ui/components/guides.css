@@ -69,6 +69,9 @@
 	text-align: center;
 }
 .zone span {
+	display: grid;
+	place-items: center;
+	height: 27px;
 	transform: translate(-50%, -50%);
 	width: 34px;
 	font:

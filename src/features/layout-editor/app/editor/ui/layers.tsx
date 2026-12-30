@@ -1,5 +1,7 @@
-import { eyeIcon } from "@ui/components/icons/eye";
-import { trashIcon } from "@ui/components/icons/trash";
+import { Button } from "@ui/components/actions/Button";
+import { IconButton } from "@ui/components/actions/IconButton";
+import { EyeIcon } from "@ui/components/icons/Eye";
+import { TrashIcon } from "@ui/components/icons/Trash";
 import { type Layer, listLayers } from "../../layout/layers/list";
 import type { Layout } from "../../layout/render/canvas";
 import { identify } from "../../presets/snapshot/identify";
@@ -7,7 +9,7 @@ import { inheritLayer } from "../../presets/snapshot/inherit";
 import { entrySelectors } from "../../presets/snapshot/selectors";
 import type { Source } from "../../session/selection";
 import type { Surface } from "./components/surface";
-import { type Missing, missing } from "./missing";
+import { type Missing, MissingLayers } from "./missing";
 import { layerPreview } from "./preview";
 import { layerSources, type Measurement } from "./sources";
 import { targets } from "./targets";
@@ -35,16 +37,13 @@ const labels = {
 };
 
 function measure({ label, value, owner }: Measurement) {
-	const row = document.createElement("span");
-	row.className = "layerMeasure";
-
-	for (const text of [label, `${Math.round(value)}px`, owner]) {
-		const cell = document.createElement("span");
-		cell.textContent = text ?? "";
-		row.append(cell);
-	}
-
-	return row;
+	return (
+		<span className="layerMeasure" key={label}>
+			<span>{label}</span>
+			<span>{Math.round(value)}px</span>
+			<span>{owner}</span>
+		</span>
+	);
 }
 
 function layerDetail(
@@ -55,7 +54,6 @@ function layerDetail(
 		rows,
 	}: { skipped: Set<HTMLElement>; label?: string; rows: Measurement[] },
 ) {
-	const detail = document.createElement("small");
 	const node = entry.nodes[0];
 	const name =
 		node.ariaLabel ||
@@ -67,22 +65,20 @@ function layerDetail(
 		? "（今回のみ）"
 		: "";
 	const count = entry.nodes.length > 1 ? `（${entry.nodes.length}件）` : "";
-	detail.textContent = name + count + suffix;
+	const measurements = entry.rule
+		? [{ label: "幅", value: entry.rule.width, owner: label }]
+		: rows;
 
-	if (entry.rule) {
-		detail.append(
-			measure({ label: "幅", value: entry.rule.width, owner: label }),
-		);
-	} else if (rows.length) {
-		detail.append(...rows.map(measure));
-	} else if (label) {
-		const origin = document.createElement("span");
-		origin.textContent = label;
-		origin.className = "layerSource";
-		detail.append(origin);
-	}
-
-	return detail;
+	return (
+		<small>
+			{name}
+			{count}
+			{suffix}
+			{measurements.length
+				? measurements.map(measure)
+				: label && <span className="layerSource">{label}</span>}
+		</small>
+	);
 }
 
 function skippedNodes(current: Layout) {
@@ -93,56 +89,65 @@ function skippedNodes(current: Layout) {
 	);
 }
 
-export function layerPanel(ui: Surface, layers: Layers) {
+export function layerPanel(
+	ui: Pick<Surface, "display" | "overlay" | "say">,
+	layers: Layers,
+) {
 	const {
 		current,
 		actions: { select, commit },
 	} = layers;
-	const preview = layerPreview(ui.overlay.layer, layers);
+	const preview = layerPreview(ui.display, layers);
 	const entries = listLayers(current);
 	const owner = layerSources(layers);
 
 	const skipped = skippedNodes(current);
-	heading(ui.panel, entries.length);
-
-	for (const [index, entry] of entries.entries()) {
-		const label = layerLabel({ index, entry, current });
-		const origin = owner(entry);
-		const row = document.createElement("div");
-		row.onpointerenter = () => preview.show(entry);
-		row.onpointerleave = preview.clear;
-		row.className = "wide layerRow";
-		const pick = ui.button({
-			label,
-			parent: row,
-			action: () => {
-				pickLayer(entry, { select, ui });
-			},
-		});
-		pick.append(
-			layerDetail(entry, { skipped, label: origin.label, rows: origin.rows }),
+	function remove(entry: Layer<HTMLElement>) {
+		select([]);
+		commit(
+			inheritLayer(current, {
+				base: layers.source?.base ?? new Map(),
+				layer: entry,
+			}),
 		);
-
-		const remove = ui.button({
-			label: origin.reveal ? "この範囲で表示" : `${label}の変更を削除`,
-			icon: origin.reveal ? eyeIcon : trashIcon,
-			parent: row,
-			action: () => {
-				select([]);
-				commit(
-					inheritLayer(current, {
-						base: layers.source?.base ?? new Map(),
-						layer: entry,
-					}),
-				);
-				ui.overlay.layer.focus({ preventScroll: true });
-			},
-		});
-		remove.disabled = origin.inherited && !origin.reveal;
-		ui.panel.append(row);
+		ui.overlay.layer.focus({ preventScroll: true });
 	}
 
-	missing(ui, layers.recovery);
+	ui.display(
+		"panel",
+		<>
+			<strong>レイヤー（{entries.length}）</strong>
+			{entries.map((entry, index) => {
+				const label = layerLabel({ index, entry, current });
+				const origin = owner(entry);
+
+				return (
+					<div
+						key={label}
+						className="wide layerRow"
+						onPointerEnter={() => preview.show(entry)}
+						onPointerLeave={preview.clear}
+					>
+						<Button onClick={() => pickLayer(entry, { select, ui })}>
+							{label}
+							{layerDetail(entry, {
+								skipped,
+								label: origin.label,
+								rows: origin.rows,
+							})}
+						</Button>
+						<IconButton
+							icon={origin.reveal ? EyeIcon : TrashIcon}
+							label={origin.reveal ? "この範囲で表示" : `${label}の変更を削除`}
+							disabled={origin.inherited && !origin.reveal}
+							onClick={() => remove(entry)}
+						/>
+					</div>
+				);
+			})}
+			<MissingLayers say={ui.say} recovery={layers.recovery} />
+		</>,
+	);
 
 	return preview.clear;
 }
@@ -189,10 +194,4 @@ function pickLayer(
 	if (entry.kind !== "hidden") {
 		select(items);
 	}
-}
-
-function heading(panel: HTMLElement, count: number) {
-	const title = document.createElement("strong");
-	title.textContent = count ? `レイヤー（${count}）` : "レイヤー（0）";
-	panel.replaceChildren(title);
 }

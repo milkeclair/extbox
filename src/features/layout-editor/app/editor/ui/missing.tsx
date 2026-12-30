@@ -1,3 +1,4 @@
+import { Button } from "@ui/components/actions/Button";
 import type { Preset } from "../../presets/snapshot/capture";
 import { resolveEntries } from "../../presets/snapshot/resolveEntries";
 import type { Surface } from "./components/surface";
@@ -28,38 +29,44 @@ function detail(entry: Preset["entries"][number]) {
 	return [tag?.match(/^[a-z0-9-]+/i)?.[0], ...labels].filter(Boolean).join(" ");
 }
 
-export function missing(ui: Surface, { entries, selected, attach }: Missing) {
+export function MissingLayers({
+	say,
+	recovery: { entries, selected, attach },
+}: {
+	say: Surface["say"];
+	recovery: Missing;
+}) {
 	const targets = resolveEntries(entries);
 	const count = targets.filter((node) => !node).length;
 
-	if (count) {
-		const title = document.createElement("strong");
-		title.textContent = `未検出（${count}）`;
-		ui.panel.append(title);
-	}
+	function assign(index: number) {
+		if (!selected) {
+			say("再指定する要素を1つ選択してください");
 
-	for (const [index, entry] of entries.entries()) {
-		if (targets[index]) {
-			continue;
+			return;
 		}
 
-		const button = ui.button({
-			parent: ui.panel,
-			label: `${index + 1}　${detail(entry)}　再指定`,
-			action: () => {
-				if (!selected) {
-					ui.say("再指定する要素を1つ選択してください");
-
-					return;
-				}
-
-				try {
-					attach(index, selected);
-				} catch (error) {
-					ui.say(error instanceof Error ? error.message : "再指定できません");
-				}
-			},
-		});
-		button.className = "wide";
+		try {
+			attach(index, selected);
+		} catch (error) {
+			say(error instanceof Error ? error.message : "再指定できません");
+		}
 	}
+
+	return (
+		<>
+			{count > 0 && <strong>未検出（{count}）</strong>}
+			{entries.map((entry, index) =>
+				targets[index] ? null : (
+					<Button
+						className="wide"
+						key={entry.selector}
+						onClick={() => assign(index)}
+					>
+						{index + 1}　{detail(entry)}　再指定
+					</Button>
+				),
+			)}
+		</>
+	);
 }

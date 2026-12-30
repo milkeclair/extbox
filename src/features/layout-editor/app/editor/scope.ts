@@ -1,8 +1,7 @@
-import { createSelect } from "@ui/components/forms/select";
 import type { canvas } from "../layout/render/canvas";
 import type { Preset } from "../presets/snapshot/capture";
 import { editLayout } from "../presets/snapshot/editLayout";
-import type { Source } from "../session/selection";
+
 import type { Callbacks } from "./callbacks";
 import type { history } from "./editing/history";
 import type { Surface } from "./ui/components/surface";
@@ -21,8 +20,27 @@ export function scopeControl(options: Options) {
 	const { editor, session } = options;
 	const { ui, edits } = editor;
 	const { selection } = session;
-	const control = createSelect("編集先");
-	control.id = "scope";
+	function current() {
+		return selection.source(edits.current);
+	}
+
+	function choose(index: number) {
+		const source = current();
+		const target = source?.presets[index];
+
+		if (!source || !target) {
+			showPresets();
+
+			return;
+		}
+
+		if (
+			source.original === edits.current ||
+			confirm("未保存の変更を破棄して編集先を切り替えますか？")
+		) {
+			switchTarget(options, { sources: source.presets, target });
+		}
+	}
 
 	function showPresets() {
 		session.showPresets(ui, (sources, target) =>
@@ -30,42 +48,7 @@ export function scopeControl(options: Options) {
 		);
 	}
 
-	function update() {
-		const source = selection.source(edits.current);
-		populate(control, source);
-	}
-
-	function bind({
-		undo,
-		closePanel,
-	}: {
-		undo: HTMLButtonElement;
-		closePanel: () => void;
-	}) {
-		undo.before(control);
-		control.onchange = () => {
-			const source = selection.source(edits.current);
-			const target = source?.presets[control.selectedIndex];
-			update();
-			closePanel();
-
-			if (source && target) {
-				if (
-					source.original === edits.current ||
-					confirm("未保存の変更を破棄して編集先を切り替えますか？")
-				) {
-					switchTarget(options, { sources: source.presets, target });
-				}
-
-				return;
-			}
-
-			ui.panel.hidden = false;
-			showPresets();
-		};
-	}
-
-	return { bind, update, showPresets };
+	return { current, choose, showPresets };
 }
 
 function switchTarget(
@@ -88,23 +71,4 @@ function switchTarget(
 	refresh();
 
 	return true;
-}
-
-function populate(control: HTMLSelectElement, source: Source | undefined) {
-	const list = source?.presets ?? [];
-	control.replaceChildren(
-		...list.map(
-			(item) => new Option(`${item.name}（${item.pattern}）`, item.pattern),
-		),
-	);
-	control.add(new Option("＋ プリセットを作成", ""));
-
-	if (!source) {
-		const placeholder = new Option("編集先", "none");
-		placeholder.disabled = true;
-		control.prepend(placeholder);
-	}
-
-	control.value = source?.target.pattern ?? "none";
-	control.title = source?.target.name ?? "";
 }

@@ -1,4 +1,3 @@
-import { similarIcon } from "@ui/components/icons/similar";
 import { peerFrames } from "@ui/layouts/overlay/peers";
 import { locator } from "@web/identification/locator";
 import { scroll } from "@web/scroll/forward";
@@ -23,25 +22,19 @@ interface Options {
 
 type Group = NonNullable<ReturnType<typeof findSimilar>>;
 
-export function similarTool(options: Options) {
+export function similarTool(options: Options, render: () => void) {
 	const {
 		editor: { ui, items },
 		signal,
 	} = options;
 	const active: { controller?: AbortController } = {};
-	const button = ui.button({
-		label: "類似要素の幅を揃える",
-		icon: similarIcon,
-		action: toggle,
-	});
-	button.ariaPressed = "false";
-
 	function close() {
 		active.controller?.abort();
 		active.controller = undefined;
-		button.ariaPressed = "false";
+
 		delete ui.host.dataset.similar;
 		ui.say("");
+		render();
 	}
 
 	function toggle() {
@@ -58,17 +51,18 @@ export function similarTool(options: Options) {
 		const controller = new AbortController();
 		active.controller = controller;
 		ui.host.dataset.similar = "true";
-		button.ariaPressed = "true";
+		render();
 		start({ ...options, signal: controller.signal }, { ...group, close });
 	}
 
-	button.parentElement?.addEventListener(
+	ui.panel.getRootNode().addEventListener(
 		"click",
 		(event) => {
 			if (
 				active.controller &&
-				event.target instanceof Node &&
-				!button.contains(event.target)
+				!event
+					.composedPath()
+					.some((node) => node instanceof Element && node.id === "similar")
 			) {
 				close();
 			}
@@ -77,7 +71,12 @@ export function similarTool(options: Options) {
 	);
 	signal.addEventListener("abort", close);
 
-	return button;
+	return {
+		toggle,
+		get isPressed() {
+			return Boolean(active.controller);
+		},
+	};
 }
 
 function start(options: Options, group: Group & { close: () => void }) {
@@ -87,7 +86,10 @@ function start(options: Options, group: Group & { close: () => void }) {
 		commit,
 	} = options;
 	const { root, selector, close } = group;
-	const { surface, hit, draw, remove } = peerFrames(ui.overlay.layer);
+	const { surface, hit, draw, remove } = peerFrames(
+		ui.overlay.peer,
+		(content) => ui.display("peers", content),
+	);
 
 	bindWheel(surface, { scroll: (event) => scroll(event, ui.host) });
 
@@ -126,10 +128,7 @@ function start(options: Options, group: Group & { close: () => void }) {
 		{ view, commit, gesture, change, excluded },
 	);
 
-	const observer = new MutationObserver(refresh);
-	observer.observe(root, { childList: true, subtree: true });
-	bindScroll(signal, refresh);
-	window.addEventListener("resize", refresh, { signal });
+	const observer = observePeers({ refresh, signal, root });
 	window.addEventListener("blur", () => input.end(true), { signal });
 	surface.onkeydown = similarKeys(input, close);
 	signal.addEventListener("abort", () => {
@@ -160,4 +159,21 @@ function similarKeys(
 			}
 		}
 	};
+}
+
+function observePeers({
+	refresh,
+	signal,
+	root,
+}: {
+	refresh: () => void;
+	signal: AbortSignal;
+	root: HTMLElement;
+}) {
+	const observer = new MutationObserver(refresh);
+	observer.observe(root, { childList: true, subtree: true });
+	bindScroll(signal, refresh);
+	window.addEventListener("resize", refresh, { signal });
+
+	return observer;
 }

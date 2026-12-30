@@ -4,6 +4,7 @@ import type { pointer } from "./events";
 import type { EditorOptions } from "./open";
 import { scopeControl } from "./scope";
 import { events } from "./shortcuts";
+import { similarTool } from "./similar";
 import type { Surface } from "./ui/components/surface";
 import type { Layers } from "./ui/layers";
 import { toolbar } from "./ui/toolbar";
@@ -46,6 +47,7 @@ export function connectToolbar({
 		selection: {
 			select,
 			toggleGroup,
+			similar: similarTool({ editor, commit, signal }, () => tools.render()),
 			details: () => ({
 				items,
 				current: edits.current.get(items[0]) ?? {},
@@ -60,15 +62,19 @@ export function connectToolbar({
 				refresh,
 				commit,
 			}),
-		history: { undo: () => navigate("undo"), redo: () => navigate("redo") },
+		history: {
+			available: () => edits.available,
+			undo: () => navigate("undo"),
+			redo: () => navigate("redo"),
+		},
 		session: toolbarSession({
 			editor,
 			session,
 			commit,
-			showPresets: scope.showPresets,
+			scope,
 		}),
 	});
-	scope.bind(tools);
+
 	signal.addEventListener("abort", tools.closePanel);
 	events({
 		ui,
@@ -84,13 +90,7 @@ export function connectToolbar({
 		shortcuts: { navigate, modify, toggleGroup },
 	});
 
-	return {
-		...tools,
-		details: () => {
-			scope.update();
-			tools.details();
-		},
-	};
+	return tools;
 }
 
 function readLayers({
@@ -134,10 +134,10 @@ function toolbarSession({
 	editor,
 	session,
 	commit,
-	showPresets,
+	scope,
 }: Pick<Options["actions"], "commit"> & {
 	editor: Pick<Options["editor"], "ui" | "edits">;
-	showPresets: () => void;
+	scope: ReturnType<typeof scopeControl>;
 	session: Pick<Options["session"], "finish" | "save" | "selection">;
 }) {
 	const { ui, edits } = editor;
@@ -153,7 +153,7 @@ function toolbarSession({
 				ui.host.inert = false;
 			}
 		},
-		showPresets,
+		scope,
 	};
 }
 
