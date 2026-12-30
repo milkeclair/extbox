@@ -1,9 +1,8 @@
+import { Highlight } from "@ui/layouts/overlay/Highlight";
 import type { Layer } from "../../layout/layers/list";
 import { removeLayer } from "../../layout/layers/remove";
 import type { Surface } from "./components/surface";
-import { highlight } from "./highlight";
 import type { Layers } from "./layers";
-
 import { targets } from "./targets";
 
 export function layerPreview(
@@ -23,9 +22,9 @@ export function layerPreview(
 			entry.kind === "hidden" && current.get(entry.nodes[0])?.hidden
 				? preview(removeLayer(current, entry))
 				: undefined;
-		const remove = highlight(display, () => targets(entry));
+		display("preview", <Highlight items={() => targets(entry)} />);
 		active.end = () => {
-			remove();
+			display("preview", null);
 			restore?.();
 		};
 	}
