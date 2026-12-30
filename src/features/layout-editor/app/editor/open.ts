@@ -1,6 +1,3 @@
-import { toolIcon } from "@ui/components/actions/toolIcon";
-import { groupIcon } from "@ui/components/icons/group";
-import { ungroupIcon } from "@ui/components/icons/ungroup";
 import type { boxBounds } from "@web/geometry/bounds";
 import type { drag } from "../layout/drag";
 import type { hoverSelection } from "../layout/hover";
@@ -12,7 +9,7 @@ import { connectToolbar } from "./connectToolbar";
 import { changes } from "./editing/changes";
 import { history } from "./editing/history";
 import { pointer } from "./events";
-import { similarTool } from "./similar";
+
 import { outline } from "./ui/components/outline";
 import { surface } from "./ui/components/surface";
 import type { toolbar } from "./ui/toolbar";
@@ -32,27 +29,19 @@ interface Editor {
 
 interface SelectionOptions {
 	editor: Editor;
-	tools: Pick<ReturnType<typeof toolbar>, "group" | "details">;
+	tools: Pick<ReturnType<typeof toolbar>, "details">;
 	nodes: HTMLElement[];
 }
 
 function updateSelection({ editor, tools, nodes }: SelectionOptions) {
 	const { ui, items, edits } = editor;
-	const { group, details } = tools;
+	const { details } = tools;
 	items.splice(
 		0,
 		items.length,
 		...nodes.filter(
 			(node) => node.isConnected && !edits.current.get(node)?.hidden,
 		),
-	);
-	group.disabled = items.length < 2;
-	const groupId = items[0] && edits.current.get(items[0])?.group;
-	toolIcon(
-		group,
-		groupId
-			? { label: "解除", icon: ungroupIcon }
-			: { label: "まとめる", icon: groupIcon },
 	);
 	outline({ ui, items });
 	details();
@@ -135,8 +124,6 @@ export function openEditor(options: EditorOptions) {
 		session: { ...callbacks, finish, cancelDrag },
 	});
 
-	tools.group.after(similarTool({ editor, commit: actions.commit, signal }));
-
 	function select(nodes: HTMLElement[]) {
 		updateSelection({ editor, tools, nodes });
 	}
@@ -146,8 +133,6 @@ export function openEditor(options: EditorOptions) {
 			view.apply(edits.current);
 		}
 
-		tools.undo.disabled = !edits.available.undo;
-		tools.redo.disabled = !edits.available.redo;
 		select([...items]);
 		track();
 		ui.say("");
@@ -175,6 +160,7 @@ function closeEditor(
 	return function finish(shouldCancel: boolean) {
 		cancelDrag();
 		controller.abort();
+
 		ui.host.remove();
 
 		if (shouldCancel) {
