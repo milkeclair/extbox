@@ -2,19 +2,23 @@ import { mediaUrl } from "../detect/url";
 import type { Observation } from "../diagnostics/reports";
 import { choices } from "./choices";
 import { fetchMedia } from "./fetch";
+import type { PageContext } from "./pagePart";
 import { playlistReport } from "./playlistReport";
+
+interface PlaybackPage {
+	origin: string;
+	playback?: Observation;
+	lists?: ReadonlyMap<string, string>;
+	observed?: ReadonlySet<string>;
+	context?: PageContext;
+}
 
 export interface RequestSource {
 	url: string;
 	filename: string;
 	manifest?: string;
 	loginTab?: number;
-	page?: {
-		origin: string;
-		playback?: Observation;
-		lists?: ReadonlyMap<string, string>;
-		observed?: ReadonlySet<string>;
-	};
+	page?: PlaybackPage;
 }
 
 export async function inspect(

@@ -13,6 +13,7 @@ import { reports } from "../diagnostics/reports";
 import { checkPlaylist } from "./check";
 import { choices } from "./choices";
 import { fetchMedia } from "./fetch";
+import { type PageContext, pagePart } from "./pagePart";
 import { playlistReport } from "./playlistReport";
 
 interface Selection {
@@ -21,6 +22,7 @@ interface Selection {
 	loginOrigin?: string;
 	lists?: ReadonlyMap<string, string>;
 	observed?: ReadonlySet<string>;
+	context?: PageContext;
 }
 
 export interface Source {
@@ -75,11 +77,12 @@ async function read(
 }
 
 async function fetchPart(path: string, source: Source) {
-	const response = await fetchMedia(path, {
-		signal: source.signal,
-		loginOrigin: source.selection.loginOrigin,
-		stage: "配信データ",
-	});
+	const response = await (pagePart(path, source) ??
+		fetchMedia(path, {
+			signal: source.signal,
+			loginOrigin: source.selection.loginOrigin,
+			stage: "配信データ",
+		}));
 	const raw = new Uint8Array(await response.arrayBuffer());
 	const prefix = "#EXTM3U";
 	const signature = new TextDecoder().decode(raw.subarray(0, prefix.length));

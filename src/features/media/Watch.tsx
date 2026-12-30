@@ -48,6 +48,18 @@ function useDetected(tabId: number, url: string) {
 	return session?.page === url ? session.items : session && emptySession.items;
 }
 
+function useLists(current: Session["items"] | undefined) {
+	return useMemo(
+		() =>
+			new Map(
+				current?.flatMap((item) =>
+					item.manifest ? [[item.url, item.manifest] as const] : [],
+				),
+			),
+		[current],
+	);
+}
+
 export function Watch({
 	result,
 	open,
@@ -61,15 +73,7 @@ export function Watch({
 	const { id: tabId, url } = tab;
 	const current = useDetected(tabId, url);
 
-	const lists = useMemo(
-		() =>
-			new Map(
-				current?.flatMap((item) =>
-					item.manifest ? [[item.url, item.manifest] as const] : [],
-				),
-			),
-		[current],
-	);
+	const lists = useLists(current);
 
 	if (!current) {
 		return null;
@@ -87,7 +91,13 @@ export function Watch({
 	const select = (source: RequestSource) => {
 		const origin = new URL(url).origin;
 		const playback = current.find((item) => item.url === source.url)?.playback;
-		const page = { origin, playback, lists, observed: observedLists(current) };
+		const page = {
+			origin,
+			playback,
+			lists,
+			observed: observedLists(current),
+			context: { tabId, url },
+		};
 
 		open({
 			tabId,

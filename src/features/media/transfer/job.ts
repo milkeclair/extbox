@@ -117,6 +117,14 @@ function initial(filename: string): Progress {
 	};
 }
 
+function playback(page: RequestSource["page"]) {
+	return {
+		lists: page?.lists,
+		observed: page?.observed,
+		context: page?.context,
+	};
+}
+
 export function job(request: RequestSource, complete: (id: string) => void) {
 	const { filename, url, loginTab, page } = request;
 	const controller = new AbortController();
@@ -146,8 +154,7 @@ export function job(request: RequestSource, complete: (id: string) => void) {
 						title: source.titles[index],
 						index,
 						loginOrigin: source.loginOrigin,
-						lists: page?.lists,
-						observed: page?.observed,
+						...playback(page),
 					},
 					signal: controller.signal,
 					stopping: () => progress.phase === "finishing",
