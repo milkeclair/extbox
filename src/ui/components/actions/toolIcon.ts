@@ -1,4 +1,4 @@
-import { createIcon } from "@ui/components/icons/icon";
+import { createIcon } from "@ui/components/icons/createIcon";
 
 export function toolIcon(
 	button: HTMLButtonElement,

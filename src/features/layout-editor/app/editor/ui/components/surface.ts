@@ -1,5 +1,5 @@
 import { createButton } from "@ui/components/actions/createButton";
-import { toolIcon } from "@ui/components/actions/iconButton";
+import { toolIcon } from "@ui/components/actions/toolIcon";
 import { addHandles } from "@ui/layouts/overlay/handles";
 import { createHost } from "@ui/layouts/overlay/host";
 import { createControls } from "@ui/layouts/toolbar/controls";
