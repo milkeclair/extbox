@@ -42,3 +42,16 @@ test("ライブ配信では直近の断片を全体の時間や容量として�
 	expect(result.duration).toBeUndefined();
 	expect(result.estimate).toBeUndefined();
 });
+
+test("ページが読み込んだ親子の配信リストをプレビューで再取得しない", async () => {
+	const requests = serve(list);
+	const lists = new Map([
+		[url, master],
+		[new URL("video.m3u8", url).href, `${list}\n#EXT-X-ENDLIST`],
+	]);
+
+	const result = await summary(url, { ...options, lists });
+
+	expect(result.duration).toBe(10);
+	expect(requests).toEqual([]);
+});

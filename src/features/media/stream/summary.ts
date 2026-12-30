@@ -88,15 +88,18 @@ export async function summary(
 		signal,
 		hasPoster,
 		resources,
+		lists,
 	}: {
 		signal: AbortSignal;
 		hasPoster: boolean;
 		resources?: ReadonlySet<string>;
+		lists?: ReadonlyMap<string, string>;
 	},
 ) {
 	const request = {
 		base: url,
 		resources,
+		lists,
 		signal: AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]),
 	};
 	const text = await (await readPreview(url, request)).blob.text();
