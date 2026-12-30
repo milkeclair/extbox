@@ -1,12 +1,14 @@
 import styles from "./Thumbnail.module.css";
 
-interface Props {
+export function Thumbnail({
+	src,
+	fallback,
+	onError,
+}: {
 	src?: string;
 	fallback: string;
 	onError?: (src: string) => void;
-}
-
-export function Thumbnail({ src, fallback, onError }: Props) {
+}) {
 	return (
 		<div className={styles.thumbnail}>
 			{src ? (
