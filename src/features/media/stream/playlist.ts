@@ -1,51 +1,46 @@
 import { mediaUrl } from "../detect/url";
 import { checkPlaylist } from "./check";
+import { originalFirst } from "./quality/audio";
 import { renditions } from "./quality/renditions";
 
-interface Variant {
-	title: string;
-	files: Map<string, string>;
-}
+function attributes(line: string) {
+	const values = new Map<string, string>();
 
-function title({
-	width,
-	height,
-	rate,
-}: {
-	width: number;
-	height: number;
-	rate: number;
-}) {
-	const kilo = 1000;
-	const size = width && height ? `${width}x${height}` : undefined;
-
-	return (
-		[size, rate && `${Math.round(rate / kilo)} kbps`]
-			.filter(Boolean)
-			.join(" ") || "自動"
-	);
-}
-
-export function playlist(source: string, text: string): Variant[] {
-	if (!text.trimStart().startsWith("#EXTM3U")) {
-		throw Error("再生リストを読み取れません");
+	for (const [, key, value] of line.matchAll(/([A-Z0-9-]+)=("[^"]*"|[^,]*)/g)) {
+		values.set(key, value.replace(/^"|"$/g, ""));
 	}
 
-	checkPlaylist(text);
-	const lines = text.trim().split(/\r?\n/);
-	const shared = lines.filter(
-		(line) => line.startsWith("#") && !line.startsWith("#EXT-X-STREAM-INF:"),
-	);
-	const variants = renditions(lines).map(({ line, path, quality }) => {
-		const single = [...shared, line, mediaUrl(path, source).href].join("\n");
+	return values;
+}
 
-		return { title: title(quality), files: new Map([[source, single]]) };
-	});
+function audio(lines: string[], group: string) {
+	return lines
+		.flatMap((line) => {
+			if (!line.startsWith("#EXT-X-MEDIA:")) {
+				return [];
+			}
 
-	if (variants.length) {
-		return variants;
-	}
+			const tags = attributes(line);
 
+			if (tags.get("TYPE") !== "AUDIO" || tags.get("GROUP-ID") !== group) {
+				return [];
+			}
+
+			const label = tags.get("NAME") || tags.get("LANGUAGE") || "音声";
+			const isOriginal =
+				tags
+					.get("CHARACTERISTICS")
+					?.split(",")
+					.includes("public.original-content") ?? false;
+
+			return [
+				{ line, label, isOriginal, isDefault: tags.get("DEFAULT") === "YES" },
+			];
+		})
+		.sort(originalFirst);
+}
+
+function direct(source: string, text: string) {
 	if (!text.includes("#EXTINF:")) {
 		throw new DOMException(
 			"再生リストに保存できる映像や音声がありません",
@@ -60,4 +55,42 @@ export function playlist(source: string, text: string): Variant[] {
 	}
 
 	return [{ title: "オリジナル", files }];
+}
+
+export function playlist(source: string, text: string) {
+	if (!text.trimStart().startsWith("#EXTM3U")) {
+		throw Error("再生リストを読み取れません");
+	}
+
+	checkPlaylist(text);
+	const lines = text.trim().split(/\r?\n/);
+	const [video] = renditions(lines);
+
+	if (!video) {
+		return direct(source, text);
+	}
+
+	const group = attributes(video.line).get("AUDIO");
+	const tracks = group ? audio(lines, group) : [];
+	const shared = lines.filter(
+		(line) =>
+			line.startsWith("#") &&
+			!line.startsWith("#EXT-X-STREAM-INF:") &&
+			!line.startsWith("#EXT-X-MEDIA:"),
+	);
+	const path = mediaUrl(video.path, source).href;
+
+	if (group && !tracks.length) {
+		throw new DOMException("配信の音声グループが見つかりません", "MediaError");
+	}
+
+	const options = tracks.length ? tracks : [{ label: "オリジナル", line: "" }];
+
+	return options.map((track) => {
+		const single = [...shared, track.line, video.line, path]
+			.filter(Boolean)
+			.join("\n");
+
+		return { title: track.label, files: new Map([[source, single]]) };
+	});
 }

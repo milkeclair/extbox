@@ -2,12 +2,10 @@ import { Button } from "@ui/components/actions/Button";
 import { SelectInput } from "@ui/components/forms/SelectInput";
 import { useState } from "react";
 import styles from "./Popup.module.css";
+import { saveAccess } from "./transfer/access";
 import type { Action, Progress } from "./transfer/job";
 
 const mib = 1048576;
-const access: browser.permissions.Permissions = {
-	permissions: ["webRequestBlocking", "webRequestFilterResponse"],
-};
 
 export function Transfer({
 	progress,
@@ -27,23 +25,23 @@ export function Transfer({
 
 	async function start() {
 		const granted = await browser.permissions
-			.request(access)
-			.catch(() => browser.permissions.contains(access));
+			.request(saveAccess)
+			.catch(() => browser.permissions.contains(saveAccess));
 
 		if (granted) {
 			send(selected);
 		} else {
-			setMessage("MP4保存の権限を許可してください");
+			setMessage("保存の権限を許可してください");
 		}
 	}
 
 	return (
 		<section className={styles.transfer}>
 			<strong>{filename}</strong>
-			{phase === "loading" && <p>画質を取得中…</p>}
+			{phase === "loading" && <p>音声を確認中…</p>}
 			{phase === "ready" && choices.length > 1 && (
 				<SelectInput
-					aria-label="画質"
+					aria-label="音声"
 					value={selected}
 					onChange={(event) => setSelected(Number(event.currentTarget.value))}
 				>
@@ -55,14 +53,13 @@ export function Transfer({
 				</SelectInput>
 			)}
 			{phase === "failed" && <p role="alert">{progress.message}</p>}
-			{phase === "done" && <p>保存しました</p>}
 			{phase === "ready" && message && <p role="alert">{message}</p>}
 			{running && (
 				<p>{size ? `${(size / mib).toFixed(1)} MiB` : "配信データを取得中…"}</p>
 			)}
 			<div className={styles.actions}>
 				{phase === "ready" && (
-					<Button onClick={() => void start()}>MP4で保存</Button>
+					<Button onClick={() => void start()}>保存</Button>
 				)}
 				{phase === "paused" && (
 					<Button onClick={() => send("resume")}>再開</Button>

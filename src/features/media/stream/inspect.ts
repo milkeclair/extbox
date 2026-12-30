@@ -26,7 +26,7 @@ export async function inspect(
 	const response = await fetchMedia(path.href, {
 		signal,
 		loginOrigin,
-		stage: "画質選択用の配信リスト",
+		stage: "保存準備用の配信リスト",
 	});
 	const url = mediaUrl(response.url).href;
 	const text = await response.text();

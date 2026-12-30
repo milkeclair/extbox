@@ -5,7 +5,7 @@ export function dashSummary(url: string, text: string) {
 	const { root, period, seconds, audio, videos } = tracks(text);
 	const video = videos[0];
 	const { width, height } = video?.quality ?? {};
-	const rate = (video?.quality.rate ?? 0) + (audio?.quality.rate ?? 0);
+	const rate = (video?.quality.rate ?? 0) + (audio[0]?.quality.rate ?? 0);
 
 	function sample() {
 		if (video?.group) {

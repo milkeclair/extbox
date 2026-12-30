@@ -11,7 +11,7 @@ afterEach(() => {
 	globalThis.fetch = original;
 });
 
-test("匿名の画質選択ではプレビューで読んだ再生リストを再利用する", async () => {
+test("匿名の保存準備ではプレビューで読んだ再生リストを再利用する", async () => {
 	Reflect.set(globalThis, "fetch", () => {
 		throw Error("再取得");
 	});
@@ -28,11 +28,11 @@ test("ログイン状態を使う場合は匿名のプレビューを使わず�
 	);
 
 	await expect(inspect({ url, manifest, loginTab: 1 }, signal)).rejects.toThrow(
-		/画質選択.*HTTP 403/,
+		/保存準備.*HTTP 403/,
 	);
 });
 
-test("保存時に画質が変わっていたら別の画質で保存しない", async () => {
+test("保存時に音声が変わっていたら別の音声で保存しない", async () => {
 	const { signal } = new AbortController();
 
 	await expect(
@@ -40,11 +40,11 @@ test("保存時に画質が変わっていたら別の画質で保存しない",
 			{
 				url,
 				signal,
-				selection: { title: "720p", index: 0 },
+				selection: { title: "日本語", index: 0 },
 				live: () => {},
 				stopping: () => false,
 			},
 			{ manifest, write: async () => {} },
 		),
-	).rejects.toThrow("画質の一覧");
+	).rejects.toThrow("音声の一覧");
 });
