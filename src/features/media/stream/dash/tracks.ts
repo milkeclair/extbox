@@ -1,3 +1,5 @@
+import { highestFirst } from "../quality/highestFirst";
+
 function elapsed(value: string) {
 	const parts = /^PT(?:(\d+)H)?(?:(\d+)M)?([\d.]+S)?$/.exec(value);
 	const minute = 60;
@@ -11,6 +13,20 @@ function elapsed(value: string) {
 		Number(parts[2] ?? 0) * minute +
 		Number.parseFloat(parts[3] ?? "0")
 	);
+}
+
+function quality(rep: Element) {
+	function value(name: string) {
+		return Number(
+			rep.getAttribute(name) ?? rep.parentElement?.getAttribute(name) ?? 0,
+		);
+	}
+
+	return {
+		width: value("width"),
+		height: value("height"),
+		rate: value("bandwidth"),
+	};
 }
 
 export function tracks(text: string) {
@@ -46,13 +62,13 @@ export function tracks(text: string) {
 			group?.getAttribute("contentType") ??
 			"";
 
-		return { rep, group, type };
+		return { rep, group, type, quality: quality(rep) };
 	});
 
 	const audio = representations.find((track) => track.type.startsWith("audio"));
-	const videos = representations.filter((track) =>
-		track.type.startsWith("video"),
-	);
+	const videos = representations
+		.filter((track) => track.type.startsWith("video"))
+		.sort((left, right) => highestFirst(left.quality, right.quality));
 
 	return { root, period, seconds, audio, videos };
 }

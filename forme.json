@@ -62,6 +62,9 @@
 					"api": ["inspect", "convert", "summary"],
 					"why": "配信情報を解析して選択されたトラックをMP4の断片に変換するため"
 				},
+				"src/features/media/stream/quality": {
+					"why": "HLSとDASHのプレビューと保存画面で同じ基準で画質を選ぶため"
+				},
 				"src/features/media/stream/dash": {
 					"api": ["variants", "dashSummary"],
 					"why": "静的なDASHの時間軸を音声と映像の再生リストに変換するため"

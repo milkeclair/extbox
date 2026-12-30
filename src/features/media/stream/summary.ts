@@ -2,6 +2,7 @@ import { mediaUrl } from "../detect/url";
 import { checkPlaylist } from "./check";
 import { dashSummary } from "./dash/summary";
 import { frame } from "./frame";
+import { renditions } from "./quality/renditions";
 import { type PreviewRequest, readPreview } from "./read";
 
 const bitsPerByte = 8;
@@ -25,27 +26,21 @@ async function describe(text: string, request: PreviewRequest) {
 	}
 
 	checkPlaylist(text);
-	const choice = text.match(/^#EXT-X-STREAM-INF:(.+)\r?\n([^#\r\n]+)/m);
-	const info = choice?.[1] ?? "";
-	const rate = Number(
-		info.match(/AVERAGE-BANDWIDTH=(\d+)/)?.[1] ??
-			info.match(/BANDWIDTH=(\d+)/)?.[1],
-	);
-	const dimensions = info
-		.match(/RESOLUTION=(\d+x\d+)/)?.[1]
-		.replace("x", " × ");
+	const [choice] = renditions(text.trim().split(/\r?\n/));
 
 	if (!choice) {
 		return {
 			base: request.base,
 			duration: elapsed(text),
-			rate,
-			dimensions,
+			rate: 0,
+			dimensions: undefined,
 			sample: () => text,
 		};
 	}
 
-	const url = mediaUrl(choice[2], request.base).href;
+	const { width, height, rate } = choice.quality;
+	const dimensions = width && height ? `${width} × ${height}` : undefined;
+	const url = mediaUrl(choice.path, request.base).href;
 	const playlist = await readPreview(url, request)
 		.then((file) => file.blob.text())
 		.catch(() => undefined);

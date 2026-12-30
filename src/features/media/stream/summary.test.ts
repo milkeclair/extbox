@@ -4,7 +4,7 @@ import { summary } from "./summary";
 const original = globalThis.fetch;
 const url = "https://example.com/master.m3u8";
 const master =
-	"#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=2000000,AVERAGE-BANDWIDTH=1000000,RESOLUTION=1280x720\nvideo.m3u8";
+	"#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=500000,RESOLUTION=640x360\nlow.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=2000000,AVERAGE-BANDWIDTH=1000000,RESOLUTION=1280x720\nvideo.m3u8";
 const list = "#EXTM3U\n#EXTINF:4,\npart.ts\n#EXTINF:6,\nnext.ts";
 const options = { signal: new AbortController().signal, hasPoster: true };
 

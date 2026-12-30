@@ -1,18 +1,26 @@
 import { mediaUrl } from "../detect/url";
 import { checkPlaylist } from "./check";
+import { renditions } from "./quality/renditions";
 
 interface Variant {
 	title: string;
 	files: Map<string, string>;
 }
 
-function title(info: string) {
-	const size = info.match(/RESOLUTION=([0-9]+x[0-9]+)/)?.[1];
-	const rate = info.match(/BANDWIDTH=(\d+)/)?.[1];
+function title({
+	width,
+	height,
+	rate,
+}: {
+	width: number;
+	height: number;
+	rate: number;
+}) {
 	const kilo = 1000;
+	const size = width && height ? `${width}x${height}` : undefined;
 
 	return (
-		[size, rate && `${Math.round(Number(rate) / kilo)} kbps`]
+		[size, rate && `${Math.round(rate / kilo)} kbps`]
 			.filter(Boolean)
 			.join(" ") || "自動"
 	);
@@ -28,20 +36,10 @@ export function playlist(source: string, text: string): Variant[] {
 	const shared = lines.filter(
 		(line) => line.startsWith("#") && !line.startsWith("#EXT-X-STREAM-INF:"),
 	);
-	const variants = lines.flatMap((line, index) => {
-		if (!line.startsWith("#EXT-X-STREAM-INF:")) {
-			return [];
-		}
-
-		const path = lines[index + 1]?.trim();
-
-		if (!path || path.startsWith("#")) {
-			throw Error("画質情報が不正です");
-		}
-
+	const variants = renditions(lines).map(({ line, path, quality }) => {
 		const single = [...shared, line, mediaUrl(path, source).href].join("\n");
 
-		return [{ title: title(line), files: new Map([[source, single]]) }];
+		return { title: title(quality), files: new Map([[source, single]]) };
 	});
 
 	if (variants.length) {
