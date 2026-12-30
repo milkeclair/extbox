@@ -15,6 +15,7 @@ export default defineFeature({
 		};
 	},
 	info: {
+		previousId: "media",
 		name: "メディア保存",
 		description: "すべてのタブで動画、画像、音声、字幕を自動検出します。",
 		keywords: ["ダウンロード", "画像", "動画", "音声", "字幕"],

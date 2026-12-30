@@ -27,7 +27,7 @@ browser.storage.sync.onChanged.addListener((changes) => {
 			(key) =>
 				key === "menus" ||
 				key.startsWith(shortcutPrefix) ||
-				features.some(({ id }) => id === key),
+				features.some(({ id, info }) => id === key || info.previousId === key),
 		)
 	) {
 		refresh();
