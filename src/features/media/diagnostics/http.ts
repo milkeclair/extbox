@@ -10,7 +10,7 @@ interface RequestInfo {
 	url: URL;
 	stage: "保存準備用の配信リスト" | "配信データ" | "保存開始時の配信リスト";
 	shouldUseLogin: boolean;
-	referrer: "あり" | "なし" | "送信しない" | "不明";
+	referrer: "あり" | "なし" | "送信しない" | "不明" | "ページの設定に従う";
 	headers?: Observation["headers"];
 }
 
