@@ -1,14 +1,14 @@
-#layerPreview {
+.highlight {
 	position: absolute;
 	inset: 0;
 	overflow: clip;
 	pointer-events: none;
 }
-#layer:has(#layerPreview) :is(#frame, #hints) {
+#layer:has(.highlight) :is(#frame, #hints) {
 	visibility: hidden;
 }
 #frame,
-#layerPreview > div,
+.highlight > .mark,
 #hints div {
 	position: absolute;
 	pointer-events: none;
@@ -16,7 +16,7 @@
 	outline: 2px solid var(--accent);
 	background: #8ab5ff09;
 }
-#layerPreview > div,
+.highlight > .mark,
 #hints div.drop {
 	outline-offset: -2px;
 	background: #63f5c719;

@@ -1,11 +1,11 @@
 import { Button } from "@ui/components/actions/Button";
 import { Stepper } from "@ui/components/forms/Stepper";
+import { Highlight } from "@ui/layouts/overlay/Highlight";
 import { findCollection } from "@web/collection/find";
 import { ancestors } from "@web/traversal/ancestors";
 import { type GridRule, limits } from "../../layout/grid/rule";
 import type { Layout } from "../../layout/render/canvas";
 import type { Surface } from "./components/surface";
-import { highlight } from "./highlight";
 import type { Layers } from "./layers";
 
 type Group = NonNullable<ReturnType<typeof findCollection>>;
@@ -143,28 +143,10 @@ export function gridPanel(ui: Pick<Surface, "display">) {
 			/>,
 		);
 
-		return watchItems({ root, nodes, display: ui.display });
-	};
-}
+		ui.display("preview", <Highlight items={nodes} container={root} />);
 
-function watchItems({
-	root,
-	nodes,
-	display,
-}: {
-	root: HTMLElement;
-	nodes: () => HTMLElement[];
-	display: Surface["display"];
-}) {
-	const preview = { clear: highlight(display, nodes) };
-	const changes = new MutationObserver(() => {
-		preview.clear();
-		preview.clear = highlight(display, nodes);
-	});
-	changes.observe(root, { childList: true });
-
-	return () => {
-		changes.disconnect();
-		preview.clear();
+		return () => {
+			ui.display("preview", null);
+		};
 	};
 }
