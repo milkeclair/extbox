@@ -92,13 +92,30 @@ test.each([
 test("UI内部の要素、単位付きタイマーと計算済みキーを許可する", () => {
 	const { code, logs } = lint(
 		`
-document.createElement("button");
 window.setTimeout(run,delayMs);
 browser.storage.local.set({[key]:value});
 browser.storage.sync.get([key]);
 export const view = <input type="file" />;
 `,
 		"src/ui/sample.tsx",
+	);
+	expect(code, logs).toBe(0);
+});
+
+test.each([
+	['document.createElement("button");', "src/ui/components/actions/Button.tsx"],
+	['document.createElementNS(ns,"svg");', "src/ui/components/icons/Sun.tsx"],
+	['document.createElement("div");', "src/features/sample/overlay.ts"],
+	['new Option("選択");', "src/app/options/select.ts"],
+	['document.createElement("button");', "src/ui/layouts/overlay/host.ts"],
+])("UIの直接生成を拒否する %s %s", (source, file) => {
+	expect(lint(source, file).logs).toContain("操作部品");
+});
+
+test("Shadow DOMの取り付け先は直接生成できる", () => {
+	const { code, logs } = lint(
+		'document.createElement("div");',
+		"src/ui/layouts/overlay/host.ts",
 	);
 	expect(code, logs).toBe(0);
 });
