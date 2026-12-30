@@ -15,7 +15,12 @@ import { fetchMedia } from "./fetch";
 
 export interface Source {
 	url: string;
-	selection: { index: number; title: string; loginOrigin?: string };
+	selection: {
+		index: number;
+		title: string;
+		loginOrigin?: string;
+		lists?: ReadonlyMap<string, string>;
+	};
 	signal: AbortSignal;
 	stopping: () => boolean;
 	live: () => void;
@@ -48,6 +53,18 @@ async function read(
 		return new BufferSource(new TextEncoder().encode(fixed));
 	}
 
+	const cached = source.selection.lists?.get(path);
+
+	if (cached?.trimStart().startsWith("#EXTM3U")) {
+		checkPlaylist(cached);
+
+		return new BufferSource(new TextEncoder().encode(cached));
+	}
+
+	return fetchPart(path, source);
+}
+
+async function fetchPart(path: string, source: Source) {
 	const response = await fetchMedia(path, {
 		signal: source.signal,
 		loginOrigin: source.selection.loginOrigin,

@@ -8,7 +8,11 @@ export interface RequestSource {
 	filename: string;
 	manifest?: string;
 	loginTab?: number;
-	page?: { origin: string; playback?: Observation };
+	page?: {
+		origin: string;
+		playback?: Observation;
+		lists?: ReadonlyMap<string, string>;
+	};
 }
 
 export async function inspect(
@@ -18,10 +22,14 @@ export async function inspect(
 	const path = mediaUrl(source.url);
 	const loginOrigin = source.loginTab === undefined ? undefined : path.origin;
 
-	if (!loginOrigin && source.manifest) {
+	const cached = source.page?.lists?.get(path.href);
+	const manifest = cached ?? (loginOrigin ? undefined : source.manifest);
+
+	if (manifest) {
 		return {
 			url: path.href,
-			titles: choices(path.href, source.manifest).map((choice) => choice.title),
+			loginOrigin,
+			titles: choices(path.href, manifest).map((choice) => choice.title),
 		};
 	}
 
