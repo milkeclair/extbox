@@ -1,6 +1,10 @@
+import type { Observation } from "../diagnostics/reports";
 import type { Media } from "./collect";
 
-export type Hit = Pick<Media, "url" | "kind" | "bytes">;
+export type Hit = Pick<Media, "url" | "kind" | "bytes"> & {
+	playback?: Observation;
+	failedOnly?: boolean;
+};
 
 export interface Session {
 	page: string;

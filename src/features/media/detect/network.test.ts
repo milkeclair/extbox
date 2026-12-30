@@ -28,3 +28,15 @@ test("拡張内部のページと容量確認のリクエストは検出しな�
 	expect(network({ ...response, documentUrl })).toBeUndefined();
 	expect(network({ ...response, method: "HEAD" })).toBeUndefined();
 });
+
+test("拒否された配信リストは比較用に識別し、通常ファイルのエラーは無視する", () => {
+	const failed = {
+		...response,
+		statusCode: 403,
+		responseHeaders: [{ name: "Content-Type", value: "text/html" }],
+	};
+	const url = `${origin}/index.m3u8?version=1`;
+
+	expect(network({ ...failed, url })).toMatchObject({ url, kind: "hls" });
+	expect(network(failed)).toBeUndefined();
+});

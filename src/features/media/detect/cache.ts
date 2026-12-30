@@ -12,8 +12,21 @@ function merge(previous: Session | undefined, batch: Session) {
 		}
 	}
 
+	const failure = 400;
+
 	for (const item of batch.items) {
-		items.set(item.url, item);
+		const prior = items.get(item.url);
+
+		if (item.playback && item.playback.status >= failure) {
+			items.set(
+				item.url,
+				prior
+					? { ...prior, playback: item.playback }
+					: { ...item, failedOnly: true },
+			);
+		} else {
+			items.set(item.url, item);
+		}
 	}
 
 	return { page: batch.page, items: [...items.values()].slice(-limit) };

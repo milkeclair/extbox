@@ -1,11 +1,39 @@
+import type { Observation } from "../diagnostics/reports";
 import { cache } from "./cache";
 import { collect } from "./collect";
 import { network } from "./network";
+import { requests } from "./requests";
 
 const urls = ["https://*/*", "http://*/*"];
 
+function detect(
+	response: browser.webRequest._OnHeadersReceivedDetails,
+	headers: Observation["headers"],
+) {
+	const candidate = network(response);
+
+	if (!candidate) {
+		return;
+	}
+
+	const [item] = collect([candidate]);
+
+	if (!item) {
+		return;
+	}
+
+	const { url, kind, bytes } = item;
+	const playback =
+		kind === "hls" || kind === "dash"
+			? { status: response.statusCode, time: response.timeStamp, headers }
+			: undefined;
+
+	return { url, kind, bytes, playback };
+}
+
 export function watch() {
 	const results = cache();
+	const headers = requests();
 	const ready = Promise.withResolvers<void>();
 	const enabled = { current: false };
 
@@ -14,19 +42,13 @@ export function watch() {
 			return;
 		}
 
-		const candidate = network(response);
-
-		if (!candidate) {
-			return;
-		}
-
-		const [item] = collect([candidate]);
+		const flags = headers.take(response.requestId);
+		const item = detect(response, flags);
 
 		if (item) {
 			void ready.promise.then(() => {
 				if (enabled.current) {
-					const { url, kind, bytes } = item;
-					results.add(response.tabId, { url, kind, bytes });
+					results.add(response.tabId, item);
 				}
 			});
 		}
@@ -40,6 +62,7 @@ export function watch() {
 		const api = browser.webRequest;
 
 		if (api && !api.onHeadersReceived.hasListener(received)) {
+			headers.subscribe(api);
 			api.onHeadersReceived.addListener(received, { urls }, [
 				"responseHeaders",
 			]);
@@ -60,6 +83,7 @@ export function watch() {
 			return;
 		}
 
+		headers.clear();
 		browser.webRequest?.onHeadersReceived.removeListener(received);
 		browser.webRequest?.onBeforeRequest.removeListener(loading);
 		browser.tabs.onRemoved.removeListener(results.forget);
