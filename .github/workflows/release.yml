@@ -2,6 +2,14 @@ name: Release
 
 on:
   workflow_dispatch:
+    inputs:
+      resume_016:
+        type: boolean
+        description: 'Resume the submitted 0.1.16 release from run 53013200189'
+        default: false
+
+env:
+  RELEASE_REF: ${{ inputs.resume_016 && 'b91407a5f8bbfad3230cda0a8da19fae29c6b191' || github.sha }}
 
 permissions:
   contents: read
@@ -26,6 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
+          ref: ${{ env.RELEASE_REF }}
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2.2.0
         with:
@@ -45,10 +54,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.draft.outputs.version }}
         run: |
-          bash scripts/release/source/archive.sh "$VERSION"
+          if [[ "${{ inputs.resume_016 }}" == true ]]; then
+            gh release download v0.1.16 -p signing-pending.txt -O - | grep -Fx "$RELEASE_REF"
+            git archive --format=zip --output="extbox-$VERSION-source.zip" HEAD
+          else
+            bash scripts/release/source/archive.sh "$VERSION"
+          fi
           echo "source_hash=$(sha256sum "extbox-$VERSION-source.zip" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
 
       - name: Submit listed version and review source to AMO
+        if: ${{ !inputs.resume_016 }}
         timeout-minutes: 15
         env:
           GH_TOKEN: ${{ github.token }}
@@ -63,6 +78,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
+          ref: ${{ env.RELEASE_REF }}
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2.2.0
         with:
@@ -70,6 +86,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run build
       - name: Register privacy policy on AMO
+        if: ${{ !inputs.resume_016 }}
         env:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
@@ -85,6 +102,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
+          ref: ${{ env.RELEASE_REF }}
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2.2.0
         with:
@@ -123,6 +141,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
+          ref: ${{ env.RELEASE_REF }}
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2.2.0
         with:
