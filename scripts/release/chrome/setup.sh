@@ -26,6 +26,7 @@ for arch in arm64 amd64; do
   <key>CFBundleExecutable</key><string>Extbox</string>
   <key>CFBundleIdentifier</key><string>com.milkeclair.extbox.setup</string>
   <key>CFBundleName</key><string>Extbox</string>
+  <key>LSUIElement</key><true/>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>$version</string>
   <key>CFBundleShortVersionString</key><string>$version</string>
