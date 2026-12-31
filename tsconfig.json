@@ -4,6 +4,8 @@
 		"module": "Preserve",
 		"strict": true,
 		"paths": {
+			"@adapter/*": ["./src/adapters/firefox/*"],
+			"@contracts/*": ["./src/adapters/contracts/*"],
 			"@web/*": ["./src/web/*"],
 			"@extension/*": ["./src/extension/*"],
 			"@ui/*": ["./src/ui/*"],

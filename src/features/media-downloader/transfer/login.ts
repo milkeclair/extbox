@@ -1,8 +1,9 @@
+import { normalTab } from "@adapter/media/normalTab";
 export function canUseLogin(
 	tab: Pick<browser.tabs.Tab, "url" | "incognito" | "cookieStoreId">,
 	stream: string,
 ) {
-	if (!tab.url || tab.incognito || tab.cookieStoreId !== "firefox-default") {
+	if (!tab.url || tab.incognito || !normalTab(tab)) {
 		return false;
 	}
 

@@ -1,5 +1,6 @@
+import { downloads } from "@adapter/media/downloads";
+import { pipe } from "@adapter/media/pipe";
 import { convert, type Source } from "../stream/convert";
-import { pipe } from "./pipe";
 import { temporary } from "./temporary";
 
 const pollMs = 300;
@@ -51,7 +52,7 @@ async function verify(
 	}: { output: ReturnType<typeof writer>["output"]; signal: AbortSignal },
 ) {
 	while (!signal.aborted) {
-		const [file] = await browser.downloads.search({ id });
+		const [file] = await downloads().search({ id });
 
 		if (!file || file.state === "interrupted") {
 			break;
@@ -59,7 +60,7 @@ async function verify(
 
 		if (file.state === "complete") {
 			if (!output.complete || output.size !== file.fileSize) {
-				await browser.downloads.removeFile(id);
+				await downloads().removeFile(id);
 				throw new DOMException(
 					"MP4の出力が不完全なため保存できませんでした",
 					"MediaError",
@@ -109,7 +110,9 @@ export async function save(source: Source, task: Transfer) {
 
 	function cancel() {
 		if (current.id !== undefined) {
-			void browser.downloads.cancel(current.id).catch(() => {});
+			void downloads()
+				.cancel(current.id)
+				.catch(() => {});
 		}
 	}
 
@@ -117,7 +120,7 @@ export async function save(source: Source, task: Transfer) {
 
 	try {
 		source.signal.throwIfAborted();
-		current.id = await browser.downloads
+		current.id = await downloads()
 			.download({
 				url: channel.url,
 				headers: channel.headers,

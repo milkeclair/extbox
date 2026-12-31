@@ -1,3 +1,4 @@
+import { prepareTransfers } from "@adapter/media/prepare";
 import type { PanelProps } from "@extension/feature/panel";
 import { useEffect, useRef, useState } from "react";
 import { page } from "./detect/page";
@@ -15,18 +16,33 @@ export default function Popup({ run }: Pick<PanelProps, "run">) {
 	const connection = useRef<browser.runtime.Port | null>(null);
 
 	useEffect(() => {
-		const port = browser.runtime.connect({ name: portName });
-		connection.current = port;
-		port.onMessage.addListener((items) => {
+		const controller = new AbortController();
+		function update(items: unknown) {
 			if (Array.isArray(items)) {
 				setTasks(items);
 			}
-		});
-		page()
-			.then(setResult)
-			.catch(() => setMessage("このページではメディアを取得できません"));
+		}
 
-		return () => port.disconnect();
+		async function connect() {
+			await prepareTransfers();
+
+			if (controller.signal.aborted) {
+				return;
+			}
+
+			const port = browser.runtime.connect({ name: portName });
+			connection.current = port;
+			port.onMessage.addListener(update);
+			setResult(await page());
+		}
+		void connect().catch(() =>
+			setMessage("このページではメディアを取得できません"),
+		);
+
+		return () => {
+			controller.abort();
+			connection.current?.disconnect();
+		};
 	}, []);
 
 	function send(command: Command) {

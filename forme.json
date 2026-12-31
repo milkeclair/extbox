@@ -3,11 +3,14 @@
 		"engines": ["biome", "compiler"],
 		"entries": [
 			"scripts/build/main.ts",
+			"src/adapters/chrome/commands/content.ts",
 			"scripts/release/amo/register.ts",
 			"scripts/dev/main.ts",
 			"scripts/feature/create.ts",
 			"src/app/background/main.ts",
-			"src/app/pages/App.tsx"
+			"src/app/pages/App.tsx",
+			"src/features/media-downloader/transfer/offscreen.ts",
+			"src/adapters/chrome/media/content.ts"
 		],
 		"publicEntries": [
 			"src/features/*/content.{ts,tsx}",
@@ -16,11 +19,16 @@
 			"src/extension/content/define.ts",
 			"src/extension/content/dispatch.ts",
 			"src/extension/feature/define.ts",
-			"src/extension/feature/panel.ts"
+			"src/extension/feature/panel.ts",
+			"src/adapters/chrome/commands/{apply,listen,request,origins}.ts",
+			"src/adapters/chrome/menus.ts",
+			"src/adapters/chrome/permissions.ts",
+			"src/adapters/chrome/media/{background,capture,downloads,getTab,initiator,lists,manifest,normalTab,pipe,prepare,read}.ts"
 		],
 		"modules": {
 			"groups": [
 				"src",
+				"src/adapters",
 				"src/app",
 				"src/app/options",
 				"src/extension",
@@ -30,9 +38,15 @@
 				"src/ui/components",
 				"src/ui/interactions",
 				"src/ui/layouts",
-				"src/web"
+				"src/web",
+				"src/adapters/firefox",
+				"src/adapters/chrome"
 			],
 			"boundaries": {
+				"src/adapters/firefox": {
+					"kind": "unit",
+					"why": "Firefoxのメニューとコマンドをブラウザ別に差し替えるため"
+				},
 				"scripts/build": {
 					"why": "新規機能の作成時にもビルドと同じ命名検査と登録処理を使うため",
 					"api": ["generate", "validFeatureId"]

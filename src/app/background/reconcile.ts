@@ -1,3 +1,4 @@
+import { menus } from "@adapter/menus";
 import { applyShortcuts } from "@extension/commands/apply";
 import { registerMenu } from "@extension/menu/register";
 import { hasPermissions } from "@extension/permission/has";
@@ -9,7 +10,7 @@ import { contentScripts } from "./scripts";
 export async function reconcile() {
 	const settings = await readEffectiveSettings(features);
 
-	await browser.menus?.removeAll();
+	await menus()?.removeAll();
 	const updateScript = await contentScripts();
 	const activeIds = new Set<string>();
 
@@ -24,7 +25,7 @@ export async function reconcile() {
 
 			updateBackground(feature.id, active);
 
-			if (browser.menus && active && settings.menus) {
+			if (menus() && active && settings.menus) {
 				registerMenu(feature);
 			}
 
@@ -34,7 +35,5 @@ export async function reconcile() {
 		}
 	}
 
-	if (browser.commands) {
-		await applyShortcuts({ features, activeIds, settings });
-	}
+	await applyShortcuts({ features, activeIds, settings });
 }

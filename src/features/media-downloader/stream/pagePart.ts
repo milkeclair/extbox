@@ -1,44 +1,15 @@
+import { readPage } from "@adapter/media/read";
+import type { PageContext } from "@contracts/media";
 import { mediaUrl } from "../detect/url";
 import type { Source } from "./convert";
-
-export interface PageContext {
-	tabId: number;
-	url: string;
-}
-
-async function request(page: string, path: string) {
-	if (location.href.split("#")[0] !== page) {
-		return "moved";
-	}
-
-	const response = await fetch(path, {
-		mode: "cors",
-		credentials: "omit",
-		redirect: "error",
-		cache: "no-store",
-	});
-
-	return {
-		status: response.status,
-		bytes: response.ok ? await response.arrayBuffer() : undefined,
-	};
-}
 
 async function read(
 	url: URL,
 	{ context, signal }: { context: PageContext; signal: AbortSignal },
 ) {
 	signal.throwIfAborted();
-	const [frame] = await browser.scripting
-		.executeScript({
-			target: { tabId: context.tabId },
-			func: request,
-			args: [context.url, url.href],
-		})
-		.catch(() => []);
-
+	const result = await readPage(url, context);
 	signal.throwIfAborted();
-	const result = await frame?.result;
 
 	if (result === "moved") {
 		throw new DOMException(
@@ -71,7 +42,7 @@ export function pagePart(
 	const { context, lists } = source.selection;
 	const manifest = lists?.get(source.url);
 
-	if (!context || !manifest?.trimStart().startsWith("#EXTM3U")) {
+	if (!context || !manifest) {
 		return;
 	}
 

@@ -1,3 +1,4 @@
+import { listen } from "@adapter/commands/listen";
 import { featureCommands } from "@extension/commands/commands";
 import type { Feature } from "@extension/feature/define";
 import { executeAction } from "@extension/feature/execute";
@@ -11,7 +12,7 @@ export function listenCommands(features: Feature[]) {
 		return;
 	}
 
-	browser.commands.onCommand.addListener((name, tab) => {
+	listen((name, tab) => {
 		const entry = commands.find((command) => command.name === name);
 
 		if (entry) {

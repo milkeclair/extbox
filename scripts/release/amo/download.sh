@@ -2,7 +2,7 @@
 set -euo pipefail
 
 version=$1
-id=$(jq -er --arg version "$version" 'select(.version == $version) | .browser_specific_settings.gecko.id | @uri' dist/manifest.json)
+id=$(jq -er --arg version "$version" 'select(.version == $version) | .browser_specific_settings.gecko.id | @uri' dist/firefox/manifest.json)
 endpoint="https://addons.mozilla.org/api/v5/addons/addon/$id/versions/$version/"
 
 # 未承認の版は公開 API に現れない。再申請せず、このジョブだけを再実行する。

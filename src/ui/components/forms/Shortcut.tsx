@@ -9,9 +9,11 @@ export function ShortcutInput({
 	onChange,
 }: {
 	label: string;
-	parse: (event: KeyboardEvent<HTMLInputElement>) => string | undefined;
+	parse: (
+		event: KeyboardEvent<HTMLInputElement>,
+	) => readonly string[] | undefined;
 	value: string;
-	onChange: (value: string) => void;
+	onChange: (value: readonly string[]) => void;
 }) {
 	const [hint, setHint] = useState("");
 
@@ -58,7 +60,7 @@ export function ShortcutInput({
 			<Button
 				disabled={!value}
 				aria-label={`${label}を解除`}
-				onClick={() => onChange("")}
+				onClick={() => onChange([])}
 			>
 				解除
 			</Button>

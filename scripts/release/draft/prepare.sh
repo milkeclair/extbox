@@ -5,7 +5,7 @@ set -euo pipefail
 version=$(jq -er '.version' package.json)
 format='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
 [[ "$version" =~ $format ]] || { echo "Invalid version: $version" >&2; exit 1; }
-jq -e --arg version "$version" '.version == $version' dist/manifest.json >/dev/null
+jq -e --arg version "$version" '.version == $version' dist/firefox/manifest.json >/dev/null
 
 tag="v$version"
 commit=$(git rev-parse HEAD)

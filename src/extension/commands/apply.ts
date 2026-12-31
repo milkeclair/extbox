@@ -1,3 +1,6 @@
+import { apply } from "@adapter/commands/apply";
+import { formatShortcut } from "@contracts/format";
+import { parseShortcut } from "@contracts/validate";
 import type { Feature } from "@extension/feature/define";
 import type { Preferences } from "@extension/settings/feature/values";
 import { featureCommands } from "./commands";
@@ -13,35 +16,28 @@ export async function applyShortcuts({
 	features,
 	activeIds,
 	settings,
-	api = browser.commands,
+	api,
 }: ShortcutOptions) {
-	const commands = features.flatMap((feature) =>
+	const bindings = features.flatMap((feature) =>
 		featureCommands(feature).map(({ name, setting }) => ({
 			name,
-			shortcut: activeIds.has(feature.id) ? settings[setting] : "",
+			shortcut:
+				parseShortcut(activeIds.has(feature.id) ? settings[setting] : []) ?? [],
 		})),
 	);
 
-	if (!commands.length) {
-		return;
-	}
+	const used = new Set<string>();
+	const isMac = globalThis.navigator?.platform?.startsWith("Mac") ?? false;
 
-	const registered = await api.getAll();
+	for (const binding of bindings) {
+		const name = formatShortcut(binding.shortcut, isMac);
 
-	for (const { name, shortcut } of commands) {
-		const current = registered.find((command) => command.name === name);
-
-		if (
-			typeof shortcut !== "string" ||
-			shortcut === (current?.shortcut ?? "")
-		) {
-			continue;
+		if (used.has(name)) {
+			binding.shortcut = [];
 		}
 
-		try {
-			await api.update({ name, shortcut });
-		} catch (error) {
-			console.error(name, error);
-		}
+		used.add(name);
 	}
+
+	await apply(bindings, api);
 }

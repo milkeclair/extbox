@@ -1,4 +1,4 @@
-import type { Hit } from "./session";
+import type { Capture } from "@contracts/media";
 
 const maxBytes = 524288;
 const success = 200;
@@ -49,7 +49,7 @@ function eligible(response: browser.webRequest._OnHeadersReceivedDetails) {
 	);
 }
 
-export function capture(add: (tabId: number, item: Hit) => void) {
+export const capture: Capture = (add) => {
 	const active = new Map<number, symbol>();
 	function received(response: browser.webRequest._OnHeadersReceivedDetails) {
 		const { tabId, requestId, url } = response;
@@ -97,4 +97,4 @@ export function capture(add: (tabId: number, item: Hit) => void) {
 	}
 
 	return { enable, clear, forget: (id: number) => active.delete(id) };
-}
+};

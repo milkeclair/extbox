@@ -14,7 +14,7 @@ fi
 
 # プロセス置換では一覧生成の失敗を見落とすため、比較前に各コマンドの成功を確認する。
 package=${packages[0]}
-files=$(cd dist && find . -type f | cut -c3-)
+files=$(cd dist/firefox && find . -type f | cut -c3-)
 entries=$(unzip -Z1 "$package" | sort)
 
 # Mozilla Autograph の JAR 署名と、使用時に必ず対になる COSE 署名だけを許可する。
@@ -37,7 +37,7 @@ for name in "${metadata[@]}"; do
   unzip -p "$package" "$name" | wc -c | grep -q '[1-9]' || mismatch
 done
 while IFS= read -r name; do
-  unzip -p "$package" "$name" | cmp -s - "dist/$name" || mismatch
+  unzip -p "$package" "$name" | cmp -s - "dist/firefox/$name" || mismatch
 done <<< "$files"
 
 mv "$package" "$xpi"

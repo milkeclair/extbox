@@ -11,7 +11,7 @@ export function defaultSettings(registered: Feature[]) {
 		settings[feature.id] = false;
 
 		for (const { setting, command } of featureCommands(feature)) {
-			settings[setting] = command.shortcut ?? "";
+			settings[setting] = command.shortcut ?? [];
 		}
 
 		for (const [key, value] of Object.entries(feature.settings ?? {})) {

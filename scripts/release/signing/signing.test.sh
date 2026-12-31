@@ -15,7 +15,7 @@ case "${0##*/}" in
     ;;
   git)
     case "$1" in
-      archive) zip -q extbox-0.1.0-source.zip dist/manifest.json ;;
+      archive) zip -q extbox-0.1.0-source.zip dist/firefox/manifest.json ;;
       rev-parse) echo test ;;
       *) exit 1 ;;
     esac

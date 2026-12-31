@@ -1,7 +1,9 @@
+import { playbackLists } from "@adapter/media/lists";
+import { pageManifest } from "@adapter/media/manifest";
+import type { PageContext } from "@contracts/media";
 import { mediaUrl } from "../detect/url";
 import { choices } from "./choices";
 import { fetchMedia } from "./fetch";
-import type { PageContext } from "./pagePart";
 
 export interface RequestSource {
 	url: string;
@@ -22,12 +24,18 @@ export async function inspect(
 	const loginOrigin = source.loginTab === undefined ? undefined : path.origin;
 
 	const cached = source.page?.lists?.get(path.href);
-	const manifest = cached ?? (loginOrigin ? undefined : source.manifest);
+	const known = cached ?? (loginOrigin ? undefined : source.manifest);
+	const manifest = known ?? (await pageManifest(path, source.page?.context));
 
 	if (manifest) {
 		return {
 			url: path.href,
 			loginOrigin,
+			lists: playbackLists({
+				url: path.href,
+				manifest,
+				lists: source.page?.lists,
+			}),
 			titles: choices(path.href, manifest).map((choice) => choice.title),
 		};
 	}
@@ -43,6 +51,7 @@ export async function inspect(
 	return {
 		url,
 		loginOrigin,
+		lists: playbackLists({ url, manifest: text, lists: source.page?.lists }),
 		titles: choices(url, text).map((choice) => choice.title),
 	};
 }

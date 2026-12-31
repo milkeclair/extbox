@@ -1,3 +1,4 @@
+import { getTab } from "@adapter/media/getTab";
 import type { RequestSource } from "../stream/inspect";
 import { canUseLogin } from "./login";
 
@@ -9,7 +10,7 @@ export async function authorize({
 		return;
 	}
 
-	const tab = await browser.tabs.get(loginTab).catch(() => undefined);
+	const tab = await getTab(loginTab).catch(() => undefined);
 
 	if (!tab || !canUseLogin(tab, url)) {
 		throw new DOMException(

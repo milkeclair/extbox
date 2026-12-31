@@ -35,9 +35,9 @@ export async function activateSite(key: string) {
 	}
 
 	const { pattern, id, action, tabId } = pending;
-	const { origins } = await browser.permissions.getAll();
+	const granted = await browser.permissions.contains({ origins: [pattern] });
 
-	if (!origins?.includes(pattern)) {
+	if (!granted) {
 		return;
 	}
 

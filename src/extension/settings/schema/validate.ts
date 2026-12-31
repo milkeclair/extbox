@@ -1,5 +1,5 @@
+import { parseShortcut } from "@contracts/validate";
 import { shortcutPrefix } from "@extension/commands/key";
-import { isShortcut } from "@extension/shortcut/validate";
 import type { Preferences } from "../feature/values";
 
 interface Validation {
@@ -13,12 +13,14 @@ export function validateValue({ defaults, key, value }: Validation) {
 		throw Error("不明な設定です");
 	}
 
-	if (
-		key.startsWith(shortcutPrefix) &&
-		typeof value === "string" &&
-		!isShortcut(value)
-	) {
-		throw Error("無効なショートカットです");
+	if (key.startsWith(shortcutPrefix)) {
+		const shortcut = parseShortcut(value);
+
+		if (!shortcut) {
+			throw Error("無効なショートカットです");
+		}
+
+		return shortcut;
 	}
 
 	if (

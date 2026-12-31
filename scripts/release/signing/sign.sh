@@ -21,7 +21,7 @@ stop() {
 # 署名処理の入力と出力を実行ごとに分け、管理ファイルや以前の XPI の混入を防ぐ。
 workspace=$(mktemp -d "$RUNNER_TEMP/extbox.XXXXXXXX")
 trap 'rm -rf "$workspace"' EXIT
-cp -R dist "$workspace/input"
+cp -R dist/firefox "$workspace/input"
 if ! tool_version=$(bunx web-ext@10.10.0 --version 2>/dev/null) || [[ "$tool_version" != 10.10.0 ]]; then
   stop "Local web-ext preparation failed before submission."
 fi
