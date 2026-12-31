@@ -15,6 +15,6 @@
 	"version": {
 		"license": "MIT",
 		"compatibility": ["firefox", "android"],
-		"approval_notes": "See README.md for build instructions and PRIVACY.md for data handling. The innerHTML warnings originate from React DOM."
+		"approval_notes": "Build on Ubuntu 24.04 x86-64 with Bun 1.5.0 (https://bun.sh/docs/installation). From the extracted source root, run bun install --frozen-lockfile with npm registry access, then bun run build firefox. Compare dist/firefox/ with the unsigned extension. See PRIVACY.md for data handling. The innerHTML warnings originate from React DOM."
 	}
 }
