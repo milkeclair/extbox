@@ -13,7 +13,18 @@ https://github.com/user-attachments/assets/b8922f9c-7381-4201-8de1-75926cd991f9
 
 ## Chrome 開発者モード
 
-Chrome 148 以降で `bun install --frozen-lockfile` と `bun run build chrome` を実行し、`chrome://extensions` でデベロッパーモードを有効にして `dist/chrome` を読み込みます。
+Chrome 148 以降が対象です。自動更新を使う場合は Bun と Go 1.25 以降で初回だけ次を実行します。
+
+```sh
+bun install --frozen-lockfile
+bun run build chrome
+cd native/updater
+go run . install ../../dist/chrome
+```
+
+`chrome://extensions` でデベロッパーモードを有効にし、最後に表示された `current` フォルダを読み込みます。更新を使わず開発する場合は `dist/chrome` を直接読み込めます。
+
+起動時と6時間ごとに公開版を確認します。更新プログラムは署名と拡張IDを照合し、編集中・保存中は更新を延期します。前の版は `current` と同じ場所の `previous` に残ります。
 
 ページ内ショートカットにはサイトへのアクセス許可が必要です。配信保存中は元のタブを開いたままにしてください。配信元がページからの取得を許可していない場合は保存できません。
 

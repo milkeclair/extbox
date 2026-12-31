@@ -123,6 +123,14 @@ function connect(
 	update();
 }
 
+function saving(message: unknown) {
+	if (message === "extbox:saving") {
+		return Promise.resolve(
+			[...tasks.values()].some((task) => task.progress.phase !== "failed"),
+		);
+	}
+}
+
 export function listen() {
 	const enabled = Promise.withResolvers<void>();
 	const current = { isActive: false };
@@ -140,6 +148,7 @@ export function listen() {
 	}
 
 	browser.runtime.onConnect.addListener(opened);
+	browser.runtime.onMessage?.addListener(saving);
 
 	return (isActive: boolean) => {
 		current.isActive = isActive;
