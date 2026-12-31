@@ -7,7 +7,7 @@
 	"scripts": {
 		"build": "bun scripts/build/registry.ts && bun scripts/build/main.ts",
 		"dev": "bun scripts/dev/main.ts",
-		"package": "bun run build && cd dist && zip -qFSr ../extbox.zip .",
+		"package": "bun run build && cd dist/firefox && zip -qFSr ../../extbox.zip . && cd ../chrome && zip -qFSr ../../extbox-chrome.zip .",
 		"create-feature": "bun scripts/feature/create.ts",
 		"check": "bun scripts/build/registry.ts && forme check && bun test"
 	},

@@ -34,7 +34,9 @@ function authorization() {
 }
 
 if (import.meta.main) {
-	const manifest = JSON.parse(readFileSync("dist/manifest.json", "utf8"));
+	const manifest = JSON.parse(
+		readFileSync("dist/firefox/manifest.json", "utf8"),
+	);
 	const policy = readFileSync("PRIVACY.md", "utf8").trim();
 
 	if (!policy) {

@@ -11,7 +11,13 @@
 
 https://github.com/user-attachments/assets/b8922f9c-7381-4201-8de1-75926cd991f9
 
-## インストール
+## Chrome 開発者モード
+
+Chrome 148 以降で `bun install --frozen-lockfile` と `bun run build chrome` を実行し、`chrome://extensions` でデベロッパーモードを有効にして `dist/chrome` を読み込みます。
+
+ページ内ショートカットにはサイトへのアクセス許可が必要です。配信保存中は元のタブを開いたままにしてください。配信元がページからの取得を許可していない場合は保存できません。
+
+## Firefox インストール
 
 [Firefox Add-ons](https://addons.mozilla.org/ja/firefox/addon/extbox/) 
 
@@ -39,4 +45,4 @@ bun install --frozen-lockfile
 bun run build
 ```
 
-Compare the contents of `dist/` with the unsigned extension. The build needs npm registry access for dependencies. No signing credentials are required.
+Compare the contents of `dist/firefox/` with the unsigned extension. The build needs npm registry access for dependencies. No signing credentials are required.

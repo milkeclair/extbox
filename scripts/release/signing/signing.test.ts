@@ -72,18 +72,18 @@ function createDraft(existing?: string) {
 
 	const write = (name: string) => fs.writeFileSync(file(name), "fixture");
 
-	for (const dir of ["draft", "dist", "bin"]) {
-		fs.mkdirSync(file(dir));
+	for (const dir of ["draft", "dist/firefox", "bin"]) {
+		fs.mkdirSync(file(dir), { recursive: true });
 	}
 
 	fs.writeFileSync(
-		file("dist/manifest.json"),
+		file("dist/firefox/manifest.json"),
 		JSON.stringify({
 			version: "0.1.0",
 			browser_specific_settings: { gecko: { id: "sample@example.org" } },
 		}),
 	);
-	write("dist/app.js");
+	write("dist/firefox/app.js");
 
 	if (existing) {
 		write(existing);

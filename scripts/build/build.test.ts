@@ -81,7 +81,9 @@ test(
 			run("run", "build");
 			run("run", "forme", "check", "typescript/compiler");
 
-			const output = (file: string) => Bun.file(join(dir, "dist", file)).text();
+			const output = (file: string) =>
+				Bun.file(join(dir, "dist", "firefox", file)).text();
+			await checkChrome(dir);
 			expect(await output("manifest.json")).not.toMatch(/[\u0080-\uffff]/);
 			expect(await output("sample-ui.content.js")).toContain("sample-ui");
 			expect(await output("sample-ui.content.css")).toContain("--sample-ui");
@@ -92,3 +94,12 @@ test(
 	},
 	buildTimeoutMs,
 );
+
+async function checkChrome(dir: string) {
+	const chrome = await Bun.file(
+		join(dir, "dist", "chrome", "manifest.json"),
+	).json();
+	expect(chrome.background).toEqual({ service_worker: "background.js" });
+	expect(chrome.optional_permissions).not.toContain("webRequestBlocking");
+	expect(chrome.browser_specific_settings).toBeUndefined();
+}
