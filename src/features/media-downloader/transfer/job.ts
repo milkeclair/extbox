@@ -111,7 +111,7 @@ export function job(request: RequestSource, complete: (id: string) => void) {
 						title: source.titles[index],
 						index,
 						loginOrigin: source.loginOrigin,
-						lists: page?.lists,
+						lists: source.lists,
 						context: page?.context,
 					},
 					signal: controller.signal,

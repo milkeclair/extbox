@@ -1,3 +1,4 @@
+import type { PageContext } from "@contracts/media";
 import {
 	BufferSource,
 	Conversion,
@@ -12,7 +13,7 @@ import { mediaUrl } from "../detect/url";
 import { checkPlaylist } from "./check";
 import { choices } from "./choices";
 import { fetchMedia } from "./fetch";
-import { type PageContext, pagePart } from "./pagePart";
+import { pagePart } from "./pagePart";
 
 interface Selection {
 	index: number;
@@ -59,7 +60,10 @@ async function read(
 
 	const cached = source.selection.lists?.get(path);
 
-	if (cached?.trimStart().startsWith("#EXTM3U")) {
+	if (
+		cached?.trimStart().startsWith("#EXTM3U") &&
+		(cached.includes("#EXT-X-ENDLIST") || cached.includes("#EXT-X-STREAM-INF:"))
+	) {
 		checkPlaylist(cached);
 
 		return new BufferSource(new TextEncoder().encode(cached));

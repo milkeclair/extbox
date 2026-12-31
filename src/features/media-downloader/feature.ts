@@ -1,3 +1,5 @@
+import { startTransfers } from "@adapter/media/background";
+import { mediaPermissions } from "@adapter/permissions";
 import { defineFeature } from "@extension/feature/define";
 import { watch } from "./detect/watch";
 import { download } from "./save/download";
@@ -6,7 +8,7 @@ import { listen } from "./transfer/listen";
 export default defineFeature({
 	background() {
 		const detect = watch();
-		const transfers = listen();
+		const transfers = startTransfers(listen);
 
 		return (isActive: boolean) => {
 			detect(isActive);
@@ -21,12 +23,7 @@ export default defineFeature({
 	},
 	access: {
 		origins: ["https://*/*", "http://*/*"],
-		permissions: [
-			"downloads",
-			"webRequest",
-			"webRequestBlocking",
-			"webRequestFilterResponse",
-		],
+		permissions: mediaPermissions,
 	},
 	action: {
 		menu: "media",

@@ -1,5 +1,6 @@
+import { capture } from "@adapter/media/capture";
+import { initiator } from "@adapter/media/initiator";
 import { cache } from "./cache";
-import { capture } from "./capture";
 import { collect } from "./collect";
 import { network } from "./network";
 
@@ -10,7 +11,7 @@ function detect(response: browser.webRequest._OnHeadersReceivedDetails) {
 		return;
 	}
 
-	const candidate = network(response);
+	const candidate = network({ ...response, documentUrl: initiator(response) });
 
 	if (!candidate) {
 		return;

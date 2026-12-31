@@ -1,5 +1,3 @@
-import { sitePattern } from "@extension/site/pattern";
-
 type Filter = browser.webRequest.StreamFilter;
 interface Handler {
 	run: (stream: Filter, manifest: string) => Promise<void>;
@@ -41,8 +39,10 @@ function received(
 }
 
 function requests(url: string): browser.webRequest.RequestFilter {
+	const { protocol, hostname } = new URL(url);
+
 	return {
-		urls: [sitePattern(new URL(url))],
+		urls: [`${protocol}//${hostname}/*`],
 		types: ["other"],
 		tabId: -1,
 	};
