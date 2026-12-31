@@ -30,7 +30,7 @@ function detect(response: browser.webRequest._OnHeadersReceivedDetails) {
 		: { url, kind, bytes };
 }
 
-export function watch(access: browser.permissions.Permissions) {
+export function watch() {
 	const results = cache();
 	const lists = capture(results.add);
 	const ready = Promise.withResolvers<void>();
@@ -76,8 +76,8 @@ export function watch(access: browser.permissions.Permissions) {
 		ready.resolve();
 
 		if (isActive) {
-			void lists.enable(access);
 			subscribe();
+			lists.enable();
 
 			return;
 		}

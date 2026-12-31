@@ -51,9 +51,6 @@ function eligible(response: browser.webRequest._OnHeadersReceivedDetails) {
 
 export function capture(add: (tabId: number, item: Hit) => void) {
 	const active = new Map<number, symbol>();
-	const event = browser.webRequest?.onHeadersReceived;
-	const subscription = { enabled: false };
-
 	function received(response: browser.webRequest._OnHeadersReceivedDetails) {
 		const { tabId, requestId, url } = response;
 
@@ -75,16 +72,10 @@ export function capture(add: (tabId: number, item: Hit) => void) {
 		});
 	}
 
-	async function enable(saveAccess: browser.permissions.Permissions) {
-		subscription.enabled = true;
+	function enable() {
+		const event = browser.webRequest.onHeadersReceived;
 
-		if (!(await browser.permissions.contains(saveAccess))) {
-			clear();
-
-			return;
-		}
-
-		if (subscription.enabled && !event.hasListener(received)) {
+		if (!event.hasListener(received)) {
 			event.addListener(
 				received,
 				{
@@ -101,9 +92,8 @@ export function capture(add: (tabId: number, item: Hit) => void) {
 	}
 
 	function clear() {
-		subscription.enabled = false;
 		active.clear();
-		event?.removeListener(received);
+		browser.webRequest?.onHeadersReceived.removeListener(received);
 	}
 
 	return { enable, clear, forget: (id: number) => active.delete(id) };

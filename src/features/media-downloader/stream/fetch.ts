@@ -31,9 +31,7 @@ export async function fetchMedia(
 	if (!response.ok) {
 		throw new DOMException(
 			`${stage}の取得に失敗しました（HTTP ${response.status}）`,
-			stage === "保存準備用の配信リスト" && !response.redirected
-				? "PlaylistError"
-				: "MediaError",
+			"MediaError",
 		);
 	}
 

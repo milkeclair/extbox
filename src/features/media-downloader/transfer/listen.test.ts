@@ -42,7 +42,6 @@ test("同じタブでの連打だけをまとめ、別URLと別タブは独立�
 		configurable: true,
 		value: {
 			runtime: view.runtime,
-			permissions: { contains: async () => false },
 		},
 	});
 	const activate = listen();
@@ -53,7 +52,13 @@ test("同じタブでの連打だけをまとめ、別URLと別タブは独立�
 		const source = {
 			url: "https://example.com/a.m3u8",
 			filename: "a.mp4",
-			manifest: "#EXTM3U\n#EXTINF:1,\none.ts\n#EXT-X-ENDLIST",
+			manifest: [
+				"#EXTM3U",
+				'#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="sound",NAME="A",URI="a.m3u8"',
+				'#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="sound",NAME="B",URI="b.m3u8"',
+				'#EXT-X-STREAM-INF:BANDWIDTH=500000,AUDIO="sound"',
+				"video.m3u8",
+			].join("\n"),
 		};
 
 		send({ tabId: 1, source });
@@ -70,10 +75,10 @@ test("同じタブでの連打だけをまとめ、別URLと別タブは独立�
 
 		const items = await view.received;
 
-		expect(items.map((item) => item.file.name)).toEqual([
-			"a.mp4",
-			"b.mp4",
-			"a.mp4",
+		expect(items.map((item) => [item.file.name, item.phase])).toEqual([
+			["a.mp4", "ready"],
+			["b.mp4", "ready"],
+			["a.mp4", "ready"],
 		]);
 		expect(new Set(items.map((item) => item.id)).size).toBe(items.length);
 	} finally {
