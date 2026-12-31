@@ -6,18 +6,19 @@ version=$1
 tag="v$version"
 commit=$(git rev-parse HEAD)
 
-gh release upload "$tag" SHA256SUMS
+chrome="extbox-$version-chrome.zip"
+gh release upload "$tag" "$chrome" "$chrome.sig" SHA256SUMS
 draft=$(gh release view "$tag" --json databaseId --jq .databaseId)
 endpoint="repos/milkeclair/extbox/releases/$draft"
 
 # 公開前に下書きの全ファイルを GitHub 側のハッシュと照合する。
 release=$(gh api "$endpoint")
 jq -e --arg sha "$commit" --arg tag "$tag" '
-  .draft and .target_commitish == $sha and .tag_name == $tag and (.assets | length == 3)
+  .draft and .target_commitish == $sha and .tag_name == $tag and (.assets | length == 5)
 ' <<< "$release" >/dev/null
 
 checksums=$(cat SHA256SUMS && sha256sum SHA256SUMS)
-for file in "extbox-$version.xpi" "extbox-$version-source.zip" SHA256SUMS; do
+for file in "extbox-$version.xpi" "extbox-$version-source.zip" "$chrome" "$chrome.sig" SHA256SUMS; do
   digest=$(awk -v name="$file" '$2 == name {print $1}' <<< "$checksums")
   [[ -n "$digest" ]]
   jq -e --arg file "$file" --arg digest "sha256:$digest" '
