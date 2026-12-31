@@ -85,14 +85,24 @@ func TestActivate(t *testing.T) {
 	if version, _ := readVersion(current); version != "0.1.10" {
 		t.Fatal(version)
 	}
-	if version, _ := readVersion(filepath.Join(root, "previous")); version != "0.1.9" {
-		t.Fatal(version)
-	}
+	assertCurrentOnly(t, root)
 	if err = replace(root, filepath.Join(root, "missing")); !errors.Is(err, os.ErrNotExist) {
 		t.Fatal(err)
 	}
 	if version, _ := readVersion(current); version != "0.1.10" {
 		t.Fatal("rollback failed")
+	}
+	assertCurrentOnly(t, root)
+}
+
+func assertCurrentOnly(t *testing.T, root string) {
+	t.Helper()
+	files, err := os.ReadDir(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(files) != 1 || files[0].Name() != "current" {
+		t.Fatalf("unexpected files: %v", files)
 	}
 }
 

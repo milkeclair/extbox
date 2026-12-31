@@ -132,15 +132,17 @@ func activate(root string, key ed25519.PublicKey) error {
 }
 
 func replace(root, stage string) error {
-	current, previous := filepath.Join(root, "current"), filepath.Join(root, "previous")
-	if err := os.RemoveAll(previous); err != nil {
-		return err
-	}
-	if err := os.Rename(current, previous); err != nil {
+	current := filepath.Join(root, "current")
+	backup := stage + ".old"
+	if err := os.Rename(current, backup); err != nil {
 		return err
 	}
 	if err := os.Rename(stage, current); err != nil {
-		return errors.Join(err, os.Rename(previous, current))
+		return errors.Join(err, os.Rename(backup, current))
+	}
+	// 差し替え後の掃除に失敗しても、新版の再読み込みは続ける。
+	if err := os.RemoveAll(backup); err != nil {
+		fmt.Fprintln(os.Stderr, err)
 	}
 	return nil
 }
