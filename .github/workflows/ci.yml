@@ -55,3 +55,10 @@ jobs:
           archive: false
           if-no-files-found: error
           retention-days: 7
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: extbox-chrome
+          path: extbox-chrome.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 7

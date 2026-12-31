@@ -24,7 +24,7 @@ export function chromeManifest(
 		options_ui: base.options_ui,
 		web_accessible_resources: base.web_accessible_resources,
 		background: { service_worker: "background.js" },
-		permissions: [...permissions, "offscreen", "alarms", "nativeMessaging"],
+		permissions: [...permissions, "offscreen"],
 		optional_permissions: optional,
 		optional_host_permissions: base.optional_host_permissions,
 	};
