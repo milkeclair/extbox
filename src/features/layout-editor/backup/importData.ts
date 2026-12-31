@@ -1,5 +1,6 @@
 import { isRecord } from "@extension/backup/record";
 import type { Preset } from "../app/presets/snapshot/capture";
+import { readPosition } from "../storage/readPosition";
 import { layoutKeys } from "../storage/storageKeys";
 import { checkPreset } from "./checkPreset";
 
@@ -65,7 +66,7 @@ function automatic(value: unknown) {
 
 export default function importData({ area, key, value, current }: Entry) {
 	const suffix = key.slice(layoutKeys.id.length + 1);
-	const match = /^(?:(last|scopes):)?(https?:\/\/.+)$/.exec(suffix);
+	const match = /^(?:(last|scopes|toolbar):)?(https?:\/\/.+)$/.exec(suffix);
 
 	if (!match) {
 		throw Error("配置の保存先が不正です");
@@ -84,6 +85,16 @@ export default function importData({ area, key, value, current }: Entry) {
 
 	if (parsed.origin !== url) {
 		throw Error("サイトが不正です");
+	}
+
+	if (kind === "toolbar" && area === "local") {
+		const position = readPosition(value);
+
+		if (!position) {
+			throw Error("編集バーの位置が不正です");
+		}
+
+		return position;
 	}
 
 	if (!kind) {

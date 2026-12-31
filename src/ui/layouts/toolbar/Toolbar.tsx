@@ -1,15 +1,17 @@
 import { IconButton } from "@ui/components/actions/IconButton";
 import { GripIcon } from "@ui/components/icons/Grip";
-import { attachGrip } from "@ui/interactions/pointer/grip";
+import { attachGrip, type GripPosition } from "@ui/interactions/pointer/grip";
 import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
 
 export function Toolbar({
 	label,
 	children,
 	panel,
+	position,
 }: {
 	label: string;
 	children: ReactNode;
+	position?: GripPosition;
 	panel: RefObject<HTMLDivElement | null>;
 }) {
 	const toolbarRef = useRef<HTMLDivElement>(null);
@@ -24,7 +26,12 @@ export function Toolbar({
 		}
 
 		const controller = new AbortController();
-		const fit = attachGrip({ toolbar, grip, signal: controller.signal });
+		const fit = attachGrip({
+			toolbar,
+			grip,
+			position,
+			signal: controller.signal,
+		});
 		const resize = new ResizeObserver(() => {
 			fit();
 			panel.current?.style.setProperty(
@@ -38,7 +45,7 @@ export function Toolbar({
 			resize.disconnect();
 			controller.abort();
 		};
-	}, [panel]);
+	}, [panel, position]);
 
 	return (
 		<div id="bar" role="toolbar" aria-label={label} ref={toolbarRef}>
