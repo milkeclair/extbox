@@ -19,10 +19,17 @@ https://github.com/user-attachments/assets/b8922f9c-7381-4201-8de1-75926cd991f9
 
 ### Chrome 148 以降
 
-1. [GitHub Releases](https://github.com/milkeclair/extbox/releases/latest) から、末尾が `-chrome.zip` のファイルをダウンロードして展開します。
-2. `chrome://extensions` を開き、右上の「デベロッパー モード」をオンにします。
-3. 「パッケージ化されていない拡張機能を読み込む」を押し、展開したフォルダを選びます。
+1. 下の表からお使いの端末に合うセットアップをダウンロードします。
+2. ZIPの場合は展開し、Extboxを実行します。
+3. Chromeで `chrome://extensions` を開き、「デベロッパー モード」をオンにします。
+4. 「パッケージ化されていない拡張機能を読み込む」を押し、セットアップが表示した `current` フォルダを選びます。
 
-使用中は展開したフォルダを移動・削除しないでください。
+| OS | ダウンロード |
+| --- | --- |
+| Windows | [x64](https://github.com/milkeclair/extbox/releases/latest/download/extbox-setup-windows-amd64.exe) / [Arm64](https://github.com/milkeclair/extbox/releases/latest/download/extbox-setup-windows-arm64.exe) |
+| macOS | [Intel](https://github.com/milkeclair/extbox/releases/latest/download/extbox-setup-macos-amd64.zip) / [Appleシリコン](https://github.com/milkeclair/extbox/releases/latest/download/extbox-setup-macos-arm64.zip) |
+| Linux | [x64](https://github.com/milkeclair/extbox/releases/latest/download/extbox-setup-linux-amd64.zip) / [Arm64](https://github.com/milkeclair/extbox/releases/latest/download/extbox-setup-linux-arm64.zip) |
+
+以降は自動で更新されます。デベロッパー モードはオンのままにしてください。
 
 [プライバシーポリシー](PRIVACY.md)
