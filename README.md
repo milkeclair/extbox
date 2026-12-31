@@ -15,14 +15,12 @@ https://github.com/user-attachments/assets/b8922f9c-7381-4201-8de1-75926cd991f9
 
 ### Firefox
 
-[Firefox Add-ons からインストール](https://addons.mozilla.org/ja/firefox/addon/extbox/)
+[Firefox Add-ons](https://addons.mozilla.org/ja/firefox/addon/extbox/)
 
-### Chrome 148 以降
+### Chrome
 
 1. [GitHub Releases](https://github.com/milkeclair/extbox/releases/latest) から、末尾が `-chrome.zip` のファイルをダウンロードして展開します。
 2. `chrome://extensions` を開き、右上の「デベロッパー モード」をオンにします。
 3. 「パッケージ化されていない拡張機能を読み込む」を押し、展開したフォルダを選びます。
-
-使用中は展開したフォルダを移動・削除しないでください。
 
 [プライバシーポリシー](PRIVACY.md)
