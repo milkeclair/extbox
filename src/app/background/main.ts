@@ -1,4 +1,5 @@
 import { menus } from "@adapter/menus";
+import { scheduleUpdates } from "@adapter/updates";
 import { shortcutPrefix } from "@extension/commands/key";
 import { listenMenus } from "@extension/menu/listen";
 import { listenApprovals } from "@extension/site/listen";
@@ -11,6 +12,7 @@ function refresh() {
 	navigator.locks.request("extbox:refresh", reconcile).catch(console.error);
 }
 
+scheduleUpdates();
 listenApprovals();
 
 if (menus()) {

@@ -33,6 +33,8 @@ jobs:
           bun-version: 1.5.0
       - run: bun install --frozen-lockfile
       - run: bun run check
+      - run: go test ./...
+        working-directory: native/updater
 
   build:
     runs-on: ubuntu-latest

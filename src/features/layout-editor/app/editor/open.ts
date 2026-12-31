@@ -1,3 +1,4 @@
+import { watchEditing } from "@adapter/editing";
 import type { boxBounds } from "@web/geometry/bounds";
 import type { drag } from "../layout/drag";
 import type { hoverSelection } from "../layout/hover";
@@ -98,6 +99,7 @@ export function openEditor(options: EditorOptions) {
 	const controller = new AbortController();
 	const { signal } = controller;
 	const ui = surface(options.placement.boxBounds, signal);
+	watchEditing(signal);
 
 	const editor: Editor = { view, edits, items, ui };
 	const actions = changes({ items, edits }, refresh);

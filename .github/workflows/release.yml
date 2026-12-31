@@ -91,6 +91,14 @@ jobs:
           bun-version: 1.5.0
       - run: bun install --frozen-lockfile
       - run: bun run build
+      - name: Package Chrome extension
+        run: cd dist/chrome && zip -q -X -r "../../extbox-$VERSION-chrome.zip" .
+      - name: Sign and verify Chrome package
+        env:
+          CHROME_SIGNING_KEY: ${{ secrets.CHROME_SIGNING_KEY }}
+        run: bun scripts/release/sign.ts "extbox-$VERSION-chrome.zip"
+      - name: Build standalone Chrome installers
+        run: bash scripts/release/chrome/setup.sh "$VERSION"
       - name: Reproduce submitted source
         env:
           SOURCE_HASH: ${{ needs.submit.outputs.source_hash }}

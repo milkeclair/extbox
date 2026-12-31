@@ -1,7 +1,6 @@
 #!/bin/bash
-
 set -euo pipefail
 
-version=$1
-xpi="extbox-$version.xpi"
-sha256sum "$xpi" "extbox-$version-source.zip" > SHA256SUMS
+source "$(dirname "$0")/files.sh"
+release_files "$1"
+sha256sum "${packages[@]}" "${uploads[@]}" > SHA256SUMS
