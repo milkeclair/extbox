@@ -1,8 +1,9 @@
+import { menus } from "@adapter/menus";
 import type { Feature } from "@extension/feature/define";
 import { executeAction } from "@extension/feature/execute";
 
 export function listenMenus(features: Feature[]) {
-	browser.menus.onClicked.addListener((info) => {
+	menus()?.onClicked.addListener((info) => {
 		const feature = features.find((feature) => feature.id === info.menuItemId);
 
 		if (feature) {

@@ -1,5 +1,8 @@
 import { featureKey } from "./key";
-export type Preferences = Record<string, boolean | string | number>;
+export type Preferences = Record<
+	string,
+	boolean | string | number | readonly string[]
+>;
 
 interface ValueOptions<T extends Preferences> {
 	id: string;

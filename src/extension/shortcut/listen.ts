@@ -1,4 +1,5 @@
-import { shortcutFromEvent } from "@extension/shortcut/fromEvent";
+import { shortcutFromEvent } from "@contracts/fromEvent";
+import { parseShortcut } from "@contracts/validate";
 
 export interface PageShortcut {
 	setting: string;
@@ -16,17 +17,20 @@ export function listenPageShortcut({
 	options: { onPress },
 	fallback,
 }: ShortcutOptions) {
-	if (typeof fallback !== "string") {
-		throw Error("ページのショートカットを文字列の設定として定義してください");
+	const parsed = parseShortcut(fallback);
+
+	if (!parsed) {
+		throw Error("ページのショートカットを確認してください");
 	}
 
-	const initial = fallback;
+	const initial = parsed;
 	const mac = navigator.platform.startsWith("Mac");
 	const binding: { value?: string } = {};
 
 	function onKeyDown(event: KeyboardEvent) {
 		if (
 			!binding.value ||
+			!event.isTrusted ||
 			event.defaultPrevented ||
 			event.isComposing ||
 			event.repeat
@@ -42,7 +46,7 @@ export function listenPageShortcut({
 			return;
 		}
 
-		if (shortcutFromEvent({ event, isMac: mac }) === binding.value) {
+		if (shortcutFromEvent({ event, isMac: mac })?.join("+") === binding.value) {
 			onPress(event);
 		}
 	}
@@ -53,7 +57,7 @@ export function listenPageShortcut({
 		}
 
 		const value = changes[key]?.newValue;
-		binding.value = typeof value === "string" ? value : initial;
+		binding.value = (parseShortcut(value) ?? initial).join("+");
 	}
 
 	browser.storage.sync.onChanged.addListener(changed);
@@ -63,7 +67,7 @@ export function listenPageShortcut({
 	browser.storage.sync
 		.get(key)
 		.then((stored) => {
-			binding.value ??= typeof stored[key] === "string" ? stored[key] : initial;
+			binding.value ??= (parseShortcut(stored[key]) ?? initial).join("+");
 		})
 		.catch(console.error);
 

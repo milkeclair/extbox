@@ -1,3 +1,4 @@
+import { menus } from "@adapter/menus";
 import { shortcutPrefix } from "@extension/commands/key";
 import { listenMenus } from "@extension/menu/listen";
 import { listenApprovals } from "@extension/site/listen";
@@ -12,13 +13,11 @@ function refresh() {
 
 listenApprovals();
 
-if (browser.menus) {
+if (menus()) {
 	listenMenus(features);
 }
 
-if (browser.commands) {
-	listenCommands(features);
-}
+listenCommands(features);
 
 // テキストの入力ごとにメニューとスクリプトを登録し直さない。
 browser.storage.sync.onChanged.addListener((changes) => {

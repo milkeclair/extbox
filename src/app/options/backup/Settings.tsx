@@ -20,8 +20,7 @@ export function BackupSettings({ run }: { run: RunTask }) {
 		<>
 			<h2>同期とバックアップ</h2>
 			<p>
-				デスクトップ版 Firefox
-				でアドオンの同期を有効にすると、設定と名前付き配置が端末間で共有されます。
+				ブラウザーで拡張機能の同期を有効にすると、設定と名前付き配置が端末間で共有されます。
 			</p>
 			<div className={styles.tools}>
 				<Button onClick={() => run(backup(features))}>エクスポート</Button>

@@ -1,3 +1,4 @@
+import { menus } from "@adapter/menus";
 import type { Feature } from "@extension/feature/define";
 
 export function registerMenu(
@@ -7,7 +8,7 @@ export function registerMenu(
 		return;
 	}
 
-	browser.menus.create({
+	menus()?.create({
 		id: feature.id,
 		title: feature.action.title,
 		contexts:

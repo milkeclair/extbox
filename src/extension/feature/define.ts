@@ -1,8 +1,9 @@
+import type { Shortcut } from "@contracts/validate";
 import type { Preferences } from "@extension/settings/feature/values";
 
 interface Command<T> {
 	title: string;
-	shortcut?: string;
+	shortcut?: Shortcut;
 	run(url: string, options: NoInfer<T>): Promise<void>;
 }
 

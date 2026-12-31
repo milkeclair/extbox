@@ -1,3 +1,6 @@
+import { shortcutSites } from "@adapter/commands/origins";
+import { parseShortcut } from "@contracts/validate";
+import { featureCommands } from "@extension/commands/commands";
 import { requiredPermissions } from "@extension/permission/required";
 import type { Preferences } from "@extension/settings/feature/values";
 import { saveSetting } from "@extension/settings/sync/save";
@@ -31,6 +34,19 @@ async function releaseUnusedPermissions({
 	const sharedOrigins = new Set(
 		otherEnabledFeatures.flatMap((other) => requiredPermissions(other).origins),
 	);
+
+	if (
+		otherEnabledFeatures.some((other) =>
+			featureCommands(other).some(
+				({ setting }) => parseShortcut(syncedSettings[setting])?.length,
+			),
+		)
+	) {
+		for (const site of shortcutSites) {
+			sharedOrigins.add(site);
+		}
+	}
+
 	const sharedPermissions = new Set(
 		otherEnabledFeatures.flatMap((other) => other.access?.permissions ?? []),
 	);

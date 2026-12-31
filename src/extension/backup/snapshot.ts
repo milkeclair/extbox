@@ -1,3 +1,5 @@
+import { parseShortcut } from "@contracts/validate";
+import { shortcutPrefix } from "@extension/commands/key";
 import type { Feature } from "@extension/feature/define";
 import { defaultSettings } from "@extension/settings/schema/defaults";
 import { keys } from "@extension/settings/schema/keys";
@@ -10,6 +12,12 @@ export async function snapshot(features: Feature[]) {
 	]);
 
 	normalizeIds(features, { sync, local });
+
+	for (const key of Object.keys(sync)) {
+		if (key.startsWith(shortcutPrefix)) {
+			sync[key] = parseShortcut(sync[key]) ?? sync[key];
+		}
+	}
 
 	// 未変更の設定も、別端末で同じ状態に戻せるように含める。
 	const device: Record<string, unknown> = { [keys.disabled]: [], ...local };

@@ -32,7 +32,8 @@ function setup(url = "https://example.com/page") {
 	const api = {
 		permissions: {
 			request: () => decision.promise,
-			getAll: async () => ({ origins }),
+			contains: async ({ origins: requested }: { origins: string[] }) =>
+				requested.every((site) => origins.includes(site)),
 		},
 		storage: {
 			session: {
