@@ -89,11 +89,11 @@ func run() error {
 		return err
 	}
 	root := filepath.Join(config, "Extbox", "Chrome")
-	if len(os.Args) == 3 && os.Args[1] == "install" {
-		return install(config, root, os.Args[2])
+	if len(os.Args) == 1 {
+		return install(config, root)
 	}
-	if len(os.Args) < 2 || os.Args[1] != origin {
-		return errors.New("usage: updater install <dist/chrome>")
+	if os.Args[1] != origin {
+		return errors.New("unexpected native messaging origin")
 	}
 	message, err := readMessage(os.Stdin)
 	if err != nil {

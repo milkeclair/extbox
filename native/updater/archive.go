@@ -6,7 +6,7 @@ import (
 	"crypto/ed25519"
 	"crypto/sha256"
 	"crypto/x509"
-	_ "embed"
+	"embed"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
@@ -25,8 +25,8 @@ const extensionID = "gkeaophophloecknpnhlpbgkifeankoj"
 const maxArchive = 64 << 20
 const maxExpanded = 256 << 20
 
-//go:embed signing.pub
-var publicPEM []byte
+//go:embed payload
+var bundle embed.FS
 
 var versionPattern = regexp.MustCompile(`^(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})\.(0|[1-9][0-9]{0,4})$`)
 
@@ -46,6 +46,10 @@ func version(value string) (uint64, error) {
 }
 
 func signingKey() (ed25519.PublicKey, error) {
+	publicPEM, err := bundle.ReadFile("payload/signing.pub")
+	if err != nil {
+		return nil, err
+	}
 	block, _ := pem.Decode(publicPEM)
 	if block == nil {
 		return nil, errors.New("missing public key")

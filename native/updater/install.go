@@ -1,48 +1,22 @@
 package main
 
 import (
+	"crypto/ed25519"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 )
 
-func install(config, root, source string) error {
-	if _, err := readVersion(source); err != nil {
-		return err
-	}
-	if err := os.MkdirAll(root, 0700); err != nil {
-		return err
-	}
-	stage, err := os.MkdirTemp(root, "initial-")
-	if err != nil {
-		return err
-	}
-	defer os.RemoveAll(stage)
-	if err = os.CopyFS(stage, os.DirFS(source)); err != nil {
+func install(config, root string) error {
+	if err := installBundle(root, bundle); err != nil {
 		return err
 	}
 	current := filepath.Join(root, "current")
-	if _, err = os.Stat(current); err == nil {
-		running, err := readVersion(current)
-		if err != nil {
-			return err
-		}
-		next, err := readVersion(stage)
-		if err != nil || running != next {
-			return errors.New("already installed; use automatic updates")
-		}
-	} else if os.IsNotExist(err) {
-		if err = os.Rename(stage, current); err != nil {
-			return err
-		}
-	} else {
-		return err
-	}
-
 	executable, err := os.Executable()
 	if err != nil {
 		return err
@@ -62,6 +36,61 @@ func install(config, root, source string) error {
 		return err
 	}
 	fmt.Println(current)
+	switch runtime.GOOS {
+	case "darwin":
+		return exec.Command("/usr/bin/open", "-R", current).Run()
+	case "windows":
+		return exec.Command("explorer.exe", "/select,", current).Start()
+	default:
+		return exec.Command("xdg-open", root).Start()
+	}
+}
+
+func installBundle(root string, files fs.FS) error {
+	key, err := signingKey()
+	if err != nil {
+		return err
+	}
+	archive, err := fs.ReadFile(files, "payload/chrome.zip")
+	if err != nil {
+		return err
+	}
+	signature, err := fs.ReadFile(files, "payload/chrome.zip.sig")
+	if err != nil {
+		return err
+	}
+	return installArchive(root, archive, signature, key)
+}
+
+func installArchive(root string, archive, signature []byte, key ed25519.PublicKey) error {
+	if err := os.MkdirAll(root, 0700); err != nil {
+		return err
+	}
+	stage, err := os.MkdirTemp(root, "initial-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(stage)
+	if err = extract(stage, archive, signature, key); err != nil {
+		return err
+	}
+	next, err := readVersion(stage)
+	if err != nil {
+		return err
+	}
+	current := filepath.Join(root, "current")
+	if _, err = os.Stat(current); os.IsNotExist(err) {
+		return os.Rename(stage, current)
+	} else if err != nil {
+		return err
+	}
+	newer, err := isNewer(root, next)
+	if err != nil {
+		return err
+	}
+	if newer {
+		return replace(root, stage)
+	}
 	return nil
 }
 
