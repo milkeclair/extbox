@@ -75,10 +75,44 @@ jobs:
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: bun scripts/release/amo/register.ts
 
+  chrome:
+    needs: submit
+    runs-on: macos-latest
+    outputs:
+      artifact: chrome-${{ github.run_attempt }}
+    env:
+      VERSION: ${{ needs.submit.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: 1.5.0
+      - run: bun install --frozen-lockfile
+      - run: bun run build chrome
+      - name: Package Chrome extension
+        run: cd dist/chrome && zip -q -X -r "../../extbox-$VERSION-chrome.zip" .
+      - name: Sign and verify Chrome package
+        env:
+          CHROME_SIGNING_KEY: ${{ secrets.CHROME_SIGNING_KEY }}
+        run: bun scripts/release/sign.ts "extbox-$VERSION-chrome.zip"
+      - name: Build standalone Chrome installers
+        run: bash scripts/release/chrome/setup.sh "$VERSION"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: chrome-${{ github.run_attempt }}
+          path: |
+            extbox-*-chrome.zip*
+            extbox-setup-*
+          if-no-files-found: error
+          retention-days: 7
+
   mirror:
-    needs: [submit, policy]
+    needs: [submit, policy, chrome]
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: write
     env:
       VERSION: ${{ needs.submit.outputs.version }}
@@ -91,14 +125,11 @@ jobs:
           bun-version: 1.5.0
       - run: bun install --frozen-lockfile
       - run: bun run build
-      - name: Package Chrome extension
-        run: cd dist/chrome && zip -q -X -r "../../extbox-$VERSION-chrome.zip" .
-      - name: Sign and verify Chrome package
+      - name: Download verified Chrome packages
         env:
-          CHROME_SIGNING_KEY: ${{ secrets.CHROME_SIGNING_KEY }}
-        run: bun scripts/release/sign.ts "extbox-$VERSION-chrome.zip"
-      - name: Build standalone Chrome installers
-        run: bash scripts/release/chrome/setup.sh "$VERSION"
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ needs.chrome.outputs.artifact }}
+        run: gh run download "$GITHUB_RUN_ID" --name "$ARTIFACT"
       - name: Reproduce submitted source
         env:
           SOURCE_HASH: ${{ needs.submit.outputs.source_hash }}
