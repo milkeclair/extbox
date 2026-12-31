@@ -53,3 +53,17 @@ test("不正なグリッドや存在しない分割対象を拒否する", () =>
 		expect(() => importData({ ...entry, value })).toThrow();
 	}
 });
+
+test("編集バーの位置はサイト単位の端末設定として取り込む", () => {
+	const saved = {
+		...entry,
+		area: "local",
+		key: "layout-editor:toolbar:https://example.com",
+		value: { x: 72, y: 340 },
+	} as const;
+
+	expect(importData(saved)).toEqual(saved.value);
+	expect(() => importData({ ...saved, area: "sync" })).toThrow();
+	expect(() => importData({ ...saved, key: `${saved.key}/news` })).toThrow();
+	expect(() => importData({ ...saved, value: { x: 0, y: "top" } })).toThrow();
+});
