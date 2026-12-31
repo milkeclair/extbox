@@ -98,6 +98,10 @@
 					"entry": ["Settings.tsx#default"],
 					"why": "設定画面が保存先とプリセット管理をまとめ、ポップアップは現在のサイトの操作に限定するため"
 				},
+				"src/features/layout-editor/storage": {
+					"why": "編集バーの保存時とバックアップの取り込み時で同じ座標の形式を使うため",
+					"api": ["toolbarPosition", "readPosition"]
+				},
 				"src/features/layout-editor/app/editor": {
 					"why": "編集開始とプリセット画面の表示をセッションの状態から切り離すため",
 					"api": ["openEditor", "presets"],

@@ -1,6 +1,12 @@
 import { bindPointer } from "@ui/interactions/pointer/bind";
 
 type Point = Pick<DOMRect, "x" | "y">;
+
+export interface GripPosition {
+	initial: Promise<Point | undefined>;
+	save: (point: Point) => void;
+}
+
 const margin = 8;
 const step = 16;
 
@@ -27,7 +33,14 @@ function place(toolbar: HTMLElement, point?: Point) {
 	}
 }
 
-function bindDrag(grip: HTMLButtonElement, toolbar: HTMLElement) {
+interface Options {
+	grip: HTMLButtonElement;
+	toolbar: HTMLElement;
+	position?: GripPosition;
+	signal: AbortSignal;
+}
+
+function bindDrag({ grip, toolbar }: Options, commit: () => void) {
 	const drag: { origin?: Point; offset?: Point } = {};
 
 	return bindPointer(grip, {
@@ -50,8 +63,12 @@ function bindDrag(grip: HTMLButtonElement, toolbar: HTMLElement) {
 			}
 		},
 		finish(mode) {
+			const { x, y } = toolbar.getBoundingClientRect();
+
 			if (mode === "cancel" && drag.origin) {
 				place(toolbar, drag.origin);
+			} else if (drag.origin && (x !== drag.origin.x || y !== drag.origin.y)) {
+				commit();
 			}
 
 			drag.offset = undefined;
@@ -59,16 +76,25 @@ function bindDrag(grip: HTMLButtonElement, toolbar: HTMLElement) {
 	});
 }
 
-export function attachGrip({
-	grip,
-	toolbar,
-	signal,
-}: {
-	grip: HTMLButtonElement;
-	toolbar: HTMLElement;
-	signal: AbortSignal;
-}) {
-	const drag = bindDrag(grip, toolbar);
+export function attachGrip(options: Options) {
+	const { grip, toolbar, signal, position } = options;
+	const preferred: { point?: Point } = {};
+
+	function commit() {
+		const { x, y } = toolbar.getBoundingClientRect();
+		preferred.point = { x, y };
+		position?.save(preferred.point);
+	}
+
+	const drag = bindDrag(options, commit);
+	const fit = () => place(toolbar, drag.busy ? undefined : preferred.point);
+
+	void position?.initial.then((point) => {
+		if (!signal.aborted && !preferred.point && point) {
+			preferred.point = point;
+			fit();
+		}
+	});
 
 	grip.onkeydown = (event) => {
 		if (event.key === "Escape" && drag.end(true)) {
@@ -89,11 +115,12 @@ export function attachGrip({
 		if (target && !drag.busy) {
 			event.preventDefault();
 			place(toolbar, target);
+			commit();
 		}
 	};
 
 	window.addEventListener("blur", () => drag.end(true), { signal });
-	const fit = () => place(toolbar);
+
 	window.addEventListener("resize", fit, { signal });
 
 	return fit;

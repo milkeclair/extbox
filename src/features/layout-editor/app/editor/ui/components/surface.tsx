@@ -5,6 +5,7 @@ import { Toolbar } from "@ui/layouts/toolbar/Toolbar";
 import { createRef, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
+import { toolbarPosition } from "../../../../storage/toolbarPosition";
 import { guides } from "./guides";
 import css from "./guides.css" with { type: "text" };
 
@@ -21,6 +22,7 @@ function mount(signal: AbortSignal) {
 	const panel = createRef<HTMLDivElement>();
 	const peer = createRef<HTMLDivElement>();
 
+	const position = toolbarPosition(location.origin);
 	const views: Partial<Record<Region, ReactNode>> = {};
 	const style = <style>{styles + css + ring + peers}</style>;
 
@@ -36,7 +38,7 @@ function mount(signal: AbortSignal) {
 				<div id="peers" tabIndex={-1} ref={peer} hidden={views.peers == null}>
 					{views.peers}
 				</div>
-				<Toolbar label="レイアウト編集" panel={panel}>
+				<Toolbar label="レイアウト編集" panel={panel} position={position}>
 					{views.tools}
 				</Toolbar>
 				<div id="panel" ref={panel} hidden={views.panel == null}>
