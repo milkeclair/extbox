@@ -17,7 +17,7 @@ for arch in arm64 amd64; do
   GOOS=linux GOARCH="$arch" go build -trimpath -ldflags="-s -w" -o "$workspace/Extbox" .
   (cd "$workspace" && zip -q -X "$output/extbox-setup-linux-$arch.zip" Extbox)
 
-  app="$workspace/Extbox.app/Contents"
+  app="$workspace/$arch/Extbox.app/Contents"
   mkdir -p "$app/MacOS"
   GOOS=darwin GOARCH="$arch" go build -trimpath -ldflags="-s -w" -o "$app/MacOS/Extbox" .
   cat > "$app/Info.plist" <<PLIST
@@ -32,5 +32,10 @@ for arch in arm64 amd64; do
   <key>CFBundleShortVersionString</key><string>$version</string>
 </dict></plist>
 PLIST
-  (cd "$workspace" && zip -q -X -r "$output/extbox-setup-macos-$arch.zip" Extbox.app)
+  archive="$output/extbox-setup-macos-$arch.zip"
+  codesign --force --sign - "$workspace/$arch/Extbox.app"
+  (cd "$workspace/$arch" && zip -q -X -r "$archive" Extbox.app)
+
+  unzip -q "$archive" -d "$workspace/$arch/check"
+  codesign --verify --strict "$workspace/$arch/check/Extbox.app"
 done
