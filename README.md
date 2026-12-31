@@ -15,9 +15,9 @@ https://github.com/user-attachments/assets/b8922f9c-7381-4201-8de1-75926cd991f9
 
 ### Firefox
 
-[Firefox Add-ons からインストール](https://addons.mozilla.org/ja/firefox/addon/extbox/)
+[Firefox Add-ons](https://addons.mozilla.org/ja/firefox/addon/extbox/)
 
-### Chrome 148 以降
+### Chrome
 
 1. 下の表からお使いの端末に合うセットアップをダウンロードします。
 2. ZIPの場合は展開し、Extboxを実行します。
