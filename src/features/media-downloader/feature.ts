@@ -1,12 +1,11 @@
 import { defineFeature } from "@extension/feature/define";
 import { watch } from "./detect/watch";
 import { download } from "./save/download";
-import { saveAccess } from "./transfer/access";
 import { listen } from "./transfer/listen";
 
 export default defineFeature({
 	background() {
-		const detect = watch(saveAccess);
+		const detect = watch();
 		const transfers = listen();
 
 		return (isActive: boolean) => {
@@ -22,8 +21,12 @@ export default defineFeature({
 	},
 	access: {
 		origins: ["https://*/*", "http://*/*"],
-		permissions: ["downloads", "webRequest"],
-		optional: ["webRequestBlocking", "webRequestFilterResponse"],
+		permissions: [
+			"downloads",
+			"webRequest",
+			"webRequestBlocking",
+			"webRequestFilterResponse",
+		],
 	},
 	action: {
 		menu: "media",

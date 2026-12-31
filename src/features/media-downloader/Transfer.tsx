@@ -1,39 +1,10 @@
 import { Button } from "@ui/components/actions/Button";
 import { SelectInput } from "@ui/components/forms/SelectInput";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import styles from "./Popup.module.css";
-import { saveAccess } from "./transfer/access";
 import type { Action, Progress } from "./transfer/job";
 
 const mib = 1048576;
-
-function CapturePermission() {
-	const [needed, setNeeded] = useState(false);
-	const [granted, setGranted] = useState(false);
-
-	useEffect(() => {
-		void browser.permissions
-			.contains(saveAccess)
-			.then((allowed) => setNeeded(!allowed));
-	}, []);
-
-	async function grant() {
-		const allowed = await browser.permissions
-			.request(saveAccess)
-			.catch(() => false);
-		setGranted(allowed);
-	}
-
-	if (granted) {
-		return <p role="status">ページを再読み込みして再生してください</p>;
-	}
-
-	return (
-		needed && (
-			<Button onClick={() => void grant()}>配信リストの再利用を許可</Button>
-		)
-	);
-}
 
 export function Transfer({
 	progress,
@@ -43,25 +14,13 @@ export function Transfer({
 	send: (action: Action) => void;
 }) {
 	const [selected, setSelected] = useState(0);
-	const [message, setMessage] = useState("");
+
 	const {
 		phase,
 		file: { name: filename, choices },
 		output: { size, isLive },
 	} = progress;
 	const running = ["saving", "paused", "finishing"].includes(phase);
-
-	async function start() {
-		const granted = await browser.permissions
-			.request(saveAccess)
-			.catch(() => browser.permissions.contains(saveAccess));
-
-		if (granted) {
-			send(selected);
-		} else {
-			setMessage("保存の権限を許可してください");
-		}
-	}
 
 	return (
 		<section className={styles.transfer}>
@@ -80,15 +39,13 @@ export function Transfer({
 					))}
 				</SelectInput>
 			)}
-			{phase === "failed" && <p role="alert">{progress.failure?.message}</p>}
-			{progress.failure?.canRequestAccess && <CapturePermission />}
-			{phase === "ready" && message && <p role="alert">{message}</p>}
+			{phase === "failed" && <p role="alert">{progress.failure}</p>}
 			{running && (
 				<p>{size ? `${(size / mib).toFixed(1)} MiB` : "配信データを取得中…"}</p>
 			)}
 			<div className={styles.actions}>
 				{phase === "ready" && (
-					<Button onClick={() => void start()}>保存</Button>
+					<Button onClick={() => send(selected)}>保存</Button>
 				)}
 				{phase === "paused" && (
 					<Button onClick={() => send("resume")}>再開</Button>

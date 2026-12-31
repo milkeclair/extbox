@@ -1,6 +1,5 @@
 import { save } from "../output/save";
 import { inspect, type RequestSource } from "../stream/inspect";
-import { saveAccess } from "./access";
 import { authorize } from "./authorize";
 
 const conversionFailure =
@@ -13,23 +12,16 @@ export interface Progress {
 	file: { name: string; choices: string[] };
 	phase: Phase;
 	output: { size: number; isLive: boolean };
-	failure?: ReturnType<typeof failure>;
+	failure?: string;
 }
 
 export type Action =
 	"pause" | "resume" | "finish" | "cancel" | "close" | number;
 
 function failure(error: unknown, fallback: string) {
-	if (error instanceof DOMException && error.name === "PlaylistError") {
-		return { message: error.message, canRequestAccess: true };
-	}
-
-	const message =
-		error instanceof DOMException && error.name === "MediaError"
-			? error.message
-			: fallback;
-
-	return { message };
+	return error instanceof DOMException && error.name === "MediaError"
+		? error.message
+		: fallback;
 }
 
 function prepare(
@@ -44,14 +36,11 @@ function prepare(
 ) {
 	return authorize(source)
 		.then(() => inspect(source, signal))
-		.then(async (result) => {
-			const shouldStart =
-				result.titles.length === 1 &&
-				(await browser.permissions.contains(saveAccess));
+		.then((result) => {
 			progress.file.choices = result.titles;
 			progress.phase = "ready";
 
-			return { ...result, shouldStart };
+			return result;
 		})
 		.catch((error: unknown) => {
 			progress.phase = "failed";
@@ -147,7 +136,9 @@ export function job(request: RequestSource, complete: (id: string) => void) {
 		}
 	}
 
-	void prepared.then((result) => (result?.shouldStart ? start(0) : undefined));
+	void prepared.then((result) =>
+		result?.titles.length === 1 ? start(0) : undefined,
+	);
 
 	const control = controls(progress, { controller, start });
 
