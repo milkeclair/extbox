@@ -15,11 +15,16 @@ echo fixture > extbox-0.1.0.xpi
 echo source > extbox-0.1.0-source.zip
 echo archive > extbox-0.1.0-chrome.zip
 echo signature > extbox-0.1.0-chrome.zip.sig
+for arch in amd64 arm64; do
+  for file in "windows-$arch.exe" "macos-$arch.zip" "linux-$arch.zip"; do
+    echo setup > "extbox-setup-$file"
+  done
+done
 bash "$scripts/../distribution/generate.sh" 0.1.0
 
 if [[ "$scenario" == checksums ]]; then
   sha256sum -c SHA256SUMS >/dev/null
-  [[ $(wc -l < SHA256SUMS) -eq 4 ]]
+  [[ $(wc -l < SHA256SUMS) -eq 10 ]]
   exit 0
 fi
 
@@ -61,7 +66,7 @@ gh() {
       if [[ "$published" == true ]]; then
         echo "$published_release"
       else
-        sha256sum extbox-0.1.0.xpi extbox-0.1.0-source.zip extbox-0.1.0-chrome.zip extbox-0.1.0-chrome.zip.sig SHA256SUMS |
+        sha256sum extbox-0.1.0.xpi extbox-0.1.0-source.zip extbox-0.1.0-chrome.zip extbox-0.1.0-chrome.zip.sig extbox-setup-* SHA256SUMS |
           jq -Rn --arg scenario "$scenario" '{
           draft: true, target_commitish: "test", tag_name: "v0.1.0",
           assets: [inputs | split("  ") | {name: .[1], state: "uploaded", digest: ("sha256:" + .[0])}]
