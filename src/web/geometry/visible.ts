@@ -3,6 +3,14 @@ import { intersect } from "./intersect";
 type Edges = Pick<DOMRect, "left" | "right" | "top" | "bottom">;
 
 function clip(parent: HTMLElement, outer: Edges) {
+	// body の overflow が画面に適用される場合、body 自体の高さが 0 でも子要素は見える。
+	if (
+		parent === document.body &&
+		getComputedStyle(document.documentElement).overflow === "visible"
+	) {
+		return outer;
+	}
+
 	const style = getComputedStyle(parent);
 
 	if (
